@@ -52,9 +52,14 @@
     flex: 1; min-width: 0; padding: 0; border: 0; outline: 0;
     background: none; color: inherit; font: inherit;
   }
+  #log .dim { color: #b8628f; }
+  #log .open { color: #2ee59d; }
+  #log button, #connect { margin: 10px 0 4px; }
   #terminal ::selection { background: #ff5fb4; color: #000; }
   [hidden] { display: none !important; }
-  @media (max-width: 600px) { #terminal { padding: 16px; } }
+  @media (max-width: 600px) { #terminal { padding: 16px; font-size: 14px; } #cmd { font-size: 16px; } }
+  body.leaving::after { content: ''; position: fixed; inset: 0; background: #000; animation: leave .5s forwards; }
+  @keyframes leave { from { opacity: 0; } }
   @media (prefers-reduced-motion: reduce) { #terminal.open { transition: none; } }
 </style>
 </head>
@@ -76,6 +81,7 @@
     <label for="cmd">guest@andreea:~$ </label>
     <input id="cmd" type="text" aria-label="Terminal input" autocapitalize="off" autocorrect="off" spellcheck="false">
   </form>
+  <button id="connect" type="button" hidden>Connect</button>
 </main>
 
 <script>
@@ -241,7 +247,7 @@
   /* ---------- Globe ----------
      A spot on the globe is u (left-right), v (0 = horizon, bigger = toward you)
      and r (1 = ground). project() turns it into a place on the screen. */
-  let W, H, dpr, R, cx, cy, stars, sparkles, nodes, roofs, links, shots, hits, signs, waiting, target, blocks, eggs, circuits, river, homes, creatures, ripples, land, edgeR, maxV, world, base, detail, fit, shotCount, nextShot;
+  let W, H, dpr, R, cx, cy, stars, sparkles, nodes, roofs, links, shots, hits, signs, waiting, target, blocks, eggs, circuits, river, homes, creatures, ripples, board, edgeR, maxV, world, base, detail, fit, shotCount, nextShot;
   let clock = 0, done = false, exploring = false, calm = 0, view = { s: 1, x: 0, y: 0 }, rest, goal = null;
   const found = new Set(), still = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const EYE = 3.2, RIM = Math.asin(1 / EYE);   // how far away we are, and where that puts the horizon
@@ -724,6 +730,71 @@
     }
   }
 
+  /* ---------- The circuit board ----------
+     The whole ground is one big board. Chips are placed first, then copper traces are routed
+     cell by cell: they run side by side, turn at 45 degrees and never cross each other. */
+  function etch() {
+    const pitch = 9.5 * fit / R, top = 1.2 * DEG, rows = Math.ceil((maxV + .06 - top) / pitch), half = Math.ceil(2.4 / pitch), cols = half * 2 + 1;
+    const used = new Uint8Array(cols * rows), slash = new Uint8Array(cols * rows), id = (i, j) => j * cols + i;
+    const spot = (i, j) => at((i - half) * pitch, top + j * pitch);
+    const edge = Array.from({ length: rows }, (_, j) => Math.min(half - 1, Math.ceil(reach(top + j * pitch) / pitch) + 2));
+    const free = (i, j) => j >= 0 && j < rows && Math.abs(i - half) <= edge[j] && !used[id(i, j)];
+    const around = () => { const j = Math.floor(Math.random() * rows); return [half + Math.round(rand(-1, 1) * edge[j]), j]; };
+    const parts = [], lanes = [];
+    for (let n = 0; n < 420; n++) {                               // chips, pin headers and capacitors
+      const kind = pick(['chip', 'chip', 'pins', 'pins', 'cap']), [i, j] = around();
+      const w = kind === 'chip' ? pick([4, 5, 11]) : kind === 'pins' ? pick([4, 7]) : 3, h = kind === 'chip' ? (w === 11 ? 3 : w) : kind === 'pins' ? 2 : 3;
+      let ok = true; for (let a = -2; a <= w + 2 && ok; a++) for (let b = -2; b <= h + 2; b++) if (!free(i + a, j + b)) { ok = false; break; }
+      if (!ok) continue;
+      for (let a = -1; a <= w + 1; a++) for (let b = -1; b <= h + 1; b++) used[id(i + a, j + b)] = 1;
+      parts.push({ kind, i, j, w, h });
+    }
+    const WAYS = [[1, 0], [1, 1], [0, 1], [-1, 1], [-1, 0], [-1, -1], [0, -1], [1, -1]];
+    const areas = Array.from({ length: 70 }, () => [...around(), Math.floor(Math.random() * 8)]);
+    const flow = (i, j) => { let best = 1e9, d = 0; for (const [a, b, way] of areas) { const q = (a - i) * (a - i) + (b - j) * (b - j); if (q < best) { best = q; d = way; } } return d; };
+    for (let n = 0; n < 5200; n++) {
+      const [i0, j0] = around(); if (!free(i0, j0)) continue;
+      const d0 = flow(i0, j0), side = WAYS[(d0 + 2) % 8], count = pick([2, 4, 6, 9]), long = rand(9, 62), thick = Math.random() < .06;
+      for (let k = 0; k < (thick ? 1 : count); k++) {
+        let i = i0 + side[0] * k, j = j0 + side[1] * k, d = d0; if (!free(i, j)) break;
+        const path = [[i, j]]; used[id(i, j)] = 1;
+        for (let step = 0; step < long + rand(-3, 3); step++) {
+          const want = flow(i, j), turn = (want - d + 8) % 8, lean = turn === 0 ? 0 : turn <= 4 ? 1 : -1;
+          let moved = false;
+          for (const t of lean && step % 3 === 2 ? [lean, 0, -lean] : [0, 1, -1]) {
+            const q = (d + t + 8) % 8, [dx, dy] = WAYS[q], x = i + dx, y = j + dy, sq = id(Math.min(i, x), Math.min(j, y));
+            if (!free(x, y) || (dx && dy && slash[sq])) continue;
+            if (dx && dy) slash[sq] = 1;
+            i = x; j = y; d = q; used[id(i, j)] = 1; path.push([i, j]); moved = true; break;
+          }
+          if (!moved) break;
+        }
+        if (path.length > 3) lanes.push({ path, thick });
+      }
+    }
+    // turn it into pictures: one path for the thin copper, one for the thick, one for the ring-shaped ends
+    const thin = new Path2D(), thick = new Path2D(), rings = new Path2D(), solid = new Path2D(), legs = new Path2D(), holes = new Path2D(), found = [];
+    const round = (p, x, y, r) => { p.moveTo(x + r, y); p.ellipse(x, y, r, r * .68, 0, 0, TAU); };
+    for (const l of lanes) {
+      const pts = [], p = l.thick ? thick : thin; let total = 0;
+      l.path.forEach(([i, j], n) => { const [x, y] = spot(i, j); if (n) { total += Math.hypot(x - pts[pts.length - 2], y - pts[pts.length - 1]); p.lineTo(x, y); } else p.moveTo(x, y); pts.push(x, y); });
+      round(rings, pts[0], pts[1], 2.3 * fit); round(rings, pts[pts.length - 2], pts[pts.length - 1], 2.3 * fit);
+      const inside = pts.filter((q, n) => n % 2 ? q < world : q > 0 && q < W).length / pts.length;
+      if (inside > .8 && l.path.length > 12) found.push({ pts, N: l.path.length - 1, total });
+    }
+    for (const { kind, i, j, w, h } of parts) {
+      if (kind === 'chip') {
+        [[0, 0], [w, 0], [w, h], [0, h]].forEach(([a, b], n) => solid[n ? 'lineTo' : 'moveTo'](...spot(i + a, j + b))); solid.closePath();
+        for (let a = .5; a < w; a += .8) for (const [b, c] of [[0, -.7], [h, h + .7]]) { legs.moveTo(...spot(i + a, j + b)); legs.lineTo(...spot(i + a, j + c)); }
+        if (w < 11) for (let b = .5; b < h; b += .8) for (const [a, c] of [[0, -.7], [w, w + .7]]) { legs.moveTo(...spot(i + a, j + b)); legs.lineTo(...spot(i + c, j + b)); }
+        round(holes, ...spot(i + .8, j + .8), 1.2 * fit);
+      } else if (kind === 'pins') { for (let a = 0; a <= w; a++) for (let b = 0; b <= h; b++) round(solid, ...spot(i + a, j + b), 2.2 * fit); }
+      else { const [x, y] = spot(i + 1.5, j + 1.5); round(rings, x, y, 11 * fit); for (const q of [-2.4, 2.4]) { legs.moveTo(x + q * fit, y - 2.4 * fit); legs.lineTo(x + q * fit, y + 2.4 * fit); } }
+    }
+    board = { thin, thick, rings, solid, legs, holes };
+    return found;
+  }
+
   /* ---------- Build the scene ---------- */
   function build() {
     dpr = Math.min(window.devicePixelRatio || 1, 2);
@@ -792,29 +863,11 @@
       }
     });
 
-    /* electric circuits: bundles of traces that run over the ground and turn at 45 degrees */
-    circuits = []; const wired = new Set(), cell = (x, y) => Math.round(x / 7) + ',' + Math.round(y / 7);
-    for (let i = 0; i < 44; i++) {
-      let v = rand(1, maxV / DEG) * DEG, u = rand(-1, 1) * reach(v), down = Math.random() < .5;
-      const turns = [[u, v]], sx = Math.random() < .5 ? -1 : 1, sy = Math.random() < .5 ? -1 : 1, across = d => d / Math.max(.3, ringSize(v));
-      for (let n = 0; n < 4 + Math.random() * 4; n++) {
-        const far = rand(3, 11) * DEG, bend = rand(1.2, 2.6) * DEG;
-        if (down) v += sy * far; else u += sx * across(far);
-        turns.push([u, v]); u += sx * across(bend); v += sy * bend; turns.push([u, v]); down = !down;
-      }
-      const color = COLORS[i % COLORS.length], gap = .55 * DEG;
-      for (let k = 0, lanes = 1 + Math.floor(Math.random() * 3); k < lanes; k++) {
-        const pts = []; let total = 0;
-        turns.forEach(([a, b], j) => {
-          b = clamp(b, .4 * DEG, maxV + .1); a += sx * k * gap; b -= sy * k * gap;
-          if (!j) return pts.push(...at(a, b));
-          const [pa, pb] = turns[j - 1].map((q, w) => w ? clamp(q, .4 * DEG, maxV + .1) - sy * k * gap : q + sx * k * gap), steps = Math.max(1, Math.round(Math.hypot(a - pa, b - pb) / (.5 * DEG)));
-          for (let q = 1; q <= steps; q++) { const [x, y] = at(lerp(pa, a, q / steps), lerp(pb, b, q / steps)); total += Math.hypot(x - pts[pts.length - 2], y - pts[pts.length - 1]); pts.push(x, y); }
-        });
-        for (let q = 0; q < pts.length; q += 2) wired.add(cell(pts[q], pts[q + 1]));
-        circuits.push({ pts, N: pts.length / 2 - 1, color, total, pulses: Array.from({ length: Math.max(1, Math.round(total / 170)) }, () => ({ t: Math.random(), v: rand(45, 120) / total / 1000 })) });
-      }
-    }
+    /* electricity runs through the longest traces, and buildings keep off those */
+    const wired = new Set(), cell = (x, y) => Math.round(x / 7) + ',' + Math.round(y / 7);
+    circuits = etch().sort((a, b) => b.total - a.total).slice(0, wide ? 130 : 60).map((c, i) => ({ ...c, color: COLORS[i % COLORS.length],
+      pulses: Math.random() < .75 ? Array.from({ length: Math.max(1, Math.round(c.total / 260)) }, () => ({ t: Math.random(), v: rand(45, 120) / c.total / 1000 })) : [] }));
+    for (const c of circuits) for (let q = 0; q <= c.total; q += 5) { const [x, y] = linePoint(c, q / c.total); wired.add(cell(x, y)); }
 
     for (let i = 0; i <= 700; i++) { const [x, y] = linePoint(river, i / 700); for (let q = -11; q <= 14; q += 5) wired.add(cell(x, y + q * fit)); }
 
@@ -823,7 +876,7 @@
     for (let v = -1.5 * DEG; v < maxV; v += 1.8 * DEG) {
       const edge = reach(v), stepU = 17 * px / ringSize(Math.max(v, 0));
       for (let u = -edge; u < edge; u += stepU) {
-        if (Math.random() > (v < 5 * DEG ? .85 : .66)) continue;
+        if (Math.random() > (v < 5 * DEG ? .85 : v < 10 * DEG ? .6 : .36)) continue;
         const uu = u + rand(-.4, .4) * stepU, vv = v + rand(-.45, .45) * 1.8 * DEG, [x, y] = at(uu, vv);
         if (y > world + 25 || x < -30 || x > W + 30) continue;
         if (vv > 1.5 * DEG && wired.has(cell(x, y))) continue;
@@ -842,7 +895,6 @@
     signs.forEach(s => { const w = rand(11, 20) * px, [x, y] = at(s.u, s.v); blocks.push({ u: s.u, v: s.v, x, y, w, d: w, h: s.h, paint: pick(PAINT), kind: pick([0, 0, 1]), turn: .62, seed: Math.floor(Math.random() * 1e9) }); });
     eggs.forEach(e => blocks.push(e));
     blocks.sort((a, b) => a.v - b.v);
-    land = [rand(0, 9), rand(0, 9)];
     populate(wide);
 
     base = paint({ s: 1, x: 0, y: 0 }, W, world, Math.min(dpr * 1.25, 3800 / W, 3800 / world)); detail = null;
@@ -892,7 +944,7 @@
   function paint(cam, w, h, sharp) {
     const make = draw => { const [c, g] = layer(w, h, sharp); g.translate(cam.x, cam.y); g.scale(cam.s, cam.s); draw(g); return c; };
     const seen = { l: -cam.x / cam.s, t: -cam.y / cam.s, r: (w - cam.x) / cam.s, b: (h - cam.y) / cam.s };
-    return { cam: { ...cam }, l: seen.l, t: seen.t, w: w / cam.s, h: h / cam.s, ground: make(g => paintGround(g, seen)), city: make(g => {
+    return { cam: { ...cam }, l: seen.l, t: seen.t, w: w / cam.s, h: h / cam.s, ground: make(g => paintGround(g)), city: make(g => {
       for (const b of blocks) {
         const tall = b.egg ? 75 * b.k : b.h * R * 1.4 + 20;
         if (b.x < seen.l - 60 * fit - tall * .6 || b.x > seen.r + 60 * fit + tall * .6 || b.y < seen.t - 40 * fit || b.y - tall > seen.b) continue;
@@ -902,32 +954,22 @@
   }
   const place = (g, e) => { g.translate(e.x, e.y); g.rotate(clamp(e.u, -.5, .5) * .5); g.scale(e.k, e.k); };
 
-  function paintGround(g, seen) {
-    const inside = (x, y) => x > seen.l - 4 && x < seen.r + 4 && y > seen.t - 4 && y < seen.b + 4;
+  function paintGround(g) {
     const air = g.createRadialGradient(cx, cy, R * .97, cx, cy, R * 1.2);
-    air.addColorStop(0, 'rgba(40,190,255,.5)'); air.addColorStop(.25, 'rgba(24,110,220,.2)'); air.addColorStop(1, 'rgba(10,40,120,0)');
+    air.addColorStop(0, 'rgba(40,230,170,.45)'); air.addColorStop(.25, 'rgba(20,130,170,.2)'); air.addColorStop(1, 'rgba(10,40,120,0)');
     g.fillStyle = air; g.fillRect(0, 0, W, world);
     g.beginPath(); g.arc(cx, cy, edgeR, 0, TAU);
     const ground = g.createLinearGradient(0, cy - edgeR, 0, world);
-    ground.addColorStop(0, '#0b3f7e'); ground.addColorStop(.15, '#0a1f55'); ground.addColorStop(.5, '#0c0d33'); ground.addColorStop(1, '#0d0828');
+    ground.addColorStop(0, '#14663c'); ground.addColorStop(.15, '#0f4429'); ground.addColorStop(.5, '#0b3320'); ground.addColorStop(1, '#08271a');
     g.fillStyle = ground; g.fill();
-    g.strokeStyle = 'rgba(110,215,255,.9)'; g.lineWidth = 1.6; g.stroke();
+    g.strokeStyle = 'rgba(120,255,185,.9)'; g.lineWidth = 1.6; g.stroke();
     g.save(); g.clip();
-    g.strokeStyle = 'rgba(70,140,255,.13)'; g.lineWidth = .7;                       // map grid
-    for (let v = 6 * DEG; v < maxV + .2; v += 6 * DEG) { g.beginPath(); for (let u = -2.4; u <= 2.41; u += .05) g.lineTo(...at(u, v)); g.stroke(); }
-    for (let u = -2.4; u <= 2.4; u += 7 * DEG) { g.beginPath(); for (let v = 0; v < maxV + .2; v += .05) g.lineTo(...at(u, v)); g.stroke(); }
-    g.fillStyle = 'rgba(80,170,255,.42)';                                            // land, drawn as map dots
-    for (let v = 1 * DEG; v < maxV + .1; v += 1.1 * DEG) for (let u = -reach(v); u < reach(v); u += 1.1 * DEG / ringSize(v))
-      if (Math.sin(u * 7 + land[0]) + Math.sin(v * 9 + land[1] + u * 4) + .5 * Math.sin(u * 17 - v * 13) > .25) {
-        const [x, y] = at(u, v); if (inside(x, y)) g.fillRect(x - .8, y - .6, 1.6, 1.2);
-      }
-    g.lineJoin = g.lineCap = 'round';                                                // copper traces and their pads
-    for (const c of circuits) {
-      g.strokeStyle = c.color; g.beginPath(); for (let i = 0; i < c.pts.length; i += 2) g.lineTo(c.pts[i], c.pts[i + 1]);
-      g.globalAlpha = .13; g.lineWidth = 4; g.stroke(); g.globalAlpha = .55; g.lineWidth = 1; g.stroke();
-      for (const i of [0, c.pts.length - 2]) { g.globalAlpha = .9; g.fillStyle = '#050a20'; g.beginPath(); g.ellipse(c.pts[i], c.pts[i + 1], 3, 1.9, 0, 0, TAU); g.fill(); g.stroke(); }
-      g.globalAlpha = 1;
-    }
+    g.lineJoin = g.lineCap = 'round';                                                // copper, chips and pads
+    const copper = '#37b463';
+    g.strokeStyle = copper; g.lineWidth = 1.15 * fit; g.stroke(board.thin); g.lineWidth = 3 * fit; g.stroke(board.thick);
+    g.fillStyle = copper; g.fill(board.solid);
+    g.fillStyle = '#0a2c1b'; g.fill(board.rings); g.fill(board.holes); g.lineWidth = 1.1 * fit; g.stroke(board.rings);
+    g.lineWidth = 1.5 * fit; g.stroke(board.legs);
     const flow = () => { g.beginPath(); for (let i = 0; i < river.pts.length; i += 2) g.lineTo(river.pts[i], river.pts[i + 1]); };
     for (const [c, w] of [['#0a3f5e', 19], ['#1c86d8', 16.5], ['#0c4fa6', 14.5], ['#0f63c4', 8]]) { flow(); g.strokeStyle = c; g.lineWidth = w * fit; g.stroke(); }
     g.restore();
@@ -993,7 +1035,7 @@
       if (detail) ctx.drawImage(detail[key], detail.l, detail.t, detail.w, detail.h);
     };
     part('ground');
-    ctx.globalCompositeOperation = 'lighter'; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+    ctx.globalCompositeOperation = 'source-over'; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
     for (const c of circuits) for (const q of c.pulses) {
       q.t = (q.t + q.v * dt) % 1;
       const [x, y] = linePoint(c, q.t);
@@ -1093,15 +1135,64 @@
   const skip = document.getElementById('skip');
   const prompt = form.querySelector('label').textContent;
 
-  form.addEventListener('submit', e => {
-    e.preventDefault();
-    const row = document.createElement('div');
-    row.textContent = prompt + cmd.value;
-    log.append(row);
-    // Commands will go here later.
-    cmd.value = '';
+  const connect = document.getElementById('connect');
+  const HOST = 'projects.andreea', PAGES = ['index-replication', 'mips-decoder', 'race-condition', 'password-cracker', 'rewards-store', 'algorithm-race', 'pascal-analyzer', 'grocery-go'];
+  let script = 0, linked = false, auto;                    // script: goes up when a visitor takes over, which stops the autopilot
+
+  const nap = ms => new Promise(go => setTimeout(go, still ? 0 : ms));
+  function print(text, kind) {
+    const row = document.createElement('div'); row.textContent = text; if (kind) row.className = kind;
+    log.append(row); terminal.scrollTop = terminal.scrollHeight;
+  }
+  async function play(lines) { const mine = script; for (const [text, wait = 90, kind] of lines) { await nap(wait); if (mine !== script) return false; print(text, kind); } return true; }
+  function leave(page) { document.body.classList.add('leaving'); setTimeout(() => { location.href = page; }, still ? 0 : 480); }
+
+  const COMMANDS = {
+    help: () => play([['nmap       scan for open ports'], ['ssh        connect to the projects'], ['ls         list the projects'], ['open 1     open a project by number'], ['explore    look around the world'], ['clear      clear the screen']]),
+    nmap: () => play([
+      ['Starting Nmap (simulated, nothing real is scanned)', 250, 'dim'], ['Scanning ' + HOST + ' [1000 ports]', 350], ['Host is up (0.0042s latency).', 750], ['', 100],
+      ['PORT      STATE     SERVICE', 250], ['21/tcp    closed    ftp', 260, 'dim'], ['22/tcp    open      ssh', 420, 'open'], ['23/tcp    closed    telnet', 260, 'dim'], ['80/tcp    filtered  http', 260, 'dim'], ['443/tcp   filtered  https', 220, 'dim'], ['', 100],
+      ['Scan done. 1 open port found: 22 (ssh)', 450]]),
+    ssh: async () => {
+      if (await play([['Connecting to ' + HOST + ' port 22...', 200], ['Host key accepted (ED25519).', 650, 'dim'], ['Logged in as guest.', 550, 'open'], ['Welcome! ' + PAGES.length + ' projects found. Opening...', 450]])) { linked = true; await nap(700); leave('projects/'); }
+    },
+    ls: () => play(PAGES.map((p, i) => [i + 1 + '  ' + p, 50])),
+    open: which => { const p = PAGES[which - 1] || PAGES.find(q => q === which); if (p) leave('projects/' + p + '.html'); else print('Try a number from 1 to ' + PAGES.length + ', like: open 1'); },
+    explore: () => setExplore(true),
+    clear: () => { log.textContent = ''; }
+  };
+  async function run(text) {
+    connect.hidden = true; clearTimeout(auto); cmd.value = ''; print(prompt + text);
+    const [name, ...rest] = text.trim().split(/\s+/);
+    if (!name) return;
+    const known = Object.hasOwn(COMMANDS, name.toLowerCase()) && COMMANDS[name.toLowerCase()];
+    if (known) await known(rest[0]); else print(name + ': command not found. Type help to see what works.');
     terminal.scrollTop = terminal.scrollHeight;
-  });
+  }
+  async function type(text) {
+    const mine = script; cmd.value = '';
+    for (const c of text) { await nap(rand(28, 75)); if (mine !== script) return false; cmd.value += c; }
+    await nap(350); return mine === script;
+  }
+  /* The opening scene: scan, find the open port, offer the connection. It connects by itself after a few seconds. */
+  async function autopilot() {
+    const mine = script;
+    if (!await type('nmap ' + HOST)) return;
+    await run('nmap ' + HOST); await nap(500); if (mine !== script) return;
+    if (await type('ssh guest@' + HOST)) offer(true);
+  }
+  function offer(soon) {
+    cmd.value = 'ssh guest@' + HOST; connect.hidden = false; terminal.scrollTop = terminal.scrollHeight;
+    if (soon && !still) auto = setTimeout(() => { if (!exploring) run(cmd.value); }, 6000);
+  }
+  function takeOver() { script++; clearTimeout(auto); connect.hidden = true; }
+
+  form.addEventListener('submit', e => { e.preventDefault(); const text = cmd.value; takeOver(); run(text); });
+  connect.addEventListener('click', () => { takeOver(); run('ssh guest@' + HOST); });
+  cmd.addEventListener('input', e => { if (script === 0 && !linked) cmd.value = e.data || ''; takeOver(); });
+  // coming back from a project: straight to the prompt, ready to reconnect
+  function welcomeBack() { takeOver(); document.body.classList.remove('leaving'); log.textContent = ''; print('Connection to ' + HOST + ' closed.', 'dim'); print('Type help to see what works.', 'dim'); offer(false); }
+  window.addEventListener('pageshow', e => { if (e.persisted) welcomeBack(); });
   terminal.addEventListener('click', () => { if (!String(getSelection())) cmd.focus(); });
 
   /* ---------- Explore mode: drag, zoom, and find the landmarks ---------- */
@@ -1133,10 +1224,11 @@
     exploring = on; explore.hidden = on; tools.hidden = !on; canvas.classList.toggle('explore', on);
     terminal.classList.toggle('open', !on);
     if (on) {
+      takeOver();
       canvas.tabIndex = 0; canvas.focus({ preventScroll: true });
       goal = keepIn({ s: 1.35, x: W / 2 - W / 2 * 1.35, y: H * .3 - H * .63 * 1.35 });
       tell('Explore the world', 'Drag to look around and zoom in. Tap the places, locks and creatures you find to see what they mean.');
-    } else { canvas.removeAttribute('tabindex'); note.hidden = true; goal = { ...rest }; cmd.focus({ preventScroll: true }); }
+    } else { canvas.removeAttribute('tabindex'); note.hidden = true; goal = { ...rest }; offer(false); cmd.focus({ preventScroll: true }); }
   }
   explore.addEventListener('click', () => setExplore(true));
   $('back').addEventListener('click', () => setExplore(false));
@@ -1211,6 +1303,7 @@
     skip.hidden = true; explore.hidden = false;
     terminal.classList.add('open');
     cmd.focus({ preventScroll: true });
+    if (returning) welcomeBack(); else setTimeout(autopilot, still ? 0 : 700);
   }
   function frame(now) {
     const dt = last ? Math.min(now - last, 60) : 0;
@@ -1233,7 +1326,8 @@
   window.addEventListener('keydown', e => { if (e.key === 'Escape') { if (exploring) setExplore(false); else finish(); } });
 
   build(); builtW = W;
-  if (still) finish();
+  const returning = location.hash === '#terminal' || (performance.getEntriesByType('navigation')[0] || {}).type === 'back_forward';
+  if (still || returning) finish();
   requestAnimationFrame(frame);
 })();
 </script>
