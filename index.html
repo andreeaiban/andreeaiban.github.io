@@ -1,10 +1,445 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Andreea Iban</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Andreea Iban</title>
+<meta name="description" content="Andreea Iban's personal portfolio.">
+<meta name="theme-color" content="#000000">
+<style>
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: #000; overflow: hidden; }
+  #scene { position: fixed; inset: 0; width: 100%; height: 100%; display: block; }
+
+  #skip {
+    position: fixed; right: 20px; bottom: 20px; padding: 10px 16px;
+    font: 14px ui-monospace, Menlo, Consolas, monospace; color: #ff8fcb;
+    background: #000; border: 1px solid #6b2a50; border-radius: 6px; cursor: pointer;
+  }
+  #skip:hover { border-color: #ff5fb4; }
+  #skip:focus-visible { outline: 2px solid #ff5fb4; outline-offset: 3px; }
+
+  #terminal {
+    position: fixed; left: 50%; top: 50%;
+    width: min(880px, 92vw); height: min(540px, 72vh); height: min(540px, 72svh);
+    padding: 22px 24px; overflow-y: auto;
+    background: #000; color: #ff5fb4; caret-color: #ff5fb4;
+    border: 1px solid #ff5fb4; border-radius: 8px;
+    box-shadow: 0 0 50px rgba(255, 60, 160, .28);
+    font: 16px/1.6 ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+    transform: translate(calc(-50% + var(--dx, 0px)), calc(-50% + var(--dy, 0px))) scale(.004); opacity: 0; visibility: hidden; cursor: text;
+  }
+  #terminal.open {
+    transform: translate(-50%, -50%); opacity: 1; visibility: visible;
+    transition: transform .75s cubic-bezier(.16, 1, .3, 1), opacity .15s;
+  }
+  #log div { white-space: pre-wrap; overflow-wrap: anywhere; min-height: 1.6em; }
+  #line { display: flex; }
+  #line label { white-space: pre; }
+  #cmd {
+    flex: 1; min-width: 0; padding: 0; border: 0; outline: 0;
+    background: none; color: inherit; font: inherit;
+  }
+  #terminal ::selection { background: #ff5fb4; color: #000; }
+  [hidden] { display: none !important; }
+  @media (max-width: 600px) { #terminal { padding: 16px; } }
+  @media (prefers-reduced-motion: reduce) { #terminal.open { transition: none; } }
+</style>
 </head>
 <body>
+<canvas id="scene" role="img" aria-label="Colorful lines of data travelling between glowing cities on a dark globe"></canvas>
+<button id="skip" type="button">Skip intro</button>
+
+<main id="terminal" aria-label="Terminal">
+  <div id="log" aria-live="polite"></div>
+  <form id="line" autocomplete="off">
+    <label for="cmd">guest@andreea:~$ </label>
+    <input id="cmd" type="text" aria-label="Terminal input" autocapitalize="off" autocorrect="off" spellcheck="false">
+  </form>
+</main>
+
+<script>
+(() => {
+  'use strict';
+
+  /* ---------- Settings you may want to change ---------- */
+  const TRAFFIC_MS = 18000;   // how long data travels before it stops at a dot
+  const ZOOM_MS    = 2400;    // how long the zoom into that dot takes
+  const ZOOM       = 1.9;
+  const COLORS = [            // dealt out evenly: 9 blue, 2 pink, 1 red
+    '#2f7bff', '#38b6ff', '#5a5cff', '#ff4fb0', '#2f7bff', '#1fd1ff',
+    '#2f7bff', '#ff3b4e', '#38b6ff', '#2f7bff', '#ff7ac8', '#38b6ff'
+  ];
+
+  const canvas = document.getElementById('scene');
+  const ctx = canvas.getContext('2d');
+  const TAU = Math.PI * 2;
+  const rand = (a, b) => a + Math.random() * (b - a);
+  const pick = a => a[Math.floor(Math.random() * a.length)];
+  const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+  const ease = t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+
+  /* ---------- Made-up companies ----------
+     Each draw(g) paints around 0,0 and is about 48px tall. */
+  const ROUND = '"Arial Rounded MT Bold", ui-rounded, "Trebuchet MS", sans-serif';
+  const SANS = '"Helvetica Neue", Arial, sans-serif';
+
+  function word(g, parts, font, x = 0) {
+    g.font = font; g.textAlign = 'left'; g.textBaseline = 'middle';
+    for (const [text, color] of parts) {
+      g.fillStyle = color; g.fillText(text, x, 0); x += g.measureText(text).width;
+    }
+  }
+  function strokes(g, color, width, draw) {
+    g.strokeStyle = color; g.lineWidth = width; g.lineCap = 'round'; g.lineJoin = 'round';
+    g.beginPath(); draw(); g.stroke();
+  }
+
+  const SIGNS = [
+    { w: 178, glow: '#4d8dff', draw(g) {
+      word(g, [['G', '#4d8dff'], ['o', '#ff4b41'], ['g', '#ffc62e'], ['g', '#4d8dff'], ['l', '#36c265'], ['o', '#ff4b41'], ['o', '#ffc62e']], `46px ${ROUND}`);
+    } },
+    { w: 212, glow: '#ff2f3d', draw(g) {
+      strokes(g, '#ff3b47', 4, () => {
+        g.moveTo(2, -17); g.quadraticCurveTo(14, 2, 40, 4);
+        g.moveTo(6, -5);  g.quadraticCurveTo(18, 10, 38, 11);
+        g.moveTo(14, 9);  g.quadraticCurveTo(24, 18, 34, 19);
+      });
+      word(g, [['CROWD', '#ffffff'], ['STORK', '#ff5a64']], `800 24px ${SANS}`, 50);
+    } },
+    { w: 138, glow: '#ff4fa3', draw(g) {
+      word(g, [['splonk', '#ffffff'], ['>', '#ff4fa3']], `800 38px ${SANS}`);
+    } },
+    { w: 176, glow: '#25d865', draw(g) {
+      g.fillStyle = '#25d865'; g.beginPath(); g.arc(20, 0, 20, 0, TAU); g.fill();
+      strokes(g, '#04160a', 3.6, () => {
+        g.moveTo(9, -7); g.quadraticCurveTo(21, -12, 32, -5);
+        g.moveTo(10, 1); g.quadraticCurveTo(21, -3, 30, 3);
+        g.moveTo(12, 9); g.quadraticCurveTo(20, 5, 28, 10);
+      });
+      word(g, [['Spotifry', '#25d865']], `30px ${ROUND}`, 48);
+    } },
+    { w: 158, glow: '#ff8552', draw(g) {
+      strokes(g, '#ff8552', 4.6, () => {
+        for (let i = 0; i < 11; i++) {
+          const a = i / 11 * TAU, r = i % 2 ? 19 : 15;
+          g.moveTo(20 + Math.cos(a) * 4, Math.sin(a) * 4);
+          g.lineTo(20 + Math.cos(a) * r, Math.sin(a) * r);
+        }
+      });
+      word(g, [['Clawed', '#ffe9dc']], `34px Georgia, "Times New Roman", serif`, 49);
+    } },
+    { w: 142, glow: '#ff2b36', draw(g) {
+      word(g, [['NUTFLIX', '#ff2b36']], `900 34px "Arial Narrow", Impact, ${SANS}`);
+    } },
+    { w: 152, glow: '#ff9d2e', draw(g) {
+      g.translate(0, -6);
+      word(g, [['amazoom', '#ffffff']], `700 33px ${SANS}`);
+      strokes(g, '#ff9d2e', 4, () => {
+        g.moveTo(10, 21); g.quadraticCurveTo(68, 41, 128, 21);
+        g.moveTo(116, 18); g.lineTo(129, 20); g.lineTo(125, 32);
+      });
+    } },
+    { w: 164, glow: '#ff3340', draw(g) {
+      g.fillStyle = '#ff3340'; g.beginPath(); g.roundRect(0, -16, 46, 32, 9); g.fill();
+      g.fillStyle = '#fff'; g.beginPath(); g.moveTo(18, -8); g.lineTo(32, 0); g.lineTo(18, 8); g.fill();
+      word(g, [['YouTub', '#ffffff']], `700 31px "Arial Narrow", ${SANS}`, 55);
+    } },
+    { w: 142, glow: '#c65cff', draw(g) {
+      const bar = (c, x, y, w, h) => { g.fillStyle = c; g.beginPath(); g.roundRect(x, y, w, h, 4); g.fill(); };
+      bar('#38c8ff', 9, -19, 8, 25); bar('#36d399', 22, -6, 8, 25);
+      bar('#ffbf3c', 1, 5, 25, 8);   bar('#ff4f86', 13, -13, 25, 8);
+      word(g, [['snack', '#ffffff']], `800 33px ${SANS}`, 48);
+    } },
+    { w: 146, glow: '#8fa8ff', draw(g) {
+      g.fillStyle = '#fff'; g.beginPath(); g.arc(20, 0, 20, 0, TAU); g.fill();
+      g.fillStyle = '#10131c'; g.beginPath(); g.moveTo(20, 12);
+      g.bezierCurveTo(-1, -3, 11, -16, 20, -5); g.bezierCurveTo(29, -16, 41, -3, 20, 12); g.fill();
+      word(g, [['GitHug', '#ffffff']], `700 31px ${SANS}`, 49);
+    } },
+    { w: 186, glow: '#ff8a24', draw(g) {
+      g.fillStyle = '#ff8a24'; g.beginPath();
+      g.arc(12, 6, 10, 0, TAU); g.arc(24, -3, 14, 0, TAU); g.arc(39, 5, 11, 0, TAU);
+      g.rect(12, 6, 27, 10); g.fill();
+      word(g, [['CLOUDFLAIR', '#ffffff']], `800 21px ${SANS}`, 58);
+    } }
+  ];
+
+  // Where signs stand: [x, y, size], as fractions of the screen.
+  const WIDE_SPOTS = [
+    [.27, .30, 1.15], [.72, .25, 1.1], [.10, .46, .95], [.90, .43, .95], [.50, .39, 1.05],
+    [.36, .52, .8], [.65, .49, .85], [.21, .60, .72], [.80, .59, .75], [.50, .59, .72], [.06, .66, .62]
+  ];
+  const TALL_SPOTS = [
+    [.28, .24, .68], [.70, .31, .66], [.27, .39, .62], [.73, .45, .66], [.30, .53, .62], [.74, .58, .56], [.25, .65, .5]
+  ];
+
+  /* ---------- Scene ---------- */
+  let W, H, dpr, stars, nodes, links, signs, city, target;
+
+  function layer(w, h, scale) {
+    const c = document.createElement('canvas');
+    c.width = Math.ceil(w * scale); c.height = Math.ceil(h * scale);
+    const g = c.getContext('2d'); g.scale(scale, scale);
+    return [c, g];
+  }
+
+  const sprites = {};
+  function glowSprite(color) {
+    if (sprites[color]) return sprites[color];
+    const [c, g] = layer(64, 64, 1);
+    const r = g.createRadialGradient(32, 32, 0, 32, 32, 32);
+    r.addColorStop(0, '#fff'); r.addColorStop(.12, color);
+    r.addColorStop(.35, color + '55'); r.addColorStop(1, color + '00');
+    g.fillStyle = r; g.fillRect(0, 0, 64, 64);
+    return sprites[color] = c;
+  }
+  const glow = (color, x, y, size) => ctx.drawImage(glowSprite(color), x - size / 2, y - size / 2, size, size);
+
+  function build() {
+    dpr = Math.min(window.devicePixelRatio || 1, 2);
+    W = window.innerWidth; H = window.innerHeight;
+    canvas.width = W * dpr; canvas.height = H * dpr;
+
+    const wide = W > 760 && W > H * .9;
+    const R = Math.max(W * 1.1, H * .6), top = H * .73, cy = top + R;
+    const horizon = x => cy - Math.sqrt(Math.max(0, R * R - (x - W / 2) ** 2));
+    const ground = (x, d) => horizon(x) + d * (H * 1.02 - horizon(x));
+
+    stars = Array.from({ length: Math.round(W * H / 6500) }, () => ({
+      x: rand(0, W), y: rand(0, H * .8), s: Math.random() < .06 ? rand(4, 6) : rand(1, 2.4),
+      c: pick(['#4d8dff', '#38b6ff', '#ff4fb0', '#7a6bff', '#ff5a64']), a: rand(.25, .8), at: rand(0, 5000)
+    }));
+
+    const fit = wide ? clamp(Math.min(W / 1440, H / 800), .55, 1.35) : clamp(W / 420, .8, 1.5);
+    const deck = [...SIGNS].sort(() => Math.random() - .5);
+    signs = (wide ? WIDE_SPOTS : TALL_SPOTS).map(([fx, fy, size], i) => {
+      const def = deck[i], k = size * fit, pad = 34;
+      const [c, g] = layer(def.w + pad * 2, 60 + pad * 2, k * dpr * 1.5);
+      g.translate(pad, pad + 30);
+      g.save(); g.shadowColor = def.glow; g.shadowBlur = 26 * k * dpr * 1.5; def.draw(g); g.restore();
+      g.save(); def.draw(g); g.restore();
+      const w = def.w * k, x = clamp(fx * W, w / 2 + 12, W - w / 2 - 12);
+      return { c, x, y: fy * H, w: (def.w + pad * 2) * k, h: (60 + pad * 2) * k, k, at: rand(2600, 9000), color: def.glow };
+    });
+
+    /* skyline: small towers everywhere, plus one tall tower under each sign */
+    const [cc, g] = layer(W, H, dpr); city = cc;
+    const haze = g.createLinearGradient(0, H * .42, 0, H * .84);
+    haze.addColorStop(0, 'rgba(10,90,160,0)'); haze.addColorStop(1, 'rgba(18,120,220,.36)');
+    g.fillStyle = haze; g.fillRect(0, H * .42, W, H * .5);
+    const tower = (x, y, w, tint) => {
+      const base = horizon(x) + 30;
+      const f = g.createLinearGradient(0, y, 0, base);
+      f.addColorStop(0, '#080c1c'); f.addColorStop(1, tint);
+      g.fillStyle = f; g.beginPath();
+      const cut = Math.random() < .5 ? w * .35 : 0;
+      g.moveTo(x - w / 2, base); g.lineTo(x - w / 2, y + cut); g.lineTo(x + w / 2, y); g.lineTo(x + w / 2, base); g.fill();
+      g.strokeStyle = 'rgba(80,160,255,.28)'; g.lineWidth = 1; g.stroke();
+      for (let wy = y + cut + 10; wy < base - 34; wy += 9)
+        for (let wx = x - w / 2 + 5; wx < x + w / 2 - 5; wx += 7)
+          if (Math.random() < .26) {
+            g.fillStyle = pick(['rgba(90,190,255,.55)', 'rgba(60,120,255,.5)', 'rgba(255,110,190,.5)']);
+            g.fillRect(wx, wy, 3, 3);
+          }
+    };
+    for (let x = -10; x < W + 20; x += rand(16, 34) * fit)
+      tower(x, horizon(x) - rand(.03, .15) * H, rand(16, 34) * fit, pick(['#0c2f66', '#0b3c70', '#231a5c']));
+    [...signs].sort((a, b) => a.y - b.y).forEach(s =>
+      tower(s.x, s.y + 34 * s.k, rand(34, 54) * fit * (wide ? 1 : .6), '#0e3a7c'));
+    // the globe hides the feet of the towers
+    g.fillStyle = '#02040d'; g.beginPath(); g.arc(W / 2, cy, R, 0, TAU); g.fill();
+    const sheen = g.createLinearGradient(0, top, 0, H);
+    sheen.addColorStop(0, 'rgba(24,90,220,.34)'); sheen.addColorStop(.5, 'rgba(50,30,130,.2)'); sheen.addColorStop(1, 'rgba(0,0,0,0)');
+    g.fillStyle = sheen; g.fill();
+    g.strokeStyle = 'rgba(70,190,255,.75)'; g.lineWidth = 1.5; g.stroke();
+
+    /* dots on the globe */
+    nodes = [];
+    const cols = Math.round(clamp(W / 150, 4, 11));
+    [.10, .34, .62, .9].forEach((d, row) => {
+      for (let i = 0; i < cols; i++) {
+        const x = (i + .5 + (row % 2 ? .28 : -.22) + rand(-.25, .25)) / cols * W;
+        nodes.push({ x, y: ground(x, d + rand(-.05, .05)), size: 1 + d * .8, color: COLORS[nodes.length % COLORS.length], at: Infinity });
+      }
+    });
+    signs.forEach(s => nodes.push({ x: s.x, y: ground(s.x, .015), size: .9, color: s.color, at: Infinity }));
+
+    /* lines between the dots */
+    links = [];
+    const seen = new Set();
+    const join = (a, b, lift, width) => {
+      const pts = [], N = 48, dist = Math.hypot(a.x - b.x, a.y - b.y);
+      const mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2 - dist * lift;
+      for (let i = 0; i <= N; i++) {
+        const t = i / N, u = 1 - t;
+        pts.push(u * u * a.x + 2 * u * t * mx + t * t * b.x, u * u * a.y + 2 * u * t * my + t * t * b.y);
+      }
+      const speed = rand(75, 150);
+      links.push({
+        a, b, pts, N, width, at: 0, grow: clamp(dist * 4.5, 1300, 3800),
+        packets: Array.from({ length: Math.max(1, Math.round(dist / 170)) }, () => ({
+          t: Math.random(), v: speed / Math.max(dist, 60) / 1000 * (Math.random() < .5 ? -1 : 1), s: rand(9, 17) }))
+      });
+    };
+    nodes.forEach((n, i) => {
+      const near = nodes.map((m, j) => [j, Math.hypot(m.x - n.x, (m.y - n.y) * 1.4)])
+        .filter(([j, d]) => j !== i && d > W * .07 && d < Math.max(W * .42, 200)).sort(() => Math.random() - .5);
+      for (const [j] of near.slice(0, 2)) {
+        const key = Math.min(i, j) + '-' + Math.max(i, j);
+        if (!seen.has(key)) { seen.add(key); join(n, nodes[j], rand(.12, .38), rand(.9, 1.7)); }
+      }
+    });
+    // long-distance routes that sweep in from outside the screen
+    for (let i = 0; i < (wide ? 7 : 5); i++) {
+      const left = i % 2 === 0, x = left ? -30 : W + 30;
+      join({ x, y: H * rand(.12, .8), size: 0, color: '#2f7bff', at: Infinity }, pick(nodes), rand(.15, .4), 1.6);
+    }
+    links.sort(() => Math.random() - .5).forEach((l, i) => {
+      l.color = COLORS[i % COLORS.length];
+      l.at = 500 + Math.pow(i / links.length, .7) * (TRAFFIC_MS - 5200);
+      l.a.at = Math.min(l.a.at, l.at); l.b.at = Math.min(l.b.at, l.at + l.grow);
+    });
+
+    // the random dot where everything stops
+    const safe = nodes.filter(n => n.x > W * .15 && n.x < W * .85 && n.y < H * .93 && n.at < TRAFFIC_MS - 1500);
+    target = pick(safe.length ? safe : nodes);
+    // where that dot ends up after the zoom, without showing past the picture's edges
+    const settle = (v, size) => clamp(size / 2, size - (size - v) * ZOOM, v * ZOOM);
+    target.sx = settle(target.x, W); target.sy = settle(target.y, H);
+    terminal.style.setProperty('--dx', target.sx - W / 2 + 'px');
+    terminal.style.setProperty('--dy', target.sy - H / 2 + 'px');
+  }
+
+  function linePoint(l, t) {
+    const f = clamp(t) * l.N, i = Math.min(l.N - 1, Math.floor(f)), k = f - i, p = l.pts;
+    return [p[i * 2] + (p[i * 2 + 2] - p[i * 2]) * k, p[i * 2 + 1] + (p[i * 2 + 3] - p[i * 2 + 1]) * k];
+  }
+
+  function draw(time, dt) {
+    const z = clamp((time - TRAFFIC_MS) / ZOOM_MS), e = ease(z);
+    const flow = 1 - clamp(z * 1.6);            // data slows to a stop
+    const scale = 1 + (ZOOM - 1) * e;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';
+    ctx.fillStyle = '#000'; ctx.fillRect(0, 0, W, H);
+    // slide the chosen dot toward the middle while zooming
+    ctx.translate(target.x + (target.sx - target.x) * e, target.y + (target.sy - target.y) * e);
+    ctx.scale(scale, scale); ctx.translate(-target.x, -target.y);
+    const dim = 1 - e * .5;
+
+    for (const s of stars) {
+      const a = clamp((time - s.at) / 1500) * s.a * dim;
+      if (a > 0) { ctx.globalAlpha = a; ctx.fillStyle = s.c; ctx.fillRect(s.x, s.y, s.s, s.s); }
+    }
+
+    ctx.globalAlpha = ease(clamp((time - 1200) / 5000)) * dim;
+    ctx.drawImage(city, 0, 0, W, H);
+
+    for (const s of signs) {
+      const t = time - s.at;
+      if (t <= 0) continue;
+      const flicker = t < 700 ? (Math.sin(t * .045) > .1 ? .85 : .15) : 1;   // neon switching on
+      ctx.globalAlpha = flicker * clamp(t / 250) * dim;
+      ctx.drawImage(s.c, s.x - s.w / 2, s.y - s.h / 2, s.w, s.h);
+    }
+
+    ctx.globalCompositeOperation = 'lighter';
+    ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+    for (const l of links) {
+      const p = ease(clamp((time - l.at) / l.grow));
+      if (p <= 0) continue;
+      const end = p * l.N, [hx, hy] = linePoint(l, p);
+      ctx.beginPath(); ctx.moveTo(l.pts[0], l.pts[1]);
+      for (let i = 1; i <= end; i++) ctx.lineTo(l.pts[i * 2], l.pts[i * 2 + 1]);
+      ctx.lineTo(hx, hy);
+      ctx.strokeStyle = l.color;
+      ctx.globalAlpha = .13 * dim; ctx.lineWidth = l.width * 5; ctx.stroke();
+      ctx.globalAlpha = .62 * dim; ctx.lineWidth = l.width; ctx.stroke();
+
+      ctx.globalAlpha = dim;
+      if (p < 1) glow(l.color, hx, hy, 24);
+      for (const k of l.packets) {
+        k.t = (k.t + k.v * dt * flow + 1) % 1;
+        if (k.t > p) continue;
+        for (let j = 3; j >= 0; j--) {          // a packet and its short trail
+          const t = k.t - Math.sign(k.v) * j * .014;
+          if (t < 0 || t > p) continue;
+          const [x, y] = linePoint(l, t);
+          ctx.globalAlpha = dim * (1 - j * .24);
+          glow(l.color, x, y, k.s * (1 - j * .16));
+        }
+      }
+    }
+
+    for (const n of nodes) {
+      const t = clamp((time - n.at) / 600);
+      if (t <= 0) continue;
+      ctx.globalAlpha = t * dim; glow(n.color, n.x, n.y, 30 * n.size);
+    }
+
+    if (z > 0) {                                 // the chosen dot lights up
+      ctx.globalAlpha = 1; glow('#ff4fb0', target.x, target.y, 34 + 46 * e);
+      ctx.strokeStyle = '#ff7ac8'; ctx.lineWidth = 1.5;
+      for (let i = 0; i < 2; i++) {
+        const r = (z * 2.4 + i * .5) % 1;
+        ctx.globalAlpha = 1 - r; ctx.beginPath(); ctx.arc(target.x, target.y, 6 + r * 44, 0, TAU); ctx.stroke();
+      }
+    }
+  }
+
+  /* ---------- Terminal ---------- */
+  const terminal = document.getElementById('terminal'), log = document.getElementById('log');
+  const form = document.getElementById('line'), cmd = document.getElementById('cmd');
+  const skip = document.getElementById('skip');
+  const prompt = form.querySelector('label').textContent;
+
+  form.addEventListener('submit', e => {
+    e.preventDefault();
+    const row = document.createElement('div');
+    row.textContent = prompt + cmd.value;
+    log.append(row);
+    // Commands will go here later.
+    cmd.value = '';
+    terminal.scrollTop = terminal.scrollHeight;
+  });
+  terminal.addEventListener('click', () => { if (!String(getSelection())) cmd.focus(); });
+
+  /* ---------- Run ---------- */
+  const END = TRAFFIC_MS + ZOOM_MS;
+  let clock = 0, last = 0, done = false;
+
+  function finish() {
+    if (done) return;
+    done = true; clock = END; draw(END, 0);
+    skip.hidden = true;
+    terminal.classList.add('open');
+    cmd.focus({ preventScroll: true });
+  }
+  function frame(now) {
+    if (done) return;
+    const dt = last ? Math.min(now - last, 60) : 0;
+    last = now; clock += dt;
+    if (clock >= END) return finish();
+    draw(clock, dt);
+    requestAnimationFrame(frame);
+  }
+
+  let resizeTimer, builtW;
+  window.addEventListener('resize', () => {
+    clearTimeout(resizeTimer);
+    resizeTimer = setTimeout(() => {
+      if (done && window.innerWidth === builtW) return;   // phone keyboard opening
+      build(); builtW = W; draw(clock, 0);
+    }, 150);
+  });
+  skip.addEventListener('click', finish);
+  window.addEventListener('keydown', e => { if (e.key === 'Escape') finish(); });
+
+  build(); builtW = W;
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) finish();
+  else requestAnimationFrame(frame);
+})();
+</script>
 </body>
 </html>
