@@ -111,9 +111,6 @@
       });
       word(g, [['CROWD', '#ffffff'], ['STORK', '#ff5a64']], `800 24px ${SANS}`, 50);
     } },
-    { w: 138, glow: '#ff4fa3', draw(g) {
-      word(g, [['splonk', '#ffffff'], ['>', '#ff4fa3']], `800 38px ${SANS}`);
-    } },
     { w: 176, glow: '#25d865', draw(g) {
       g.fillStyle = '#25d865'; g.beginPath(); g.arc(20, 0, 20, 0, TAU); g.fill();
       strokes(g, '#04160a', 3.6, () => {
@@ -133,73 +130,74 @@
       });
       word(g, [['Clawed', '#ffe9dc']], `34px Georgia, "Times New Roman", serif`, 49);
     } },
-    { w: 142, glow: '#ff2b36', draw(g) {
-      word(g, [['NUTFLIX', '#ff2b36']], `900 34px "Arial Narrow", Impact, ${SANS}`);
-    } },
-    { w: 152, glow: '#ff9d2e', draw(g) {
-      g.translate(0, -6);
-      word(g, [['amazoom', '#ffffff']], `700 33px ${SANS}`);
-      strokes(g, '#ff9d2e', 4, () => {
-        g.moveTo(10, 21); g.quadraticCurveTo(68, 41, 128, 21);
-        g.moveTo(116, 18); g.lineTo(129, 20); g.lineTo(125, 32);
-      });
-    } },
-    { w: 164, glow: '#ff3340', draw(g) {
-      g.fillStyle = '#ff3340'; g.beginPath(); g.roundRect(0, -16, 46, 32, 9); g.fill();
-      g.fillStyle = '#fff'; g.beginPath(); g.moveTo(18, -8); g.lineTo(32, 0); g.lineTo(18, 8); g.fill();
-      word(g, [['YouTub', '#ffffff']], `700 31px "Arial Narrow", ${SANS}`, 55);
-    } },
-    { w: 142, glow: '#c65cff', draw(g) {
-      const bar = (c, x, y, w, h) => { g.fillStyle = c; g.beginPath(); g.roundRect(x, y, w, h, 4); g.fill(); };
-      bar('#38c8ff', 9, -19, 8, 25); bar('#36d399', 22, -6, 8, 25);
-      bar('#ffbf3c', 1, 5, 25, 8);   bar('#ff4f86', 13, -13, 25, 8);
-      word(g, [['snack', '#ffffff']], `800 33px ${SANS}`, 48);
-    } },
     { w: 146, glow: '#8fa8ff', draw(g) {
       g.fillStyle = '#fff'; g.beginPath(); g.arc(20, 0, 20, 0, TAU); g.fill();
       g.fillStyle = '#10131c'; g.beginPath(); g.moveTo(20, 12);
       g.bezierCurveTo(-1, -3, 11, -16, 20, -5); g.bezierCurveTo(29, -16, 41, -3, 20, 12); g.fill();
       word(g, [['GitHug', '#ffffff']], `700 31px ${SANS}`, 49);
-    } },
-    { w: 186, glow: '#ff8a24', draw(g) {
-      g.fillStyle = '#ff8a24'; g.beginPath();
-      g.arc(12, 6, 10, 0, TAU); g.arc(24, -3, 14, 0, TAU); g.arc(39, 5, 11, 0, TAU);
-      g.rect(12, 6, 27, 10); g.fill();
-      word(g, [['CLOUDFLAIR', '#ffffff']], `800 21px ${SANS}`, 58);
     } }
   ];
 
-  // Adds a made-up company: an icon drawn in a 40px box, then its name.
-  function company(glow, icon, parts, font, gap = 48) {
+  // Adds a made-up company: an icon drawn in a 40px box, then its name (one or two lines).
+  function company(glow, icon, parts, font, gap = 48, second) {
+    const width = p => p.reduce((sum, [text]) => sum + ctx.measureText(text).width, 0);
     ctx.font = font;
-    const w = gap + parts.reduce((sum, [text]) => sum + ctx.measureText(text).width, 0);
-    SIGNS.push({ w, glow, draw(g) { icon(g); word(g, parts, font, gap); } });
+    SIGNS.push({ w: gap + Math.max(width(parts), second ? width(second) : 0), glow, draw(g) {
+      g.save(); icon(g); g.restore();
+      g.save(); if (second) g.translate(0, -11); word(g, parts, font, gap); g.restore();
+      if (second) { g.save(); g.translate(0, 12); word(g, second, font, gap); g.restore(); }
+    } });
   }
   const poly = (g, color, pts) => {
     g.fillStyle = color; g.beginPath(); pts.forEach(([x, y], i) => i ? g.lineTo(x, y) : g.moveTo(x, y)); g.fill();
   };
   const dot = (g, color, x, y, r) => { g.fillStyle = color; g.beginPath(); g.arc(x, y, r, 0, TAU); g.fill(); };
+  const tile = (g, color, x = 0, y = -19, w = 38, h = 38, r = 9) => { g.fillStyle = color; g.beginPath(); g.roundRect(x, y, w, h, r); g.fill(); };
+  const star = (g, color, x, y, r, points = 4, inner = .32) => poly(g, color, Array.from({ length: points * 2 }, (_, i) => {
+    const q = i % 2 ? r * inner : r, a = i * Math.PI / points; return [x + Math.sin(a) * q, y - Math.cos(a) * q];
+  }));
+  const WHITE = '#ffffff', bold = px => `800 ${px}px ${SANS}`, round = px => `${px}px ${ROUND}`;
 
+  company('#3d8bff', g => { tile(g, '#2f7bff'); tile(g, WHITE, 6, -10, 26, 20, 10); strokes(g, '#2f7bff', 3, () => { g.moveTo(12, -4); g.lineTo(17, 0); g.lineTo(12, 4); g.moveTo(21, 4); g.lineTo(26, 4); }); },
+    [['Blip', WHITE], ['Ops', '#6ea8ff']], bold(31));
+  company('#ff6a1f', g => { strokes(g, '#ff6a1f', 3, () => { g.moveTo(5, -14); g.lineTo(33, 14); g.moveTo(33, -14); g.lineTo(5, 14); }); [[5, -14], [33, -14], [5, 14], [33, 14], [19, 0]].forEach(([x, y]) => dot(g, '#ff6a1f', x, y, 5)); },
+    [['Axolotius', WHITE]], bold(29));
+  company('#8a4dff', g => { dot(g, '#7a35ff', 19, 0, 19); poly(g, WHITE, [[19, -15], [33, 7], [5, 7]]); }, [['upticks', WHITE]], bold(31));
+  company('#ff5fb4', g => { strokes(g, WHITE, 6, () => { g.moveTo(7, -4); g.lineTo(7, 5); g.arc(18, 5, 11, Math.PI, 0, true); g.lineTo(29, -4); }); strokes(g, '#ff5fb4', 5, () => { g.moveTo(6, -15); g.lineTo(30, -15); }); },
+    [['up', '#ff8fd0'], ['breeze', WHITE]], bold(31), 44);
+  company('#4d8dff', g => { strokes(g, '#4d8dff', 5, () => { g.moveTo(4, -15); g.lineTo(20, 0); g.lineTo(4, 15); g.lineTo(34, 15); g.lineTo(34, -15); g.closePath(); }); },
+    [['VIRUS', WHITE], ['TALLY', '#6ea8ff']], bold(25));
   company('#ff5a36', g => [0, 1, 2].forEach(i => poly(g, '#ff5a36', [[i * 12, 14], [i * 12 + 10, -14], [i * 12 + 17, -14], [i * 12 + 7, 14]])),
-    [['palo', '#ffffff'], ['salto', '#ff8a6b']], `700 30px ${SANS}`, 50);
+    [['palo', WHITE], ['salto', '#ff8a6b']], bold(30), 50);
+  company('#ff4fa3', () => {}, [['splink', WHITE], ['>', '#ff4fa3']], bold(38), 0);
+  company('#2ec5e8', g => { poly(g, '#2ec5e8', [[4, 15], [4, -16], [13, -8], [25, -8], [34, -16], [34, 15]]); dot(g, '#04202a', 13, 2, 3); dot(g, '#04202a', 25, 2, 3); }, [['ISACAT', WHITE]], bold(30), 44);
+  company('#ff8a24', g => { word(g, [['aww', WHITE]], round(40)); strokes(g, '#ff8a24', 4, () => { g.moveTo(8, 19); g.quadraticCurveTo(44, 36, 80, 19); g.moveTo(70, 17); g.lineTo(81, 18); g.lineTo(78, 29); }); }, [['', WHITE]], bold(10), 92);
+  company('#4d7dff', g => { strokes(g, '#6e96ff', 4, () => g.arc(19, 0, 18, 0, TAU)); g.fillStyle = WHITE; [[13, -5, -.6], [25, -5, .6]].forEach(([x, y, a]) => { g.beginPath(); g.ellipse(x, y, 4, 8, a, 0, TAU); g.fill(); }); g.beginPath(); g.ellipse(19, 5, 4.5, 9, 0, 0, TAU); g.fill(); },
+    [['OHBEE', WHITE]], bold(30));
+  company('#9a5cff', g => { dot(g, '#9a5cff', 19, 2, 15); g.fillStyle = '#7434e0'; [[5, -2, .3], [33, -2, -.3]].forEach(([x, y, a]) => { g.beginPath(); g.ellipse(x, y, 5, 13, a, 0, TAU); g.fill(); }); dot(g, WHITE, 14, 0, 2.6); dot(g, WHITE, 24, 0, 2.6); dot(g, WHITE, 19, 8, 3.4); },
+    [['DATA', WHITE], ['PUP', '#b98cff']], bold(29));
   company('#ff3340', g => { g.fillStyle = '#ff3340'; [[0, -15, 11, 8], [14, -15, 11, 8], [28, -15, 11, 8], [0, -4, 11, 8], [28, -4, 11, 8], [0, 7, 11, 8], [14, 7, 11, 8], [28, 7, 11, 8]].forEach(r => g.fillRect(...r)); },
-    [['FORTINUT', '#ffffff']], `800 26px ${SANS}`);
-  company('#a259ff', g => { g.fillStyle = '#a259ff'; [[2, -12, 24], [11, -17, 30], [20, -12, 28], [29, -17, 30]].forEach(([x, y, h]) => g.fillRect(x, y, 6, h)); },
-    [['Sentinel', '#ffffff'], ['Two', '#c08bff']], `700 28px ${SANS}`, 44);
-  company('#4d8dff', g => { strokes(g, '#4d8dff', 7, () => g.arc(18, -3, 12, 0, TAU)); strokes(g, '#4d8dff', 4, () => [6, 14, 22, 30].forEach(x => { g.moveTo(x, 10); g.lineTo(x, 18); })); },
-    [['oktopus', '#ffffff']], `700 32px ${SANS}`, 44);
-  company('#1fa8ff', g => { dot(g, '#1fa8ff', 11, 4, 10); dot(g, '#1fa8ff', 23, -5, 12); dot(g, '#1fa8ff', 34, 4, 9); g.fillRect(11, 4, 23, 10); },
-    [['zcooler', '#6cc8ff']], `700 32px ${SANS}`, 50);
-  company('#ff4fb0', g => { dot(g, '#ff4fb0', 16, -10, 8); poly(g, '#ff4fb0', [[12, -4], [20, -4], [25, 11], [7, 11]]); g.fillRect(3, 11, 26, 6); },
-    [['CHESS ', '#ffffff'], ['POINT', '#ff7ac8']], `800 25px ${SANS}`, 38);
-  company('#38b6ff', g => { g.fillStyle = '#38b6ff'; g.beginPath(); g.moveTo(2, 15); g.quadraticCurveTo(10, -14, 32, -18); g.quadraticCurveTo(24, 0, 36, 15); g.fill(); },
-    [['CYBER', '#ffffff'], ['SHARK', '#38b6ff']], `800 25px ${SANS}`, 44);
-  company('#a259ff', g => { dot(g, '#c08bff', 17, 7, 9); [[4, -3], [12, -12], [23, -12], [31, -3]].forEach(([x, y]) => dot(g, '#c08bff', x, y, 4.6)); },
-    [['BARK', '#c08bff'], ['TRACE', '#ffffff']], `700 26px ${SANS}`, 44);
-  company('#2ee59d', g => strokes(g, '#2ee59d', 5, () => { g.moveTo(2, 12); g.lineTo(12, -2); g.lineTo(20, 6); g.lineTo(34, -14); g.moveTo(22, -14); g.lineTo(34, -14); g.lineTo(34, -2); }),
-    [['RAPID', '#ffffff'], ['8', '#2ee59d']], `800 30px ${SANS}`, 45);
-  company('#2ee5d0', g => { poly(g, '#2ee5d0', [[8, -6], [28, -6], [24, 15], [12, 15]]); strokes(g, '#2ee5d0', 4, () => { g.moveTo(8, -5); g.quadraticCurveTo(-2, -7, 1, -17); g.moveTo(28, -5); g.quadraticCurveTo(38, -7, 35, -17); }); },
-    [['tenabull', '#ffffff']], `700 30px ${SANS}`, 46);
+    [['FORTIKNIT', WHITE]], bold(25));
+  company('#4d8dff', g => { strokes(g, '#4d8dff', 4, () => { g.moveTo(19, -17); g.lineTo(34, -11); g.quadraticCurveTo(34, 9, 19, 18); g.quadraticCurveTo(4, 9, 4, -11); g.closePath(); }); star(g, WHITE, 19, -1, 9); }, [['SANZ', WHITE]], bold(33), 46);
+  company('#38b6ff', g => { [['#ff5a4a', 0, -18], ['#2ee59d', 20, -18], ['#38b6ff', 0, 2], ['#a259ff', 20, 2]].forEach(([c, x, y]) => { g.fillStyle = c; g.fillRect(x, y, 17, 17); }); }, [['Macrosoft', WHITE]], `600 30px ${SANS}`, 46);
+  company('#5b7cff', g => { poly(g, '#5b7cff', [[0, 16], [14, -12], [22, 4], [27, -4], [39, 16]]); poly(g, WHITE, [[14, -12], [18, -4], [10, -4]]); }, [['The Hiker', WHITE]], bold(22), 48, [['News', '#8fa5ff']]);
+  company('#ff7a3c', g => { [[10, -4], [19, -9], [28, -4], [9, 6], [29, 6], [19, 9]].forEach(([x, y]) => dot(g, '#ff7a3c', x, y, 9)); dot(g, '#3a1408', 19, 2, 8); dot(g, WHITE, 16, 0, 2); dot(g, WHITE, 22, 0, 2); }, [['GitLamb', WHITE]], bold(30));
+  company('#2ee59d', g => { poly(g, '#2ee59d', [[19, -18], [35, -9], [35, 9], [19, 18], [3, 9], [3, -9]]); strokes(g, '#052a1b', 4, () => { g.moveTo(13, 8); g.lineTo(13, -7); g.lineTo(25, 8); g.lineTo(25, -7); }); }, [['Nitro', WHITE], ['Hedge', '#2ee59d']], bold(27));
+  company('#ff3b4e', g => { tile(g, '#ff3b4e', 3, -11, 24, 27, 5); strokes(g, '#ff3b4e', 4, () => g.arc(28, 1, 7, -1.4, 1.4)); strokes(g, '#ff9aa3', 2.4, () => { [10, 19].forEach(x => { g.moveTo(x, -15); g.quadraticCurveTo(x + 4, -18, x, -22); }); }); }, [['MUGS', WHITE]], bold(32), 46);
+  company('#a259ff', g => { dot(g, '#c58bff', 18, 0, 17); dot(g, '#0a0618', 26, -5, 14); star(g, WHITE, 28, -6, 7); }, [['Artemoon', WHITE]], `600 30px ${SANS}`, 46);
+  company('#1fd1ff', g => strokes(g, '#1fd1ff', 6, () => { g.moveTo(5, -13); g.lineTo(32, -13); g.lineTo(6, 13); g.lineTo(33, 13); }), [['Zipher', WHITE]], bold(32), 44);
+  company('#7aa2ff', g => { [[0, 0], [2, 0], [1, 1], [0, 2], [2, 2]].forEach(([x, y]) => { g.fillStyle = (x + y) % 2 ? '#ff7ac8' : '#7aa2ff'; g.fillRect(2 + x * 12, -17 + y * 12, 10, 10); }); }, [['WIXEL', WHITE]], bold(33), 46);
+  company('#ff3b4e', g => { poly(g, '#2ee59d', [[19, -19], [32, 0], [6, 0]]); poly(g, '#2ee59d', [[19, -9], [36, 11], [2, 11]]); g.fillStyle = '#ff5a64'; g.fillRect(16, 11, 6, 8); }, [['Try', WHITE], ['Hack', '#ff5a64'], ['Tree', WHITE]], bold(27), 46);
+  company('#b266ff', g => { star(g, '#b266ff', 19, 0, 19, 5, .45); dot(g, WHITE, 19, 1, 4); }, [['WiCy', '#d3a6ff'], ['Stars', WHITE]], bold(29), 46);
+  company('#2ee5d0', g => { strokes(g, '#2ee5d0', 4, () => g.arc(19, 0, 17, 0, TAU)); poly(g, '#ff5a64', [[27, -9], [21, 4], [16, -2]]); poly(g, WHITE, [[11, 9], [21, 4], [16, -2]]); }, [['Company', WHITE]], bold(21), 46, [['Adventures', '#2ee5d0']]);
+  company('#38b6ff', g => strokes(g, '#38b6ff', 4.5, () => { g.moveTo(1, -7); g.lineTo(23, -7); g.arc(23, -12, 5, 1.5, -2.4, true); g.moveTo(1, 2); g.lineTo(33, 2); g.moveTo(1, 11); g.lineTo(21, 11); g.arc(21, 15, 4, -1.5, 2, false); }), [['Breeze', '#6cc8ff'], [' Through', WHITE]], bold(21), 46, [['Tech', WHITE]]);
+  company('#ff7a3c', g => { dot(g, '#ff7a3c', 19, 0, 9); strokes(g, '#ff7a3c', 3.4, () => { for (let i = 0; i < 8; i++) { const a = i * TAU / 8; g.moveTo(19 + Math.cos(a) * 13, Math.sin(a) * 13); g.lineTo(19 + Math.cos(a) * 18, Math.sin(a) * 18); } }); }, [['SUNNY', '#ff9a6b']], bold(22), 46, [['Tech Prep', WHITE]]);
+  company('#b04dff', g => strokes(g, '#b04dff', 7, () => { g.moveTo(6, -13); g.lineTo(28, 0); g.lineTo(6, 13); }), [['accentour', WHITE]], bold(29), 40);
+  company('#ff8a4a', g => { star(g, '#ff8a4a', 17, 1, 18); star(g, WHITE, 31, -12, 7); }, [['SPARK', '#ffa477'], ['TRACE', WHITE]], bold(25), 44);
+  company('#2f7bff', g => strokes(g, '#3d8bff', 6, () => { g.moveTo(20, 0); g.bezierCurveTo(8, -20, 0, -8, 3, 4); g.bezierCurveTo(6, 16, 14, 8, 20, 0); g.bezierCurveTo(26, -8, 34, -16, 37, -4); g.bezierCurveTo(40, 8, 32, 20, 20, 0); }), [['Metta', WHITE]], bold(32), 50);
+  company('#1fb8ff', g => strokes(g, '#1fb8ff', 4, () => [[2, 6], [9, 12], [16, 19], [23, 12], [30, 19], [37, 12], [44, 6]].forEach(([x, h]) => { g.moveTo(x, 10 - h); g.lineTo(x, 10); })), [['FRISCO', WHITE]], bold(28), 56);
+  company('#ff5fb4', g => { strokes(g, '#ff5fb4', 4.5, () => { g.moveTo(10, -11); g.lineTo(1, 0); g.lineTo(10, 11); g.moveTo(28, -11); g.lineTo(37, 0); g.lineTo(28, 11); }); star(g, WHITE, 19, 0, 9); }, [['Girls Who', WHITE]], bold(22), 46, [['Create', '#ff8fd0']]);
+  company('#dfe8ff', g => { dot(g, WHITE, 17, 6, 13); dot(g, WHITE, 17, -6, 8); g.fillStyle = WHITE; g.beginPath(); g.ellipse(24, -18, 3, 6, .8, 0, TAU); g.fill(); }, [['Pear', WHITE]], `600 34px ${SANS}`, 40);
 
   /* Where company buildings stand: [left-right, degrees toward you, height].
      Left-right and height are fractions of the screen. */
@@ -207,7 +205,10 @@
     [.50, 1, .26], [.33, 1, .235], [.67, 1, .235], [.17, 1, .235], [.83, 1, .235],
     [.415, 1, .185], [.585, 1, .185], [.25, 1, .17], [.75, 1, .17], [.08, 1, .19], [.92, 1, .19],
     [.50, 2, .125], [.335, 2, .11], [.665, 2, .11], [.19, 2, .10], [.81, 2, .10],
-    [.42, 4, .062], [.58, 4, .062], [.28, 16, .055], [.72, 16, .055], [.50, 19, .05]
+    [.42, 4, .062], [.58, 4, .062], [.28, 16, .055], [.72, 16, .055], [.50, 19, .05],
+    [.10, 2, .08], [.90, 2, .08], [.035, 4, .055], [.965, 4, .055], [.39, 23, .045], [.61, 23, .045],
+    [.12, 20, .045], [.88, 20, .045], [.23, 25, .045], [.77, 25, .045], [.50, 28, .04],
+    [.40, 29, .04], [.60, 29, .04], [.305, 28, .04], [.695, 28, .04], [.50, 32, .04]
   ];
   const TALL_SPOTS = [
     [.50, 1, .25], [.26, 1, .205], [.74, 1, .205], [.50, 2, .16], [.24, 2, .125], [.76, 2, .125],
@@ -217,7 +218,7 @@
   /* ---------- Globe ----------
      A spot on the globe is u (left-right), v (0 = horizon, bigger = toward you)
      and r (1 = ground). project() turns it into a place on the screen. */
-  let W, H, dpr, R, cx, cy, stars, sparkles, nodes, roofs, links, shots, hits, signs, city, target, shotCount, nextShot;
+  let W, H, dpr, R, cx, cy, stars, sparkles, nodes, roofs, links, shots, hits, signs, waiting, city, target, shotCount, nextShot;
   let clock = 0;
   const EYE = 3.2, RIM = Math.asin(1 / EYE);   // how far away we are, and where that puts the horizon
   const dir = (u, v) => { v += RIM; return [Math.cos(v) * Math.sin(u), Math.cos(v) * Math.cos(u), Math.sin(v)]; };
@@ -300,6 +301,10 @@
     } else box(g, u, v, w, d, .995, 1 + h, paint, turn);
   }
 
+  function name(s, def) {
+    s.def = def; s.x = clamp(s.left, def.art.inner / 2 + 8, W - def.art.inner / 2 - 8);
+  }
+
   /* ---------- Build the scene ---------- */
   function build() {
     dpr = Math.min(window.devicePixelRatio || 1, 2);
@@ -322,21 +327,24 @@
 
     /* company signs */
     const fit = wide ? clamp(Math.min(W / 1440, H / 800), .5, 1.4) : clamp(W / 400, .8, 1.5);
-    const size = .62 * fit, spots = wide ? WIDE_SPOTS : TALL_SPOTS, deck = shuffle(SIGNS);
+    const size = .58 * fit, spots = wide ? WIDE_SPOTS : TALL_SPOTS, deck = shuffle(SIGNS);
     const order = shuffle(spots.map((_, i) => i));
-    signs = spots.map(([fx, deg, fh], i) => {
-      const def = deck[i], v = deg * DEG, u = across(fx, v), h = fh * H / R;
-      const k = Math.min(size, W * (wide ? .11 : .27) / def.w), pad = 34, sharp = k * dpr * 1.5;
+    deck.forEach(def => {                              // paint each sign once
+      const k = Math.min(size, W * (wide ? .083 : .27) / def.w), pad = 34, sharp = k * dpr * 1.5;
       const [c, g] = layer(def.w + pad * 2, 60 + pad * 2, sharp);
       g.translate(pad, pad + 30);
       for (let n = 0; n < 3; n++) { g.save(); g.shadowColor = '#000'; g.shadowBlur = 16 * sharp; def.draw(g); g.restore(); }  // dark halo so names stay readable
       g.save(); g.shadowColor = def.glow; g.shadowBlur = 24 * sharp; def.draw(g); g.restore();
       g.save(); def.draw(g); g.restore();
-      const w = def.w * k, roof = at(u, v, 1 + h), top = at(u, v, 1 + h + 24 * k / R + 5 / R);
-      return { c, u, v, h, color: def.glow, roof, x: clamp(top[0], w / 2 + 8, W - w / 2 - 8), y: top[1] - 6 * k,
-        w: (def.w + pad * 2) * k, h2: (60 + pad * 2) * k, tilt: u * .45, first: 2200 + order[i] / spots.length * (TRAFFIC_MS - 5500),
-        lit: 0, on: false, hum: rand(.0012, .0026), o: rand(0, TAU) };
+      def.art = { c, inner: def.w * k, w: (def.w + pad * 2) * k, h: (60 + pad * 2) * k };
     });
+    signs = spots.map(([fx, deg, fh], i) => {
+      const v = deg * DEG, u = across(fx, v), h = fh * H / R, roof = at(u, v, 1 + h), top = at(u, v, 1 + h + 24 * size / R + 5 / R);
+      return { u, v, h, roof, left: top[0], y: top[1] - 6 * size, tilt: u * .45,
+        first: 2200 + order[i] / spots.length * (TRAFFIC_MS - 5500), lit: 0, on: false, hum: rand(.0012, .0026), o: rand(0, TAU) };
+    });
+    signs.forEach((s, i) => name(s, deck[i]));
+    waiting = deck.slice(signs.length);                // small screens: names still to be shown
 
     /* buildings: lots of tiny ones, plus one taller tower under each sign */
     const px = fit / R, blocks = [];
@@ -492,7 +500,9 @@
     for (const l of shots) {
       const t = clamp((time - l.at) / l.fly), p = t * t * (3 - 2 * t);
       const fade = 1 - clamp((time - l.at - l.fly) / l.stay);
-      if (t >= 1 && !l.hit) { l.hit = true; l.s.on = true; l.s.lit = time; hits.push({ x: l.s.roof[0], y: l.s.roof[1], c: l.color, at: time }); }
+      if (t >= 1 && !l.hit) { l.hit = true;
+        if (waiting.length && l.s.on && time - l.s.lit > 3500) { waiting.push(l.s.def); name(l.s, waiting.shift()); }   // next company moves in
+        l.s.on = true; l.s.lit = time; hits.push({ x: l.s.roof[0], y: l.s.roof[1], c: l.color, at: time }); }
       ctx.strokeStyle = l.color;
       trace(l, 0, p);
       ctx.globalAlpha = .12 * fade * dim; ctx.lineWidth = 6; ctx.stroke();
@@ -512,7 +522,7 @@
     /* company names: flash when hit, then stay on and pulse softly */
     for (const s of signs) {
       if (!s.on) continue;
-      const t = time - s.lit, first = !s.seen;
+      const t = time - s.lit, first = !s.seen, art = s.def.art;
       if (t > 750) s.seen = true;
       const flash = clamp(1 - t / 750);
       let a = .78 + .18 * Math.sin(time * s.hum + s.o);
@@ -520,8 +530,8 @@
       ctx.save(); ctx.translate(s.x, s.y); ctx.rotate(s.tilt);
       const k = 1 + flash * .08; ctx.scale(k, k);
       ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = lerp(a, 1, flash * .8) * dim;
-      ctx.drawImage(s.c, -s.w / 2, -s.h2 / 2, s.w, s.h2);
-      if (flash > 0) { ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = flash * a * dim; ctx.drawImage(s.c, -s.w / 2, -s.h2 / 2, s.w, s.h2); }
+      ctx.drawImage(art.c, -art.w / 2, -art.h / 2, art.w, art.h);
+      if (flash > 0) { ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = flash * a * dim; ctx.drawImage(art.c, -art.w / 2, -art.h / 2, art.w, art.h); }
       ctx.restore();
     }
 
