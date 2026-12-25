@@ -9,15 +9,27 @@
 <style>
   * { box-sizing: border-box; }
   html, body { margin: 0; height: 100%; background: #000; overflow: hidden; }
-  #scene { position: fixed; inset: 0; width: 100%; height: 100%; display: block; }
+  #scene { position: fixed; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; outline: 0; }
+  #scene.explore { cursor: grab; }
+  #scene.explore.drag { cursor: grabbing; }
+  #scene.explore.over { cursor: pointer; }
 
-  #skip {
-    position: fixed; right: 20px; bottom: 20px; padding: 10px 16px;
+  button {
+    padding: 10px 16px; min-height: 42px;
     font: 14px ui-monospace, Menlo, Consolas, monospace; color: #ff8fcb;
     background: #000; border: 1px solid #6b2a50; border-radius: 6px; cursor: pointer;
   }
-  #skip:hover { border-color: #ff5fb4; }
-  #skip:focus-visible { outline: 2px solid #ff5fb4; outline-offset: 3px; }
+  button:hover { border-color: #ff5fb4; }
+  button:focus-visible { outline: 2px solid #ff5fb4; outline-offset: 3px; }
+  #skip, #explore, #tools { position: fixed; right: 20px; bottom: 20px; }
+  #tools { display: flex; gap: 8px; }
+  #note {
+    position: fixed; left: 20px; top: 20px; width: min(380px, calc(100vw - 40px)); margin: 0; padding: 14px 16px;
+    font: 15px/1.5 ui-monospace, Menlo, Consolas, monospace; color: #ffd3ea;
+    background: rgba(0, 0, 0, .88); border: 1px solid #6b2a50; border-radius: 8px;
+  }
+  #note strong { display: block; color: #ff5fb4; font-size: 17px; }
+  #note small { display: block; margin-top: 6px; font-size: 13px; color: #c98bb0; }
 
   #terminal {
     position: fixed; left: 50%; top: 50%;
@@ -49,6 +61,14 @@
 <body>
 <canvas id="scene" role="img" aria-label="Colorful lines of data travelling between glowing cities on a dark globe"></canvas>
 <button id="skip" type="button">Skip intro</button>
+<button id="explore" type="button" hidden>Explore the world</button>
+<div id="tools" hidden>
+  <button id="out" type="button" aria-label="Zoom out">&minus;</button>
+  <button id="in" type="button" aria-label="Zoom in">+</button>
+  <button id="next" type="button">Take me to one</button>
+  <button id="back" type="button">Terminal</button>
+</div>
+<div id="note" role="status" hidden><strong></strong><span></span><small></small></div>
 
 <main id="terminal" aria-label="Terminal">
   <div id="log" aria-live="polite"></div>
@@ -81,6 +101,9 @@
   const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
   const lerp = (a, b, t) => a + (b - a) * t;
   const ease = t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+  // random numbers that come out the same every time for the same seed
+  const seeded = n => () => { n = n + 0x6D2B79F5 | 0; let t = Math.imul(n ^ n >>> 15, 1 | n); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+  let roll = Math.random;
   const shuffle = a => a.map(v => [Math.random(), v]).sort((p, q) => p[0] - q[0]).map(p => p[1]);
 
   /* ---------- Made-up companies ----------
@@ -218,8 +241,9 @@
   /* ---------- Globe ----------
      A spot on the globe is u (left-right), v (0 = horizon, bigger = toward you)
      and r (1 = ground). project() turns it into a place on the screen. */
-  let W, H, dpr, R, cx, cy, stars, sparkles, nodes, roofs, links, shots, hits, signs, waiting, city, target, shotCount, nextShot;
-  let clock = 0;
+  let W, H, dpr, R, cx, cy, stars, sparkles, nodes, roofs, links, shots, hits, signs, waiting, target, blocks, eggs, circuits, land, edgeR, maxV, world, base, detail, fit, shotCount, nextShot;
+  let clock = 0, done = false, exploring = false, calm = 0, view = { s: 1, x: 0, y: 0 }, rest, goal = null;
+  const found = new Set(), still = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const EYE = 3.2, RIM = Math.asin(1 / EYE);   // how far away we are, and where that puts the horizon
   const dir = (u, v) => { v += RIM; return [Math.cos(v) * Math.sin(u), Math.cos(v) * Math.cos(u), Math.sin(v)]; };
   function project([x, y, z]) {
@@ -228,6 +252,15 @@
   }
   const at = (u, v, r = 1) => project(dir(u, v).map(c => c * r));
   const across = (fx, v) => Math.asin(clamp((fx * W - cx) / R / Math.cos(v + RIM) * (EYE - Math.sin(v + RIM)) / EYE, -.95, .95));
+
+  // the other way round: which spot on the globe is under this place on the picture?
+  function locate(x, y) {
+    const qx = (x - cx) / R, qy = (cy - y) / R, a = (qx * qx + qy * qy) / (EYE * EYE), under = a * a * EYE * EYE - (a + 1) * (a * EYE * EYE - 1);
+    return under < 0 ? null : { u: Math.atan2(qx, qy), v: Math.asin((a * EYE + Math.sqrt(under)) / (a + 1)) - RIM };
+  }
+  // how much a ring at v shrinks toward the pole, and how far round it we can see
+  const ringSize = v => Math.cos(v + RIM) * EYE / (EYE - Math.sin(v + RIM));
+  const reach = v => { const k = W * .56 / R / ringSize(v); return k < 1 ? Math.asin(k) : 2.4; };
 
   function layer(w, h, scale) {
     const c = document.createElement('canvas');
@@ -247,6 +280,240 @@
     return sprites[color] = c;
   }
   const glow = (color, x, y, size) => ctx.drawImage(glowSprite(color), x - size / 2, y - size / 2, size, size);
+
+  /* ---------- Hidden landmarks ----------
+     Every one stands for something real in computing. Each is drawn about 100 units
+     wide with 0,0 on the ground in the middle; negative y is up.
+     draw(g) is painted once; live(g, time) is optional and moves. */
+  const MONO = 'ui-monospace, Menlo, Consolas, monospace';
+  const C = { grass: '#0d4a3a', lawn: '#12664d', leaf: '#2ee59d', water: '#0f5fb8', deep: '#0a3f86', foam: '#8fd8ff', road: '#141a3a',
+    wall: '#27408f', shade: '#172a66', roof: '#4b6fd6', violet: '#6a45c9', violet2: '#43298c', pink: '#ff5fb4', red: '#ff3b4e', blue: '#38b6ff',
+    white: '#f2f6ff', grey: '#8e9cc9', dark: '#070b1f', wood: '#8a5138', wood2: '#5f3524', orange: '#ff8a4a' };
+
+  const rect = (g, c, x, y, w, h, r = 0) => { g.fillStyle = c; g.beginPath(); g.roundRect(x, y, w, h, r); g.fill(); };
+  const oval = (g, c, x, y, a, b) => { g.fillStyle = c; g.beginPath(); g.ellipse(x, y, a, b, 0, 0, TAU); g.fill(); };
+  function say(g, text, x, y, px, color, font = MONO, align = 'center') {
+    g.font = `700 ${px}px ${font}`; g.textAlign = align; g.textBaseline = 'middle'; g.fillStyle = color; g.fillText(text, x, y);
+  }
+  // the plot each landmark sits on, wired into the ground like a chip
+  function lot(g, color, w = 50, h = 15) {
+    strokes(g, 'rgba(90,200,255,.55)', 1.2, () => { for (let x = -w + 10; x <= w - 9; x += 10) { g.moveTo(x, h); g.lineTo(x, h + 5); } });
+    rect(g, '#050a20', -w, -h + 3, w * 2, h * 2, 6); rect(g, color, -w, -h, w * 2, h * 2, 6);
+    g.strokeStyle = 'rgba(120,210,255,.6)'; g.lineWidth = .8; g.stroke();
+  }
+  // a simple solid block: front, right side and roof
+  function block(g, x, y, w, h, d = 10, front = C.wall, side = C.shade, roof = C.roof) {
+    const a = d * .7, b = d * .5;
+    poly(g, side, [[x + w, y], [x + w + a, y - b], [x + w + a, y - h - b], [x + w, y - h]]);
+    poly(g, roof, [[x, y - h], [x + a, y - h - b], [x + w + a, y - h - b], [x + w, y - h]]);
+    g.fillStyle = front; g.fillRect(x, y - h, w, h);
+  }
+  function house(g, x, y, w = 24, h = 16, front = C.wall, roof = C.violet) {
+    block(g, x, y, w, h, 9, front);
+    poly(g, C.violet2, [[x + w + 2, y - h], [x + w + 8, y - h - 5], [x + w / 2 + 6, y - h - 15], [x + w / 2, y - h - 11]]);
+    poly(g, roof, [[x - 2, y - h], [x + w + 2, y - h], [x + w / 2, y - h - 11]]);
+  }
+  function sign(g, text, x, y, color = C.blue, h = 18, px = 6.5) {
+    g.font = `700 ${px}px ${MONO}`; const w = g.measureText(text).width + 7;
+    g.fillStyle = C.grey; g.fillRect(x - .8, y - h, 1.6, h);
+    rect(g, C.dark, x - w / 2, y - h - 9, w, 10, 2); g.strokeStyle = color; g.lineWidth = .9; g.stroke();
+    say(g, text, x, y - h - 3.8, px, color);
+  }
+  function tree(g, x, y, s = 1, c = C.leaf) {
+    g.fillStyle = C.wood2; g.fillRect(x - .8 * s, y - 3 * s, 1.6 * s, 3 * s);
+    poly(g, '#148a63', [[x - 4.4 * s, y - 2.5 * s], [x + 4.4 * s, y - 2.5 * s], [x, y - 11 * s]]); poly(g, c, [[x - 4.4 * s, y - 2.5 * s], [x, y - 2.5 * s], [x, y - 11 * s]]);
+  }
+  function computer(g, x, y, s, screen, face) {
+    rect(g, '#b9c6ee', x - 7 * s, y - 14 * s, 14 * s, 11 * s, 1.5 * s); rect(g, screen, x - 5.6 * s, y - 12.6 * s, 11.2 * s, 8 * s, s);
+    rect(g, '#8493c4', x - 2 * s, y - 3 * s, 4 * s, 2 * s); rect(g, '#b9c6ee', x - 5 * s, y - 1.4 * s, 10 * s, 1.6 * s, .5 * s);
+    say(g, face, x, y - 8.4 * s, 5 * s, C.white);
+  }
+  function envelope(g, x, y, s = 1) {
+    rect(g, C.white, x - 5 * s, y - 3.5 * s, 10 * s, 7 * s, .6 * s); strokes(g, C.red, .9 * s, () => { g.moveTo(x - 4.6 * s, y - 3 * s); g.lineTo(x, y + .6 * s); g.lineTo(x + 4.6 * s, y - 3 * s); });
+  }
+  function padlock(g, x, y, s, c) {
+    strokes(g, c, 2 * s, () => { g.moveTo(x - 3.4 * s, y - 6 * s); g.lineTo(x - 3.4 * s, y - 9 * s); g.arc(x, y - 9 * s, 3.4 * s, Math.PI, 0); g.lineTo(x + 3.4 * s, y - 6 * s); });
+    rect(g, c, x - 5.5 * s, y - 7 * s, 11 * s, 8 * s, 1.2 * s); dot(g, C.dark, x, y - 3.6 * s, 1.3 * s); g.fillRect(x - .5 * s, y - 3.4 * s, s, 2.6 * s);
+  }
+  const bits = (text, row) => text.charCodeAt(row).toString(2).padStart(8, '0');
+
+  const MAZE = ['111111100101101111111', '100000100111001000001', '101110101101101011101', '101110100101001011101', '101110100010101011101', '100000100000101000001', '111111101010101111111',
+    '000000001101100000000', '111011111111011000100', '100110001011000111111', '001000100010111000001', '101110011001000000100', '001111110110101101101', '000000001010111110011',
+    '111111101001100110111', '100000101001000111100', '101110101011100000000', '101110100110111110110', '101110101100011100001', '100000101010100110111', '111111101010001000001'];
+
+  const EGGS = [
+    { name: 'Power Lake', note: 'A lake shaped like the power symbol. The line and circle come from 1 and 0: on and off.', draw(g) {
+      lot(g, C.lawn, 48, 24); g.save(); g.scale(1, .62);
+      for (const [c, w] of [['#0a3b2e', 15], [C.water, 11], [C.blue, 5]]) strokes(g, c, w, () => { g.arc(0, 2, 22, -.95, Math.PI + .95); g.moveTo(0, -25); g.lineTo(0, 0); });
+      g.restore(); tree(g, -40, 4); tree(g, 40, -8); tree(g, 42, 14); tree(g, -41, 19, .8);
+    } },
+    { name: 'Binary Farm', note: 'Tall green crops are 1, low purple ones are 0. Each row is a letter, and together they spell ROOT.', draw(g) {
+      lot(g, '#2a1d3f', 48, 24);
+      for (let r = 0; r < 4; r++) [...bits('ROOT', r)].forEach((b, i) => {
+        const x = -37 + i * 10.6, y = -11 + r * 10; rect(g, '#1a1129', x - 4.4, y - 1.4, 8.8, 3.6, 1.5);
+        if (b === '1') strokes(g, C.leaf, 1.5, () => [-2.6, 0, 2.6].forEach(q => { g.moveTo(x + q, y); g.lineTo(x + q * 1.4, y - 8.5); })); else [-2.6, 0, 2.6].forEach(q => dot(g, '#a259ff', x + q, y - .8, 1.1));
+      });
+    } },
+    { name: 'Mount Wi-Fi', note: 'The higher you climb, the better the signal.', draw(g) {
+      lot(g, C.grass, 50, 13);
+      [[46, '#2c3f9c', '#5f83ff'], [32, '#3a2f9c', '#8f7bff'], [18, '#5b2f9c', '#c58bff']].forEach(([r, c, edge]) => {
+        const p = [[-r * .82, 6 - r * .1]], q = [];
+        for (let i = 0; i <= 12; i++) { const a = Math.PI * (1.22 + .56 * i / 12), k = r * (i % 2 ? 1.16 : 1.02); p.push([Math.cos(a) * k, 6 + Math.sin(a) * k]); q.unshift([Math.cos(a) * r * .8, 6 + Math.sin(a) * r * .8]); }
+        poly(g, c, p.slice(1).concat(q)); strokes(g, edge, 1.4, () => p.slice(1).forEach(([x, y], i) => i ? g.lineTo(x, y) : g.moveTo(x, y)));
+        p.slice(1).forEach(([x, y], i) => { if (i % 2) poly(g, C.white, [[x, y], [x - 2.4, y + 3.4], [x + 2.4, y + 3.4]]); });
+      });
+      dot(g, C.pink, 0, 3, 5);
+    }, live(g, t) { const r = (t / 1600) % 1; g.globalAlpha *= 1 - r; strokes(g, C.pink, 1.4, () => g.arc(0, 6, 8 + r * 44, Math.PI * 1.22, Math.PI * 1.78)); } },
+    { name: 'The Hedge Maze', note: 'It is a real QR code. Point your phone camera at it to find the way out.', draw(g) {
+      rect(g, '#050a20', -38, -58, 76, 79, 4); rect(g, '#d9ffee', -38, -60, 76, 78, 4);
+      const s = 2.9; MAZE.forEach((row, y) => [...row].forEach((b, x) => { if (b === '1') { g.fillStyle = '#07392a'; g.fillRect(-30.45 + x * s, -51.4 + y * s, s + .06, s + .06); } }));
+    } },
+    { name: 'Cursor Island', note: 'An island shaped like a mouse pointer. Click here.', draw(g) {
+      oval(g, C.deep, 0, 0, 50, 24); oval(g, C.water, 0, -1, 45, 20);
+      const p = [[-15, -20], [22, 3], [6, 4], [13, 14], [6, 16], [-1, 6], [-11, 12]];
+      strokes(g, C.white, 5, () => { p.forEach(([x, y], i) => i ? g.lineTo(x, y) : g.moveTo(x, y)); g.closePath(); }); poly(g, C.lawn, p); tree(g, -5, -1, .9); tree(g, 4, 2, .7);
+    } },
+    { name: 'Dead Pixel Forest', note: 'One square of this forest never lights up. Every screen owner knows the feeling.', draw(g) {
+      lot(g, '#0a3529', 48, 25);
+      for (let r = 0; r < 5; r++) for (let c = 0; c < 8; c++) { const x = -37 + c * 10.6, y = -13 + r * 8.6; if (r === 2 && c === 5) rect(g, '#000', x - 5, y - 7, 10, 8); else tree(g, x, y, .95, r + c & 1 ? C.leaf : '#22c78a'); }
+    } },
+    { name: 'The Friendly Tower', note: 'Read the lit windows as 1s and the dark ones as 0s. The two rows say HI.', draw(g) {
+      lot(g, C.road, 48, 12); block(g, -36, 6, 66, 56, 13);
+      for (let r = 0; r < 2; r++) [...bits('HI', r)].forEach((b, i) => rect(g, b === '1' ? '#8ff0ff' : '#0b1638', -32 + i * 7.6, -42 + r * 15, 5.2, 9, .8));
+      rect(g, C.dark, -8, -8, 10, 14, 1); for (const x of [-28, -18, 8, 18]) rect(g, '#1b2f73', x, -8, 6, 8, .8);
+    } },
+    { name: 'Folder Flats', note: 'An apartment block made of stacked folders. The top floor is "New Folder (4)".', draw(g) {
+      lot(g, C.road, 44, 12);
+      ['#2f7bff', '#7a4dff', '#1fa8c9', '#ff5fb4', '#2ebd8a'].forEach((c, i) => { const y = 6 - i * 12.5, x = -26 + (i % 2) * 3; rect(g, '#0006', x + 2, y - 13, 50, 14, 2); rect(g, c, x, y - 16, 18, 6, 2); rect(g, c, x, y - 13, 50, 13, 2); g.fillStyle = '#ffffff44'; g.fillRect(x, y - 12, 50, 1.2); [9, 19, 29, 39].forEach(q => rect(g, (q + i) % 3 ? '#dff4ff' : '#10204f', x + q - 2, y - 9, 5, 5.5, .6)); });
+    } },
+    { name: 'The Save Garage', note: 'The door is a floppy disk, the reason every save button looks like that.', draw(g) {
+      lot(g, C.road, 44, 13); house(g, -28, 6, 50, 34, C.wall, C.violet2);
+      rect(g, '#2a7bff', -17, -23, 28, 29, 1.5); rect(g, '#c9d5f5', -11, -23, 16, 10); rect(g, '#2a3f7c', 0, -21.5, 3.4, 7); rect(g, C.white, -13, -8, 20, 14, 1);
+      g.fillStyle = '#9fb0de'; [-5, -1.4, 2.2].forEach(y => g.fillRect(-10, y, 14, 1)); 
+    } },
+    { name: 'Keyboard Row', note: 'Every rooftop is a key. In a fire, use Esc.', draw(g) {
+      lot(g, C.road, 50, 16);
+      const key = (x, y, w, t, c = '#dfe7ff', h = 13) => { block(g, x, y, w, h, 13, C.wall, C.shade, '#9fb0de'); poly(g, c, [[x + 2.4, y - h - .8], [x + 9.2, y - h - 5.8], [x + w + 6.8, y - h - 5.8], [x + w, y - h - .8]]); say(g, t, x + w / 2 + 4.6, y - h - 3.2, 4.6, C.dark, SANS); for (let i = x + 3; i < x + w - 3; i += 5) rect(g, '#8fd0ff', i, y - h + 4, 2.4, 3.4); };
+      key(-46, -4, 17, 'Esc', '#ff5a64', 24); key(-24, -4, 13, 'W'); key(-5, -4, 13, 'I', '#dfe7ff', 17); key(14, -4, 13, 'F', '#dfe7ff', 11); key(-42, 12, 18, 'Ctrl', '#dfe7ff', 10); key(-18, 12, 34, 'Space', '#dfe7ff', 9); key(22, 12, 18, 'Enter', '#9fffd6', 12);
+      strokes(g, C.red, 1.1, () => { for (let i = 0; i < 4; i++) { const y = -24 + i * 5.4; g.moveTo(i % 2 ? -32 : -44, y); g.lineTo(i % 2 ? -44 : -32, y + 5); } });
+    } },
+    { name: 'Almost Tower', note: 'Construction has been at 99% since 2009. Please do not turn off the city.', draw(g) {
+      lot(g, C.road, 40, 12); block(g, -20, 6, 30, 72, 12, C.wall);
+      for (let r = 0; r < 9; r++) for (let c = 0; c < 3; c++) rect(g, (r * 3 + c) % 4 ? '#8fd0ff' : '#0b1638', -17 + c * 6.4, -62 + r * 7, 3.6, 4, .5);
+      strokes(g, C.orange, 1.1, () => { for (const x of [-20, -9, 2, 10]) { g.moveTo(x, -66); g.lineTo(x, -78); } g.moveTo(-20, -72); g.lineTo(10, -72); g.moveTo(-20, -78); g.lineTo(-9, -72); g.moveTo(2, -78); g.lineTo(10, -72); });
+      rect(g, C.dark, 3, -64, 5, 66, 2); rect(g, C.leaf, 4, -58, 3, 59, 1); say(g, '99%', 25, -38, 7.5, C.leaf);
+    }, live(g, t) { g.globalAlpha *= .4 + .4 * Math.sin(t / 260); rect(g, C.white, 4, -61.5, 3, 3, 1); } },
+    { name: 'First National Vault', note: 'Strong lock on the door, spare key under the mat. That is what a password on a sticky note looks like.', draw(g) {
+      lot(g, C.road, 48, 14); block(g, -32, 4, 58, 34, 11, '#33499c');
+      poly(g, '#8fa5ea', [[-36, -30], [30, -30], [-3, -46]]); say(g, 'BANK', -3, -34.5, 6.5, C.dark, SANS);
+      [-28, -18, 9, 19].forEach(x => rect(g, '#b7c5f5', x, -28, 4.5, 31, .8)); rect(g, C.dark, -11, -24, 17, 28, 1.5); padlock(g, -2.5, -7, 1.35, '#c58bff');
+      rect(g, C.pink, -13, 6, 21, 5.5, 1.2); g.fillStyle = C.white; dot(g, C.white, 8.5, 10, 1.8); g.fillRect(9, 9.5, 7, 1.1); g.fillRect(14, 10, 1.1, 2.2);
+    } },
+    { name: 'Blue Billboard', note: 'The city ran into a problem and needs to restart.', draw(g) {
+      lot(g, C.road, 44, 9); g.fillStyle = C.grey; g.fillRect(-22, -24, 2.6, 28); g.fillRect(20, -24, 2.6, 28);
+      rect(g, '#c9d5f5', -38, -62, 76, 42, 2); rect(g, '#0a64d8', -36, -60, 72, 38, 1); say(g, ':(', -25, -50, 13, C.white, SANS);
+      g.fillStyle = '#ffffffcc'; [[-31, -39, 48], [-31, -35, 38], [-31, -28, 22]].forEach(r => g.fillRect(...r, 1.6));
+    }, live(g, t) { if (t % 2600 < 130) { g.globalAlpha *= .5; rect(g, C.white, -36, -60 + (t % 130) / 4, 72, 5); } } },
+    { name: '404 Lost Lane', note: 'Number 403 will not let you in, and number 404 cannot be found.', draw(g) {
+      lot(g, C.road, 50, 13); house(g, -46, 4, 22, 15); say(g, '403', -35, -4, 6, C.red); house(g, 22, 4, 20, 15, '#24608f'); say(g, '405', 32, -4, 6, C.white);
+      g.setLineDash([3, 2.6]); strokes(g, C.grey, 1, () => { g.rect(-15, -12, 26, 16); g.moveTo(-17, -12); g.lineTo(-2, -23); g.lineTo(13, -12); }); g.setLineDash([]); say(g, '?', -2, -4, 10, C.grey); sign(g, '404', -2, 14, C.pink, 6);
+    } },
+    { name: 'Home', note: 'Address: 127.0.0.1. Wherever you are, that number always points back to your own computer.', draw(g) {
+      lot(g, C.lawn, 46, 15); house(g, -20, 4, 36, 25, '#3a53b0', C.pink); rect(g, C.dark, -7, -15, 11, 19, 1); dot(g, C.white, 1.6, -5, .9);
+      [-17, 7].forEach(x => rect(g, '#aef0ff', x, -14, 7, 7, .8)); say(g, '127.0.0.1', -2, -18.2, 4.8, C.white);
+      rect(g, C.violet, -12, 6, 21, 6, 1); say(g, 'HOME', -1.5, 9.2, 4.8, C.white); tree(g, -36, 6, 1.3); tree(g, 35, 8, 1.1);
+    } },
+    { name: 'Loading Roundabout', note: 'Traffic has been going around in circles. Any second now.', draw(g) {
+      lot(g, C.grass, 46, 24); oval(g, C.road, 0, 0, 38, 20); oval(g, C.lawn, 0, 0, 16, 8); tree(g, 0, 3, 1);
+      g.fillStyle = C.road; g.fillRect(-46, -4, 14, 8); g.fillRect(32, -4, 14, 8);
+    }, live(g, t) { for (let i = 0; i < 10; i++) { const a = i / 10 * TAU, k = ((t / 1100 * 10 - i) % 10 + 10) % 10 / 10, base = g.globalAlpha; g.globalAlpha = base * (1 - k * .85); oval(g, C.white, Math.cos(a) * 27, Math.sin(a) * 14, 3.4, 2.4); g.globalAlpha = base; } } },
+    { name: 'Ctrl+C Crossing', note: 'In a terminal, Ctrl+C means stop right now.', draw(g) {
+      lot(g, C.road, 46, 14); g.fillStyle = '#dfe7ff55'; for (let x = -38; x < 40; x += 13) g.fillRect(x, 4, 7, 1.8);
+      g.fillStyle = C.grey; g.fillRect(-1.2, -26, 2.4, 28); const o = r => Array.from({ length: 8 }, (_, i) => [Math.cos((i + .5) * TAU / 8) * r, -40 + Math.sin((i + .5) * TAU / 8) * r]);
+      poly(g, C.white, o(21)); poly(g, '#e0283c', o(19)); say(g, 'Ctrl+C', 0, -39.6, 8.6, C.white, SANS);
+      block(g, 18, 10, 14, 7, 7, C.pink, '#a3316e', '#ff9dd2'); dot(g, C.dark, 21, 11, 2.2); dot(g, C.dark, 29, 11, 2.2);
+    } },
+    { name: '/dev/null', note: 'A dead end where anything you send disappears forever. Good place for spam.', draw(g) {
+      lot(g, C.grass, 48, 17); poly(g, C.road, [[-48, -5], [6, -9], [6, 9], [-48, 5]]); g.fillStyle = '#dfe7ff66'; for (let x = -44; x < -4; x += 11) g.fillRect(x, -.8, 6, 1.6);
+      [[25, 13, '#3a1f75'], [21, 10.6, '#1f1048'], [17, 8, '#000']].forEach(([a, b, c]) => oval(g, c, 20, 0, a, b)); sign(g, '/dev/null', 21, -11, '#c58bff', 12);
+      g.save(); g.translate(8, -3); g.rotate(.5); rect(g, C.white, -3, -4, 6, 8, .6); g.restore();
+    }, live(g, t) { strokes(g, '#a259ff', 1.1, () => { const r = 1 - (t / 1700) % 1; g.ellipse(20, 0, 17 * r + .1, 8 * r + .1, 0, 0, TAU); }); } },
+    { name: 'Recycle Bin', note: 'Deleted files wait on the curb until someone empties the bin. Investigators love that.', draw(g) {
+      lot(g, C.road, 42, 13); poly(g, '#5fb8e8', [[-15, -34], [15, -34], [11, 6], [-11, 6]]); poly(g, '#2f7db8', [[15, -34], [21, -38], [16, 1], [11, 6]]); poly(g, '#0c2a4d', [[-15, -34], [-9, -38], [21, -38], [15, -34]]);
+      strokes(g, C.white, 2, () => { for (let i = 0; i < 3; i++) { const a = i * TAU / 3 - Math.PI / 2; g.moveTo(Math.cos(a) * 7, -14 + Math.sin(a) * 7); g.arc(0, -14, 7, a, a + 1.4); } });
+      const ball = (x, y, r) => { poly(g, C.white, Array.from({ length: 9 }, (_, i) => { const q = r * (i % 2 ? .82 : 1.1); return [x + Math.cos(i * TAU / 9) * q, y + Math.sin(i * TAU / 9) * q]; })); strokes(g, '#9fb0de', .7, () => { g.moveTo(x - r * .5, y); g.lineTo(x, y - r * .4); g.lineTo(x + r * .5, y + r * .2); }); };
+      ball(-4, -39, 5); ball(6, -41, 5.6); ball(1, -46, 4.4); ball(-27, 6, 5); ball(28, 9, 4.4);
+    } },
+    { name: 'Cookie Trail', note: 'Follow the crumbs and you will see who has been following you. Cookies remember where you browse.', draw(g) {
+      lot(g, C.grass, 50, 17); house(g, 10, 0, 32, 25, '#3a53b0', '#a3316e'); rect(g, '#aef0ff', 16, -19, 12, 11, 1); dot(g, C.dark, 22, -12, 3); rect(g, C.dark, 32, -13, 7, 13, .6);
+      [[8, -3, 1.8], [2, 1, 1.4], [-4, 5, 1.9], [-11, 6, 1.3], [-17, 3, 1.8], [-23, 0, 1.4]].forEach(([x, y, r]) => dot(g, '#d08a5a', x, y, r));
+      dot(g, '#a9683f', -36, -5, 9.6); dot(g, '#d08a5a', -36, -6, 9); [[-39, -9], [-33, -8], [-37, -3], [-32, -2]].forEach(([x, y]) => dot(g, '#4a2414', x, y, 1.6)); dot(g, C.grass, -28, -11, 3.6);
+    } },
+    { name: 'Trojan Carousel', note: 'One of these horses came as a free gift, and something inside is looking back at you.', draw(g) {
+      lot(g, C.lawn, 48, 15); oval(g, '#a3316e', 0, 4, 38, 10); oval(g, C.pink, 0, 2, 38, 10); g.fillStyle = '#ffd0ea'; g.fillRect(-1.6, -44, 3.2, 46);
+      const horse = (x, y, s, c) => { g.fillStyle = '#dfe7ff'; g.fillRect(x - .5, y - 36 * s, 1, 38 * s); rect(g, c, x - 9 * s, y - 12 * s, 18 * s, 8 * s, 2 * s); poly(g, c, [[x + 5 * s, y - 9 * s], [x + 9 * s, y - 21 * s], [x + 16 * s, y - 16 * s], [x + 12 * s, y - 13 * s], [x + 9 * s, y - 6 * s]]); g.fillStyle = c; [-8, -4, 3, 6.4].forEach(q => g.fillRect(x + q * s, y - 5 * s, 2 * s, 7 * s)); };
+      horse(-26, 2, .85, '#c9d5f5'); horse(23, 2, .85, '#c9d5f5'); horse(-3, 7, 1.25, C.wood);
+      rect(g, C.dark, -9, -6.4, 9, 6, .8); dot(g, C.red, -6.6, -3.6, 1); dot(g, C.red, -3, -3.6, 1); [-11, 6].forEach(x => dot(g, C.wood2, x, 10, 3));
+      poly(g, C.violet, [[-42, -36], [42, -36], [0, -60]]); poly(g, '#c58bff', [[-14, -36], [14, -36], [0, -60]]); dot(g, C.pink, 0, -61, 3);
+    } },
+    { name: 'Worm Park', note: 'Worms spread from computer to computer by themselves. Please keep off the grass.', draw(g) {
+      lot(g, C.lawn, 46, 19); oval(g, '#052a1f', -4, 4, 13, 5); strokes(g, '#ff8fb8', 9, () => { g.moveTo(-4, 4); g.bezierCurveTo(-6, -16, -4, -30, 9, -27); });
+      strokes(g, '#d95f8e', 1.2, () => [-6, -13, -20].forEach(y => { g.moveTo(-9, y); g.lineTo(-.5, y + 1); })); dot(g, C.white, 9, -29, 2.4); dot(g, C.dark, 10, -29, 1.2); oval(g, '#0d4f3c', -4, 7, 14, 3.4); tree(g, -36, 2, 1.4); tree(g, 36, 12, 1.2); sign(g, 'KEEP OFF', 28, -3, C.leaf, 12, 5);
+    } },
+    { name: 'Bug on the Wall', note: 'Found a bug? Put a patch on it. That is really what software updates are.', draw(g) {
+      lot(g, C.road, 46, 10); block(g, -38, 5, 68, 44, 9, '#7c3b63', '#4d2140', '#b0608f'); strokes(g, '#4d214099', 1, () => { for (let r = 0; r < 6; r++) { const y = 5 - r * 7.4; g.moveTo(-38, y); g.lineTo(30, y); for (let x = -32 + (r % 2) * 7; x < 30; x += 14) { g.moveTo(x, y); g.lineTo(x, y - 7.4); } } });
+      strokes(g, C.dark, 1.5, () => [-24, -18, -12].forEach(y => { g.moveTo(-24, y - 1); g.lineTo(-2, y + 1); })); oval(g, '#2ee59d', -13, -18, 6.6, 9); strokes(g, C.dark, 1, () => { g.moveTo(-13, -26); g.lineTo(-13, -9); }); dot(g, C.dark, -13, -27.5, 4);
+      g.save(); g.translate(14, -17); g.rotate(-.5); rect(g, '#ffc3a0', -11, -4.4, 22, 8.8, 4.4); rect(g, '#ffe3d3', -4, -4.4, 8, 8.8); [[-1.6, -1.6], [1.6, -1.6], [-1.6, 1.6], [1.6, 1.6]].forEach(([x, y]) => dot(g, '#c98767', x, y, .7)); g.restore();
+    } },
+    { name: 'Phishing Boat', note: 'The bait is an urgent email. Check who sent it before you bite.', draw(g) {
+      oval(g, C.deep, 0, 0, 50, 21); oval(g, C.water, 0, -1, 46, 18);
+    }, live(g, t) { g.save(); g.translate(0, Math.sin(t / 700) * 1.4);
+      poly(g, C.wood, [[-34, -9], [6, -9], [0, 3], [-28, 3]]); poly(g, '#b06f4f', [[-34, -9], [6, -9], [5, -6.4], [-33, -6.4]]); dot(g, '#ffd0b8', -16, -23, 4); rect(g, '#1c2350', -21, -19, 10, 11, 3); poly(g, C.red, [[-22, -24], [-10, -24], [-16, -31]]);
+      strokes(g, '#e6c3a8', 1.3, () => { g.moveTo(-12, -14); g.lineTo(22, -38); }); strokes(g, C.white, .6, () => { g.moveTo(22, -38); g.lineTo(22, -14); }); envelope(g, 22, -11, 1.2); strokes(g, C.white, 1.1, () => { g.moveTo(22, -7); g.lineTo(22, -2); g.arc(19.6, -2, 2.4, 0, 2.6); }); g.restore();
+      strokes(g, C.foam, .8, () => [[-22, 8], [12, 7], [30, 2]].forEach(([x, y]) => { g.moveTo(x, y); g.lineTo(x + 9, y); })); } },
+    { name: 'Free Wi-Fi Cafe', note: 'Someone in a hood is sharing your network. On public Wi-Fi, use a VPN.', draw(g) {
+      lot(g, C.road, 48, 15); block(g, -40, 0, 44, 34, 10, '#4a3390', '#2b1b5e', '#7a5ad0'); rect(g, '#ffd9ec', -36, -21, 22, 15, 1); rect(g, C.dark, -9, -19, 9, 19, .8); for (let i = 0; i < 6; i++) poly(g, i % 2 ? C.white : C.pink, [[-40 + i * 7.4, -27], [-32.6 + i * 7.4, -27], [-33.6 + i * 7.4, -22], [-41 + i * 7.4, -22]]);
+      say(g, 'FREE WI-FI', -18, -31, 5.4, C.leaf); rect(g, '#c9d5f5', 15, -5, 22, 2, 1); g.fillStyle = C.grey; g.fillRect(25, -4, 1.8, 11);
+      poly(g, '#0b0f26', [[22, 6], [38, 6], [39, -10], [36, -19], [30, -23], [24, -19], [21, -10]]); g.strokeStyle = '#7a5ad0'; g.lineWidth = .8; g.stroke(); oval(g, '#000', 29.6, -14.5, 4.2, 5); dot(g, C.leaf, 28, -15, .9); dot(g, C.leaf, 31.4, -15, .9); rect(g, '#8493c4', 20, -11, 11, 7, .8); star(g, C.leaf, 25.5, -7.5, 1.8);
+    } },
+    { name: 'Zombie Crowd', note: 'One of these computers is following someone else\'s orders. A whole crowd of them is a botnet.', draw(g) {
+      lot(g, C.road, 50, 18); [[-34, -4], [-12, -6], [11, -5], [33, -4]].forEach(([x, y]) => computer(g, x, y, 1.1, '#1668d8', ':)')); [[-24, 13], [24, 13]].forEach(([x, y]) => computer(g, x, y, 1.35, '#1668d8', ':)')); computer(g, 0, 14, 1.5, '#0b5a2f', 'x_x');
+    }, live(g, t) { if (Math.sin(t / 170) + Math.sin(t / 73) > .7) { g.globalAlpha *= .6; rect(g, C.leaf, -8.4, -5, 16.8, 12, 1.5); } } },
+    { name: 'The Ports', note: 'Three docks: 22 for secure remote logins, 80 for plain web pages, 443 for encrypted ones. Only 443 has a lock you will notice.', draw(g) {
+      rect(g, C.deep, -50, -14, 100, 34, 6); rect(g, C.water, -48, -12, 96, 30, 5); rect(g, C.road, -50, -18, 100, 10, 3);
+      [[-32, '22', '#c58bff'], [0, '80', C.blue], [32, '443', C.leaf]].forEach(([x, n, c]) => { rect(g, C.wood2, x - 7, -9, 14, 24, 1); rect(g, C.wood, x - 7, -10, 14, 23, 1); strokes(g, C.wood2, .7, () => { for (let y = -6; y < 12; y += 4) { g.moveTo(x - 7, y); g.lineTo(x + 7, y); } }); sign(g, n, x, -10, c, 14, 8.5); });
+      padlock(g, 32, -37, .75, C.leaf); poly(g, C.pink, [[-23, 8], [-10, 8], [-12, 14], [-21, 14]]); poly(g, C.white, [[-16, 7], [-16, -5], [-9.5, 6]]);
+    } },
+    { name: 'Teapot Cafe 418', note: 'Web error 418 means "I\'m a teapot". It began as an April Fools joke in 1998 and never left.', draw(g) {
+      lot(g, C.road, 46, 13); oval(g, '#2a8f8a', 0, -18, 27, 23); oval(g, '#46c9bf', -3, -20, 23, 19); strokes(g, '#2a8f8a', 6, () => { g.moveTo(25, -14); g.quadraticCurveTo(35, -16, 38, -34); }); strokes(g, '#2a8f8a', 5, () => g.arc(-28, -19, 10, 1.1, 5.1));
+      oval(g, '#1d6b67', 0, -39, 13, 4); dot(g, C.pink, 0, -45, 3.4); rect(g, '#0b2f3d', -6, -13, 12, 17, 5); [-19, 11].forEach(x => rect(g, '#d8fff8', x, -21, 8, 8, 4)); say(g, '418', 0, -28.5, 9, C.white);
+    }, live(g, t) { strokes(g, '#ffffffaa', 1.4, () => { for (const o of [0, 5]) { const w = Math.sin(t / 400 + o) * 2.5; g.moveTo(37 + o, -39); g.bezierCurveTo(37 + o + w, -45, 37 + o - w, -50, 38 + o + w, -56); } }); } },
+    { name: 'Epoch Clock', note: 'Stopped at midnight, January 1, 1970: the moment most computers start counting time from.', draw(g) {
+      lot(g, C.grass, 40, 12); block(g, -13, 5, 24, 56, 9, '#3f4fa8'); poly(g, C.violet, [[-16, -51], [14, -51], [-1, -68]]); poly(g, C.violet2, [[14, -51], [18, -55], [4, -71], [-1, -68]]);
+      dot(g, C.white, -1, -38, 10); strokes(g, '#22307a', 1, () => { for (let i = 0; i < 12; i++) { const a = i * TAU / 12; g.moveTo(-1 + Math.cos(a) * 8, -38 + Math.sin(a) * 8); g.lineTo(-1 + Math.cos(a) * 9, -38 + Math.sin(a) * 9); } }); strokes(g, C.red, 1.6, () => { g.moveTo(-1, -38); g.lineTo(-1, -46); });
+      rect(g, C.dark, -12, -23, 22, 13, 1.2); say(g, 'JAN 1', -1, -19.3, 5.2, C.leaf); say(g, '1970', -1, -13.4, 5.6, C.leaf); rect(g, C.dark, -5, -6, 8, 11, 3);
+    } },
+    { name: 'Shark Bite', note: 'Undersea cables carry nearly all internet traffic between continents, and sharks really have bitten them.', draw(g) {
+      oval(g, C.deep, 0, 0, 50, 24); oval(g, C.water, 0, -1, 46, 21); strokes(g, C.dark, 5, () => { g.moveTo(-48, 7); g.quadraticCurveTo(-30, 1, -12, 8); g.moveTo(17, 7); g.quadraticCurveTo(32, 13, 48, 5); }); strokes(g, C.pink, 2.6, () => { g.moveTo(-48, 7); g.quadraticCurveTo(-30, 1, -12, 8); g.moveTo(17, 7); g.quadraticCurveTo(32, 13, 48, 5); });
+      poly(g, '#7f93c9', [[-14, -4], [-4, -14], [2, -25], [10, -13], [26, -9], [36, -17], [34, -3], [22, -1], [0, 5]]); poly(g, C.white, [[-14, -4], [0, 5], [14, 1], [-2, -1]]); dot(g, C.dark, -4, -8, 1.4); g.fillStyle = C.white; for (let x = -11; x < 0; x += 3) poly(g, C.white, [[x, 0], [x + 3, .8], [x + 1.4, 4.6]]);
+    }, live(g, t) { if (t % 900 < 260) { star(g, C.white, -10, 8, 5); star(g, C.blue, 16, 7, 4); } } },
+    { name: 'The Cloud', note: 'Look inside: the cloud is just someone else\'s computer.', draw(g) {
+      lot(g, C.grass, 40, 11); oval(g, '#041a14', 0, 2, 26, 6);
+    }, live(g, t) { g.save(); g.translate(0, Math.sin(t / 900) * 2 - 6); g.fillStyle = '#c9dcff'; g.beginPath(); [[-22, -26, 13], [-8, -36, 16], [11, -35, 15], [25, -25, 12]].forEach(([x, y, r]) => { g.moveTo(x + r, y); g.arc(x, y, r, 0, TAU); }); g.rect(-22, -28, 47, 15); g.fill();
+      rect(g, '#22307a', -9, -40, 20, 24, 1.5); for (let i = 0; i < 3; i++) { rect(g, '#3f57b8', -7, -38 + i * 7, 16, 5, .8); dot(g, Math.sin(t / 150 + i * 2) > 0 ? C.leaf : '#14532f', 6, -35.5 + i * 7, 1.1); } g.restore(); } },
+    { name: 'The Firewall', note: 'It checks everything trying to get in and burns what should not be there.', draw(g) {
+      lot(g, C.road, 50, 10); block(g, -44, 5, 80, 22, 9, '#8f2f4a', '#571a30', '#c25a78'); strokes(g, '#571a30', 1, () => { for (let r = 0; r < 3; r++) { const y = 5 - r * 7.4; g.moveTo(-44, y); g.lineTo(36, y); for (let x = -38 + (r % 2) * 7; x < 36; x += 14) { g.moveTo(x, y); g.lineTo(x, y - 7.4); } } }); rect(g, C.dark, -10, -12, 14, 17, 2); padlock(g, -3, 1, .8, C.leaf);
+    }, live(g, t) { for (let i = 0; i < 9; i++) { const x = -37 + i * 9.2, h = 17 + 5 * Math.sin(t / 140 + i * 1.9); poly(g, '#ff3b4e', [[x - 6, -19], [x - 3, -19 - h * .5], [x, -19 - h], [x + 3.4, -19 - h * .45], [x + 6, -19]]); poly(g, '#ff8fb0', [[x - 3, -19], [x, -19 - h * .55], [x + 3, -19]]); } } },
+    { name: 'Honeypot', note: 'It looks like an easy target, but it is a trap. Security teams use fakes like this to study attackers.', draw(g) {
+      lot(g, C.lawn, 42, 14); oval(g, '#8f4a2a', 0, -14, 23, 20); oval(g, '#c26a3c', -3, -16, 19, 16); rect(g, '#8f4a2a', -17, -37, 34, 7, 3); oval(g, C.orange, 0, -37, 15, 4); poly(g, C.orange, [[6, -37], [14, -36], [13, -22], [10, -19], [8, -24]]);
+      rect(g, C.white, -15, -21, 29, 11, 1.5); say(g, 'admin', -.5, -15.2, 7.5, '#22307a'); sign(g, 'NOT A TRAP', 0, 17, C.pink, 1, 5);
+    }, live(g, t) { for (let i = 0; i < 3; i++) { const a = t / 700 + i * 2.1, x = Math.cos(a) * 30, y = -40 + Math.sin(a * 1.7) * 9; oval(g, '#ffffffbb', x, y - 2, 2.4, 1.4); oval(g, C.pink, x, y, 2.6, 1.7); } } },
+    { name: 'The Sandbox', note: 'Suspicious programs get to play in here, where they cannot break anything.', draw(g) {
+      rect(g, C.wood2, -46, -17, 92, 38, 3); rect(g, C.wood, -46, -19, 92, 36, 3); rect(g, '#e3b9a6', -41, -15, 82, 28, 2); 
+      block(g, -30, 4, 26, 13, 7, '#cf9c88', '#a87766', '#f0d0c2'); [-30, -20, -10].forEach(x => { block(g, x, -9, 6, 6, 5, '#cf9c88', '#a87766', '#f0d0c2'); }); rect(g, '#7a4f42', -20, -4, 7, 8, 3); strokes(g, C.grey, .9, () => { g.moveTo(-5, -14); g.lineTo(-5, -30); }); poly(g, C.pink, [[-5, -30], [7, -26.5], [-5, -23]]);
+      rect(g, C.violet, 13, -12, 19, 17, 2); rect(g, C.white, 14.5, -8, 16, 11.5, 1); say(g, '.exe', 22.5, -4.4, 5, C.dark); dot(g, C.dark, 20, 0, 1); dot(g, C.dark, 25, 0, 1); poly(g, C.blue, [[33, 8], [40, 8], [39, 1], [34, 1]]);
+    } }
+  ];
 
   /* ---------- 3D buildings ---------- */
   const PAINT = [   // [bottom glow, body, shaded side, roof]
@@ -277,9 +544,10 @@
       const wide = Math.hypot(f[1][0] - f[0][0], f[1][1] - f[0][1]), high = Math.hypot(f[3][0] - f[0][0], f[3][1] - f[0][1]);
       const cols = Math.floor(wide / 3.6), rows = Math.floor(high / 4.6);
       for (let a = 0; a < cols; a++) for (let b = 1; b < rows; b++) {
-        if (Math.random() > windows) continue;
+        const lit = roll(), glass = GLASS[Math.floor(roll() * GLASS.length)];
+        if (lit > windows) continue;
         const s = (a + .5) / cols, t = (b + .3) / rows;
-        g.globalAlpha = side ? .35 : .75; g.fillStyle = pick(GLASS);
+        g.globalAlpha = side ? .35 : .75; g.fillStyle = glass;
         g.fillRect(lerp(lerp(f[0][0], f[1][0], s), lerp(f[3][0], f[2][0], s), t) - .7,
                    lerp(lerp(f[0][1], f[1][1], s), lerp(f[3][1], f[2][1], s), t) - .8, 1.4, 1.7);
         g.globalAlpha = 1;
@@ -290,6 +558,7 @@
 
   function building(g, b) {
     const { u, v, w, d, h, paint, kind, turn } = b;
+    roll = seeded(b.seed);
     if (kind === 1) {                      // stepped tower
       box(g, u, v, w, d, .995, 1 + h * .62, paint, turn); box(g, u, v, w * .62, d * .62, 1 + h * .62, 1 + h, paint, turn);
     } else if (kind === 2) box(g, u, v, w, d, .995, 1 + h, paint, turn, .3);   // pointed tower
@@ -312,9 +581,10 @@
     canvas.width = W * dpr; canvas.height = H * dpr; canvas.style.height = H + 'px';
     const wide = W > 760 && W > H * .9;
     R = Math.max(W * .82, H * .62); cx = W / 2; 
-    const edgeR = R * EYE / Math.sqrt(EYE * EYE - 1);     // outline of the globe as we see it
-    cy = H * (wide ? .68 : .6) + edgeR;
-    let maxV = 0; while (maxV < 1.1 && at(0, maxV)[1] < H + 40) maxV += .02;
+    edgeR = R * EYE / Math.sqrt(EYE * EYE - 1);     // outline of the globe as we see it
+    cy = H * (wide ? .63 : .58) + edgeR;
+    world = H * 1.6;                                      // the ground carries on below the screen, ready to explore
+    maxV = 0; while (maxV < 1.2 && at(0, maxV)[1] < world + 30) maxV += .02;
 
     // stars fill the whole sky; the globe is drawn on top of them
     stars = Array.from({ length: Math.min(4200, Math.round(W * H / 330)) }, () => ({
@@ -326,7 +596,7 @@
     }));
 
     /* company signs */
-    const fit = wide ? clamp(Math.min(W / 1440, H / 800), .5, 1.4) : clamp(W / 400, .8, 1.5);
+    fit = wide ? clamp(Math.min(W / 1440, H / 800), .5, 1.4) : clamp(W / 400, .8, 1.5);
     const size = .58 * fit, spots = wide ? WIDE_SPOTS : TALL_SPOTS, deck = shuffle(SIGNS);
     const order = shuffle(spots.map((_, i) => i));
     deck.forEach(def => {                              // paint each sign once
@@ -346,55 +616,83 @@
     signs.forEach((s, i) => name(s, deck[i]));
     waiting = deck.slice(signs.length);                // small screens: names still to be shown
 
-    /* buildings: lots of tiny ones, plus one taller tower under each sign */
-    const px = fit / R, blocks = [];
-    const stepU = 19 * px, stepV = 1.9 * DEG;
-    for (let v = -1.5 * DEG; v < maxV; v += stepV) {
-      const edge = Math.asin(Math.min(.95, W * .56 / R));
-      for (let u = -edge; u < edge; u += stepU) {
-        const density = v < 5 * DEG ? .8 : .56;
-        if (Math.random() > density) continue;
-        const uu = u + rand(-.3, .3) * stepU, vv = v + rand(-.35, .35) * stepV;
-        if (signs.some(s => Math.abs(s.u - uu) < 15 * px && Math.abs(s.v - vv) < 2.4 * DEG)) continue;
-        const near = clamp(1 - v / (40 * DEG), .45, 1);
-        blocks.push({ u: uu, v: vv, w: rand(7, 12) * px, d: rand(7, 12) * px, h: (rand(10, 34) + (Math.random() < .22 ? rand(15, 45) : 0)) * near * px,
-          paint: pick(PAINT), kind: pick([0, 0, 0, 1, 1, 2, 3]), turn: .62 + rand(-.12, .12) });
+    /* landmarks: each gets a free plot, away from company signs and from each other */
+    const taken = signs.map(s => { const w = Math.max(s.def.art.inner, wide ? 0 : W * .25) / 2 + 3; return [s.x - w, s.y - 15 * fit, s.x + w, at(s.u, s.v)[1] + 3]; });
+    let unit = .64 * fit; eggs = [];
+    shuffle(EGGS).forEach((egg, i) => {
+      for (let n = 0; ; n++) {
+        if (n && n % 500 === 0) unit *= .93;                      // tight screen: make plots a little smaller
+        const x = rand(.045, .955) * W, y = rand(H * .6, i % 3 && n < 350 ? H - 16 * fit : world - 20 * fit), spot = locate(x, y);
+        if (!spot || spot.v < 4.5 * DEG) continue;
+        const k = unit * clamp(ringSize(0) / Math.cos(RIM) * (EYE / (EYE - Math.sin(spot.v + RIM))) / 1.16, .85, 1.25);
+        const area = [x - 54 * k, y - 60 * k, x + 54 * k, y + 27 * k];
+        if (area[0] < 4 || area[2] > W - 4 || taken.some(t => area[0] < t[2] && area[2] > t[0] && area[1] < t[3] && area[3] > t[1])) continue;
+        taken.push(area); eggs.push({ ...spot, x, y, k, egg, o: rand(0, TAU) }); break;
+      }
+    });
+
+    /* electric circuits: bundles of traces that run over the ground and turn at 45 degrees */
+    circuits = []; const wired = new Set(), cell = (x, y) => Math.round(x / 7) + ',' + Math.round(y / 7);
+    for (let i = 0; i < 44; i++) {
+      let v = rand(1, maxV / DEG) * DEG, u = rand(-1, 1) * reach(v), down = Math.random() < .5;
+      const turns = [[u, v]], sx = Math.random() < .5 ? -1 : 1, sy = Math.random() < .5 ? -1 : 1, across = d => d / Math.max(.3, ringSize(v));
+      for (let n = 0; n < 4 + Math.random() * 4; n++) {
+        const far = rand(3, 11) * DEG, bend = rand(1.2, 2.6) * DEG;
+        if (down) v += sy * far; else u += sx * across(far);
+        turns.push([u, v]); u += sx * across(bend); v += sy * bend; turns.push([u, v]); down = !down;
+      }
+      const color = COLORS[i % COLORS.length], gap = .55 * DEG;
+      for (let k = 0, lanes = 1 + Math.floor(Math.random() * 3); k < lanes; k++) {
+        const pts = []; let total = 0;
+        turns.forEach(([a, b], j) => {
+          b = clamp(b, .4 * DEG, maxV + .1); a += sx * k * gap; b -= sy * k * gap;
+          if (!j) return pts.push(...at(a, b));
+          const [pa, pb] = turns[j - 1].map((q, w) => w ? clamp(q, .4 * DEG, maxV + .1) - sy * k * gap : q + sx * k * gap), steps = Math.max(1, Math.round(Math.hypot(a - pa, b - pb) / (.5 * DEG)));
+          for (let q = 1; q <= steps; q++) { const [x, y] = at(lerp(pa, a, q / steps), lerp(pb, b, q / steps)); total += Math.hypot(x - pts[pts.length - 2], y - pts[pts.length - 1]); pts.push(x, y); }
+        });
+        for (let q = 0; q < pts.length; q += 2) wired.add(cell(pts[q], pts[q + 1]));
+        circuits.push({ pts, N: pts.length / 2 - 1, color, total, pulses: Array.from({ length: Math.max(1, Math.round(total / 170)) }, () => ({ t: Math.random(), v: rand(45, 120) / total / 1000 })) });
       }
     }
-    signs.forEach(s => blocks.push({ u: s.u, v: s.v, w: 15 * px, d: 15 * px, h: s.h, paint: pick(PAINT), kind: pick([0, 0, 1]), turn: .62 }));
-    blocks.sort((a, b) => a.v - b.v);
 
-    const [cc, g] = layer(W, H, Math.min(dpr * 1.5, 4096 / W, 4096 / H)); city = cc;
-    const air = g.createRadialGradient(cx, cy, R * .97, cx, cy, R * 1.2);
-    air.addColorStop(0, 'rgba(40,190,255,.5)'); air.addColorStop(.25, 'rgba(24,110,220,.2)'); air.addColorStop(1, 'rgba(10,40,120,0)');
-    g.fillStyle = air; g.fillRect(0, 0, W, H);
-    g.beginPath(); g.arc(cx, cy, edgeR, 0, TAU);
-    const ground = g.createLinearGradient(0, cy - edgeR, 0, H);
-    ground.addColorStop(0, '#0b3f7e'); ground.addColorStop(.25, '#0a1f55'); ground.addColorStop(.7, '#0c0d33'); ground.addColorStop(1, '#0a0620');
-    g.fillStyle = ground; g.fill();
-    g.strokeStyle = 'rgba(110,215,255,.9)'; g.lineWidth = 1.6; g.stroke();
-    g.save(); g.clip();
-    g.strokeStyle = 'rgba(70,140,255,.16)'; g.lineWidth = .8;                       // map grid
-    for (let v = 6 * DEG; v < maxV + .2; v += 6 * DEG) { g.beginPath(); for (let u = -1.2; u <= 1.21; u += .05) g.lineTo(...at(u, v)); g.stroke(); }
-    for (let u = -1.2; u <= 1.2; u += 7 * DEG) { g.beginPath(); for (let v = 0; v < maxV + .2; v += .05) g.lineTo(...at(u, v)); g.stroke(); }
-    const a = rand(0, 9), b = rand(0, 9);                                            // land, drawn as map dots
-    for (let v = 1 * DEG; v < maxV + .1; v += 1.1 * DEG) for (let u = -1.1; u < 1.1; u += 1.1 * DEG)
-      if (Math.sin(u * 7 + a) + Math.sin(v * 9 + b + u * 4) + .5 * Math.sin(u * 17 - v * 13) > .25) {
-        const [x, y] = at(u, v); g.fillStyle = 'rgba(80,170,255,.42)'; g.fillRect(x - .8, y - .6, 1.6, 1.2);
+    /* buildings: every size from huts to high-rises, kept off the circuits and plots */
+    const px = fit / R; blocks = [];
+    for (let v = -1.5 * DEG; v < maxV; v += 1.8 * DEG) {
+      const edge = reach(v), stepU = 17 * px / ringSize(Math.max(v, 0));
+      for (let u = -edge; u < edge; u += stepU) {
+        if (Math.random() > (v < 5 * DEG ? .85 : .66)) continue;
+        const uu = u + rand(-.4, .4) * stepU, vv = v + rand(-.45, .45) * 1.8 * DEG, [x, y] = at(uu, vv);
+        if (y > world + 25 || x < -30 || x > W + 30) continue;
+        if (vv > 1.5 * DEG && wired.has(cell(x, y))) continue;
+        if (signs.some(s => Math.abs(s.u - uu) < 13 * px && Math.abs(s.v - vv) < 2.2 * DEG)) continue;
+        const luck = Math.random(), near = clamp(1 - v / (42 * DEG), .5, 1);
+        let w = lerp(4, 17, Math.pow(Math.random(), 1.7)), d = w * rand(.55, 1.6);
+        let h = (luck < .3 ? rand(3, 9) : luck < .72 ? rand(9, 26) : luck < .94 ? rand(26, 52) : rand(52, 92)) * near;
+        if (luck > .72) { w = Math.max(w, 6); d = Math.min(d, w * 1.2); }
+        let room = 1e4;                                           // never stand on, or in front of, a landmark
+        for (const e of eggs) if (Math.abs(e.x - x) < 56 * e.k + w * fit * .8) { if (y > e.y - 24 * e.k && y < e.y + 30 * e.k) room = 0; else if (y > e.y) room = Math.min(room, (y - e.y) / fit - 26 * e.k / fit); }
+        if (room < 5) continue;
+        blocks.push({ u: uu, v: vv, x, y, w: w * px, d: d * px, h: Math.min(h, room) * px, paint: pick(PAINT), kind: h < 9 ? 0 : pick([0, 0, 0, 1, 1, 2, 3]),
+          turn: .62 + (Math.random() < .3 ? rand(-.5, .5) : rand(-.12, .12)), seed: Math.floor(Math.random() * 1e9) });
       }
-    g.restore();
-    blocks.forEach(b => building(g, b));
+    }
+    signs.forEach(s => { const w = rand(11, 20) * px, [x, y] = at(s.u, s.v); blocks.push({ u: s.u, v: s.v, x, y, w, d: w, h: s.h, paint: pick(PAINT), kind: pick([0, 0, 1]), turn: .62, seed: Math.floor(Math.random() * 1e9) }); });
+    eggs.forEach(e => blocks.push(e));
+    blocks.sort((a, b) => a.v - b.v);
+    land = [rand(0, 9), rand(0, 9)];
+
+    base = paint({ s: 1, x: 0, y: 0 }, W, world, Math.min(dpr * 1.25, 3800 / W, 3800 / world)); detail = null;
 
     /* dots on the ground, and the roofs that lines take off from */
     nodes = [];
     const cols = Math.round(clamp(W / 170, 3, 9));
-    [4, 14, 23].forEach((deg, row) => {
+    [4, 12, 20].forEach((deg, row) => {
       for (let i = 0; i < cols; i++) {
         const v = (deg + rand(-2, 2)) * DEG, u = across((i + .5 + (row % 2 ? .25 : -.2) + rand(-.25, .25)) / cols, v), [x, y] = at(u, v);
         if (y < H * .97) nodes.push({ u, v, r: 1, x, y, color: COLORS[nodes.length % COLORS.length], at: rand(500, 9000) });
       }
     });
-    roofs = blocks.filter(b => b.v > 0).map(b => ({ u: b.u, v: b.v, r: 1 + b.h }));
+    roofs = blocks.filter(b => !b.egg && b.v > 0 && b.y < H * 1.05).map(b => ({ u: b.u, v: b.v, r: 1 + b.h }));
 
     /* steady lines between dots */
     links = []; const seen = new Set();
@@ -420,6 +718,53 @@
     target.sx = settle(target.x, W); target.sy = settle(target.y, H);
     terminal.style.setProperty('--dx', target.sx - W / 2 + 'px');
     terminal.style.setProperty('--dy', target.sy - H / 2 + 'px');
+    rest = { s: ZOOM, x: target.sx - target.x * ZOOM, y: target.sy - target.y * ZOOM };
+    goal = null; view = clock >= TRAFFIC_MS + ZOOM_MS ? { ...rest } : { s: 1, x: 0, y: 0 };
+  }
+
+  /* ---------- Painting the city ----------
+     The ground and the buildings are separate pictures, so electricity can run between them.
+     When you zoom in, the part you are looking at is painted again so it stays sharp. */
+  function paint(cam, w, h, sharp) {
+    const make = draw => { const [c, g] = layer(w, h, sharp); g.translate(cam.x, cam.y); g.scale(cam.s, cam.s); draw(g); return c; };
+    const seen = { l: -cam.x / cam.s, t: -cam.y / cam.s, r: (w - cam.x) / cam.s, b: (h - cam.y) / cam.s };
+    return { cam: { ...cam }, l: seen.l, t: seen.t, w: w / cam.s, h: h / cam.s, ground: make(g => paintGround(g, seen)), city: make(g => {
+      for (const b of blocks) {
+        const tall = b.egg ? 75 * b.k : b.h * R * 1.4 + 20;
+        if (b.x < seen.l - 60 * fit - tall * .6 || b.x > seen.r + 60 * fit + tall * .6 || b.y < seen.t - 40 * fit || b.y - tall > seen.b) continue;
+        if (b.egg) { g.save(); place(g, b); b.egg.draw(g); g.restore(); } else building(g, b);
+      }
+    }) };
+  }
+  const place = (g, e) => { g.translate(e.x, e.y); g.rotate(clamp(e.u, -.5, .5) * .5); g.scale(e.k, e.k); };
+
+  function paintGround(g, seen) {
+    const inside = (x, y) => x > seen.l - 4 && x < seen.r + 4 && y > seen.t - 4 && y < seen.b + 4;
+    const air = g.createRadialGradient(cx, cy, R * .97, cx, cy, R * 1.2);
+    air.addColorStop(0, 'rgba(40,190,255,.5)'); air.addColorStop(.25, 'rgba(24,110,220,.2)'); air.addColorStop(1, 'rgba(10,40,120,0)');
+    g.fillStyle = air; g.fillRect(0, 0, W, world);
+    g.beginPath(); g.arc(cx, cy, edgeR, 0, TAU);
+    const ground = g.createLinearGradient(0, cy - edgeR, 0, world);
+    ground.addColorStop(0, '#0b3f7e'); ground.addColorStop(.15, '#0a1f55'); ground.addColorStop(.5, '#0c0d33'); ground.addColorStop(1, '#0d0828');
+    g.fillStyle = ground; g.fill();
+    g.strokeStyle = 'rgba(110,215,255,.9)'; g.lineWidth = 1.6; g.stroke();
+    g.save(); g.clip();
+    g.strokeStyle = 'rgba(70,140,255,.13)'; g.lineWidth = .7;                       // map grid
+    for (let v = 6 * DEG; v < maxV + .2; v += 6 * DEG) { g.beginPath(); for (let u = -2.4; u <= 2.41; u += .05) g.lineTo(...at(u, v)); g.stroke(); }
+    for (let u = -2.4; u <= 2.4; u += 7 * DEG) { g.beginPath(); for (let v = 0; v < maxV + .2; v += .05) g.lineTo(...at(u, v)); g.stroke(); }
+    g.fillStyle = 'rgba(80,170,255,.42)';                                            // land, drawn as map dots
+    for (let v = 1 * DEG; v < maxV + .1; v += 1.1 * DEG) for (let u = -reach(v); u < reach(v); u += 1.1 * DEG / ringSize(v))
+      if (Math.sin(u * 7 + land[0]) + Math.sin(v * 9 + land[1] + u * 4) + .5 * Math.sin(u * 17 - v * 13) > .25) {
+        const [x, y] = at(u, v); if (inside(x, y)) g.fillRect(x - .8, y - .6, 1.6, 1.2);
+      }
+    g.lineJoin = g.lineCap = 'round';                                                // copper traces and their pads
+    for (const c of circuits) {
+      g.strokeStyle = c.color; g.beginPath(); for (let i = 0; i < c.pts.length; i += 2) g.lineTo(c.pts[i], c.pts[i + 1]);
+      g.globalAlpha = .13; g.lineWidth = 4; g.stroke(); g.globalAlpha = .55; g.lineWidth = 1; g.stroke();
+      for (const i of [0, c.pts.length - 2]) { g.globalAlpha = .9; g.fillStyle = '#050a20'; g.beginPath(); g.ellipse(c.pts[i], c.pts[i + 1], 3, 1.9, 0, 0, TAU); g.fill(); g.stroke(); }
+      g.globalAlpha = 1;
+    }
+    g.restore();
   }
 
   /* A line that arcs over the globe from one spot to another. */
@@ -452,12 +797,13 @@
   /* ---------- Draw one frame ---------- */
   function draw(time, dt) {
     const z = clamp((time - TRAFFIC_MS) / ZOOM_MS), e = ease(z);
-    const scale = 1 + (ZOOM - 1) * e, dim = 1 - e * .4;
+    if (!goal && !done) view = { s: lerp(1, ZOOM, e), x: rest.x * e, y: rest.y * e };
+    const free = exploring ? 1 : 0; calm += (free - calm) * (still ? 1 : Math.min(1, dt / 350));
+    const dim = 1 - e * .4 * (1 - calm), air = 1 - calm * .62, thin = 1 / Math.sqrt(view.s);   // calm: quieter sky while exploring
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';
     ctx.fillStyle = '#000'; ctx.fillRect(0, 0, W, H);
-    ctx.translate(target.x + (target.sx - target.x) * e, target.y + (target.sy - target.y) * e);
-    ctx.scale(scale, scale); ctx.translate(-target.x, -target.y);
+    ctx.translate(view.x, view.y); ctx.scale(view.s, view.s);
 
     for (const s of stars) {
       const a = clamp((time - s.at) / 1200) * s.a * (.55 + .45 * Math.sin(time * s.f + s.o)) * dim;
@@ -473,24 +819,46 @@
       ctx.fill(); glow(s.c, s.x, s.y, r * 2.2);
     }
 
-    ctx.globalAlpha = ease(clamp((time - 500) / 3500)) * dim;
-    ctx.drawImage(city, 0, 0, W, H);
+    /* ground, then electricity, then the buildings on top of it */
+    const l = -view.x / view.s, t0 = -view.y / view.s, covers = detail && l >= detail.l - .5 && t0 >= detail.t - .5 && l + W / view.s <= detail.l + detail.w + .5 && t0 + H / view.s <= detail.t + detail.h + .5;
+    const show = ease(clamp((time - 500) / 3500)) * dim, part = key => {
+      ctx.globalAlpha = show;
+      if (!covers) ctx.drawImage(base[key], 0, 0, W, world);
+      if (detail) ctx.drawImage(detail[key], detail.l, detail.t, detail.w, detail.h);
+    };
+    part('ground');
+    ctx.globalCompositeOperation = 'lighter'; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+    for (const c of circuits) for (const q of c.pulses) {
+      q.t = (q.t + q.v * dt) % 1;
+      const [x, y] = linePoint(c, q.t);
+      if (x < l - 40 || x > l + W / view.s + 40 || y < t0 - 40 || y > t0 + H / view.s + 40) continue;
+      trace(c, Math.max(0, q.t - 26 / c.total), q.t); ctx.strokeStyle = c.color; ctx.globalAlpha = .9 * show; ctx.lineWidth = 1.5; ctx.stroke();
+      ctx.globalAlpha = show; glow(c.color, x, y, 9);
+    }
+    ctx.globalCompositeOperation = 'source-over';
+    part('city');
+    for (const m of eggs) {
+      if (m.x < l - 70 || m.x > l + W / view.s + 70 || m.y < t0 - 20 || m.y > t0 + H / view.s + 80) continue;
+      if (m.egg.live) { ctx.save(); ctx.globalAlpha = show; place(ctx, m); m.egg.live(ctx, time); ctx.restore(); }
+      const wink = calm * Math.pow(Math.max(0, Math.sin(time * .0016 + m.o)), 14);
+      if (wink > .03 && !found.has(m.egg.name)) { ctx.globalAlpha = wink; star(ctx, '#ffffff', m.x, m.y - 52 * m.k, 7 * thin * fit); }   // a glint: something is hidden here
+    }
 
     ctx.globalCompositeOperation = 'lighter'; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
     for (const l of links) {
       const p = ease(clamp((time - l.at) / l.grow));
       if (p <= 0) continue;
       trace(l, 0, p); ctx.strokeStyle = l.color;
-      ctx.globalAlpha = .1 * dim; ctx.lineWidth = 5; ctx.stroke();
-      ctx.globalAlpha = .45 * dim; ctx.lineWidth = 1; ctx.stroke();
+      ctx.globalAlpha = .1 * dim * air; ctx.lineWidth = 5 * thin; ctx.stroke();
+      ctx.globalAlpha = .45 * dim * air; ctx.lineWidth = thin; ctx.stroke();
       for (const k of l.packets) {
         k.t = (k.t + k.v * dt + 1) % 1;
-        if (k.t <= p) { ctx.globalAlpha = dim; glow(l.color, ...linePoint(l, k.t), k.s); }
+        if (k.t <= p) { ctx.globalAlpha = dim * air; glow(l.color, ...linePoint(l, k.t), k.s * thin); }
       }
     }
     for (const n of nodes) {
       const t = clamp((time - n.at) / 600);
-      if (t > 0) { ctx.globalAlpha = t * dim; glow(n.color, n.x, n.y, 22); }
+      if (t > 0) { ctx.globalAlpha = t * dim * air; glow(n.color, n.x, n.y, 22 * thin); }
     }
 
     /* lines flying at buildings */
@@ -505,22 +873,23 @@
         l.s.on = true; l.s.lit = time; hits.push({ x: l.s.roof[0], y: l.s.roof[1], c: l.color, at: time }); }
       ctx.strokeStyle = l.color;
       trace(l, 0, p);
-      ctx.globalAlpha = .12 * fade * dim; ctx.lineWidth = 6; ctx.stroke();
-      ctx.globalAlpha = .55 * fade * dim; ctx.lineWidth = 1.2; ctx.stroke();
+      ctx.globalAlpha = .12 * fade * dim * air; ctx.lineWidth = 6 * thin; ctx.stroke();
+      ctx.globalAlpha = .55 * fade * dim * air; ctx.lineWidth = 1.2 * thin; ctx.stroke();
       if (t < 1) {
-        trace(l, Math.max(0, p - .16), p); ctx.globalAlpha = .95 * dim; ctx.lineWidth = 2.2; ctx.stroke();
-        ctx.globalAlpha = dim; glow(l.color, ...linePoint(l, p), 26);
+        trace(l, Math.max(0, p - .16), p); ctx.globalAlpha = .95 * dim * air; ctx.lineWidth = 2.2 * thin; ctx.stroke();
+        ctx.globalAlpha = dim * air; glow(l.color, ...linePoint(l, p), 26 * thin);
       }
     }
     hits = hits.filter(h => time - h.at < 900);
     for (const h of hits) {
       const t = (time - h.at) / 900;
-      ctx.globalAlpha = (1 - t) * dim; glow(h.c, h.x, h.y, 60 * (1 - t * .5));
+      ctx.globalAlpha = (1 - t) * dim * air; glow(h.c, h.x, h.y, 60 * (1 - t * .5));
       ctx.strokeStyle = h.c; ctx.lineWidth = 1.6; ctx.beginPath(); ctx.ellipse(h.x, h.y, 4 + t * 24, 2 + t * 11, 0, 0, TAU); ctx.stroke();
     }
 
     /* company names: flash when hit, then stay on and pulse softly */
-    for (const s of signs) {
+    const names = 1 - clamp((view.s - 2.6) / 1.2);       // up close, make way for the landmarks
+    if (names > 0) for (const s of signs) {
       if (!s.on) continue;
       const t = time - s.lit, first = !s.seen, art = s.def.art;
       if (t > 750) s.seen = true;
@@ -529,18 +898,18 @@
       if (first && t < 550) a = Math.sin(t * .05) > -.1 ? 1 : .2;     // neon switching on
       ctx.save(); ctx.translate(s.x, s.y); ctx.rotate(s.tilt);
       const k = 1 + flash * .08; ctx.scale(k, k);
-      ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = lerp(a, 1, flash * .8) * dim;
+      ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = lerp(a, 1, flash * .8) * dim * names;
       ctx.drawImage(art.c, -art.w / 2, -art.h / 2, art.w, art.h);
-      if (flash > 0) { ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = flash * a * dim; ctx.drawImage(art.c, -art.w / 2, -art.h / 2, art.w, art.h); }
+      if (flash > 0) { ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = flash * a * dim * names; ctx.drawImage(art.c, -art.w / 2, -art.h / 2, art.w, art.h); }
       ctx.restore();
     }
 
-    if (z > 0) {                                      // the chosen dot lights up
-      ctx.globalAlpha = 1; glow('#ff4fb0', target.x, target.y, 30 + 44 * e);
+    if (z > 0 && calm < .98) {                                      // the chosen dot lights up
+      ctx.globalAlpha = 1 - calm; glow('#ff4fb0', target.x, target.y, 30 + 44 * e);
       ctx.strokeStyle = '#ff7ac8'; ctx.lineWidth = 1.5;
       for (let i = 0; i < 2; i++) {
         const r = (time / 1000 + i * .5) % 1;
-        ctx.globalAlpha = 1 - r; ctx.beginPath(); ctx.arc(target.x, target.y, 6 + r * 40, 0, TAU); ctx.stroke();
+        ctx.globalAlpha = (1 - r) * (1 - calm); ctx.beginPath(); ctx.arc(target.x, target.y, 6 + r * 40, 0, TAU); ctx.stroke();
       }
     }
   }
@@ -562,10 +931,89 @@
   });
   terminal.addEventListener('click', () => { if (!String(getSelection())) cmd.focus(); });
 
+  /* ---------- Explore mode: drag, zoom, and find the landmarks ---------- */
+  const $ = id => document.getElementById(id);
+  const explore = $('explore'), tools = $('tools'), note = $('note');
+  const NEAR = 7;                                          // how far you can zoom in
+  const keepIn = c => { const s = clamp(c.s, 1, NEAR); return { s, x: clamp(c.x, W - W * s, 0), y: clamp(c.y, H - world * s, 0) }; };
+  const zoomAt = (px, py, by) => { const c = goal || view, s = clamp(c.s * by, 1, NEAR), k = s / c.s; goal = keepIn({ s, x: px - (px - c.x) * k, y: py - (py - c.y) * k }); };
+  const slide = (dx, dy) => { const c = goal || view; goal = keepIn({ s: c.s, x: c.x + dx, y: c.y + dy }); };
+
+  function tell(title, text) {
+    const [a, b, c] = note.children; a.textContent = title; b.textContent = text;
+    c.textContent = found.size + ' of ' + EGGS.length + ' found'; note.hidden = false;
+  }
+  function visit(m) {
+    found.add(m.egg.name);
+    const s = clamp(Math.min(W / (150 * m.k), H / (190 * m.k)), 2.4, NEAR);
+    goal = keepIn({ s, x: W / 2 - m.x * s, y: H * .56 - (m.y - 18 * m.k) * s });
+    tell(m.egg.name, m.egg.note);
+  }
+  function setExplore(on) {
+    exploring = on; explore.hidden = on; tools.hidden = !on; canvas.classList.toggle('explore', on);
+    terminal.classList.toggle('open', !on);
+    if (on) {
+      canvas.tabIndex = 0; canvas.focus({ preventScroll: true });
+      goal = keepIn({ s: 1.35, x: W / 2 - W / 2 * 1.35, y: H * .3 - H * .63 * 1.35 });
+      tell('Explore the world', 'Drag to look around and zoom in. The internet is full of hidden places here. Tap one to see what it means.');
+    } else { canvas.removeAttribute('tabindex'); note.hidden = true; goal = { ...rest }; cmd.focus({ preventScroll: true }); }
+  }
+  explore.addEventListener('click', () => setExplore(true));
+  $('back').addEventListener('click', () => setExplore(false));
+  $('in').addEventListener('click', () => zoomAt(W / 2, H / 2, 1.6));
+  $('out').addEventListener('click', () => zoomAt(W / 2, H / 2, 1 / 1.6));
+  $('next').addEventListener('click', () => visit(pick(eggs.filter(m => !found.has(m.egg.name))) || pick(eggs)));
+
+  const under = e => {
+    const x = (e.clientX - view.x) / view.s, y = (e.clientY - view.y) / view.s;
+    return eggs.find(m => Math.abs(x - m.x) < 50 * m.k && y > m.y - 62 * m.k && y < m.y + 24 * m.k);
+  };
+  const fingers = new Map(); let moved = 0;
+  canvas.addEventListener('pointerdown', e => {
+    if (!exploring) return;
+    canvas.setPointerCapture(e.pointerId); if (!fingers.size) moved = 0; fingers.set(e.pointerId, [e.clientX, e.clientY]);
+  });
+  canvas.addEventListener('pointermove', e => {
+    if (!exploring) return;
+    const was = fingers.get(e.pointerId);
+    if (!was) return canvas.classList.toggle('over', !!under(e));
+    const dx = e.clientX - was[0], dy = e.clientY - was[1]; moved += Math.abs(dx) + Math.abs(dy);
+    if (fingers.size === 2) {                              // pinch
+      const other = [...fingers].find(([id]) => id !== e.pointerId)[1];
+      const before = Math.hypot(was[0] - other[0], was[1] - other[1]), after = Math.hypot(e.clientX - other[0], e.clientY - other[1]);
+      zoomAt((e.clientX + other[0]) / 2, (e.clientY + other[1]) / 2, after / Math.max(1, before)); slide(dx / 2, dy / 2);
+    } else if (moved > 6) { canvas.classList.add('drag'); slide(dx, dy); }
+    if (goal && moved > 6) view = { ...goal };
+    fingers.set(e.pointerId, [e.clientX, e.clientY]);
+  });
+  const lift = e => {
+    if (!fingers.delete(e.pointerId)) return;
+    canvas.classList.remove('drag');
+    if (e.type === 'pointerup' && moved <= 6 && !fingers.size) { const m = under(e); if (m) visit(m); }
+  };
+  canvas.addEventListener('pointerup', lift); canvas.addEventListener('pointercancel', lift);
+  canvas.addEventListener('wheel', e => { if (exploring) { e.preventDefault(); zoomAt(e.clientX, e.clientY, Math.exp(-clamp(e.deltaY, -60, 60) * (e.ctrlKey ? .012 : .005))); } }, { passive: false });
+  canvas.addEventListener('keydown', e => {
+    const step = { ArrowLeft: [90, 0], ArrowRight: [-90, 0], ArrowUp: [0, 90], ArrowDown: [0, -90] }[e.key];
+    if (step) { e.preventDefault(); slide(...step); } else if (e.key === '+' || e.key === '=') zoomAt(W / 2, H / 2, 1.4); else if (e.key === '-') zoomAt(W / 2, H / 2, 1 / 1.4);
+  });
+
+  // glide toward where we want to look, then repaint that part sharply once it settles
+  let settled = 0;
+  function moveCamera(dt) {
+    if (goal) {
+      const k = still ? 1 : 1 - Math.exp(-dt / 170), near = Math.abs(goal.s - view.s) < .002 * goal.s && Math.hypot(goal.x - view.x, goal.y - view.y) < .4;
+      view = near || k === 1 ? { ...goal } : { s: lerp(view.s, goal.s, k), x: lerp(view.x, goal.x, k), y: lerp(view.y, goal.y, k) };
+    }
+    const same = detail && detail.cam.s === view.s && detail.cam.x === view.x && detail.cam.y === view.y;
+    if (same || view.s < 1.05 || clock < TRAFFIC_MS + ZOOM_MS) { settled = 0; return; }
+    settled += dt || 16;
+    if (settled > (exploring ? 160 : 900) && !fingers.size) { detail = paint(view, W, H, dpr); settled = 0; }
+  }
+
   /* ---------- Run ---------- */
   const END = TRAFFIC_MS + ZOOM_MS;
-  const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  let last = 0, done = false;
+  let last = 0;
 
   function finish() {                     // open the terminal; the city keeps moving behind it
     if (done) return;
@@ -574,15 +1022,16 @@
       clock = END; shots = []; hits = []; nextShot = clock;
       signs.forEach(s => { if (!s.on) { s.on = s.seen = true; s.lit = clock - 5000; } });
     }
-    skip.hidden = true;
+    view = { ...rest };
+    skip.hidden = true; explore.hidden = false;
     terminal.classList.add('open');
     cmd.focus({ preventScroll: true });
-    if (still) draw(clock, 0);
   }
   function frame(now) {
     const dt = last ? Math.min(now - last, 60) : 0;
-    last = now; clock += dt;
-    draw(clock, dt);
+    last = now; if (!still) clock += dt;  // with reduced motion on, nothing moves by itself
+    moveCamera(dt);
+    draw(clock, still ? 0 : dt);
     if (clock >= END) finish();
     requestAnimationFrame(frame);
   }
@@ -591,16 +1040,16 @@
   window.addEventListener('resize', () => {
     clearTimeout(resizeTimer);
     resizeTimer = setTimeout(() => {
-      if (done && window.innerWidth === builtW) return;   // phone keyboard opening
+      if (done && !exploring && window.innerWidth === builtW) return;   // phone keyboard opening
       build(); builtW = W;
-      if (still) draw(clock, 0);
     }, 150);
   });
   skip.addEventListener('click', finish);
-  window.addEventListener('keydown', e => { if (e.key === 'Escape') finish(); });
+  window.addEventListener('keydown', e => { if (e.key === 'Escape') { if (exploring) setExplore(false); else finish(); } });
 
   build(); builtW = W;
-  if (still) finish(); else requestAnimationFrame(frame);
+  if (still) finish();
+  requestAnimationFrame(frame);
 })();
 </script>
 </body>
