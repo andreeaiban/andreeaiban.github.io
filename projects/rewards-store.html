@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>B.A.N.K.A Rewards Store | Andreea Iban</title>
+<meta name="description" content="A clothing store rewards program, built around five classic design patterns.">
+<meta name="theme-color" content="#061a10">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="wrap">
+<nav class="top" aria-label="Site"><a href="./">&larr; All projects</a><a href="../#terminal">Back to the world</a></nav>
+<main>
+<h1>B.A.N.K.A Rewards Store</h1>
+<p class="lead">Customers earn points when they shop and trade them in for rewards. The store is named after the five of us who built it.</p>
+<dl class="facts"><div><dt>Made with</dt><dd>Java</dd></div><div><dt>For</dt><dd>Software design course, team of five</dd></div><div><dt>Year</dt><dd>2023</dd></div></dl>
+<div class="links"><a class="btn" href="https://github.com/andreeaiban/B.A.N.K-Store-Design-Patterns-">See the code on GitHub</a></div>
+<section class="panel" data-demo="store"><h2>Try it</h2><p>Buy something and watch each design pattern do its job.</p>
+<form class="row"><div class="field grow" style="flex-basis:120px"><label for="cost">Price ($)</label><input id="cost" type="number" min="0" max="100000" step="0.01" value="120" inputmode="decimal"></div><div class="field grow" style="flex-basis:120px"><label for="off">Discount ($)</label><input id="off" type="number" min="0" max="100000" step="0.01" value="20" inputmode="decimal"></div><div class="field grow" style="flex-basis:150px"><label for="pay">Pay with</label><select id="pay"><option>Credit<option>Cash<option>Mobile</select></div><button>Buy</button><button type="button" id="redeem">Redeem</button></form>
+<div class="big"><span id="points">0</span> points</div><div class="quiet" id="level"></div><div class="log" role="log" tabindex="0" aria-label="Store events"></div>
+</section>
+<section class="cols words"><div><h2>How it works</h2><ol class="steps"><li>Decorator adds a discount or premium status without touching the original class.</li><li>Strategy swaps between cash, credit and mobile payments.</li><li>Observer tells the rest of the program when points change.</li><li>Factory creates rewards, and a Singleton-style class gives each purchase its own number.</li></ol></div><div><h2>Why it matters for security</h2><p>Keeping payment code apart from everything else is a real security habit: less code touches card details, so there is less to protect.</p></div></section>
+
+<section><h2>A piece of the code</h2><pre tabindex="0"><code>public DiscountDecorator(Purchase decoratedPurchase, double discountAmount) {
+    super(decoratedPurchase);
+    this.discountAmount = discountAmount;
+}
+public double getPurchaseAmount() {
+    return decoratedPurchase.getPurchaseAmount() - discountAmount;
+}</code></pre><p class="from">DiscountDecorator.java: the whole idea of a decorator</p></section>
+</main>
+<nav class="more" aria-label="More projects"><a href="password-cracker.html">&larr; Password Guesser</a><a href="algorithm-race.html">Algorithm Race &rarr;</a></nav>
+</div>
+<script src="demos.js"></script>
+</body>
+</html>

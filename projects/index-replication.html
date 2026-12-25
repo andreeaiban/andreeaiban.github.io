@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Index Replication | Andreea Iban</title>
+<meta name="description" content="Type what you want to invest in, and it builds a small stock portfolio that tries to follow the S&amp;P 500.">
+<meta name="theme-color" content="#061a10">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="wrap">
+<nav class="top" aria-label="Site"><a href="./">&larr; All projects</a><a href="../#terminal">Back to the world</a></nav>
+<main>
+<h1>Index Replication</h1>
+<p class="lead">Type a request in plain English, like &quot;at least 10 tech stocks&quot;, and it picks a small group of stocks meant to move like the S&amp;P 500. This was a team project.</p>
+<dl class="facts"><div><dt>Made with</dt><dd>Python</dd></div><div><dt>For</dt><dd>Break Through Tech AI at Cornell Tech, with JPMorgan Chase</dd></div><div><dt>Year</dt><dd>2022</dd></div></dl>
+<div class="links"><a class="btn" href="https://github.com/andreeaiban/Index-Replication">See the code on GitHub</a></div>
+<section class="panel" data-demo="index"><h2>Try it</h2><p>This is the first step, reading your request. Edit the sentence and watch what it understands. Picking the actual stocks happens in the Python version.</p>
+<div class="field"><label for="ask">Your request</label><input id="ask" value="I want at least 10 tech stocks" maxlength="120" autocomplete="off"></div>
+<div class="row" style="margin-top:14px"><button type="button">Give me no more than six bank stocks</button><button type="button">More than 8 health and energy companies</button></div>
+<div class="scroll"><table><tr><th>How many</th><td id="amount"></td></tr><tr><th>Rule</th><td id="rule"></td></tr><tr><th>Sector</th><td id="sector"></td></tr></table></div>
+<p style="margin-top:18px">So it sorts the companies into <strong class="good" id="groups"></strong> groups that move alike, and takes the largest company from each:</p><div class="groups" aria-hidden="true"></div>
+</section>
+<section class="cols words"><div><h2>How it works</h2><ol class="steps"><li>Reads the sentence and pulls out a number, a rule such as "at least", and a sector.</li><li>Compares how every stock in that sector moves against the others.</li><li>Uses K-Means clustering to group the stocks that move alike.</li><li>Takes the largest company from each group, then charts the result next to the S&amp;P 500 on a dashboard.</li></ol></div><div><h2>Why it matters for security</h2><p>Spotting which things behave alike, and which one does not, is also how security tools find unusual activity in a mountain of logs.</p></div></section>
+
+<section><h2>A piece of the code</h2><pre tabindex="0"><code>kmeans = KMeans(n_clusters = mth).fit(X)
+df[&#x27;cluster&#x27;] = kmeans.labels_
+for i in range(mth):
+    cluster_companies = df[df.cluster == i].index.tolist()
+    filt = self.mkdf[self.mkdf[&#x27;Symbol&#x27;].isin(cluster_companies)]
+    maxx = filt[&#x27;marketCap&#x27;].max()
+    res.append(filt[filt[&#x27;marketCap&#x27;] == maxx][&#x27;Symbol&#x27;].tolist()[0])</code></pre><p class="from">CLASS.py: optimization()</p></section>
+</main>
+<nav class="more" aria-label="More projects"><a href="grocery-go.html">&larr; GroceryGO</a><a href="mips-decoder.html">MIPS Decoder &rarr;</a></nav>
+</div>
+<script src="demos.js"></script>
+</body>
+</html>

@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GroceryGO | Andreea Iban</title>
+<meta name="description" content="An online grocery store with categories, a cart and order pages.">
+<meta name="theme-color" content="#061a10">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="wrap">
+<nav class="top" aria-label="Site"><a href="./">&larr; All projects</a><a href="../#terminal">Back to the world</a></nav>
+<main>
+<h1>GroceryGO</h1>
+<p class="lead">A grocery shopping site with pages for browsing, a cart, orders, stores and help. You can visit the real one.</p>
+<dl class="facts"><div><dt>Made with</dt><dd>HTML, CSS and JavaScript</dd></div><div><dt>For</dt><dd>Web project</dd></div><div><dt>Year</dt><dd>2022</dd></div></dl>
+<div class="links"><a class="btn" href="https://github.com/andreeaiban/GroceryGO">See the code on GitHub</a><a class="btn" href="https://andreeaiban.github.io/GroceryGO/">Visit the live site</a></div>
+<section class="panel" data-demo="grocery"><h2>Try it</h2><p>A small cart with three items from the shop.</p>
+<div class="row"><button type="button" data-name="Apples" data-price="1.99">Apples, $1.99/lb</button><button type="button" data-name="Bananas" data-price="0.99">Bananas, $0.99/lb</button><button type="button" data-name="Oranges" data-price="1.49">Oranges, $1.49/lb</button></div>
+<p id="empty">Your cart is empty.</p><div class="scroll"><table><thead><tr><th>Item</th><th class="num">Amount</th><th class="num">Price</th><th></th></tr></thead><tbody></tbody></table></div><p style="margin-top:16px">Total <strong class="big" id="total" role="status">$0.00</strong></p>
+</section>
+<section class="cols words"><div><h2>How it works</h2><ol class="steps"><li>Shoppers browse by category and add food to a cart.</li><li>JavaScript keeps the cart, rebuilds the table and updates the total.</li><li>Separate pages cover orders, stores, questions, contact and accounts.</li></ol></div><div><h2>Why it matters for security</h2><p>Building the forms and cart yourself shows where a website has to distrust its visitors: a price that lives in the browser can be changed there.</p></div></section>
+
+<section><h2>A piece of the code</h2><pre tabindex="0"><code>function removeFromCart(name) {
+  let index = -1;
+  for (let i = 0; i &lt; cart.length; i++) {
+    if (cart[i].name === name) {
+      index = i;
+      break;
+    }
+  }
+  if (index !== -1) {
+    let removedItem = cart.splice(index, 1);
+    alert(`${name} removed from cart!`);
+    updateDisplayCart();
+    updateTotal();
+  } else {
+    alert(`${name} not found in cart.`);
+  }
+}</code></pre><p class="from">cart.js: removeFromCart()</p></section>
+</main>
+<nav class="more" aria-label="More projects"><a href="pascal-analyzer.html">&larr; Pascal Analyzer</a><a href="index-replication.html">Index Replication &rarr;</a></nav>
+</div>
+<script src="demos.js"></script>
+</body>
+</html>

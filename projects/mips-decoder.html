@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MIPS Decoder | Andreea Iban</title>
+<meta name="description" content="Turns raw machine code back into instructions a person can read.">
+<meta name="theme-color" content="#061a10">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="wrap">
+<nav class="top" aria-label="Site"><a href="./">&larr; All projects</a><a href="../#terminal">Back to the world</a></nav>
+<main>
+<h1>MIPS Decoder</h1>
+<p class="lead">A processor only sees numbers. This program takes one of those numbers and works out the instruction hiding inside it.</p>
+<dl class="facts"><div><dt>Made with</dt><dd>Java</dd></div><div><dt>For</dt><dd>Computer architecture course</dd></div><div><dt>Year</dt><dd>2022</dd></div></dl>
+<div class="links"><a class="btn" href="https://github.com/andreeaiban/Computer-Architecture">See the code on GitHub</a></div>
+<section class="panel" data-demo="mips"><h2>Try it</h2><p>Pick one of the project's nine test instructions, or type your own.</p>
+<div class="row"><div class="field grow"><label for="pick">Test instruction</label><select id="pick"><option>8E510064<option>AE330064<option>02538822<option>014B9025<option>222800A5<option>014B482A<option>02324020<option>12320064<option>012A9824</select></div>
+<div class="field grow"><label for="hex">Machine code</label><input id="hex" value="8E510064" maxlength="10" autocomplete="off" spellcheck="false"></div></div>
+<div class="bits"></div><output class="big good" id="asm" for="hex"></output><p id="why" style="margin-top:8px"></p>
+</section>
+<section class="cols words"><div><h2>How it works</h2><ol class="steps"><li>Turns each hex character into four bits, making 32 bits in total.</li><li>Checks the first six bits to tell which of two layouts the instruction uses.</li><li>Cuts the bits into fields and looks up the operation.</li><li>Turns the remaining fields into register numbers and constants.</li></ol></div><div><h2>Why it matters for security</h2><p>This is the first thing a disassembler does. Malware analysts depend on it when all they have is a program with no source code.</p></div></section>
+
+<section><h2>A piece of the code</h2><pre tabindex="0"><code>public static boolean instructionType(String binary){
+   String check=&quot;000000&quot;;
+   String sixNum=binary.substring(0,6);
+   if(check.equals(sixNum))
+       return true;
+   else
+       return false;
+}</code></pre><p class="from">MipsAssignment.java: instructionType()</p></section>
+</main>
+<nav class="more" aria-label="More projects"><a href="index-replication.html">&larr; Index Replication</a><a href="race-condition.html">Bank Race Condition &rarr;</a></nav>
+</div>
+<script src="demos.js"></script>
+</body>
+</html>

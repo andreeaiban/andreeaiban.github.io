@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pascal Analyzer | Andreea Iban</title>
+<meta name="description" content="Reads code written in Pascal, breaks it into pieces and checks the grammar.">
+<meta name="theme-color" content="#061a10">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="wrap">
+<nav class="top" aria-label="Site"><a href="./">&larr; All projects</a><a href="../#terminal">Back to the world</a></nav>
+<main>
+<h1>Pascal Analyzer</h1>
+<p class="lead">The first half of a compiler. One program cuts Pascal code into tokens, and another checks that the lines follow the rules.</p>
+<dl class="facts"><div><dt>Made with</dt><dd>Java and C++</dd></div><div><dt>For</dt><dd>Programming languages course</dd></div><div><dt>Year</dt><dd>2023</dd></div></dl>
+<div class="links"><a class="btn" href="https://github.com/andreeaiban/programming_languages">See the code on GitHub</a></div>
+<section class="panel" data-demo="pascal"><h2>Try it</h2><p>Type some Pascal and see it split into tokens. This is a simplified version of the Java one.</p>
+<div class="field"><label for="code">Pascal code</label><input id="code" value="IF total &gt; 100 THEN discount := 5; (* sale *)" maxlength="160" autocomplete="off" spellcheck="false"></div>
+<div class="row" style="margin-top:14px"><button type="button" data-code="PROGRAM hello; BEGIN Write('Hi'); END.">Hello program</button><button type="button" data-code="VAR score : INTEGER; score := score + 10 ? 2;">One with a mistake</button></div><div class="tokens"></div><p id="count" role="status" style="margin-top:14px"></p>
+</section>
+<section class="cols words"><div><h2>How it works</h2><ol class="steps"><li>The analyzer uses regular expressions to split each line into tokens.</li><li>Every token gets a type, such as reserved word, comment or symbol.</li><li>The parser checks declarations, assignments, loops and matching brackets.</li><li>A separate C++ program converts tables between row order and column order using pointers.</li></ol></div><div><h2>Why it matters for security</h2><p>Many attacks are just input that a parser reads the wrong way. Writing one shows how easily strange input can slip through.</p></div></section>
+
+<section><h2>A piece of the code</h2><pre tabindex="0"><code>public static boolean isComment(String s){
+    if (!s.startsWith(&quot;{&quot;) &amp;&amp; !s.startsWith(&quot;(*&quot;)) {
+        return false;
+    }
+    if (s.startsWith(&quot;(*&quot;) &amp;&amp; !s.endsWith(&quot;*)&quot;)) {
+        return false;
+    }
+    return true;
+}
+//Function to check T/F if is a Digit
+public static boolean isDigit(String s) {
+    for (char c : s.toCharArray()) {
+        if (!Character.isDigit(c)) {
+            return false;
+        }
+    }
+    return true;
+}
+//Function to check T/F if its String (Quote)
+public static boolean isString(String s) {
+    if (s.startsWith(&quot;\&quot;&quot;) &amp;&amp; s.endsWith(&quot;\&quot;&quot;))
+        return true;
+    else
+        return false;
+}
+//Function to check T/F if string is lowercase
+public static boolean isLowerCase(char c) {
+    return Character.isLowerCase(c);
+}
+//Function to check T/F if string is uppsercase
+public static boolean isUpperCase(char c) {
+    return Character.isUpperCase(c);
+}
+//Function to check for special Symbols
+public static boolean isSpecialSymbol(String str) {
+    String specialSymbols = &quot;+*/:=,.;()[]={}`&quot;;
+    for (int i = 0; i &lt; str.length(); i++)
+        if (specialSymbols.indexOf(str.charAt(i)) == -1)
+            return false;
+    return true;
+}
+}</code></pre><p class="from">Main1.java: isComment()</p></section>
+</main>
+<nav class="more" aria-label="More projects"><a href="algorithm-race.html">&larr; Algorithm Race</a><a href="grocery-go.html">GroceryGO &rarr;</a></nav>
+</div>
+<script src="demos.js"></script>
+</body>
+</html>

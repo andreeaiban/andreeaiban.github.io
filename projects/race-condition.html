@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bank Race Condition | Andreea Iban</title>
+<meta name="description" content="200 threads share one bank account. Without a lock, money goes missing.">
+<meta name="theme-color" content="#061a10">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="wrap">
+<nav class="top" aria-label="Site"><a href="./">&larr; All projects</a><a href="../#terminal">Back to the world</a></nav>
+<main>
+<h1>Bank Race Condition</h1>
+<p class="lead">The same bank account, built twice: once with nothing protecting it, and once with a lock. Then 200 threads use it at the same time.</p>
+<dl class="facts"><div><dt>Made with</dt><dd>Java</dd></div><div><dt>For</dt><dd>Operating systems course</dd></div><div><dt>Year</dt><dd>2023</dd></div></dl>
+<div class="links"><a class="btn" href="https://github.com/andreeaiban/Operating_Systems">See the code on GitHub</a></div>
+<section class="panel" data-demo="race"><h2>Try it</h2><p>100 threads each deposit $100 a hundred times, while 100 more withdraw the same. The balance should end at exactly $0. This is a simulation of the Java test.</p>
+<div class="row"><button type="button">Run 200 threads</button><span class="mono quiet" id="count" role="status"></span></div>
+<div class="duo"><div><h3>No lock</h3><div class="big" id="open">$0.00</div><p id="lost">Waiting to start.</p></div><div><h3>With a lock</h3><div class="big" id="safe">$0.00</div><p id="kept">Waiting to start.</p></div></div>
+</section>
+<section class="cols words"><div><h2>How it works</h2><ol class="steps"><li>Each deposit reads the balance, adds to it, and writes it back. That is three steps, not one.</li><li>Without a lock, two threads can read the same balance, and one of the updates disappears.</li><li>The second version uses a ReentrantLock so only one thread can be inside at a time.</li><li>Withdrawals also wait until there is enough money in the account.</li></ol></div><div><h2>Why it matters for security</h2><p>Security teams know this bug as a race condition (CWE-362). Attackers use it to spend the same money twice or slip past a permission check.</p></div></section>
+
+<section><h2>A piece of the code</h2><pre tabindex="0"><code>public void deposit(double amount)
+{
+   balanceChangeLock.lock();
+   try
+   {
+      System.out.print(&quot;Depositing &quot; + amount);
+      double newBalance = balance + amount;
+      System.out.println(&quot;, new balance is &quot; + newBalance);
+      balance = newBalance;
+      sufficientFundsCondition.signalAll();
+   }
+   finally
+   {
+      balanceChangeLock.unlock();
+   }
+}</code></pre><p class="from">section_5/BankAccount.java: deposit(), with the lock</p></section>
+</main>
+<nav class="more" aria-label="More projects"><a href="mips-decoder.html">&larr; MIPS Decoder</a><a href="password-cracker.html">Password Guesser &rarr;</a></nav>
+</div>
+<script src="demos.js"></script>
+</body>
+</html>
