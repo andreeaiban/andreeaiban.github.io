@@ -241,7 +241,7 @@
   /* ---------- Globe ----------
      A spot on the globe is u (left-right), v (0 = horizon, bigger = toward you)
      and r (1 = ground). project() turns it into a place on the screen. */
-  let W, H, dpr, R, cx, cy, stars, sparkles, nodes, roofs, links, shots, hits, signs, waiting, target, blocks, eggs, circuits, land, edgeR, maxV, world, base, detail, fit, shotCount, nextShot;
+  let W, H, dpr, R, cx, cy, stars, sparkles, nodes, roofs, links, shots, hits, signs, waiting, target, blocks, eggs, circuits, river, homes, creatures, ripples, land, edgeR, maxV, world, base, detail, fit, shotCount, nextShot;
   let clock = 0, done = false, exploring = false, calm = 0, view = { s: 1, x: 0, y: 0 }, rest, goal = null;
   const found = new Set(), still = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const EYE = 3.2, RIM = Math.asin(1 / EYE);   // how far away we are, and where that puts the horizon
@@ -457,9 +457,10 @@
       poly(g, C.violet, [[-42, -36], [42, -36], [0, -60]]); poly(g, '#c58bff', [[-14, -36], [14, -36], [0, -60]]); dot(g, C.pink, 0, -61, 3);
     } },
     { name: 'Worm Park', note: 'Worms spread from computer to computer by themselves. Please keep off the grass.', draw(g) {
-      lot(g, C.lawn, 46, 19); oval(g, '#052a1f', -4, 4, 13, 5); strokes(g, '#ff8fb8', 9, () => { g.moveTo(-4, 4); g.bezierCurveTo(-6, -16, -4, -30, 9, -27); });
-      strokes(g, '#d95f8e', 1.2, () => [-6, -13, -20].forEach(y => { g.moveTo(-9, y); g.lineTo(-.5, y + 1); })); dot(g, C.white, 9, -29, 2.4); dot(g, C.dark, 10, -29, 1.2); oval(g, '#0d4f3c', -4, 7, 14, 3.4); tree(g, -36, 2, 1.4); tree(g, 36, 12, 1.2); sign(g, 'KEEP OFF', 28, -3, C.leaf, 12, 5);
-    } },
+      lot(g, C.lawn, 46, 19); oval(g, '#052a1f', -4, 4, 13, 5); oval(g, '#0d4f3c', -4, 7, 14, 3.4); tree(g, -36, 2, 1.4); tree(g, 36, 12, 1.2); sign(g, 'KEEP OFF', 28, -3, C.leaf, 12, 5);
+    }, live(g, t) { g.save(); g.translate(-4, 4); g.rotate(Math.sin(t / 420) * .16); g.scale(1, 1 + Math.sin(t / 300) * .07); g.translate(4, -4);
+      strokes(g, '#ff8fb8', 9, () => { g.moveTo(-4, 4); g.bezierCurveTo(-6, -16, -4, -30, 9, -27); });
+      strokes(g, '#d95f8e', 1.2, () => [-6, -13, -20].forEach(y => { g.moveTo(-9, y); g.lineTo(-.5, y + 1); })); dot(g, C.white, 9, -29, 2.4); dot(g, C.dark, 10, -29, 1.2); g.restore(); oval(g, '#0d4f3c', -4, 7, 14, 3.4); } },
     { name: 'Bug on the Wall', note: 'Found a bug? Put a patch on it. That is really what software updates are.', draw(g) {
       lot(g, C.road, 46, 10); block(g, -38, 5, 68, 44, 9, '#7c3b63', '#4d2140', '#b0608f'); strokes(g, '#4d214099', 1, () => { for (let r = 0; r < 6; r++) { const y = 5 - r * 7.4; g.moveTo(-38, y); g.lineTo(30, y); for (let x = -32 + (r % 2) * 7; x < 30; x += 14) { g.moveTo(x, y); g.lineTo(x, y - 7.4); } } });
       strokes(g, C.dark, 1.5, () => [-24, -18, -12].forEach(y => { g.moveTo(-24, y - 1); g.lineTo(-2, y + 1); })); oval(g, '#2ee59d', -13, -18, 6.6, 9); strokes(g, C.dark, 1, () => { g.moveTo(-13, -26); g.lineTo(-13, -9); }); dot(g, C.dark, -13, -27.5, 4);
@@ -495,8 +496,10 @@
     } },
     { name: 'Shark Bite', note: 'Undersea cables carry nearly all internet traffic between continents, and sharks really have bitten them.', draw(g) {
       oval(g, C.deep, 0, 0, 50, 24); oval(g, C.water, 0, -1, 46, 21); strokes(g, C.dark, 5, () => { g.moveTo(-48, 7); g.quadraticCurveTo(-30, 1, -12, 8); g.moveTo(17, 7); g.quadraticCurveTo(32, 13, 48, 5); }); strokes(g, C.pink, 2.6, () => { g.moveTo(-48, 7); g.quadraticCurveTo(-30, 1, -12, 8); g.moveTo(17, 7); g.quadraticCurveTo(32, 13, 48, 5); });
-      poly(g, '#7f93c9', [[-14, -4], [-4, -14], [2, -25], [10, -13], [26, -9], [36, -17], [34, -3], [22, -1], [0, 5]]); poly(g, C.white, [[-14, -4], [0, 5], [14, 1], [-2, -1]]); dot(g, C.dark, -4, -8, 1.4); g.fillStyle = C.white; for (let x = -11; x < 0; x += 3) poly(g, C.white, [[x, 0], [x + 3, .8], [x + 1.4, 4.6]]);
-    }, live(g, t) { if (t % 900 < 260) { star(g, C.white, -10, 8, 5); star(g, C.blue, 16, 7, 4); } } },
+    }, live(g, t) { g.save(); g.translate(Math.sin(t / 600) * 4, Math.sin(t / 300) * 1.3); g.rotate(Math.sin(t / 450) * .06);
+      poly(g, '#7f93c9', [[-14, -4], [-4, -14], [2, -25], [10, -13], [26, -9], [36, -17], [34, -3], [22, -1], [0, 5]]); poly(g, C.white, [[-14, -4], [0, 5], [14, 1], [-2, -1]]); dot(g, C.dark, -4, -8, 1.4); g.fillStyle = C.white; for (let x = -11; x < 0; x += 3) poly(g, C.white, [[x, 0], [x + 3, .8], [x + 1.4, 4.6]]); g.restore();
+     
+ if (t % 900 < 260) { star(g, C.white, -10, 8, 5); star(g, C.blue, 16, 7, 4); } } },
     { name: 'The Cloud', note: 'Look inside: the cloud is just someone else\'s computer.', draw(g) {
       lot(g, C.grass, 40, 11); oval(g, '#041a14', 0, 2, 26, 6);
     }, live(g, t) { g.save(); g.translate(0, Math.sin(t / 900) * 2 - 6); g.fillStyle = '#c9dcff'; g.beginPath(); [[-22, -26, 13], [-8, -36, 16], [11, -35, 15], [25, -25, 12]].forEach(([x, y, r]) => { g.moveTo(x + r, y); g.arc(x, y, r, 0, TAU); }); g.rect(-22, -28, 47, 15); g.fill();
@@ -574,6 +577,153 @@
     s.def = def; s.x = clamp(s.left, def.art.inner / 2 + 8, W - def.art.inner / 2 - 8);
   }
 
+  /* ---------- Living things ----------
+     A small ecosystem that works like real security: keys open locks, viruses get into
+     unlocked buildings but bounce off locked ones, and antivirus cleans up and locks the door. */
+  const LIFE = {
+    worm: ['Wandering Worm', 'Unlike a virus, a worm spreads all by itself, crawling from network to network.'],
+    bug: ['Loose Bug', 'A mistake in the code that got away. Somebody should file a ticket.'],
+    crawler: ['Web Crawler', 'Search engines send these spiders out to read every page on the web.'],
+    cookie: ['Rolling Cookie', 'Websites hand these out to remember you. Some of them follow you around.'],
+    fish: ['Phish in the Data Stream', 'Most fish are harmless. A phish only pretends to be, just like a fake email from your bank.'],
+    virus: ['Virus', 'It needs an open door to get in. Watch it bounce off the locked buildings.'],
+    key: ['Flying Key', 'Whoever holds the key gets in. That is why you never share your password.'],
+    shield: ['Antivirus', 'It flies to infected buildings, cleans them up and locks the door behind it.'],
+    locked: ['Locked Building', 'Strong password, updates installed, two-step login on. Viruses bounce right off.'],
+    open: ['Unlocked Building', 'No password and no updates. It is only a matter of time.'],
+    sick: ['Infected Building', 'A virus got in through the open door. Antivirus will come to the rescue.']
+  };
+
+  // Drawings are about 12 units wide, facing right, centred on 0,0.
+  const SHAPES = {
+    bug(g, t) {
+      const step = Math.sin(t / 60) * 1.2;
+      strokes(g, '#0a2a1c', .9, () => [-2.6, 0, 2.6].forEach((x, i) => { const s = i % 2 ? step : -step; g.moveTo(x, 0); g.lineTo(x + s, -5); g.moveTo(x, 0); g.lineTo(x - s, 5); }));
+      oval(g, '#2ee59d', 0, 0, 5, 3.6); strokes(g, '#0a5a3a', .7, () => { g.moveTo(-5, 0); g.lineTo(4, 0); }); dot(g, '#0a2a1c', 5, 0, 2.1); [[-2, -1.7], [1, 1.7], [1.4, -1.6]].forEach(([x, y]) => dot(g, '#0a5a3a', x, y, .8));
+    },
+    crawler(g, t) {
+      strokes(g, '#c58bff', .8, () => { for (let i = 0; i < 8; i++) { const side = i < 4 ? -1 : 1, x = (i % 4 - 1.5) * 1.7, s = Math.sin(t / 90 + i * 1.7) * 1.1; g.moveTo(0, 0); g.lineTo(x * 1.9 + s, side * 4); g.lineTo(x * 2.6 + s, side * 7); } });
+      dot(g, '#7a35ff', -1.6, 0, 3.6); dot(g, '#a259ff', 2.4, 0, 2.3); dot(g, '#fff', 3.6, -.9, .6); dot(g, '#fff', 3.6, .9, .6);
+    },
+    cookie(g) { dot(g, '#8a5138', 0, 0, 5.4); dot(g, '#d08a5a', 0, 0, 4.8); [[-2, -2], [1.7, -1.6], [-.8, 1.4], [2.2, 1.8], [-3, .9]].forEach(([x, y]) => dot(g, '#4a2414', x, y, .85)); },
+    fish(g, t, me) {
+      const wag = Math.sin(t / 110 + me.o) * 1.8, c = me.color;
+      poly(g, c, [[-4, 0], [-8, -3 + wag], [-7, wag * .6], [-8, 3 + wag]]); oval(g, c, 0, 0, 5.4, 2.9); poly(g, '#ffffff66', [[-2, -2.4], [2, -2.5], [-1.4, -4.6]]); oval(g, '#ffffff44', .4, 1.1, 3.6, 1.1); dot(g, '#fff', 3, -.7, 1); dot(g, '#050a20', 3.3, -.7, .5);
+      if (me.phish) strokes(g, '#fff', .6, () => { g.moveTo(5.4, .4); g.lineTo(8, .4); g.arc(8, 1.9, 1.5, -1.5, 1.8); });
+    },
+    virus(g, t, me) {
+      g.rotate(Math.sin(t / 300 + me.o) * .5); const r = 4 + Math.sin(t / 150 + me.o) * .3;
+      strokes(g, '#ff3b6b', 1.1, () => { for (let i = 0; i < 10; i++) { const a = i * TAU / 10; g.moveTo(Math.cos(a) * r, Math.sin(a) * r); g.lineTo(Math.cos(a) * 6.3, Math.sin(a) * 6.3); } });
+      for (let i = 0; i < 10; i++) { const a = i * TAU / 10; dot(g, '#ff8fb0', Math.cos(a) * 6.6, Math.sin(a) * 6.6, 1); }
+      dot(g, '#e0245a', 0, 0, r); dot(g, '#ff5c8a', -1, -1, r * .62); dot(g, '#fff', -1.5, -.4, 1.1); dot(g, '#fff', 1.5, -.4, 1.1); dot(g, '#200511', -1.2, -.2, .55); dot(g, '#200511', 1.2, -.2, .55);
+      strokes(g, '#200511', .6, () => { g.moveTo(-2.8, -2.1); g.lineTo(-.7, -1.4); g.moveTo(2.8, -2.1); g.lineTo(.7, -1.4); g.moveTo(-1.3, 1.9); g.lineTo(1.3, 1.9); });
+    },
+    key(g, t) {
+      const flap = Math.sin(t / 80) * 2.4;
+      for (const s of [-1, 1]) { g.fillStyle = '#ffffffcc'; g.beginPath(); g.ellipse(-1.4 + s * 1.2, -3 - flap * .5, 1.5, 3.6, s * .6, 0, TAU); g.fill(); }
+      strokes(g, '#ff9dd2', 1.7, () => { g.arc(-4, 0, 2.4, 0, TAU); g.moveTo(-1.6, 0); g.lineTo(6.6, 0); g.moveTo(6.4, 0); g.lineTo(6.4, 2.6); g.moveTo(3.9, 0); g.lineTo(3.9, 2.1); });
+    },
+    shield(g, t) {
+      const p = [[0, -6], [5, -4], [4.6, 1.6], [0, 6], [-4.6, 1.6], [-5, -4]]; poly(g, '#eaf6ff', p); poly(g, '#1f9dff', p.map(([x, y]) => [x * .78, y * .78]));
+      g.fillStyle = '#fff'; g.fillRect(-.8, -2.8, 1.6, 5.4); g.fillRect(-2.7, -.9, 5.4, 1.6); strokes(g, '#8fd8ff', .8, () => { const w = 3 + Math.sin(t / 40) * 2.4; g.moveTo(-w, -7.6); g.lineTo(w, -7.6); g.moveTo(0, -7.6); g.lineTo(0, -6); });
+    }
+  };
+
+  function badge(g, state, t) {                 // the lock floating over a building
+    if (state === 'sick') { const s = 1 + Math.sin(t / 130) * .12; g.scale(s, s); dot(g, '#ff3b4e', 0, -4, 4.6); strokes(g, '#fff', 1.3, () => { g.moveTo(0, -6.8); g.lineTo(0, -3.6); }); dot(g, '#fff', 0, -1.7, .8); return; }
+    const c = state === 'locked' ? '#7fe3ff' : '#ff8a4a';
+    strokes(g, c, 1.3, () => { if (state === 'locked') { g.moveTo(-2, -4.4); g.lineTo(-2, -6.2); g.arc(0, -6.2, 2, Math.PI, 0); g.lineTo(2, -4.4); } else { g.moveTo(-2, -4.4); g.lineTo(-2, -7); g.arc(-4, -7, 2, 0, Math.PI, true); } });
+    rect(g, c, -3.5, -4.8, 7, 5.2, .9); dot(g, '#050a20', 0, -2.6, .9); g.fillRect(-.35, -2.6, .7, 1.7);
+  }
+
+  /* Fill the world with creatures and decide which buildings are locked. */
+  function populate(wide) {
+    const lively = wide ? 1 : .6, many = n => Math.round(n * lively);
+    homes = shuffle(blocks.filter(b => !b.egg && b.kind !== 2 && b.w * R > 6 * fit && b.h * R > 11 * fit && b.h * R < 60 * fit && b.v > 4 * DEG && b.x > 14 && b.x < W - 14 && b.y < world - 12))
+      .filter((b, i, all) => !all.slice(0, i).some(q => q.pickd && Math.hypot(q.x - b.x, q.y - b.y) < 34 * fit) && (b.pickd = true)).slice(0, wide ? 90 : 34);
+    homes.forEach(b => { const [x, y] = at(b.u, b.v, 1 + b.h); Object.assign(b, { top: [x, y - 3 * fit], state: Math.random() < .6 ? 'locked' : 'open', claimed: null }); });
+    const roads = shuffle(circuits.filter(c => c.total > 130 * fit && c.pts[0] > 0 && c.pts[0] < W)), life = [];
+    const add = (kind, more) => life.push({ kind, o: rand(0, TAU), x: 0, y: 0, hold: 0, ...more });
+    let road = 0; const walk = (kind, n, slow, fast) => { for (let i = 0; i < many(n) && roads.length; i++) { const c = roads[road++ % roads.length]; add(kind, { path: c, t: Math.random(), way: Math.random() < .5 ? 1 : -1, v: rand(slow, fast) * fit / c.total / 1000, roll: 0 }); } };
+    walk('worm', 8, 7, 13); walk('bug', 7, 14, 26); walk('crawler', 5, 16, 26); walk('cookie', 6, 14, 24);
+    for (let i = 0; i < many(13); i++) add('fish', { path: river, t: Math.random(), way: i % 4 ? 1 : -1, v: rand(12, 26) * fit / river.total / 1000, side: rand(-3.4, 3.4) * fit, phish: i % 4 === 0, color: pick(['#ff5fb4', '#ff8a4a', '#8fe9ff', '#c58bff', '#2ee59d']) });
+    const fly = (kind, n) => { for (let i = 0; i < many(n) && homes.length > 4; i++) { const b = pick(homes); add(kind, { from: b, to: b, x: b.top[0], y: b.top[1], start: 0, time: 1, wait: clock + rand(500, 4000) }); } };
+    fly('virus', 7); fly('key', 4); fly('shield', 3);
+    creatures = life; ripples = [];
+  }
+
+  /* What each flyer looks for next. */
+  const WANTS = { virus: b => b.state !== 'sick', key: b => b.state === 'locked', shield: b => b.state === 'sick' };
+  function stepLife(time, dt) {
+    for (const c of creatures) {
+      const resting = time < c.hold;
+      if (c.path) {
+        if (!resting) { c.t += c.v * c.way * dt; if (c.kind === 'cookie') c.roll += c.v * c.way * dt * c.path.total / (5 * fit); }
+        if (c.t > 1 || c.t < 0) { if (c.kind === 'fish') c.t = (c.t + 1) % 1; else { c.t = clamp(c.t); c.way *= -1; } }
+        [c.x, c.y] = linePoint(c.path, c.t);
+        const [ax, ay] = linePoint(c.path, c.t + .004 * c.way * (300 / c.path.total)); if (ax !== c.x || ay !== c.y) c.face = Math.atan2(ay - c.y, ax - c.x);
+        if (c.kind === 'fish') { const hop = Math.pow(Math.max(0, Math.sin(time * .0007 + c.o * 3)), 24); c.lift = resting ? 0 : hop * 13 * fit; c.y += c.side - c.lift; }
+        continue;
+      }
+      if (time >= c.wait && !resting) {                       // choose the next building
+        const near = homes.filter(b => b !== c.to && WANTS[c.kind](b) && (c.kind === 'virus' ? !b.claimed : !b.claimed || b.claimed === c) && Math.hypot(b.top[0] - c.x, b.top[1] - c.y) < (c.kind === 'virus' ? 230 : 900) * fit);
+        c.from = { top: [c.x, c.y] };
+        if (near.length) { c.to = c.kind === 'shield' ? near.sort((a, b) => Math.hypot(a.top[0] - c.x, a.top[1] - c.y) - Math.hypot(b.top[0] - c.x, b.top[1] - c.y))[0] : pick(near); if (c.kind !== 'virus') c.to.claimed = c; c.busy = true; }
+        else { c.to = pick(homes); c.busy = false; }          // nothing to do: patrol
+        const far = Math.hypot(c.to.top[0] - c.x, c.to.top[1] - c.y); c.start = time; c.time = Math.max(900, far / (c.kind === 'virus' ? .085 : .06) / fit); c.wait = Infinity;
+      }
+      if (resting) { c.start += dt; if (c.wait !== Infinity) c.wait += dt; }
+      const p = clamp((time - c.start) / c.time), q = p * p * (3 - 2 * p), high = c.kind === 'virus' ? 26 * fit * 4 * p * (1 - p) : 10 * fit * Math.sin(p * Math.PI);
+      if (c.start) {
+        c.face = c.to.top[0] < c.from.top[0] ? Math.PI : 0;
+        c.x = lerp(c.from.top[0], c.to.top[0], q); c.y = lerp(c.from.top[1], c.to.top[1], q) - high - (c.kind === 'virus' ? 9 : 14) * fit * (p > 0 ? 1 : 0) * Math.min(1, p * 4);
+      }
+      if (p >= 1 && c.wait === Infinity) {                    // arrived
+        const b = c.to; c.wait = time + rand(1200, 3200);
+        if (c.kind === 'virus') {
+          if (b.state === 'locked') { ripples.push({ at: time, x: b.top[0], y: b.top[1], c: '#7fe3ff' }); c.wait = time; }   // blocked: bounces straight off
+          else if (b.state === 'open') { b.state = 'sick'; ripples.push({ at: time, x: b.top[0], y: b.top[1], c: '#ff3b4e' }); }
+        } else if (c.busy) {
+          if (c.kind === 'key' && b.state === 'locked') { b.state = 'open'; ripples.push({ at: time, x: b.top[0], y: b.top[1], c: '#ff9dd2' }); c.wait = time + rand(5000, 9000); }
+          if (c.kind === 'shield' && b.state === 'sick') { b.state = 'locked'; ripples.push({ at: time, x: b.top[0], y: b.top[1], c: '#2ee59d' }); }
+          b.claimed = null;
+        }
+      }
+    }
+    ripples = ripples.filter(r => time - r.at < 800);
+  }
+
+  function drawLife(time, show, ground, seen) {
+    const k = 1.05 * fit, out = (x, y) => x < seen[0] - 30 || x > seen[2] + 30 || y < seen[1] - 30 || y > seen[3] + 30;
+    if (!ground) {
+      for (const b of homes) {
+        const [x, y] = b.top; if (out(x, y)) continue;
+        if (b.state === 'sick') { ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = show * (.55 + .3 * Math.sin(time / 170 + b.x)); glow('#ff3b4e', x, y + 6 * fit, 46 * fit); ctx.globalCompositeOperation = 'source-over'; }
+        ctx.save(); ctx.globalAlpha = show; ctx.translate(x, y); ctx.scale(k * .92, k * .92); badge(ctx, b.state, time); ctx.restore();
+      }
+      for (const r of ripples) { const p = (time - r.at) / 800; ctx.globalAlpha = show * (1 - p); ctx.strokeStyle = r.c; ctx.lineWidth = 1.6; ctx.beginPath(); ctx.arc(r.x, r.y - 3 * fit, (4 + p * 17) * fit, 0, TAU); ctx.stroke(); }
+    }
+    for (const c of creatures) {
+      const front = !c.path || time < c.hold;                 // a creature you tapped steps out in front of the buildings
+      if (front === ground || out(c.x, c.y)) continue;
+      ctx.save(); ctx.globalAlpha = show;
+      if (c.kind === 'worm') {                                // the body follows the same bends as its head
+        const len = 15 * fit * (1 + .22 * Math.sin(time / 260 + c.o)), n = 9;
+        for (let i = n; i >= 0; i--) { const [x, y] = linePoint(c.path, clamp(c.t - c.way * len * i / n / c.path.total)); dot(ctx, i % 3 === 1 ? '#d95f8e' : '#ff8fb8', x, y - Math.max(0, Math.sin(i * 1.1 - time / 160 + c.o)) * 1.5 * fit, (i ? 2.3 : 2.7) * fit); }
+        dot(ctx, '#fff', c.x, c.y - 1.2 * fit, .95 * fit); dot(ctx, '#200511', c.x + Math.cos(c.face) * .4 * fit, c.y - 1.2 * fit, .5 * fit);
+      } else {
+        ctx.translate(c.x, c.y);
+        if (c.kind === 'cookie') { ctx.translate(0, -4 * fit); ctx.scale(k * .85, k * .85); ctx.rotate(c.roll); }
+        else if (c.kind === 'bug' || c.kind === 'crawler') { ctx.scale(k * .85, k * .72); ctx.rotate(c.face || 0); }
+        else if (c.kind === 'fish') { const flip = Math.cos(c.face || 0) < 0 ? -1 : 1; ctx.scale(k * .8 * flip, k * .8); ctx.rotate(Math.atan2(Math.sin(c.face || 0), Math.abs(Math.cos(c.face || 0))) * .8); }
+        else ctx.scale(k * (c.kind === 'key' && c.face ? -1 : 1), k);
+        SHAPES[c.kind](ctx, time, c);
+      }
+      ctx.restore();
+      if (c.kind === 'cookie') { ctx.globalAlpha = show * .8; for (let i = 1; i < 5; i++) { const [x, y] = linePoint(c.path, clamp(c.t - c.way * (5 + i * 5) * fit / c.path.total)); dot(ctx, '#d08a5a', x, y, (1.1 - i * .17) * fit); } }
+    }
+  }
+
   /* ---------- Build the scene ---------- */
   function build() {
     dpr = Math.min(window.devicePixelRatio || 1, 2);
@@ -616,6 +766,17 @@
     signs.forEach((s, i) => name(s, deck[i]));
     waiting = deck.slice(signs.length);                // small screens: names still to be shown
 
+    /* the data stream: a river that winds across the land */
+    river = { pts: [], total: 0 }; const swap = Math.random() < .5, bank = rand(0, TAU);
+    for (let i = 0; i <= 120; i++) {
+      const t = i / 120, x = lerp(-30, W + 30, t), q = swap ? 1 - t : t, rim = cy - Math.sqrt(edgeR * edgeR - (x - cx) * (x - cx));
+      const y = rim + H * (lerp(.15, .5, q) + .045 * Math.sin(t * 13 + bank)), n = river.pts.length;
+      if (n) river.total += Math.hypot(x - river.pts[n - 2], y - river.pts[n - 1]);
+      river.pts.push(x, y);
+    }
+    river.N = 120;
+    river.waves = [-3.6, 0, 3.6].map((off, j) => { const pts = []; for (let i = 0; i <= 900; i++) { const [x, y] = linePoint(river, i / 900); pts.push(x, y + (off + Math.sin(i * W / 900 / fit * .95 + j * 2) * .9) * fit); } return { pts, N: 900 }; });
+
     /* landmarks: each gets a free plot, away from company signs and from each other */
     const taken = signs.map(s => { const w = Math.max(s.def.art.inner, wide ? 0 : W * .25) / 2 + 3; return [s.x - w, s.y - 15 * fit, s.x + w, at(s.u, s.v)[1] + 3]; });
     let unit = .64 * fit; eggs = [];
@@ -626,7 +787,7 @@
         if (!spot || spot.v < 4.5 * DEG) continue;
         const k = unit * clamp(ringSize(0) / Math.cos(RIM) * (EYE / (EYE - Math.sin(spot.v + RIM))) / 1.16, .85, 1.25);
         const area = [x - 54 * k, y - 60 * k, x + 54 * k, y + 27 * k];
-        if (area[0] < 4 || area[2] > W - 4 || taken.some(t => area[0] < t[2] && area[2] > t[0] && area[1] < t[3] && area[3] > t[1])) continue;
+        if (area[0] < 4 || area[2] > W - 4 || river.pts.some((q, j) => j % 2 === 0 && q > area[0] - 6 && q < area[2] + 6 && river.pts[j + 1] > area[1] + 24 * k && river.pts[j + 1] < area[3] + 9 * fit) || taken.some(t => area[0] < t[2] && area[2] > t[0] && area[1] < t[3] && area[3] > t[1])) continue;
         taken.push(area); eggs.push({ ...spot, x, y, k, egg, o: rand(0, TAU) }); break;
       }
     });
@@ -655,6 +816,8 @@
       }
     }
 
+    for (let i = 0; i <= 700; i++) { const [x, y] = linePoint(river, i / 700); for (let q = -11; q <= 14; q += 5) wired.add(cell(x, y + q * fit)); }
+
     /* buildings: every size from huts to high-rises, kept off the circuits and plots */
     const px = fit / R; blocks = [];
     for (let v = -1.5 * DEG; v < maxV; v += 1.8 * DEG) {
@@ -680,6 +843,7 @@
     eggs.forEach(e => blocks.push(e));
     blocks.sort((a, b) => a.v - b.v);
     land = [rand(0, 9), rand(0, 9)];
+    populate(wide);
 
     base = paint({ s: 1, x: 0, y: 0 }, W, world, Math.min(dpr * 1.25, 3800 / W, 3800 / world)); detail = null;
 
@@ -764,6 +928,8 @@
       for (const i of [0, c.pts.length - 2]) { g.globalAlpha = .9; g.fillStyle = '#050a20'; g.beginPath(); g.ellipse(c.pts[i], c.pts[i + 1], 3, 1.9, 0, 0, TAU); g.fill(); g.stroke(); }
       g.globalAlpha = 1;
     }
+    const flow = () => { g.beginPath(); for (let i = 0; i < river.pts.length; i += 2) g.lineTo(river.pts[i], river.pts[i + 1]); };
+    for (const [c, w] of [['#0a3f5e', 19], ['#1c86d8', 16.5], ['#0c4fa6', 14.5], ['#0f63c4', 8]]) { flow(); g.strokeStyle = c; g.lineWidth = w * fit; g.stroke(); }
     g.restore();
   }
 
@@ -836,6 +1002,11 @@
       ctx.globalAlpha = show; glow(c.color, x, y, 9);
     }
     ctx.globalCompositeOperation = 'source-over';
+    const seen = [l, t0, l + W / view.s, t0 + H / view.s];
+    ctx.lineWidth = .8 * fit; ctx.strokeStyle = '#8fd8ff'; ctx.globalAlpha = .5 * show;      // ripples drifting down the river
+    river.waves.forEach((w, i) => { ctx.setLineDash([[8, 13, 7][i] * fit, [27, 41, 33][i] * fit]); ctx.lineDashOffset = -time / [70, 48, 85][i] * fit; trace(w, 0, 1); ctx.stroke(); });
+    ctx.setLineDash([]);
+    stepLife(time, dt); drawLife(time, show, true, seen);
     part('city');
     for (const m of eggs) {
       if (m.x < l - 70 || m.x > l + W / view.s + 70 || m.y < t0 - 20 || m.y > t0 + H / view.s + 80) continue;
@@ -843,6 +1014,8 @@
       const wink = calm * Math.pow(Math.max(0, Math.sin(time * .0016 + m.o)), 14);
       if (wink > .03 && !found.has(m.egg.name)) { ctx.globalAlpha = wink; star(ctx, '#ffffff', m.x, m.y - 52 * m.k, 7 * thin * fit); }   // a glint: something is hidden here
     }
+
+    drawLife(time, show, false, seen);
 
     ctx.globalCompositeOperation = 'lighter'; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
     for (const l of links) {
@@ -941,9 +1114,16 @@
 
   function tell(title, text) {
     const [a, b, c] = note.children; a.textContent = title; b.textContent = text;
-    c.textContent = found.size + ' of ' + EGGS.length + ' found'; note.hidden = false;
+    c.textContent = found.size + ' of ' + (EGGS.length + Object.keys(LIFE).length) + ' found'; note.hidden = false;
+  }
+  const kinds = () => creatures.map(c => ({ it: c, kind: c.kind })).concat(homes.map(b => ({ it: b, kind: b.state })));
+  function meet({ it, kind }) {                            // creatures hold still for a moment so you can look
+    const [title, text] = LIFE[kind], s = Math.max(view.s, 4.5), [x, y] = it.top || [it.x, it.y];
+    found.add(title); if (!it.top) it.hold = clock + 7000;
+    goal = keepIn({ s, x: W / 2 - x * s, y: H * .5 - y * s }); tell(title, text);
   }
   function visit(m) {
+    if (m.kind) return meet(m);
     found.add(m.egg.name);
     const s = clamp(Math.min(W / (150 * m.k), H / (190 * m.k)), 2.4, NEAR);
     goal = keepIn({ s, x: W / 2 - m.x * s, y: H * .56 - (m.y - 18 * m.k) * s });
@@ -955,17 +1135,22 @@
     if (on) {
       canvas.tabIndex = 0; canvas.focus({ preventScroll: true });
       goal = keepIn({ s: 1.35, x: W / 2 - W / 2 * 1.35, y: H * .3 - H * .63 * 1.35 });
-      tell('Explore the world', 'Drag to look around and zoom in. The internet is full of hidden places here. Tap one to see what it means.');
+      tell('Explore the world', 'Drag to look around and zoom in. Tap the places, locks and creatures you find to see what they mean.');
     } else { canvas.removeAttribute('tabindex'); note.hidden = true; goal = { ...rest }; cmd.focus({ preventScroll: true }); }
   }
   explore.addEventListener('click', () => setExplore(true));
   $('back').addEventListener('click', () => setExplore(false));
   $('in').addEventListener('click', () => zoomAt(W / 2, H / 2, 1.6));
   $('out').addEventListener('click', () => zoomAt(W / 2, H / 2, 1 / 1.6));
-  $('next').addEventListener('click', () => visit(pick(eggs.filter(m => !found.has(m.egg.name))) || pick(eggs)));
+  $('next').addEventListener('click', () => {
+    const left = eggs.filter(m => !found.has(m.egg.name)).concat(Object.keys(LIFE).filter(k => !found.has(LIFE[k][0])).map(k => pick(kinds().filter(q => q.kind === k && q.it.x > 20 && q.it.x < W - 20 && q.it.y < world - 20))).filter(Boolean));
+    visit(pick(left) || pick(eggs));
+  });
 
   const under = e => {
     const x = (e.clientX - view.x) / view.s, y = (e.clientY - view.y) / view.s;
+    const reach = Math.max(8 * fit, 13 / view.s), close = kinds().map(q => { const [a, b] = q.it.top || [q.it.x, q.it.y]; return [Math.hypot(a - x, b - (q.it.top ? 3 * fit : 0) - y), q]; }).filter(q => q[0] < reach).sort((a, b) => a[0] - b[0])[0];
+    if (close) return close[1];
     return eggs.find(m => Math.abs(x - m.x) < 50 * m.k && y > m.y - 62 * m.k && y < m.y + 24 * m.k);
   };
   const fingers = new Map(); let moved = 0;
