@@ -65,19 +65,23 @@
   /* ---------- Settings you may want to change ---------- */
   const TRAFFIC_MS = 18000;   // how long data travels before it stops at a dot
   const ZOOM_MS    = 2400;    // how long the zoom into that dot takes
-  const ZOOM       = 1.9;
-  const COLORS = [            // dealt out evenly: 9 blue, 2 pink, 1 red
-    '#2f7bff', '#38b6ff', '#5a5cff', '#ff4fb0', '#2f7bff', '#1fd1ff',
-    '#2f7bff', '#ff3b4e', '#38b6ff', '#2f7bff', '#ff7ac8', '#38b6ff'
+  const ZOOM       = 1.7;
+  const NEW_LINE_MS = 230;    // a new line launches this often (lower = busier)
+  const COLORS = [            // dealt out evenly: mostly blue, no yellow
+    '#2f7bff', '#38b6ff', '#a259ff', '#2f7bff', '#ff4fb0', '#1fd1ff', '#5a5cff', '#2ee59d',
+    '#2f7bff', '#ff3b4e', '#38b6ff', '#a259ff', '#2f7bff', '#ff7ac8', '#38b6ff', '#2ee59d'
   ];
+  const STAR_COLORS = ['#ffffff', '#cfe0ff', '#4d8dff', '#38b6ff', '#38b6ff', '#a259ff', '#c58bff', '#2ee59d', '#ff4fb0', '#ff5a64'];
 
   const canvas = document.getElementById('scene');
   const ctx = canvas.getContext('2d');
-  const TAU = Math.PI * 2;
+  const TAU = Math.PI * 2, DEG = Math.PI / 180;
   const rand = (a, b) => a + Math.random() * (b - a);
   const pick = a => a[Math.floor(Math.random() * a.length)];
   const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+  const lerp = (a, b, t) => a + (b - a) * t;
   const ease = t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+  const shuffle = a => a.map(v => [Math.random(), v]).sort((p, q) => p[0] - q[0]).map(p => p[1]);
 
   /* ---------- Made-up companies ----------
      Each draw(g) paints around 0,0 and is about 48px tall. */
@@ -165,17 +169,64 @@
     } }
   ];
 
-  // Where signs stand: [x, y, size], as fractions of the screen.
+  // Adds a made-up company: an icon drawn in a 40px box, then its name.
+  function company(glow, icon, parts, font, gap = 48) {
+    ctx.font = font;
+    const w = gap + parts.reduce((sum, [text]) => sum + ctx.measureText(text).width, 0);
+    SIGNS.push({ w, glow, draw(g) { icon(g); word(g, parts, font, gap); } });
+  }
+  const poly = (g, color, pts) => {
+    g.fillStyle = color; g.beginPath(); pts.forEach(([x, y], i) => i ? g.lineTo(x, y) : g.moveTo(x, y)); g.fill();
+  };
+  const dot = (g, color, x, y, r) => { g.fillStyle = color; g.beginPath(); g.arc(x, y, r, 0, TAU); g.fill(); };
+
+  company('#ff5a36', g => [0, 1, 2].forEach(i => poly(g, '#ff5a36', [[i * 12, 14], [i * 12 + 10, -14], [i * 12 + 17, -14], [i * 12 + 7, 14]])),
+    [['palo', '#ffffff'], ['salto', '#ff8a6b']], `700 30px ${SANS}`, 50);
+  company('#ff3340', g => { g.fillStyle = '#ff3340'; [[0, -15, 11, 8], [14, -15, 11, 8], [28, -15, 11, 8], [0, -4, 11, 8], [28, -4, 11, 8], [0, 7, 11, 8], [14, 7, 11, 8], [28, 7, 11, 8]].forEach(r => g.fillRect(...r)); },
+    [['FORTINUT', '#ffffff']], `800 26px ${SANS}`);
+  company('#a259ff', g => { g.fillStyle = '#a259ff'; [[2, -12, 24], [11, -17, 30], [20, -12, 28], [29, -17, 30]].forEach(([x, y, h]) => g.fillRect(x, y, 6, h)); },
+    [['Sentinel', '#ffffff'], ['Two', '#c08bff']], `700 28px ${SANS}`, 44);
+  company('#4d8dff', g => { strokes(g, '#4d8dff', 7, () => g.arc(18, -3, 12, 0, TAU)); strokes(g, '#4d8dff', 4, () => [6, 14, 22, 30].forEach(x => { g.moveTo(x, 10); g.lineTo(x, 18); })); },
+    [['oktopus', '#ffffff']], `700 32px ${SANS}`, 44);
+  company('#1fa8ff', g => { dot(g, '#1fa8ff', 11, 4, 10); dot(g, '#1fa8ff', 23, -5, 12); dot(g, '#1fa8ff', 34, 4, 9); g.fillRect(11, 4, 23, 10); },
+    [['zcooler', '#6cc8ff']], `700 32px ${SANS}`, 50);
+  company('#ff4fb0', g => { dot(g, '#ff4fb0', 16, -10, 8); poly(g, '#ff4fb0', [[12, -4], [20, -4], [25, 11], [7, 11]]); g.fillRect(3, 11, 26, 6); },
+    [['CHESS ', '#ffffff'], ['POINT', '#ff7ac8']], `800 25px ${SANS}`, 38);
+  company('#38b6ff', g => { g.fillStyle = '#38b6ff'; g.beginPath(); g.moveTo(2, 15); g.quadraticCurveTo(10, -14, 32, -18); g.quadraticCurveTo(24, 0, 36, 15); g.fill(); },
+    [['CYBER', '#ffffff'], ['SHARK', '#38b6ff']], `800 25px ${SANS}`, 44);
+  company('#a259ff', g => { dot(g, '#c08bff', 17, 7, 9); [[4, -3], [12, -12], [23, -12], [31, -3]].forEach(([x, y]) => dot(g, '#c08bff', x, y, 4.6)); },
+    [['BARK', '#c08bff'], ['TRACE', '#ffffff']], `700 26px ${SANS}`, 44);
+  company('#2ee59d', g => strokes(g, '#2ee59d', 5, () => { g.moveTo(2, 12); g.lineTo(12, -2); g.lineTo(20, 6); g.lineTo(34, -14); g.moveTo(22, -14); g.lineTo(34, -14); g.lineTo(34, -2); }),
+    [['RAPID', '#ffffff'], ['8', '#2ee59d']], `800 30px ${SANS}`, 45);
+  company('#2ee5d0', g => { poly(g, '#2ee5d0', [[8, -6], [28, -6], [24, 15], [12, 15]]); strokes(g, '#2ee5d0', 4, () => { g.moveTo(8, -5); g.quadraticCurveTo(-2, -7, 1, -17); g.moveTo(28, -5); g.quadraticCurveTo(38, -7, 35, -17); }); },
+    [['tenabull', '#ffffff']], `700 30px ${SANS}`, 46);
+
+  /* Where company buildings stand: [left-right, degrees toward you, height].
+     Left-right and height are fractions of the screen. */
   const WIDE_SPOTS = [
-    [.27, .30, 1.15], [.72, .25, 1.1], [.10, .46, .95], [.90, .43, .95], [.50, .39, 1.05],
-    [.36, .52, .8], [.65, .49, .85], [.21, .60, .72], [.80, .59, .75], [.50, .59, .72], [.06, .66, .62]
+    [.50, 1, .26], [.33, 1, .235], [.67, 1, .235], [.17, 1, .235], [.83, 1, .235],
+    [.415, 1, .185], [.585, 1, .185], [.25, 1, .17], [.75, 1, .17], [.08, 1, .19], [.92, 1, .19],
+    [.50, 2, .125], [.335, 2, .11], [.665, 2, .11], [.19, 2, .10], [.81, 2, .10],
+    [.42, 4, .062], [.58, 4, .062], [.28, 16, .055], [.72, 16, .055], [.50, 19, .05]
   ];
   const TALL_SPOTS = [
-    [.28, .24, .68], [.70, .31, .66], [.27, .39, .62], [.73, .45, .66], [.30, .53, .62], [.74, .58, .56], [.25, .65, .5]
+    [.50, 1, .25], [.26, 1, .205], [.74, 1, .205], [.50, 2, .16], [.24, 2, .125], [.76, 2, .125],
+    [.50, 3, .075], [.27, 17, .05], [.73, 17, .05], [.50, 27, .045]
   ];
 
-  /* ---------- Scene ---------- */
-  let W, H, dpr, stars, nodes, links, signs, city, target;
+  /* ---------- Globe ----------
+     A spot on the globe is u (left-right), v (0 = horizon, bigger = toward you)
+     and r (1 = ground). project() turns it into a place on the screen. */
+  let W, H, dpr, R, cx, cy, stars, sparkles, nodes, roofs, links, shots, hits, signs, city, target, shotCount, nextShot;
+  let clock = 0;
+  const EYE = 3.2, RIM = Math.asin(1 / EYE);   // how far away we are, and where that puts the horizon
+  const dir = (u, v) => { v += RIM; return [Math.cos(v) * Math.sin(u), Math.cos(v) * Math.cos(u), Math.sin(v)]; };
+  function project([x, y, z]) {
+    const p = EYE / (EYE - z);
+    return [cx + x * R * p, cy - y * R * p];
+  }
+  const at = (u, v, r = 1) => project(dir(u, v).map(c => c * r));
+  const across = (fx, v) => Math.asin(clamp((fx * W - cx) / R / Math.cos(v + RIM) * (EYE - Math.sin(v + RIM)) / EYE, -.95, .95));
 
   function layer(w, h, scale) {
     const c = document.createElement('canvas');
@@ -196,113 +247,165 @@
   }
   const glow = (color, x, y, size) => ctx.drawImage(glowSprite(color), x - size / 2, y - size / 2, size, size);
 
+  /* ---------- 3D buildings ---------- */
+  const PAINT = [   // [bottom glow, body, shaded side, roof]
+    ['#1f7fd6', '#0c2250', '#071433', '#2c5fae'], ['#1aa6b8', '#0b2b4a', '#071b33', '#2a7f9c'],
+    ['#4a48c9', '#1a1a55', '#0e0e36', '#4b4aa8'], ['#7a3fc4', '#261650', '#160c33', '#6a45a6'],
+    ['#2468e0', '#0d1d4d', '#070f30', '#3558a8']
+  ];
+  const GLASS = ['#7fd0ff', '#4f9bff', '#7fd0ff', '#c79bff', '#ff8fd0', '#6df0c4'];
+
+  function box(g, u, v, w, d, r0, r1, paint, turn, taper = 1, windows = .4) {
+    const n = dir(u, v), q = v + RIM, ct = Math.cos(turn), st = Math.sin(turn);
+    const east = [Math.cos(u), -Math.sin(u), 0], south = [-Math.sin(q) * Math.sin(u), -Math.sin(q) * Math.cos(u), Math.cos(q)];
+    const e1 = east.map((c, i) => c * ct + south[i] * st), e2 = east.map((c, i) => south[i] * ct - c * st);
+    const corner = (a, b, r, k) => project(n.map((c, i) => c * r + e1[i] * a * w / 2 * k + e2[i] * b * d / 2 * k));
+    const ring = [[-1, 1], [1, 1], [1, -1], [-1, -1]];
+    const lo = ring.map(([a, b]) => corner(a, b, r0, 1)), hi = ring.map(([a, b]) => corner(a, b, r1, taper));
+    const quad = (pts, fill) => {
+      g.fillStyle = fill; g.beginPath(); pts.forEach((p, i) => i ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1]));
+      g.closePath(); g.fill(); g.strokeStyle = 'rgba(120,190,255,.22)'; g.lineWidth = .5; g.stroke();
+    };
+    const facing = p => (p[1][0] - p[0][0]) * (p[3][1] - p[0][1]) - (p[1][1] - p[0][1]) * (p[3][0] - p[0][0]);
+    for (const [i, j, side] of [[1, 2, 1], [3, 0, 1], [0, 1, 0]]) {       // right, left, front
+      const f = [lo[i], lo[j], hi[j], hi[i]];
+      if (facing(f) >= 0) continue;                                       // turned away from us
+      const shade = g.createLinearGradient(lo[i][0], lo[i][1], hi[i][0], hi[i][1]);
+      shade.addColorStop(0, side ? paint[1] : paint[0]); shade.addColorStop(.75, side ? paint[2] : paint[1]);
+      quad(f, shade);
+      const wide = Math.hypot(f[1][0] - f[0][0], f[1][1] - f[0][1]), high = Math.hypot(f[3][0] - f[0][0], f[3][1] - f[0][1]);
+      const cols = Math.floor(wide / 3.6), rows = Math.floor(high / 4.6);
+      for (let a = 0; a < cols; a++) for (let b = 1; b < rows; b++) {
+        if (Math.random() > windows) continue;
+        const s = (a + .5) / cols, t = (b + .3) / rows;
+        g.globalAlpha = side ? .35 : .75; g.fillStyle = pick(GLASS);
+        g.fillRect(lerp(lerp(f[0][0], f[1][0], s), lerp(f[3][0], f[2][0], s), t) - .7,
+                   lerp(lerp(f[0][1], f[1][1], s), lerp(f[3][1], f[2][1], s), t) - .8, 1.4, 1.7);
+        g.globalAlpha = 1;
+      }
+    }
+    quad(hi, paint[3]);
+  }
+
+  function building(g, b) {
+    const { u, v, w, d, h, paint, kind, turn } = b;
+    if (kind === 1) {                      // stepped tower
+      box(g, u, v, w, d, .995, 1 + h * .62, paint, turn); box(g, u, v, w * .62, d * .62, 1 + h * .62, 1 + h, paint, turn);
+    } else if (kind === 2) box(g, u, v, w, d, .995, 1 + h, paint, turn, .3);   // pointed tower
+    else if (kind === 3) {                 // tower with an antenna
+      box(g, u, v, w, d, .995, 1 + h * .82, paint, turn);
+      const a = at(u, v, 1 + h * .82), z = at(u, v, 1 + h);
+      g.strokeStyle = paint[0]; g.lineWidth = 1; g.beginPath(); g.moveTo(...a); g.lineTo(...z); g.stroke();
+      g.fillStyle = '#ff5fb4'; g.fillRect(z[0] - 1, z[1] - 1, 2, 2);
+    } else box(g, u, v, w, d, .995, 1 + h, paint, turn);
+  }
+
+  /* ---------- Build the scene ---------- */
   function build() {
     dpr = Math.min(window.devicePixelRatio || 1, 2);
     W = window.innerWidth; H = window.innerHeight;
-    canvas.width = W * dpr; canvas.height = H * dpr;
-
+    canvas.width = W * dpr; canvas.height = H * dpr; canvas.style.height = H + 'px';
     const wide = W > 760 && W > H * .9;
-    const R = Math.max(W * 1.1, H * .6), top = H * .73, cy = top + R;
-    const horizon = x => cy - Math.sqrt(Math.max(0, R * R - (x - W / 2) ** 2));
-    const ground = (x, d) => horizon(x) + d * (H * 1.02 - horizon(x));
+    R = Math.max(W * .82, H * .62); cx = W / 2; 
+    const edgeR = R * EYE / Math.sqrt(EYE * EYE - 1);     // outline of the globe as we see it
+    cy = H * (wide ? .68 : .6) + edgeR;
+    let maxV = 0; while (maxV < 1.1 && at(0, maxV)[1] < H + 40) maxV += .02;
 
-    stars = Array.from({ length: Math.round(W * H / 6500) }, () => ({
-      x: rand(0, W), y: rand(0, H * .8), s: Math.random() < .06 ? rand(4, 6) : rand(1, 2.4),
-      c: pick(['#4d8dff', '#38b6ff', '#ff4fb0', '#7a6bff', '#ff5a64']), a: rand(.25, .8), at: rand(0, 5000)
+    // stars fill the whole sky; the globe is drawn on top of them
+    stars = Array.from({ length: Math.min(4200, Math.round(W * H / 330)) }, () => ({
+      x: rand(0, W), y: rand(0, H), s: Math.random() < .16 ? rand(1.7, 2.5) : rand(.9, 1.6),
+      c: pick(STAR_COLORS), a: rand(.5, 1), f: rand(.0008, .0035), o: rand(0, TAU), at: rand(0, 2600)
+    }));
+    sparkles = Array.from({ length: Math.round(clamp(W * H / 7500, 45, 190)) }, () => ({
+      x: rand(0, W), y: rand(0, H * .8), s: rand(3, 6.5), c: pick(STAR_COLORS), f: rand(.0007, .0018), o: rand(0, TAU), at: rand(600, 4000)
     }));
 
-    const fit = wide ? clamp(Math.min(W / 1440, H / 800), .55, 1.35) : clamp(W / 420, .8, 1.5);
-    const deck = [...SIGNS].sort(() => Math.random() - .5);
-    signs = (wide ? WIDE_SPOTS : TALL_SPOTS).map(([fx, fy, size], i) => {
-      const def = deck[i], k = size * fit, pad = 34;
-      const [c, g] = layer(def.w + pad * 2, 60 + pad * 2, k * dpr * 1.5);
+    /* company signs */
+    const fit = wide ? clamp(Math.min(W / 1440, H / 800), .5, 1.4) : clamp(W / 400, .8, 1.5);
+    const size = .62 * fit, spots = wide ? WIDE_SPOTS : TALL_SPOTS, deck = shuffle(SIGNS);
+    const order = shuffle(spots.map((_, i) => i));
+    signs = spots.map(([fx, deg, fh], i) => {
+      const def = deck[i], v = deg * DEG, u = across(fx, v), h = fh * H / R;
+      const k = Math.min(size, W * (wide ? .11 : .27) / def.w), pad = 34, sharp = k * dpr * 1.5;
+      const [c, g] = layer(def.w + pad * 2, 60 + pad * 2, sharp);
       g.translate(pad, pad + 30);
-      g.save(); g.shadowColor = def.glow; g.shadowBlur = 26 * k * dpr * 1.5; def.draw(g); g.restore();
+      for (let n = 0; n < 3; n++) { g.save(); g.shadowColor = '#000'; g.shadowBlur = 16 * sharp; def.draw(g); g.restore(); }  // dark halo so names stay readable
+      g.save(); g.shadowColor = def.glow; g.shadowBlur = 24 * sharp; def.draw(g); g.restore();
       g.save(); def.draw(g); g.restore();
-      const w = def.w * k, x = clamp(fx * W, w / 2 + 12, W - w / 2 - 12);
-      return { c, x, y: fy * H, w: (def.w + pad * 2) * k, h: (60 + pad * 2) * k, k, at: rand(2600, 9000), color: def.glow };
+      const w = def.w * k, roof = at(u, v, 1 + h), top = at(u, v, 1 + h + 24 * k / R + 5 / R);
+      return { c, u, v, h, color: def.glow, roof, x: clamp(top[0], w / 2 + 8, W - w / 2 - 8), y: top[1] - 6 * k,
+        w: (def.w + pad * 2) * k, h2: (60 + pad * 2) * k, tilt: u * .45, first: 2200 + order[i] / spots.length * (TRAFFIC_MS - 5500),
+        lit: 0, on: false, hum: rand(.0012, .0026), o: rand(0, TAU) };
     });
 
-    /* skyline: small towers everywhere, plus one tall tower under each sign */
-    const [cc, g] = layer(W, H, dpr); city = cc;
-    const haze = g.createLinearGradient(0, H * .42, 0, H * .84);
-    haze.addColorStop(0, 'rgba(10,90,160,0)'); haze.addColorStop(1, 'rgba(18,120,220,.36)');
-    g.fillStyle = haze; g.fillRect(0, H * .42, W, H * .5);
-    const tower = (x, y, w, tint) => {
-      const base = horizon(x) + 30;
-      const f = g.createLinearGradient(0, y, 0, base);
-      f.addColorStop(0, '#080c1c'); f.addColorStop(1, tint);
-      g.fillStyle = f; g.beginPath();
-      const cut = Math.random() < .5 ? w * .35 : 0;
-      g.moveTo(x - w / 2, base); g.lineTo(x - w / 2, y + cut); g.lineTo(x + w / 2, y); g.lineTo(x + w / 2, base); g.fill();
-      g.strokeStyle = 'rgba(80,160,255,.28)'; g.lineWidth = 1; g.stroke();
-      for (let wy = y + cut + 10; wy < base - 34; wy += 9)
-        for (let wx = x - w / 2 + 5; wx < x + w / 2 - 5; wx += 7)
-          if (Math.random() < .26) {
-            g.fillStyle = pick(['rgba(90,190,255,.55)', 'rgba(60,120,255,.5)', 'rgba(255,110,190,.5)']);
-            g.fillRect(wx, wy, 3, 3);
-          }
-    };
-    for (let x = -10; x < W + 20; x += rand(16, 34) * fit)
-      tower(x, horizon(x) - rand(.03, .15) * H, rand(16, 34) * fit, pick(['#0c2f66', '#0b3c70', '#231a5c']));
-    [...signs].sort((a, b) => a.y - b.y).forEach(s =>
-      tower(s.x, s.y + 34 * s.k, rand(34, 54) * fit * (wide ? 1 : .6), '#0e3a7c'));
-    // the globe hides the feet of the towers
-    g.fillStyle = '#02040d'; g.beginPath(); g.arc(W / 2, cy, R, 0, TAU); g.fill();
-    const sheen = g.createLinearGradient(0, top, 0, H);
-    sheen.addColorStop(0, 'rgba(24,90,220,.34)'); sheen.addColorStop(.5, 'rgba(50,30,130,.2)'); sheen.addColorStop(1, 'rgba(0,0,0,0)');
-    g.fillStyle = sheen; g.fill();
-    g.strokeStyle = 'rgba(70,190,255,.75)'; g.lineWidth = 1.5; g.stroke();
-
-    /* dots on the globe */
-    nodes = [];
-    const cols = Math.round(clamp(W / 150, 4, 11));
-    [.10, .34, .62, .9].forEach((d, row) => {
-      for (let i = 0; i < cols; i++) {
-        const x = (i + .5 + (row % 2 ? .28 : -.22) + rand(-.25, .25)) / cols * W;
-        nodes.push({ x, y: ground(x, d + rand(-.05, .05)), size: 1 + d * .8, color: COLORS[nodes.length % COLORS.length], at: Infinity });
+    /* buildings: lots of tiny ones, plus one taller tower under each sign */
+    const px = fit / R, blocks = [];
+    const stepU = 19 * px, stepV = 1.9 * DEG;
+    for (let v = -1.5 * DEG; v < maxV; v += stepV) {
+      const edge = Math.asin(Math.min(.95, W * .56 / R));
+      for (let u = -edge; u < edge; u += stepU) {
+        const density = v < 5 * DEG ? .8 : .56;
+        if (Math.random() > density) continue;
+        const uu = u + rand(-.3, .3) * stepU, vv = v + rand(-.35, .35) * stepV;
+        if (signs.some(s => Math.abs(s.u - uu) < 15 * px && Math.abs(s.v - vv) < 2.4 * DEG)) continue;
+        const near = clamp(1 - v / (40 * DEG), .45, 1);
+        blocks.push({ u: uu, v: vv, w: rand(7, 12) * px, d: rand(7, 12) * px, h: (rand(10, 34) + (Math.random() < .22 ? rand(15, 45) : 0)) * near * px,
+          paint: pick(PAINT), kind: pick([0, 0, 0, 1, 1, 2, 3]), turn: .62 + rand(-.12, .12) });
       }
-    });
-    signs.forEach(s => nodes.push({ x: s.x, y: ground(s.x, .015), size: .9, color: s.color, at: Infinity }));
-
-    /* lines between the dots */
-    links = [];
-    const seen = new Set();
-    const join = (a, b, lift, width) => {
-      const pts = [], N = 48, dist = Math.hypot(a.x - b.x, a.y - b.y);
-      const mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2 - dist * lift;
-      for (let i = 0; i <= N; i++) {
-        const t = i / N, u = 1 - t;
-        pts.push(u * u * a.x + 2 * u * t * mx + t * t * b.x, u * u * a.y + 2 * u * t * my + t * t * b.y);
-      }
-      const speed = rand(75, 150);
-      links.push({
-        a, b, pts, N, width, at: 0, grow: clamp(dist * 4.5, 1300, 3800),
-        packets: Array.from({ length: Math.max(1, Math.round(dist / 170)) }, () => ({
-          t: Math.random(), v: speed / Math.max(dist, 60) / 1000 * (Math.random() < .5 ? -1 : 1), s: rand(9, 17) }))
-      });
-    };
-    nodes.forEach((n, i) => {
-      const near = nodes.map((m, j) => [j, Math.hypot(m.x - n.x, (m.y - n.y) * 1.4)])
-        .filter(([j, d]) => j !== i && d > W * .07 && d < Math.max(W * .42, 200)).sort(() => Math.random() - .5);
-      for (const [j] of near.slice(0, 2)) {
-        const key = Math.min(i, j) + '-' + Math.max(i, j);
-        if (!seen.has(key)) { seen.add(key); join(n, nodes[j], rand(.12, .38), rand(.9, 1.7)); }
-      }
-    });
-    // long-distance routes that sweep in from outside the screen
-    for (let i = 0; i < (wide ? 7 : 5); i++) {
-      const left = i % 2 === 0, x = left ? -30 : W + 30;
-      join({ x, y: H * rand(.12, .8), size: 0, color: '#2f7bff', at: Infinity }, pick(nodes), rand(.15, .4), 1.6);
     }
-    links.sort(() => Math.random() - .5).forEach((l, i) => {
-      l.color = COLORS[i % COLORS.length];
-      l.at = 500 + Math.pow(i / links.length, .7) * (TRAFFIC_MS - 5200);
-      l.a.at = Math.min(l.a.at, l.at); l.b.at = Math.min(l.b.at, l.at + l.grow);
+    signs.forEach(s => blocks.push({ u: s.u, v: s.v, w: 15 * px, d: 15 * px, h: s.h, paint: pick(PAINT), kind: pick([0, 0, 1]), turn: .62 }));
+    blocks.sort((a, b) => a.v - b.v);
+
+    const [cc, g] = layer(W, H, Math.min(dpr * 1.5, 4096 / W, 4096 / H)); city = cc;
+    const air = g.createRadialGradient(cx, cy, R * .97, cx, cy, R * 1.2);
+    air.addColorStop(0, 'rgba(40,190,255,.5)'); air.addColorStop(.25, 'rgba(24,110,220,.2)'); air.addColorStop(1, 'rgba(10,40,120,0)');
+    g.fillStyle = air; g.fillRect(0, 0, W, H);
+    g.beginPath(); g.arc(cx, cy, edgeR, 0, TAU);
+    const ground = g.createLinearGradient(0, cy - edgeR, 0, H);
+    ground.addColorStop(0, '#0b3f7e'); ground.addColorStop(.25, '#0a1f55'); ground.addColorStop(.7, '#0c0d33'); ground.addColorStop(1, '#0a0620');
+    g.fillStyle = ground; g.fill();
+    g.strokeStyle = 'rgba(110,215,255,.9)'; g.lineWidth = 1.6; g.stroke();
+    g.save(); g.clip();
+    g.strokeStyle = 'rgba(70,140,255,.16)'; g.lineWidth = .8;                       // map grid
+    for (let v = 6 * DEG; v < maxV + .2; v += 6 * DEG) { g.beginPath(); for (let u = -1.2; u <= 1.21; u += .05) g.lineTo(...at(u, v)); g.stroke(); }
+    for (let u = -1.2; u <= 1.2; u += 7 * DEG) { g.beginPath(); for (let v = 0; v < maxV + .2; v += .05) g.lineTo(...at(u, v)); g.stroke(); }
+    const a = rand(0, 9), b = rand(0, 9);                                            // land, drawn as map dots
+    for (let v = 1 * DEG; v < maxV + .1; v += 1.1 * DEG) for (let u = -1.1; u < 1.1; u += 1.1 * DEG)
+      if (Math.sin(u * 7 + a) + Math.sin(v * 9 + b + u * 4) + .5 * Math.sin(u * 17 - v * 13) > .25) {
+        const [x, y] = at(u, v); g.fillStyle = 'rgba(80,170,255,.42)'; g.fillRect(x - .8, y - .6, 1.6, 1.2);
+      }
+    g.restore();
+    blocks.forEach(b => building(g, b));
+
+    /* dots on the ground, and the roofs that lines take off from */
+    nodes = [];
+    const cols = Math.round(clamp(W / 170, 3, 9));
+    [4, 14, 23].forEach((deg, row) => {
+      for (let i = 0; i < cols; i++) {
+        const v = (deg + rand(-2, 2)) * DEG, u = across((i + .5 + (row % 2 ? .25 : -.2) + rand(-.25, .25)) / cols, v), [x, y] = at(u, v);
+        if (y < H * .97) nodes.push({ u, v, r: 1, x, y, color: COLORS[nodes.length % COLORS.length], at: rand(500, 9000) });
+      }
+    });
+    roofs = blocks.filter(b => b.v > 0).map(b => ({ u: b.u, v: b.v, r: 1 + b.h }));
+
+    /* steady lines between dots */
+    links = []; const seen = new Set();
+    shuffle(nodes.map((_, i) => i)).forEach(i => {
+      const n = nodes[i];
+      const near = shuffle(nodes.map((m, j) => [j, Math.hypot(m.x - n.x, m.y - n.y)]).filter(([j, d]) => j !== i && d > W * .08 && d < Math.max(W * .4, 200)));
+      const j = near.length ? near[0][0] : -1, key = Math.min(i, j) + '-' + Math.max(i, j);
+      if (j < 0 || seen.has(key)) return;
+      seen.add(key);
+      const l = route(n, nodes[j], .16), dist = near[0][1];
+      links.push(Object.assign(l, { color: COLORS[links.length % COLORS.length], at: Math.max(n.at, 600), grow: clamp(dist * 5, 1400, 3600),
+        packets: Array.from({ length: Math.max(1, Math.round(dist / 200)) }, () => ({ t: Math.random(), v: rand(70, 130) / Math.max(dist, 60) / 1000 * (Math.random() < .5 ? -1 : 1), s: rand(8, 14) })) }));
     });
 
-    // the random dot where everything stops
-    const safe = nodes.filter(n => n.x > W * .15 && n.x < W * .85 && n.y < H * .93 && n.at < TRAFFIC_MS - 1500);
+    shots = []; hits = []; shotCount = 0; nextShot = clock + 700;
+    if (clock > 0) signs.forEach(s => { s.on = true; s.lit = clock - 5000; });
+
+    // the random dot where the view stops
+    const safe = nodes.filter(n => n.x > W * .2 && n.x < W * .8 && n.y < H * .93);
     target = pick(safe.length ? safe : nodes);
     // where that dot ends up after the zoom, without showing past the picture's edges
     const settle = (v, size) => clamp(size / 2, size - (size - v) * ZOOM, v * ZOOM);
@@ -311,79 +414,123 @@
     terminal.style.setProperty('--dy', target.sy - H / 2 + 'px');
   }
 
+  /* A line that arcs over the globe from one spot to another. */
+  function route(a, b, lift) {
+    const N = 44, pts = [], span = Math.hypot(a.u - b.u, a.v - b.v), up = .02 + span * lift;
+    for (let i = 0; i <= N; i++) {
+      const t = i / N;
+      pts.push(...at(lerp(a.u, b.u, t), lerp(a.v, b.v, t), lerp(a.r, b.r, t) + up * 4 * t * (1 - t)));
+    }
+    return { pts, N };
+  }
   function linePoint(l, t) {
     const f = clamp(t) * l.N, i = Math.min(l.N - 1, Math.floor(f)), k = f - i, p = l.pts;
-    return [p[i * 2] + (p[i * 2 + 2] - p[i * 2]) * k, p[i * 2 + 1] + (p[i * 2 + 3] - p[i * 2 + 1]) * k];
+    return [lerp(p[i * 2], p[i * 2 + 2], k), lerp(p[i * 2 + 1], p[i * 2 + 3], k)];
+  }
+  function trace(l, from, to) {
+    ctx.beginPath(); ctx.moveTo(...linePoint(l, from));
+    for (let i = Math.ceil(from * l.N); i <= to * l.N; i++) ctx.lineTo(l.pts[i * 2], l.pts[i * 2 + 1]);
+    ctx.lineTo(...linePoint(l, to));
   }
 
+  /* Launch a line at a building. Each company gets its first hit on schedule. */
+  function launch(time, sign) {
+    const s = sign || pick(signs), far = Math.random() < .3;
+    const from = far ? { u: (Math.random() < .5 ? -1 : 1) * Math.asin(Math.min(.95, W * .62 / R)), v: rand(0, 20) * DEG, r: rand(1, 1.25) } : pick(roofs);
+    const l = route(from, { u: s.u, v: s.v, r: 1 + s.h }, rand(.14, .28));
+    shots.push(Object.assign(l, { s, color: COLORS[shotCount++ % COLORS.length], at: time, fly: rand(1300, 2300), stay: rand(900, 1900), hit: false }));
+  }
+
+  /* ---------- Draw one frame ---------- */
   function draw(time, dt) {
     const z = clamp((time - TRAFFIC_MS) / ZOOM_MS), e = ease(z);
-    const flow = 1 - clamp(z * 1.6);            // data slows to a stop
-    const scale = 1 + (ZOOM - 1) * e;
+    const scale = 1 + (ZOOM - 1) * e, dim = 1 - e * .4;
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';
     ctx.fillStyle = '#000'; ctx.fillRect(0, 0, W, H);
-    // slide the chosen dot toward the middle while zooming
     ctx.translate(target.x + (target.sx - target.x) * e, target.y + (target.sy - target.y) * e);
     ctx.scale(scale, scale); ctx.translate(-target.x, -target.y);
-    const dim = 1 - e * .5;
 
     for (const s of stars) {
-      const a = clamp((time - s.at) / 1500) * s.a * dim;
-      if (a > 0) { ctx.globalAlpha = a; ctx.fillStyle = s.c; ctx.fillRect(s.x, s.y, s.s, s.s); }
+      const a = clamp((time - s.at) / 1200) * s.a * (.55 + .45 * Math.sin(time * s.f + s.o)) * dim;
+      if (a > .02) { ctx.globalAlpha = a; ctx.fillStyle = s.c; ctx.fillRect(s.x, s.y, s.s, s.s); }
+    }
+    for (const s of sparkles) {                       // stars that glint like a little cross
+      const a = Math.pow(Math.max(0, Math.sin(time * s.f + s.o)), 6) * clamp((time - s.at) / 800) * dim;
+      if (a < .02) continue;
+      const r = s.s * (.5 + a * .5);
+      ctx.globalAlpha = a; ctx.fillStyle = s.c;
+      ctx.beginPath(); ctx.moveTo(s.x, s.y - r);
+      for (let i = 1; i < 8; i++) { const q = i % 2 ? r * .16 : r, t = i * TAU / 8; ctx.lineTo(s.x + Math.sin(t) * q, s.y - Math.cos(t) * q); }
+      ctx.fill(); glow(s.c, s.x, s.y, r * 2.2);
     }
 
-    ctx.globalAlpha = ease(clamp((time - 1200) / 5000)) * dim;
+    ctx.globalAlpha = ease(clamp((time - 500) / 3500)) * dim;
     ctx.drawImage(city, 0, 0, W, H);
 
-    for (const s of signs) {
-      const t = time - s.at;
-      if (t <= 0) continue;
-      const flicker = t < 700 ? (Math.sin(t * .045) > .1 ? .85 : .15) : 1;   // neon switching on
-      ctx.globalAlpha = flicker * clamp(t / 250) * dim;
-      ctx.drawImage(s.c, s.x - s.w / 2, s.y - s.h / 2, s.w, s.h);
-    }
-
-    ctx.globalCompositeOperation = 'lighter';
-    ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+    ctx.globalCompositeOperation = 'lighter'; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
     for (const l of links) {
       const p = ease(clamp((time - l.at) / l.grow));
       if (p <= 0) continue;
-      const end = p * l.N, [hx, hy] = linePoint(l, p);
-      ctx.beginPath(); ctx.moveTo(l.pts[0], l.pts[1]);
-      for (let i = 1; i <= end; i++) ctx.lineTo(l.pts[i * 2], l.pts[i * 2 + 1]);
-      ctx.lineTo(hx, hy);
-      ctx.strokeStyle = l.color;
-      ctx.globalAlpha = .13 * dim; ctx.lineWidth = l.width * 5; ctx.stroke();
-      ctx.globalAlpha = .62 * dim; ctx.lineWidth = l.width; ctx.stroke();
-
-      ctx.globalAlpha = dim;
-      if (p < 1) glow(l.color, hx, hy, 24);
+      trace(l, 0, p); ctx.strokeStyle = l.color;
+      ctx.globalAlpha = .1 * dim; ctx.lineWidth = 5; ctx.stroke();
+      ctx.globalAlpha = .45 * dim; ctx.lineWidth = 1; ctx.stroke();
       for (const k of l.packets) {
-        k.t = (k.t + k.v * dt * flow + 1) % 1;
-        if (k.t > p) continue;
-        for (let j = 3; j >= 0; j--) {          // a packet and its short trail
-          const t = k.t - Math.sign(k.v) * j * .014;
-          if (t < 0 || t > p) continue;
-          const [x, y] = linePoint(l, t);
-          ctx.globalAlpha = dim * (1 - j * .24);
-          glow(l.color, x, y, k.s * (1 - j * .16));
-        }
+        k.t = (k.t + k.v * dt + 1) % 1;
+        if (k.t <= p) { ctx.globalAlpha = dim; glow(l.color, ...linePoint(l, k.t), k.s); }
       }
     }
-
     for (const n of nodes) {
       const t = clamp((time - n.at) / 600);
-      if (t <= 0) continue;
-      ctx.globalAlpha = t * dim; glow(n.color, n.x, n.y, 30 * n.size);
+      if (t > 0) { ctx.globalAlpha = t * dim; glow(n.color, n.x, n.y, 22); }
     }
 
-    if (z > 0) {                                 // the chosen dot lights up
-      ctx.globalAlpha = 1; glow('#ff4fb0', target.x, target.y, 34 + 46 * e);
+    /* lines flying at buildings */
+    for (const s of signs) if (!s.sent && !s.on && time >= s.first - 1500) { s.sent = true; launch(time, s); }
+    while (time >= nextShot) { if (shots.length < 40) launch(time, pick(signs.filter(s => s.on || s.sent)) || signs[0]); nextShot += NEW_LINE_MS * rand(.5, 1.5); }
+    shots = shots.filter(l => time < l.at + l.fly + l.stay);
+    for (const l of shots) {
+      const t = clamp((time - l.at) / l.fly), p = t * t * (3 - 2 * t);
+      const fade = 1 - clamp((time - l.at - l.fly) / l.stay);
+      if (t >= 1 && !l.hit) { l.hit = true; l.s.on = true; l.s.lit = time; hits.push({ x: l.s.roof[0], y: l.s.roof[1], c: l.color, at: time }); }
+      ctx.strokeStyle = l.color;
+      trace(l, 0, p);
+      ctx.globalAlpha = .12 * fade * dim; ctx.lineWidth = 6; ctx.stroke();
+      ctx.globalAlpha = .55 * fade * dim; ctx.lineWidth = 1.2; ctx.stroke();
+      if (t < 1) {
+        trace(l, Math.max(0, p - .16), p); ctx.globalAlpha = .95 * dim; ctx.lineWidth = 2.2; ctx.stroke();
+        ctx.globalAlpha = dim; glow(l.color, ...linePoint(l, p), 26);
+      }
+    }
+    hits = hits.filter(h => time - h.at < 900);
+    for (const h of hits) {
+      const t = (time - h.at) / 900;
+      ctx.globalAlpha = (1 - t) * dim; glow(h.c, h.x, h.y, 60 * (1 - t * .5));
+      ctx.strokeStyle = h.c; ctx.lineWidth = 1.6; ctx.beginPath(); ctx.ellipse(h.x, h.y, 4 + t * 24, 2 + t * 11, 0, 0, TAU); ctx.stroke();
+    }
+
+    /* company names: flash when hit, then stay on and pulse softly */
+    for (const s of signs) {
+      if (!s.on) continue;
+      const t = time - s.lit, first = !s.seen;
+      if (t > 750) s.seen = true;
+      const flash = clamp(1 - t / 750);
+      let a = .78 + .18 * Math.sin(time * s.hum + s.o);
+      if (first && t < 550) a = Math.sin(t * .05) > -.1 ? 1 : .2;     // neon switching on
+      ctx.save(); ctx.translate(s.x, s.y); ctx.rotate(s.tilt);
+      const k = 1 + flash * .08; ctx.scale(k, k);
+      ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = lerp(a, 1, flash * .8) * dim;
+      ctx.drawImage(s.c, -s.w / 2, -s.h2 / 2, s.w, s.h2);
+      if (flash > 0) { ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = flash * a * dim; ctx.drawImage(s.c, -s.w / 2, -s.h2 / 2, s.w, s.h2); }
+      ctx.restore();
+    }
+
+    if (z > 0) {                                      // the chosen dot lights up
+      ctx.globalAlpha = 1; glow('#ff4fb0', target.x, target.y, 30 + 44 * e);
       ctx.strokeStyle = '#ff7ac8'; ctx.lineWidth = 1.5;
       for (let i = 0; i < 2; i++) {
-        const r = (z * 2.4 + i * .5) % 1;
-        ctx.globalAlpha = 1 - r; ctx.beginPath(); ctx.arc(target.x, target.y, 6 + r * 44, 0, TAU); ctx.stroke();
+        const r = (time / 1000 + i * .5) % 1;
+        ctx.globalAlpha = 1 - r; ctx.beginPath(); ctx.arc(target.x, target.y, 6 + r * 40, 0, TAU); ctx.stroke();
       }
     }
   }
@@ -407,21 +554,26 @@
 
   /* ---------- Run ---------- */
   const END = TRAFFIC_MS + ZOOM_MS;
-  let clock = 0, last = 0, done = false;
+  const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let last = 0, done = false;
 
-  function finish() {
+  function finish() {                     // open the terminal; the city keeps moving behind it
     if (done) return;
-    done = true; clock = END; draw(END, 0);
+    done = true;
+    if (clock < END) {
+      clock = END; shots = []; hits = []; nextShot = clock;
+      signs.forEach(s => { if (!s.on) { s.on = s.seen = true; s.lit = clock - 5000; } });
+    }
     skip.hidden = true;
     terminal.classList.add('open');
     cmd.focus({ preventScroll: true });
+    if (still) draw(clock, 0);
   }
   function frame(now) {
-    if (done) return;
     const dt = last ? Math.min(now - last, 60) : 0;
     last = now; clock += dt;
-    if (clock >= END) return finish();
     draw(clock, dt);
+    if (clock >= END) finish();
     requestAnimationFrame(frame);
   }
 
@@ -430,15 +582,15 @@
     clearTimeout(resizeTimer);
     resizeTimer = setTimeout(() => {
       if (done && window.innerWidth === builtW) return;   // phone keyboard opening
-      build(); builtW = W; draw(clock, 0);
+      build(); builtW = W;
+      if (still) draw(clock, 0);
     }, 150);
   });
   skip.addEventListener('click', finish);
   window.addEventListener('keydown', e => { if (e.key === 'Escape') finish(); });
 
   build(); builtW = W;
-  if (matchMedia('(prefers-reduced-motion: reduce)').matches) finish();
-  else requestAnimationFrame(frame);
+  if (still) finish(); else requestAnimationFrame(frame);
 })();
 </script>
 </body>
