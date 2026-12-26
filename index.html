@@ -29,6 +29,11 @@
     background: rgba(0, 0, 0, .88); border: 1px solid #6b2a50; border-radius: 8px;
   }
   #note strong { display: block; color: #ff5fb4; font-size: 17px; }
+  #note .cars { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 8px; }
+  #note .cars[hidden] { display: none; }
+  #note .cars button { font: 700 13px/1 inherit; font-family: inherit; color: #04081c; background: var(--c); border: 2px solid var(--c); border-radius: 5px; padding: 6px 7px; cursor: pointer; pointer-events: auto; }
+  #note .cars button[aria-pressed=true] { color: #fff; background: #04081c; }
+  #note .cars button:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
   #note small { display: block; margin-top: 6px; font-size: 13px; color: #c98bb0; }
 
   #terminal {
@@ -73,7 +78,7 @@
   <button id="next" type="button">Take me to one</button>
   <button id="back" type="button">Terminal</button>
 </div>
-<div id="note" role="status" hidden><strong></strong><span></span><small></small></div>
+<div id="note" role="status" hidden><strong></strong><span></span><div class="cars" hidden></div><small></small></div>
 
 <main id="terminal" aria-label="Terminal">
   <div id="log" aria-live="polite"></div>
@@ -342,11 +347,21 @@
   const NET = [[[-34, -40], [-34, -24], [-34, -8]], [[-12, -48], [-12, -33], [-12, -18], [-12, -3]], [[11, -48], [11, -33], [11, -18], [11, -3]], [[33, -33], [33, -16]]];   // the neural network's dots, layer by layer
 
   const EGGS = [
-    { name: 'MCP Grand Central', note: 'MCP is like one plug that fits everything. Any AI app can use it to connect to files, websites and databases.', draw(g) {
-      lot(g, C.road, 50, 15); block(g, -42, 5, 76, 26, 11, '#3a3f9c', '#20235f', '#5a62d0'); poly(g, '#7a5ad0', [[-24, -21], [16, -21], [10, -36], [-18, -36]]); oval(g, '#7a5ad0', -4, -36, 14, 5);
-      dot(g, C.white, -4, -28, 6); strokes(g, '#22307a', 1.1, () => { g.moveTo(-4, -28); g.lineTo(-4, -32); g.moveTo(-4, -28); g.lineTo(-1, -27); }); rect(g, C.dark, -24, -19, 40, 9, 2); say(g, 'MCP CENTRAL', -4, -14.2, 5.6, C.leaf);
-      [[-31, C.blue], [-4, C.pink], [23, C.leaf]].forEach(([x, c]) => { rect(g, C.dark, x - 7, -7, 14, 12, 5); rect(g, c, x - 4.4, -2.4, 8.8, 3.6, 1.8); }); strokes(g, C.white, 1.6, () => { g.moveTo(-4, 5); g.lineTo(-4, 13); }); rect(g, '#c9d5f5', -9, 11, 10, 6, 2);
-    }, live(g, t) { [C.blue, C.pink, C.leaf].forEach((c, i) => { g.globalAlpha = Math.max(.15, Math.sin(t / 400 - i * 1.4)); dot(g, c, -31 + i * 27, -.6, 1.6); }); } },
+    { name: 'The MCP Plug', note: 'MCP is like one plug that fits everything. Any AI app can use it to connect to files, websites and databases.', draw(g) {
+      lot(g, C.road, 50, 15); [[-34, C.blue], [0, C.pink], [34, C.leaf]].forEach(([x, c]) => strokes(g, c, 2.4, () => { g.moveTo(x, -34); g.bezierCurveTo(x, -20, x * .3, -28, x * .3, -12); }));
+      [[-34, C.blue], [0, C.pink], [34, C.leaf]].forEach(([x, c]) => { rect(g, C.dark, x - 11, -55, 22, 21, 5); g.strokeStyle = c; g.lineWidth = 1.2; g.stroke(); });
+      poly(g, C.blue, [[-41, -50], [-36, -50], [-34, -48], [-27, -48], [-27, -39], [-41, -39]]); strokes(g, C.pink, 1.3, () => { g.arc(0, -44.5, 6.4, 0, TAU); g.moveTo(-6.4, -44.5); g.lineTo(6.4, -44.5); g.moveTo(2.8, -44.5); g.ellipse(0, -44.5, 2.8, 6.4, 0, 0, TAU); });
+      g.fillStyle = C.leaf; g.fillRect(28, -49, 12, 9); oval(g, C.leaf, 34, -40, 6, 2.2); oval(g, '#ffffffcc', 34, -49, 6, 2.2); block(g, -24, 6, 42, 19, 10, '#5a3fc0', '#2c1f73', '#8a6cf0'); rect(g, C.dark, -20, -8, 34, 10, 2); say(g, 'MCP', -3, -2.8, 8, C.white, SANS);
+    }, live(g, t) { [[-34, C.blue], [0, C.pink], [34, C.leaf]].forEach(([x], i) => { const k = (t / 1300 + i / 3) % 1, q = 1 - k; dot(g, C.white, q * q * q * x + 3 * q * q * k * x + 3 * q * k * k * x * .3 + k * k * k * x * .3, q * q * q * -34 + 3 * q * q * k * -20 + 3 * q * k * k * -28 + k * k * k * -12, 1.7); }); } },
+    { name: 'The Logic Gate', note: 'An AND gate opens only when both inputs are on. Two-step login works the same way: password AND code.', draw(g) {
+      lot(g, C.road, 46, 16); const c = '#c9d5f5', d = '#8fa5ea'; block(g, -30, 7, 52, 46, 9, c, '#5c6fb8', '#eaf0ff'); g.fillStyle = '#050a20'; g.beginPath(); g.moveTo(-14, 7); g.lineTo(-14, -14); g.arc(-4, -14, 10, Math.PI, 0); g.lineTo(6, 7); g.fill();
+      g.fillStyle = d; g.fillRect(-30, -29, 52, 2); g.fillRect(-27, -12, 9, 13); g.fillRect(10, -12, 9, 13); g.fillRect(-30, 4, 14, 3); g.fillRect(8, 4, 14, 3); say(g, 'AND', -4, -34, 7, '#22307a', SANS); say(g, '1', -22.5, -20, 7, '#22307a'); say(g, '1', 14.5, -20, 7, '#22307a');
+    }, live(g, t) { g.globalAlpha *= .6 + .4 * Math.sin(t / 400); dot(g, C.leaf, -4, -4, 3); } },
+    { name: 'The Signal Tower', note: 'Every phone, laptop and smart fridge talks over radio waves that anyone nearby can hear. Encryption keeps them private.', draw(g) {
+      lot(g, C.lawn, 44, 15); const c = '#8a6cf0'; strokes(g, c, 3, () => { for (const e of [-1, 1]) { g.moveTo(e * 22, 7); g.quadraticCurveTo(e * 7, -16, e * 1.2, -60); } });
+      strokes(g, '#c58bff', 1, () => { [[4, 19.5, -8, 12.4], [-8, 12.4, -20, 8.6], [-20, 8.6, -32, 5.4], [-32, 5.4, -46, 3]].forEach(([y, a, z, b]) => { g.moveTo(-a, y); g.lineTo(b, z); g.moveTo(a, y); g.lineTo(-b, z); }); });
+      rect(g, '#c58bff', -15, -10, 30, 3.4, 1); rect(g, '#c58bff', -9, -27, 18, 3, 1); strokes(g, c, 2, () => { g.moveTo(10, 5); g.arc(0, 5, 10, 0, Math.PI, true); }); dot(g, C.pink, 0, -61, 2.4);
+    }, live(g, t) { for (let i = 0; i < 3; i++) { const k = (t / 1800 + i / 3) % 1; g.save(); g.globalAlpha *= 1 - k; strokes(g, C.pink, 1.4, () => { g.arc(0, -61, 4 + k * 17, -.7, .7); g.moveTo(-(4 + k * 17) * Math.cos(.7), -61 + (4 + k * 17) * Math.sin(.7)); g.arc(0, -61, 4 + k * 17, Math.PI - .7, Math.PI + .7); }); g.restore(); } } },
     { name: 'Neural Network', note: 'Layers of simple parts that learn from examples. Nobody programs the answers in, so even its makers cannot always explain them.', draw(g) {
       lot(g, '#24184f', 48, 16); strokes(g, '#c58bff55', .8, () => { for (let a = 0; a < 3; a++) for (const p of NET[a]) for (const q of NET[a + 1]) { g.moveTo(...p); g.lineTo(...q); } });
       NET.flat().forEach(([x, y]) => { dot(g, '#7a35ff', x, y, 5); dot(g, '#c58bff', x - .8, y - .8, 3.6); }); rect(g, C.shade, -42, 5, 84, 5, 2);
@@ -558,19 +573,30 @@
     'SECURITY DISTRICT': ['The Firewall', 'Honeypot', 'The Sandbox', 'First National Vault', 'Trojan Carousel', 'Bug on the Wall', 'Zombie Crowd', 'The Cloud'],
     'OFFICE PARK': ['The Friendly Tower', 'Folder Flats', 'Almost Tower', 'Keyboard Row', 'Epoch Clock', 'The Save Garage', 'Blue Billboard', 'Ctrl+C Crossing'],
     'CENTRAL PARK': ['Power Lake', 'Binary Farm', 'Mount Wi-Fi', 'The Hedge Maze', 'Dead Pixel Forest', 'Worm Park'],
-    'AI QUARTER': ['MCP Grand Central', 'Neural Network', 'The Chatbot', 'GPU Power Plant', 'Six-Finger Statue', 'The Sneaky Prompt', 'Robot School'],
+    'AI QUARTER': ['The MCP Plug', 'Neural Network', 'The Chatbot', 'GPU Power Plant', 'Six-Finger Statue', 'The Sneaky Prompt', 'Robot School'],
     SUBURBS: ['Home', '404 Lost Lane', 'Cookie Trail', 'Recycle Bin', 'Teapot Cafe 418', 'Free Wi-Fi Cafe', 'Loading Roundabout', '/dev/null']
   };
   const CENTERS = { 'SECURITY DISTRICT': [.2, .93], 'OFFICE PARK': [.8, .9], 'AI QUARTER': [.5, .95], 'CENTRAL PARK': [.3, 1.24], SUBURBS: [.6, 1.46] };   // where each district sits: [left-right, down]
-  const STATIONS = ['Prompt Plaza', 'Tool Call', 'Context Ct', 'Token Ter', 'Agent Ave', 'Model St', 'Schema Sq', 'API Junction', 'Login Ave', 'Cache St', 'Router Rd', 'Byte Blvd', 'Kernel Sq', 'Root Rd'];
-  /* Every train line is an MCP server: it carries requests from an AI to one kind of tool, and brings the answers back. */
-  const MCP = [
-    { tag: 'MCP files', title: 'MCP Server: Files', text: 'MCP is a standard way to connect an AI to tools. This line lets it open documents. Share only the folders it needs.',
-      icon(g, c) { poly(g, c, [[-5, -4], [-1, -4], [.4, -2.4], [5, -2.4], [5, 4], [-5, 4]]); g.fillStyle = '#ffffff88'; g.fillRect(-5, -1.2, 10, 1); } },
-    { tag: 'MCP web', title: 'MCP Server: Web', text: 'This line lets an AI read web pages. A page can hide instructions meant to trick it, so what it reads is information, not orders.',
-      icon(g, c) { strokes(g, c, 1.1, () => { g.arc(0, 0, 4.4, 0, TAU); g.moveTo(-4.4, 0); g.lineTo(4.4, 0); g.moveTo(2, 0); g.ellipse(0, 0, 2, 4.4, 0, 0, TAU); }); } },
-    { tag: 'MCP data', title: 'MCP Server: Database', text: 'This line lets an AI look things up in a database. Read-only access is the safest ticket.',
-      icon(g, c) { g.fillStyle = c; g.fillRect(-4, -3, 8, 6.4); oval(g, c, 0, 3.4, 4, 1.5); oval(g, '#ffffffcc', 0, -3, 4, 1.5); strokes(g, '#050a20', .7, () => { g.moveTo(-4, .4); g.quadraticCurveTo(0, 2.4, 4, .4); }); } }
+  const STATIONS = ['Gare du Node', 'Rue du Router', 'Place du Ping', 'Pont du Proxy', 'Port Royal 443', 'Quai du Cache', 'Login Ave', 'Byte Blvd', 'Socket St', 'Packet Pk', 'Shell St', 'Kernel Sq', 'Patch Pl', 'Root Rd'];
+  /* Every train is one message on its way across the network, and every car is one part of it, in the order it is sent. */
+  const PACKETS = [
+    { title: 'HTTP Request', text: 'Your browser asking a website for a page.', cars: [
+      ['GET', '#38b6ff', 'The method: what you want done. GET means "please send me this".'], ['/home', '#ff5fb4', 'The path: which page you want.'], ['Host', '#2ee59d', 'Which website it is for. One server can hold many.'],
+      ['Agent', '#c58bff', 'User-Agent: which browser you are using.'], ['Cookie', '#ff8a4a', 'Reminds the site who you are. Steal this car and you can pretend to be someone else.']] },
+    { title: 'HTTP Response', text: 'The website answering your browser.', cars: [
+      ['200 OK', '#2ee59d', 'The status code. 200 is good, 404 is lost, 500 means the server tripped.'], ['Type', '#38b6ff', 'Content-Type: is this a page, a picture or a video?'], ['Length', '#c58bff', 'Content-Length: how much is coming.'],
+      ['Set-Cookie', '#ff8a4a', 'Hands your browser a cookie to bring back next time.'], ['Body', '#ff5fb4', 'The page itself.']] },
+    { title: 'Ethernet Frame', text: 'How data crosses one cable, from one machine to the next.', cars: [
+      ['Preamble', '#6df0ff', 'A steady pattern that says "get ready, a frame is coming".'], ['To MAC', '#38b6ff', 'Destination MAC: the hardware address it is going to.'], ['From MAC', '#c58bff', 'Source MAC: the hardware address it came from. It can be faked.'],
+      ['Type', '#2ee59d', 'What is inside, such as IPv4 or IPv6.'], ['Payload', '#ff5fb4', 'The cargo. Usually a whole IP packet rides in here.'], ['FCS', '#ff8a4a', 'Frame Check Sequence: a checksum that shows if anything got damaged.']] },
+    { title: 'IP Packet', text: 'How data finds its way across the whole internet.', cars: [
+      ['Version', '#6df0ff', 'IPv4 or IPv6.'], ['TTL', '#ff8a4a', 'Time To Live: drops by one at every router. At zero the packet is thrown away, so nothing circles forever.'], ['Protocol', '#2ee59d', 'What it carries, such as TCP or UDP.'],
+      ['From IP', '#c58bff', 'Source address: who sent it.'], ['To IP', '#38b6ff', 'Destination address: where it is going.'], ['Data', '#ff5fb4', 'The cargo, often a TCP segment.']] },
+    { title: 'TCP Segment', text: 'How big messages are split up and put back together in order.', cars: [
+      ['Ports', '#38b6ff', 'Which program it is for. 443 is secure web, 22 is SSH.'], ['Seq', '#c58bff', 'Sequence number: the seat number that puts the pieces back in order.'], ['Ack', '#2ee59d', 'Acknowledgement: "I got everything up to here".'],
+      ['Flags', '#ff8a4a', 'SYN says hello, ACK says got it, FIN says goodbye. A flood of SYNs is an attack.'], ['Checksum', '#6df0ff', 'Catches damage along the way.'], ['Data', '#ff5fb4', 'One piece of the message.']] },
+    { title: 'DNS Query', text: 'Looking up a website name to get its number, like a phone book.', cars: [
+      ['ID', '#c58bff', 'Matches the answer to the question. Hard to guess, so nobody can fake a reply.'], ['Flags', '#ff8a4a', 'Is this a question or an answer?'], ['Name', '#ff5fb4', 'The website name you are looking for.'], ['Type', '#38b6ff', 'A asks for an IPv4 address, AAAA for IPv6, MX for mail.']] }
   ];
   const CLOUDS = [   // the cloud providers: [name, colour, what to know]
     ['aww Cloud', '#ff8a4a', 'Rents out computers by the second. The classic mistake here is leaving a storage bucket open to the whole internet.'],
@@ -724,7 +750,8 @@
     let road = 0; const walk = (kind, n, slow, fast) => { for (let i = 0; i < many(n) && roads.length; i++) { const c = roads[road++ % roads.length]; add(kind, { path: c, t: Math.random(), way: Math.random() < .5 ? 1 : -1, v: rand(slow, fast) * fit / c.total / 1000, roll: 0 }); } };
     walk('worm', 8, 7, 13); walk('bug', 7, 14, 26); walk('crawler', 5, 16, 26); walk('cookie', 6, 14, 24);
     for (let i = 0; i < many(13); i++) add('fish', { path: river, t: Math.random(), way: i % 4 ? 1 : -1, v: rand(12, 26) * fit / river.total / 1000, side: rand(-3.4, 3.4) * fit, phish: i % 4 === 0, color: pick(['#ff5fb4', '#ff8a4a', '#8fe9ff', '#c58bff', '#2ee59d']) });
-    for (const rail of plan.rails) for (let i = 0, n = wide ? 2 : 1; i < n; i++) add('train', { path: rail, t: (i + .3) / n, way: 1, v: 34 / rail.units / 1000, dwell: 0 });
+    const loads = shuffle(PACKETS); let loaded = 0;
+    for (const rail of plan.rails) for (let i = 0, n = 2; i < n; i++) add('train', { path: rail, t: (i + .3) / n, way: 1, v: 30 / rail.units / 1000, dwell: 0, load: loads[loaded++ % loads.length] });
     const fly = (kind, n) => { for (let i = 0; i < many(n) && homes.length > 4; i++) { const b = pick(homes); add(kind, { from: b, to: b, x: b.top[0], y: b.top[1], start: 0, time: 1, wait: clock + rand(500, 4000) }); } };
     fly('virus', 7); fly('key', 4); fly('shield', 3); fly('agent', 5);
     creatures = life; ripples = [];
@@ -779,17 +806,21 @@
     ripples = ripples.filter(r => time - r.at < 800);
   }
 
-  /* A little train: every carriage bends around the corners of its track. */
+  /* A packet train: every car is one part of the message and bends around the corners of its track. */
   function train(c, time, show) {
-    const path = c.path, cars = 4, long = 17, gap = 2.6, unit = 1 / path.units, k = fit * lerp(.8, 1.2, clamp((c.y - H * .6) / H)), y0 = 1.2 * k;
+    const path = c.path, parts = c.load.cars, cars = parts.length, z = plan.size, long = 25 * z, gap = 2.6 * z, unit = 1 / path.units, k = fit * z * lerp(.95, 1.3, clamp((c.y - H * .6) / H)), y0 = 1.2 * k, read = view.s > 1.9;
     const point = t => { if (path.loop) t -= Math.floor(t); return t < 0 || t > 1 ? null : linePoint(path, t); };
-    ctx.lineCap = 'butt'; ctx.lineJoin = 'round';
-    for (let n = 0; n < cars; n++) {
-      const from = c.t + (n * (long + gap) - cars * (long + gap) / 2) * unit, pts = [0, .25, .5, .75, 1].map(q => point(from + q * long * unit)); if (pts.some(q => !q)) continue;
+    ctx.lineCap = 'butt'; ctx.lineJoin = 'round'; c.cars = []; const labels = [];
+    for (let n = cars - 1; n >= 0; n--) {                                            // the first part of the message leads
+      const [label, color] = parts[n], mid = c.t + ((cars - 1) / 2 - n) * (long + gap) * unit, pts = [-.5, -.25, 0, .25, .5].map(q => point(mid + q * long * unit)); if (pts.some(q => !q)) continue;
       const line = (color, width, up, a = 1) => { ctx.globalAlpha = show * a; ctx.strokeStyle = color; ctx.lineWidth = width * k; ctx.beginPath(); pts.forEach(([x, y], i) => ctx[i ? 'lineTo' : 'moveTo'](x, y - up * k + y0)); ctx.stroke(); };
-      line('#000', 10, -1.2, .5); line(path.dark, 7, 1); line(path.dark, 7, 3); line(path.color, 6.4, 5.4); line('#eaf6ff', 2.2, 6.2, .85);
-      ctx.setLineDash([2.4 * k, 1.8 * k]); line('#dff6ff', 1.7, .6, .95); ctx.setLineDash([]);
-      if (n === cars - 1) { ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = show * .9; glow('#cfe9ff', pts[4][0], pts[4][1] - 1.5 * k, 15 * k); ctx.globalCompositeOperation = 'source-over'; }
+      line('#000', 11, -1.2, .5); for (const up of [1, 3]) { line(color, 8, up); line('#04081c', 8, up, .55); } line(color, 7.6, 5.4);
+      if (!n) { ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = show * .9; glow('#cfe9ff', pts[4][0], pts[4][1] - 1.5 * k, 15 * k); ctx.globalCompositeOperation = 'source-over'; }
+      c.cars.push([pts[2][0], pts[2][1] - 4 * k, n]); labels.push([label, pts]);
+    }
+    if (read) for (const [label, pts] of labels) {                                   // up close, every car shows what it carries
+      let a = Math.atan2(pts[3][1] - pts[1][1], pts[3][0] - pts[1][0]); if (Math.abs(a) > Math.PI / 2) a += Math.PI; const room = Math.hypot(pts[4][0] - pts[0][0], pts[4][1] - pts[0][1]) - 2 * k;
+      ctx.save(); ctx.globalAlpha = show; ctx.translate(pts[2][0], pts[2][1] - 5.4 * k + y0); ctx.rotate(a); ctx.font = `800 ${5.2 * k}px ${SANS}`; say(ctx, label, 0, .3 * k, Math.min(5.2 * k, 5.2 * k * room / ctx.measureText(label).width), '#04081c', SANS); ctx.restore();
     }
     ctx.lineCap = 'round';
   }
@@ -829,27 +860,29 @@
       ctx.restore();
       if (c.kind === 'cookie') { ctx.globalAlpha = show * .8; for (let i = 1; i < 5; i++) { const [x, y] = linePoint(c.path, clamp(c.t - c.way * (5 + i * 5) * fit / c.path.total)); dot(ctx, '#d08a5a', x, y, (1.1 - i * .17) * fit); } }
     }
-    if (!ground) for (const c of creatures) if (c.kind === 'train' && c.x && !out(c.x, c.y)) {   // a name tag rides above every train
-      const z = fit * Math.max(.5, 1.45 / Math.sqrt(view.s)), { tag, icon } = c.path.mcp, end = 40 / c.path.units, wrap = t => c.path.loop ? t - Math.floor(t) : t;
-      const [x, y] = [-end, 0, end].map(q => linePoint(c.path, wrap(c.t + q))).reduce((a, b) => b[1] < a[1] - 9 * fit ? b : a, [c.x, c.y]); ctx.save(); ctx.globalAlpha = show; ctx.translate(x, y - 9 * fit - 10 * z); ctx.scale(z, z);
-      ctx.font = `700 7px ${MONO}`; const w = ctx.measureText(tag).width + 21; rect(ctx, '#050a20ee', -w / 2, -7, w, 14, 4); ctx.strokeStyle = c.path.color; ctx.lineWidth = 1; ctx.stroke();
-      ctx.save(); ctx.translate(-w / 2 + 9.5, 0); ctx.scale(.9, .9); icon(ctx, c.path.color); ctx.restore(); say(ctx, tag, 6.5, .4, 7, C.white); ctx.restore();
+    const tags = []; if (!ground) for (const c of creatures) if (c.kind === 'train' && c.x && !out(c.x, c.y)) {   // a name tag rides above every train
+      const z = fit * Math.max(.5, 1.45 / Math.sqrt(view.s)), tag = c.load.title, color = c.load.cars[0][1], [x0, y] = (c.cars || []).reduce((a, b) => b[1] < a[1] - 9 * fit ? b : a, [c.x, c.y]); ctx.font = `700 7px ${MONO}`; const w = ctx.measureText(tag).width + 25, x = view.s < 1.9 ? clamp(x0, w * z / 2 + 4, W - w * z / 2 - 4) : x0;
+      if (tags.some(q => Math.abs(q[0] - x) < 100 * z && Math.abs(q[1] - y) < 16 * z)) continue; tags.push([x, y]); if (view.s < 1.9 && signs.some(q => Math.abs(q.x - x) < q.def.art.inner / 2 + 48 * z && Math.abs(q.y - y + 17 * fit) < 20 * fit)) continue; ctx.save(); ctx.globalAlpha = show; ctx.translate(x, y - 7 * fit - 10 * z); ctx.scale(z, z);
+      ctx.font = `700 7px ${MONO}`; rect(ctx, '#050a20ee', -w / 2, -7, w, 14, 4); ctx.strokeStyle = color; ctx.lineWidth = 1; ctx.stroke();
+      [0, 1, 2].forEach(i => rect(ctx, c.load.cars[2 - i][1], -w / 2 + 4 + i * 4.6, -2.6, 3.8, 5.2, 1)); say(ctx, tag, 8, .4, 7, C.white); ctx.restore();
     }
   }
 
   /* ---------- The city plan ----------
-     A street grid laid over the globe, measured in small steps east (X) and south (Y).
+     Laid out like Paris: avenues that fan out from star-shaped squares, ring boulevards where the old
+     city walls stood, and a river that bends through the middle around two islands.
+     Everything is measured in small steps east (X) and south (Y) across the globe.
      Every block is drawn as a chip and every street as the copper traces that run around it,
      so the lines on the floor and the buildings always agree. */
   function survey(wide) {
-    const px = fit / R, q0 = RIM + 20 * DEG, tilt = .2, size = wide ? 1 : .63 * clamp(H / 740, .8, 1), PA = 104 * size, PB = 88 * size;
+    const px = fit / R, q0 = RIM + 20 * DEG, tilt = wide ? .1 : .06, size = wide ? 1 : .63 * clamp(H / 740, .8, 1), PA = 104 * size, PB = 88 * size;
     const n0 = [0, Math.cos(q0), Math.sin(q0)], s0 = [0, -Math.sin(q0), Math.cos(q0)], ct = Math.cos(tilt), st = Math.sin(tilt);
     const ea = [ct, s0[1] * st, s0[2] * st], so = [-st, s0[1] * ct, s0[2] * ct];
     const vec = (X, Y) => { const a = X * px, b = Y * px, c = Math.cos(a); return n0.map((n, i) => ea[i] * Math.sin(a) + c * (n * Math.cos(b) + so[i] * Math.sin(b))); };
     const front = q => q[2] > 1 / EYE + .004, spot = (X, Y) => project(vec(X, Y));
     // everything a building needs to stand straight on its street
-    const stand = (X, Y) => {
-      const q = vec(X, Y), n = vec(X + 1, Y), t = n.map((c, i) => c - q[i]), v = Math.asin(q[2]) - RIM, u = Math.atan2(q[0], q[1]), m = v + RIM, [x, y] = project(q), [x2, y2] = project(n);
+    const stand = (X, Y, a = 0) => {
+      const q = vec(X, Y), n = vec(X + Math.cos(a), Y + Math.sin(a)), t = n.map((c, i) => c - q[i]), v = Math.asin(q[2]) - RIM, u = Math.atan2(q[0], q[1]), m = v + RIM, [x, y] = project(q), [x2, y2] = project(n);
       const east = t[0] * Math.cos(u) - t[1] * Math.sin(u), south = -t[0] * Math.sin(m) * Math.sin(u) - t[1] * Math.sin(m) * Math.cos(u) + t[2] * Math.cos(m);
       return { u, v, x, y, turn: Math.atan2(south, east), slope: Math.atan2(y2 - y, x2 - x) };
     };
@@ -876,91 +909,181 @@
     const draw = (p, l) => { for (let i = 0; i < l.pts.length; i += 2) p[i ? 'lineTo' : 'moveTo'](l.pts[i], l.pts[i + 1]); };
     const ribbon = (p, pts, half, more) => { const a = way(pts, half, more).pts, b = way(pts, -half, more).pts; for (let i = 0; i < a.length; i += 2) p[i ? 'lineTo' : 'moveTo'](a[i], a[i + 1]); for (let i = b.length - 2; i >= 0; i -= 2) p.lineTo(b[i], b[i + 1]); p.closePath(); };
     const ring = (p, X, Y, r) => { if (!front(vec(X, Y))) return; const [x, y] = spot(X, Y); p.moveTo(x + r * fit, y); p.ellipse(x, y, r * fit, r * fit * .68, 0, 0, TAU); };
-    const G = list => list.map(([i, j]) => [i * PA, j * PB]);
+    const turnTo = (a, b) => { const l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1; return [(b[0] - a[0]) / l, (b[1] - a[1]) / l, l]; };
 
-    /* the main routes, as street corners: the river, then three train lines */
-    const far = 14, wob = () => Math.random() < .5 ? 0 : 1;
-    let stream, tracks;
-    if (wide) {
-      const a = -5 + wob(), b = 1 + wob(), c = 6;
-      stream = [[-far, 3], [a, 3], [a, 2], [b, 2], [b, 1], [c, 1], [c, 0], [far, 0]];
-      tracks = [{ color: '#38b6ff', loop: true, at: [[-4, -3], [4, -3], [4, -1], [-4, -1]], stops: [[-2.5, -3], [2.5, -3], [2.5, -1], [-2.5, -1]] },
-        { color: '#ff5fb4', at: [[-far, 5], [-2, 5], [-2, 4], [3, 4], [3, 3], [far, 3]], stops: [[-4.5, 5], [-.5, 4], [1.5, 4], [4.5, 3]] },
-        { color: '#2ee59d', at: [[0, -5], [0, 10]], stops: [[0, -1.6], [0, 2.5], [0, 6.5]] }];
-    } else {
-      stream = [[-far, 2], [-1, 2], [-1, 1], [1, 1], [1, 0], [far, 0]];
-      tracks = [{ color: '#38b6ff', loop: true, at: [[-1, -4], [2, -4], [2, -2], [-1, -2]], stops: [[.5, -4], [.5, -2]] },
-        { color: '#ff5fb4', at: [[-far, 5], [0, 5], [0, 4], [far, 4]], stops: [[-.5, 5], [1.5, 4]] }];
+    /* The map, in kilometres from the middle of Paris: [east, south] */
+    const [kx, ky, ox, oy] = wide ? [128, 124, 1.55, 300] : [60, 68, 1.9, 165], at0 = ([x, y]) => [(x + ox) * kx, y * ky + oy];
+    const smooth = (list, loop) => {                       // a soft curve through these places
+      const p = list.map(at0), n = p.length, out = [], g = i => p[loop ? (i + n) % n : clamp(i, 0, n - 1)];
+      for (let i = 0; i < (loop ? n : n - 1); i++) { const [a, b, c, d] = [g(i - 1), g(i), g(i + 1), g(i + 2)], m = Math.max(1, Math.round(Math.hypot(c[0] - b[0], c[1] - b[1]) / (30 * size))); for (let q = 0; q < m; q++) { const t = q / m; out.push([0, 1].map(e => .5 * (2 * b[e] + (c[e] - a[e]) * t + (2 * a[e] - 5 * b[e] + 4 * c[e] - d[e]) * t * t + (3 * b[e] - a[e] - 3 * c[e] + d[e]) * t * t * t))); } }
+      if (!loop) out.push(p[n - 1]); return out;
+    };
+    const RAIL = 14 * size, BIG = 12 * size, WET = 19 * size, BRANCH = 13 * size, lanesOf = [];
+    const road = (pts, half = BIG, kind = 'road', loop) => { for (let i = 1; i < pts.length; i++) lanesOf.push({ a: pts[i - 1], b: pts[i], half, kind }); if (loop) lanesOf.push({ a: pts[pts.length - 1], b: pts[0], half, kind }); };
+
+    /* the Seine: in from the south-east, up past two islands, and away to the south-west */
+    const seine = smooth([[12, 7.4], [6.5, 4.2], [3.6, 3.1], [2, 1.75], [1.15, .72], [.3, .12], [-.75, -.32], [-1.7, -.95], [-2.8, -1.12], [-3.7, -.72], [-4.45, .1], [-5.2, 1.5], [-6.6, 2.7], [-8.4, 2.2], [-12, -.6]]).reverse();
+    const isle = [[-.72, .12, 26], [.3, .95, 21]].map(([a, b, w]) => [at0([a, 0])[0], at0([b, 0])[0], w * (wide ? 1 : .8) * size]);
+    const fork = side => { const out = []; seine.forEach((p, i) => { const q = seine[Math.min(i + 1, seine.length - 1)], b = seine[Math.max(0, i - 1)], [dx, dy] = turnTo(b, q); let w = 0; for (const [l, r, m] of isle) if (p[0] > l && p[0] < r) w = Math.pow(Math.sin((p[0] - l) / (r - l) * Math.PI), .6) * m; out.push([p[0] - dy * w * side, p[1] + dx * w * side, w]); }); return out; };
+    const north = fork(-1), southAll = fork(1), s0i = southAll.findIndex(p => p[2] > 0) - 1, s1i = southAll.length - [...southAll].reverse().findIndex(p => p[2] > 0), south = southAll.slice(Math.max(0, s0i), s1i + 1);
+    for (let i = 1; i < north.length; i++) lanesOf.push({ a: north[i - 1], b: north[i], kind: 'river', half: north[i][2] + north[i - 1][2] > 4 ? BRANCH : WET });
+    for (let i = 1; i < south.length; i++) if (south[i][2] + south[i - 1][2] > 0) lanesOf.push({ a: south[i - 1], b: south[i], kind: 'river', half: BRANCH });
+
+    /* three train lines on the boulevards */
+    const tracks = [
+      { color: '#38b6ff', loop: true, km: [[-2.25, -1.75], [-1.3, -2.25], [-.1, -2.3], [1, -1.75], [1.65, -.85], [1.6, .1], [1.35, 1.2], [.55, 1.2], [-.5, .85], [-1.6, .3], [-2.45, -.5]], stops: [[-1.3, -2.25], [1, -1.75], [-.5, .85]] },
+      { color: '#2ee59d', km: [[.55, -7], [.45, -4.6], [.45, -3.2], [.2, -1.3], [-.12, 0], [-.35, 1.2], [-1.15, 2.4], [-1.6, 4.2], [-2.2, 7], [-2.6, 9]], stops: [[.4, -2.9], [.05, -.75], [-.8, 1.9], [-1.7, 4.6]] }
+    ];
+    if (wide) tracks.splice(1, 0, { color: '#ff5fb4', loop: true, km: [[-5.15, -2.3], [-4.6, -3.1], [-3.2, -3.35], [-1.6, -3.45], [-.4, -3.5], [1, -3.25], [2.2, -2.45], [2.85, -1.1], [2.95, .6], [2.6, 1.75], [1.6, 2.25], [.4, 2.2], [-.9, 2.35], [-1.9, 1.75], [-3, 1.15], [-3.9, .45], [-4.75, -.75]], stops: [[-3.2, -3.35], [2.2, -2.45], [2.6, 1.75], [-1.9, 1.75], [-5.15, -2.3]] });
+    for (const l of tracks) { l.at = smooth(l.km, l.loop); road(l.at, RAIL, 'rail', l.loop); }
+
+    /* the star squares and the avenues that fan out from them: [where, radius, avenues, reach, first direction] */
+    const stars0 = [[[-3.95, -2.25], 50, wide ? 12 : 8, 300, .42], [[3.75, .55], 32, 8, 250, .1], [[.55, 3.1], 32, 7, 260, .5], [[-3.3, 2.45], 30, 7, 260, .2], [[1.95, -3.65], 28, 6, 200, .3], [[-.65, -1.35], 24, 6, 190, .15], [[-1.55, -4.3], 26, 6, 200, .5], [[-.7, 5.6], 30, 7, 260, .4], [[-4.4, 4.9], 30, 7, 260, .1], [[3.2, 4.9], 30, 7, 260, .3]].filter((_, i) => wide || [0, 2, 3, 7].includes(i)).map(([km, r0, n, reach, from]) => ({ at: at0(km), r: r0 * size, n, reach: reach * size, from }));
+    for (const q of stars0) {
+      const rim = Array.from({ length: q.n * 2 }, (_, i) => { const a = q.from + i * TAU / q.n / 2; return [q.at[0] + Math.cos(a) * q.r, q.at[1] + Math.sin(a) * q.r]; }); road(rim, 9 * size, 'star', true);
+      for (let i = 0; i < q.n; i++) { const a = q.from + i * TAU / q.n; road([rim[i * 2], [q.at[0] + Math.cos(a) * q.reach, q.at[1] + Math.sin(a) * q.reach]], (q.n > 8 ? 9 : 10) * size); }
     }
-    const wideAt = {}, along = (list, loop, kind, half) => { const n = list.length; for (let q = 0; q < (loop ? n : n - 1); q++) { let [i, j] = list[q]; const [i2, j2] = list[(q + 1) % n]; while (i !== i2 || j !== j2) { const a = Math.sign(i2 - i), b = Math.sign(j2 - j), key = a ? 'h' + Math.min(i, i + a) + ',' + j : 'v' + i + ',' + Math.min(j, j + b); wideAt[key] = { kind, half: Math.max(half, (wideAt[key] || {}).half || 0) }; i += a; j += b; } } };
-    along(stream, false, 'river', 20 * size); tracks.forEach(l => along(l.at, l.loop, 'rail', 15 * size));
-    const half = (d, i, j) => (wideAt[d + i + ',' + j] || {}).half || ((d === 'h' ? j % 3 === 0 : i % 4 === 0) ? 12.5 : 9) * size;
+    {   // a second ring wraps the biggest star, as in Paris
+      const q = stars0[0], n = q.n * 2; road(Array.from({ length: n }, (_, i) => { const a = q.from + i * TAU / n; return [q.at[0] + Math.cos(a) * 118 * size, q.at[1] + Math.sin(a) * 118 * size]; }), 8 * size, 'road', true);
+    }
 
-    /* city blocks: whatever the streets leave over */
-    const cells = [], plots = [];
-    for (let j = -7; j < 14; j++) for (let i = -far; i < far; i++) {
-      const x0 = i * PA + half('v', i, j), x1 = (i + 1) * PA - half('v', i + 1, j), y0 = j * PB + half('h', i, j), y1 = (j + 1) * PB - half('h', i, j + 1);
-      const X = (x0 + x1) / 2, Y = (y0 + y1) / 2; if (!front(vec(X, Y))) continue;
-      const c = stand(X, Y); if (c.x < -110 * fit || c.x > W + 110 * fit || c.y > world + 90 * fit) continue;
-      const [lx] = spot(x0, Y), [rx] = spot(x1, Y), [, ty] = spot(X, y0), [, by] = spot(X, y1);
-      const wet = [['h', i, j], ['h', i, j + 1], ['v', i, j], ['v', i + 1, j]].some(([d, a, b]) => (wideAt[d + a + ',' + b] || {}).kind === 'river');
-      cells.push({ i, j, x0, x1, y0, y1, X, Y, ...c, sw: rx - lx, sh: by - ty, l: lx, r: rx, t: ty, b: by, wet, use: '' });
+    /* the long avenues, and the ring road around the city */
+    const ringRoad = Array.from({ length: 14 }, (_, i) => { const a = i * TAU / 14; return [-.6 + Math.cos(a) * 5.75, .1 + Math.sin(a) * 4.75]; }), edge = [-.6, .1];
+    road(smooth(ringRoad, true), BIG, 'road', true);
+    const avenues = [
+      [[-3.95, -2.25], [-2.25, -1.45], [-1, -.8], [.3, -.42], [1.6, .1], [3.75, .55], [6, .9]], [[-3.95, -2.25], [-6.6, -3.45], [-9, -4.5]],              // the great axis
+      [[-1.3, -2.25], [-.95, -.95], [-.8, .75]], [[-2.8, -2.4], [-2.8, 0], [-2.6, 1.3]], [[1, -1.75], [2.9, .1]], [[-.5, .85], [-1.9, 1.75], [-3.3, 2.45]], [[1.35, 1.2], [.55, 3.1]], [[-4.75, -.75], [-3.6, -.2]]
+    ];
+    if (wide) avenues.push([[1, -1.75], [1.95, -3.65]], [[-1.3, -2.25], [.45, -3.2], [1.95, -3.65]], [[-2.25, -1.75], [-1.55, -4.3]], [[2.9, .1], [2.75, 3.2], [3.2, 4.9]], [[-1.1, 2.4], [-3.4, 4], [-4.4, 4.9]], [[-3.95, -2.25], [-6.6, .3]]);
+    for (const list of avenues) road(smooth(list));
+    const spokes = wide ? 22 : 11; for (let i = 0; i < spokes; i++) { const a = (i + .3) * TAU / spokes; road([[edge[0] + Math.cos(a) * 5.7, edge[1] + Math.sin(a) * 4.7], [edge[0] + Math.cos(a) * 22, edge[1] + Math.sin(a) * 20]].map(at0), 10 * size); }
+    road(smooth(ringRoad.map(([x, y]) => [edge[0] + (x - edge[0]) * 1.42, edge[1] + (y - edge[1]) * 1.45]), true), 10 * size, 'road', true);
+    const FX = R / fit * 1.2, F0 = -(20 * DEG + .1) * R / fit, F1 = (maxV + .12 - 20 * DEG) * R / fit, frame = [[-FX, F0], [FX, F0], [FX, F1], [-FX, F1]]; road(frame, 9 * size, 'road', true);
+
+    /* Join every street into one map: find the crossings, drop dead ends, and read off the blocks between them */
+    const inner = (x, y, pad = 0) => stars0.some(q => Math.hypot(x - q.at[0], y - q.at[1]) < q.r * .94 - pad);
+    function network(list) {
+      const nodes = [], grid = new Map(), snap = 2.2 * size, node = (x, y) => {
+        const a = Math.round(x / 4), b = Math.round(y / 4); for (let i = a - 1; i <= a + 1; i++) for (let j = b - 1; j <= b + 1; j++) for (const n of grid.get(i * 9973 + j) || []) if (Math.hypot(nodes[n].x - x, nodes[n].y - y) < snap) return n;
+        nodes.push({ x, y, to: new Map() }); const key = a * 9973 + b; if (!grid.has(key)) grid.set(key, []); grid.get(key).push(nodes.length - 1); return nodes.length - 1;
+      };
+      const S = list.filter(({ a, b }) => Math.max(a[0], b[0]) >= -FX && Math.min(a[0], b[0]) <= FX && Math.max(a[1], b[1]) >= F0 && Math.min(a[1], b[1]) <= F1).map(e => ({ ...e, x0: Math.min(e.a[0], e.b[0]) - 1, x1: Math.max(e.a[0], e.b[0]) + 1, y0: Math.min(e.a[1], e.b[1]) - 1, y1: Math.max(e.a[1], e.b[1]) + 1, on: [[0, node(...e.a)], [1, node(...e.b)]] })).sort((p, q) => p.x0 - q.x0);
+      for (let i = 0; i < S.length; i++) for (let j = i + 1; j < S.length && S[j].x0 <= S[i].x1; j++) {
+        const p = S[i], q = S[j]; if (p.y0 > q.y1 || q.y0 > p.y1) continue; const rx = p.b[0] - p.a[0], ry = p.b[1] - p.a[1], sx = q.b[0] - q.a[0], sy = q.b[1] - q.a[1], c = rx * sy - ry * sx; if (Math.abs(c) < 1e-6) continue;
+        const dx = q.a[0] - p.a[0], dy = q.a[1] - p.a[1], t = (dx * sy - dy * sx) / c, u = (dx * ry - dy * rx) / c; if (t < -1e-6 || t > 1 + 1e-6 || u < -1e-6 || u > 1 + 1e-6) continue;
+        const n = node(p.a[0] + rx * t, p.a[1] + ry * t); p.on.push([t, n]); q.on.push([u, n]);
+      }
+      for (const e of S) { e.on.sort((a, b) => a[0] - b[0]); for (let i = 1; i < e.on.length; i++) { const a = e.on[i - 1][1], b = e.on[i][1]; if (a === b) continue; const A = nodes[a], B = nodes[b]; if (e.kind !== 'star' && inner((A.x + B.x) / 2, (A.y + B.y) / 2)) continue; const old = A.to.get(b); if (old && old.half >= e.half) continue; const link = { half: e.half, kind: e.kind, a, b }; A.to.set(b, link); B.to.set(a, link); } }
+      let ends = nodes.map((_, i) => i).filter(i => nodes[i].to.size === 1);
+      while (ends.length) { const i = ends.pop(); if (nodes[i].to.size !== 1) continue; const [j] = nodes[i].to.keys(); nodes[i].to.clear(); nodes[j].to.delete(i); if (nodes[j].to.size === 1) ends.push(j); }
+      for (const n of nodes) n.round = [...n.to.keys()].sort((a, b) => Math.atan2(nodes[a].y - n.y, nodes[a].x - n.x) - Math.atan2(nodes[b].y - n.y, nodes[b].x - n.x));
+      const seen = new Set(), faces = [];
+      nodes.forEach((n, i) => n.round.forEach(j => {
+        if (seen.has(i * 1e5 + j)) return; const face = []; let a = i, b = j, area = 0;
+        for (let guard = 0; guard < 3000 && !seen.has(a * 1e5 + b); guard++) { seen.add(a * 1e5 + b); const A = nodes[a], B = nodes[b], link = A.to.get(b); face.push({ x: A.x, y: A.y, half: link.half, kind: link.kind }); area += A.x * B.y - B.x * A.y; const r = B.round, c = r[(r.indexOf(a) + r.length - 1) % r.length]; a = b; b = c; }
+        if (area > 0) { face.area = area / 2; faces.push(face); }
+      }));
+      return { nodes, faces };
+    }
+
+    /* big blocks are cut by side streets, always across their long side */
+    const small = [], whole = PA * PB, areaOf = f => f.reduce((sum, p, i) => { const q = f[(i + 1) % f.length]; return sum + p.x * q.y - q.x * p.y; }, 0) / 2;
+    const split = (f, deep) => {
+      const area = areaOf(f), n = f.length; if (deep > 11 || area < whole * (wide ? rand(.8, 1.45) : rand(.62, .95))) return;
+      const mx = f.reduce((t, p) => t + p.x, 0) / n, my = f.reduce((t, p) => t + p.y, 0) / n, wideF = Math.max(...f.map(p => Math.hypot(p.x - mx, p.y - my))), off = rand(-.09, .09) * wideF, turn0 = rand(0, .2); let best, top = 1e9;
+      for (let q = 0; q < 16; q++) {
+        const a = turn0 + q * Math.PI / 16, dx = Math.cos(a), dy = Math.sin(a), px0 = mx - dy * off, py0 = my + dx * off, cross = [];
+        const side = f.map(p => (p.x - px0) * dy - (p.y - py0) * dx); for (let i = 0; i < n; i++) { const j = (i + 1) % n; if ((side[i] > 0) !== (side[j] > 0)) { const t = side[i] / (side[i] - side[j]); cross.push([i, lerp(f[i].x, f[j].x, t), lerp(f[i].y, f[j].y, t)]); } }
+        if (cross.length !== 2) continue; const [u, v] = cross, one = [...f.slice(u[0] + 1, v[0] + 1), { x: v[1], y: v[2] }, { x: u[1], y: u[2] }], two = [...f.slice(v[0] + 1), ...f.slice(0, u[0] + 1), { x: u[1], y: u[2] }, { x: v[1], y: v[2] }], share = areaOf(one) / area; if (share < .28 || share > .72) continue;
+        const cost = Math.hypot(u[1] - v[1], u[2] - v[2]) * (1 + Math.abs(share - .5)); if (cost < top) { top = cost; best = { u, v, one, two, dx, dy }; }
+      }
+      if (!best) return; const { u, v } = best, [dx, dy] = turnTo([u[1], u[2]], [v[1], v[2]]);
+      small.push({ a: [u[1] - dx, u[2] - dy], b: [v[1] + dx, v[2] + dy], half: 7.5 * size, kind: 'lane' }); split(best.one, deep + 1); split(best.two, deep + 1);
+    };
+    for (const f of network(lanesOf).faces) if (!inner(f.reduce((t, p) => t + p.x, 0) / f.length, f.reduce((t, p) => t + p.y, 0) / f.length)) split(f, 0);
+    const map = network([...lanesOf, ...small]), nodes0 = map.nodes;
+
+    /* step back from the middle of every street to find the kerb */
+    const kerbs = f => {
+      let L = f.map((p, i) => { const q = f[(i + 1) % f.length], [dx, dy, l] = turnTo([p.x, p.y], [q.x, q.y]), nx = -dy, ny = dx; return { dx, dy, nx, ny, a: [p.x + nx * p.half, p.y + ny * p.half], b: [q.x + nx * p.half, q.y + ny * p.half], kind: p.kind, half: p.half }; });
+      for (let guard = 0; guard < 80; guard++) {
+        const n = L.length; if (n < 3) return null;
+        const P = L.map((e, i) => { const d = L[(i + n - 1) % n], c = d.dx * e.dy - d.dy * e.dx; if (Math.abs(c) < .16) return [(d.b[0] + e.a[0]) / 2, (d.b[1] + e.a[1]) / 2]; const t = ((e.a[0] - d.a[0]) * e.dy - (e.a[1] - d.a[1]) * e.dx) / c; return [d.a[0] + d.dx * t, d.a[1] + d.dy * t]; });
+        let worst = -1, low = 1e-6; L.forEach((e, i) => { const q = P[(i + 1) % n], go = (q[0] - P[i][0]) * e.dx + (q[1] - P[i][1]) * e.dy; if (go < low) { low = go; worst = i; } });
+        if (worst < 0) return P.map((p, i) => ({ p, kind: L[i].kind, half: L[i].half })); L.splice(worst, 1);
+      }
+      return null;
+    };
+    const cells = [];
+    for (const f of map.faces) {
+      const mx = f.reduce((t, p) => t + p.x, 0) / f.length, my = f.reduce((t, p) => t + p.y, 0) / f.length; if (!front(vec(mx, my))) continue; const m = spot(mx, my); if (m[0] < -130 * fit || m[0] > W + 130 * fit || m[1] > world + 100 * fit) continue;
+      const K = kerbs(f); if (!K) continue; const ring0 = K.map(k => k.p), area = areaOf(ring0.map(([x, y]) => ({ x, y }))); if (area < 330 * size * size || ring0.some(p => !front(vec(...p)))) continue;
+      const sides = ring0.map((p, i) => { const [dx, dy, l] = turnTo(p, ring0[(i + 1) % ring0.length]); return { x: p[0], y: p[1], dx, dy, l, nx: -dy, ny: dx }; }), xs = ring0.map(p => p[0]), ys = ring0.map(p => p[1]), box = [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)];
+      let X = mx, Y = my, sBest = -1, reach = 0; for (let i = 1; i < 10; i++) for (let j = 1; j < 10; j++) { const x = lerp(box[0], box[2], i / 10), y = lerp(box[1], box[3], j / 10); let q = 1e9, d = 1e9; for (const e of sides) { const o = (x - e.x) * e.nx + (y - e.y) * e.ny; d = Math.min(d, o); q = Math.min(q, o / (55 * Math.abs(e.nx) + 34 * Math.abs(e.ny))); } if (q > sBest) { sBest = q; X = x; Y = y; } reach = Math.max(reach, d); }
+      if (sBest <= .05) continue;
+      const x0 = X - 55 * sBest, x1 = X + 55 * sBest, y0 = Y - 34 * sBest, y1 = Y + 34 * sBest, c = stand(X, Y), [lx] = spot(x0, Y), [rx] = spot(x1, Y), [, ty] = spot(X, y0), [, by] = spot(X, y1);
+      const foot = K.map((k, i) => ({ ...sides[i], half: k.half, kind: k.kind })).filter(e => e.ny < -.7 && e.kind !== 'river' && e.kind !== 'rail').sort((a, b) => b.l - a.l)[0], kerb = foot ? [foot.x + foot.dx * foot.l / 2 - foot.nx * foot.half, foot.y + foot.dy * foot.l / 2 - foot.ny * foot.half, Math.atan2(-foot.dy, -foot.dx)] : [X, box[3] + 8 * size, 0];
+      cells.push({ X, Y, ...c, s: sBest / size, reach, area, ring: ring0, sides, box, kerb, sw: rx - lx, sh: by - ty, l: lx, r: rx, t: ty, b: by, wet: K.some(k => k.kind === 'river'), use: inner(mx, my) ? 'star' : '', calm: Math.hypot(X - stars0[0].at[0], Y - stars0[0].at[1]) < 175 * size });
     }
 
     /* river, bridges, rails */
-    const at2 = G(stream), bridges = new Path2D(), edges = new Path2D(), dashes = new Path2D();
-    const water = way(at2, 0, { corner: 15 * size }); water.lanes = [-11, -7, -2.4, 2.4, 7, 11].map(o => way(at2, o * size, { corner: 15 * size })); water.waves = [-9, -4.6, 0, 4.6, 9].map(o => way(at2, o * size, { corner: 15 * size }));
-    water.banks = [[23, .3], [18, .55], [14.5, 1]].map(([h, a]) => { const p = new Path2D(); ribbon(p, at2, h * size, { corner: 15 * size }); return [p, a]; });
-    for (let q = 1; q < stream.length; q++) { const [i, j] = stream[q - 1], [i2, j2] = stream[q]; if (j !== j2) continue; for (let a = i + 1; a < i2; a++) { if ((wideAt['v' + a + ',' + j] || {}).kind) continue; const w = (a % 4 ? 5 : 8) * size, line = [[a * PA, j * PB - 21 * size], [a * PA, j * PB + 21 * size]]; ribbon(bridges, line, w); for (const o of [-w, w]) draw(edges, way(line, o)); draw(dashes, way(line)); } }
+    const bridges = new Path2D(), edges = new Path2D(), dashes = new Path2D(), soft = { corner: 15 * size };
+    const stream = (pts, w) => { const l = way(pts, 0, soft); l.lanes = [-.58, -.36, -.12, .12, .36, .58].map(o => way(pts, o * w, soft)); l.waves = [-.47, -.24, 0, .24, .47].map(o => way(pts, o * w, soft)); l.banks = [[1.2, .3], [.95, .55], [.76, 1]].map(([h, a]) => { const p = new Path2D(); ribbon(p, pts, h * w, soft); return [p, a]; }); return l; };
+    const water = stream(north, WET); water.south = stream(south, BRANCH * 1.15);
+    for (const n of nodes0) {
+      const wet = [...n.to].filter(([, e]) => e.kind === 'river'); if (wet.length !== 2) continue; const [p, q] = wet.map(([i]) => nodes0[i]), [dx, dy] = turnTo([p.x, p.y], [q.x, q.y]);
+      const dry = [...n.to].filter(([, e]) => e.kind !== 'river' && e.kind !== 'rail').map(([i, e]) => ({ d: turnTo([n.x, n.y], [nodes0[i].x, nodes0[i].y]), e })), side = q => q.d[0] * -dy + q.d[1] * dx, one = dry.filter(q => side(q) > .3), two = dry.filter(q => side(q) < -.3); if (!one.length || !two.length) continue;
+      for (const { d, e } of [one[0], two[0]]) { const l = Math.min(d[2], (Math.max(...wet.map(q => q[1].half)) + 3 * size) / Math.max(.5, Math.abs(d[0] * -dy + d[1] * dx))), w = Math.min(7, e.half / size * .6) * size, line = [[n.x, n.y], [n.x + d[0] * l, n.y + d[1] * l]]; ribbon(bridges, line, w); for (const o of [-w, w]) draw(edges, way(line, o)); draw(dashes, way(line)); }
+    }
     const names = shuffle(STATIONS), stops = [];
-    const rails = tracks.map((l, n) => {
-      const at = G(l.at), o = { loop: l.loop, corner: 13 * size }, line = way(at, 0, o), bed = new Path2D(), steel = new Path2D(), ties = new Path2D(), a = way(at, 4.6 * size, o).pts, b = way(at, -4.6 * size, o).pts;
-      ribbon(bed, at, 7.4 * size, o); for (const w of [-2.7, 2.7]) draw(steel, way(at, w * size, o));
-      for (let i = 0; i < Math.min(a.length, b.length); i += 2) if (Math.hypot(a[i] - b[i], a[i + 1] - b[i + 1]) < 14 * fit) { ties.moveTo(a[i], a[i + 1]); ties.lineTo(b[i], b[i + 1]); }
-      line.stops = l.stops.map(([i, j]) => {
-        const X = i * PA, Y = j * PB, flat = Number.isInteger(j), [x, y] = spot(X, Y); let best = 1e9, t = 0;
-        for (let q = 0; q <= line.N; q++) { const e = Math.hypot(line.pts[q * 2] - x, line.pts[q * 2 + 1] - y); if (e < best) { best = e; t = q / line.N; } }
-        if (x > 30 * fit && x < W - 30 * fit) { const w = stand(...(flat ? [X, Y - 11.5 * size] : [X - 13 * size, Y])); stops.push({ ...w, stop: names.pop() || 'Main St', color: l.color, k: .72 * fit * (wide ? 1 : .85), flat }); }
+    const rails = tracks.map(l => {
+      const o = { loop: l.loop, corner: 13 * size }, line = way(l.at, 0, o), bed = new Path2D(), steel = new Path2D(), ties = new Path2D(), n = l.at.length;
+      ribbon(bed, l.at, 7.4 * size, o); for (const w of [-2.7, 2.7]) draw(steel, way(l.at, w * size, o));
+      for (let i = 0, left = 0; i < (l.loop ? n : n - 1); i++) { const a = l.at[i], b = l.at[(i + 1) % n], [dx, dy, len] = turnTo(a, b); for (; left < len; left += 6 * size) { const X = a[0] + dx * left, Y = a[1] + dy * left, p = vec(X - dy * 4.6 * size, Y + dx * 4.6 * size), q = vec(X + dy * 4.6 * size, Y - dx * 4.6 * size); if (front(p) && front(q)) { ties.moveTo(...project(p)); ties.lineTo(...project(q)); } } left -= len; }
+      line.stops = l.stops.map(at0).map(p => {
+        let best = 1e9, i0 = 0; l.at.forEach((q, i) => { const e = Math.hypot(q[0] - p[0], q[1] - p[1]); if (e < best) { best = e; i0 = i; } }); const [X, Y] = l.at[i0], [dx, dy] = turnTo(l.at[Math.max(0, i0 - 1)], l.at[Math.min(n - 1, i0 + 1)]), up = dx > 0 ? 1 : -1; if (!front(vec(X, Y))) return -1;
+        const [x, y] = spot(X, Y); let near = 1e9, t = 0; for (let q = 0; q <= line.N; q++) { const e = Math.hypot(line.pts[q * 2] - x, line.pts[q * 2 + 1] - y); if (e < near) { near = e; t = q / line.N; } }
+        if (x > 30 * fit && x < W - 30 * fit) stops.push({ ...stand(X + dy * up * 12 * size, Y - dx * up * 12 * size), stop: names.pop() || 'Main St', color: l.color, k: .72 * fit * (wide ? 1 : .85) });
         return t;
       });
-      return Object.assign(line, { mcp: MCP[n], color: l.color, dark: { '#38b6ff': '#0d4f8c', '#ff5fb4': '#8c1f58', '#2ee59d': '#0f6b4c' }[l.color], bed, steel, ties });
+      return Object.assign(line, { color: l.color, bed, steel, ties });
     });
 
     /* the copper: a chip under every block, traces around it, and lane lines down the streets */
     const plates = new Path2D(), legs = new Path2D(), thin = new Path2D(), rings = new Path2D(), lanes = new Path2D(), avenue = new Path2D();
-    const box4 = (c, o) => [[c.x0 - o, c.y0 - o], [c.x1 + o, c.y0 - o], [c.x1 + o, c.y1 + o], [c.x0 - o, c.y1 + o]];
     const close = { loop: true, step: 99, corner: 6 * size };
     for (const c of cells) {
-      c.shape = new Path2D(); draw(c.shape, way(box4(c, 0), 0, close)); c.shape.closePath(); plates.addPath(c.shape);
+      c.shape = new Path2D(); draw(c.shape, way(c.ring, 0, close)); c.shape.closePath(); plates.addPath(c.shape);
       const tick = (x, y, dx, dy) => { const a = vec(x, y), b = vec(x + dx, y + dy); if (front(a) && front(b)) { legs.moveTo(...project(a)); legs.lineTo(...project(b)); } }, z = 2.6 * size;
-      for (let x = c.x0 + 9 * size; x < c.x1 - 7 * size; x += 6.5 * size) { tick(x, c.y0, 0, -z); tick(x, c.y1, 0, z); } for (let y = c.y0 + 9 * size; y < c.y1 - 7 * size; y += 6.5 * size) { tick(c.x0, y, -z, 0); tick(c.x1, y, z, 0); }
-      for (const [o, chance] of [[4.4, 1], [6.8, .75]]) {                 // traces that wrap the block and end in a ring
-        if (Math.random() > chance) continue; const l = way(box4(c, o * size), 0, { loop: true, corner: 8 * size, step: 5 }), n = l.pts.length / 2, a = Math.floor(Math.random() * n), len = Math.floor(n * rand(.5, .93));
+      for (const e of c.sides) for (let q = 8 * size; q < e.l - 6 * size; q += 6.5 * size) tick(e.x + e.dx * q, e.y + e.dy * q, -e.nx * z, -e.ny * z);
+      for (const [o, chance] of [[4.4, 1], [6.6, .5]]) {                 // traces that wrap the block and end in a ring
+        if (Math.random() > chance) continue; const l = way(c.ring, -o * size, { loop: true, corner: 8 * size, step: 5 }), n = l.pts.length / 2, a = Math.floor(Math.random() * n), len = Math.floor(n * rand(.5, .93));
         if (n < 8) continue; for (let q = 0; q <= len; q++) { const k = (a + q) % n * 2; thin[q ? 'lineTo' : 'moveTo'](l.pts[k], l.pts[k + 1]); if (!q || q === len) { rings.moveTo(l.pts[k] + 1.7 * fit, l.pts[k + 1]); rings.ellipse(l.pts[k], l.pts[k + 1], 1.7 * fit, 1.2 * fit, 0, 0, TAU); } }
       }
     }
-    for (let i = -far; i <= far; i++) for (let j = -7; j <= 13; j++) {
-      const X = i * PA, Y = j * PB, gap = 15 * size;
-      if (!wideAt['h' + i + ',' + j]) { const line = [[X + gap, Y], [X + PA - gap, Y]]; if (j % 3 === 0) for (const o of [-1.6, 1.6]) draw(avenue, way(line, o * size, { step: 99 })); else draw(lanes, way(line, 0, { step: 99 })); }
-      if (!wideAt['v' + i + ',' + j]) { const line = [[X, Y + gap], [X, Y + PB - gap]]; if (i % 4 === 0) for (const o of [-1.6, 1.6]) draw(avenue, way(line, o * size, { step: 99 })); else draw(lanes, way(line, 0, { step: 99 })); }
-      if (!['h' + i + ',' + j, 'h' + (i - 1) + ',' + j, 'v' + i + ',' + j, 'v' + i + ',' + (j - 1)].some(k => wideAt[k])) ring(rings, X, Y, i % 4 && j % 3 ? 2.4 : 3.6);
-    }
+    const shown = nodes0.filter(n => n.to.size > 2 && front(vec(n.x, n.y))), dryEdge = e => e.kind !== 'river' && e.kind !== 'rail';
+    nodes0.forEach((n, i) => { for (const [j, e] of n.to) { if (j < i || !dryEdge(e)) continue; const m = nodes0[j], [dx, dy, l] = turnTo([n.x, n.y], [m.x, m.y]), g0 = n.to.size > 2 ? 11 * size : 0, g1 = m.to.size > 2 ? 11 * size : 0; if (l < g0 + g1 + 3) continue; const line = [[n.x + dx * g0, n.y + dy * g0], [m.x - dx * g1, m.y - dy * g1]]; if (e.kind === 'lane') draw(lanes, way(line, 0, { step: 99 })); else for (const o of [-1.6, 1.6]) draw(avenue, way(line, o * size, { step: 99 })); } });
+    for (const n of shown) if ([...n.to.values()].every(dryEdge)) ring(rings, n.x, n.y, [...n.to.values()].some(e => e.kind !== 'lane') ? 3.4 : 2.4);
     board = { plates, legs, thin, rings, lanes, avenue, bridges, edges, dashes };
 
     /* traffic: drives along the streets, turns at corners and keeps to its side of the road */
-    const roads = [], open = (i, j, a, b) => { const k = a ? 'h' + Math.min(i, i + a) + ',' + j : 'v' + i + ',' + Math.min(j, j + b); return !wideAt[k]; };
-    for (let n = 0; n < 900 && roads.length < (wide ? 120 : 56); n++) {
-      let i = Math.round(rand(-8, 8)), j = Math.round(rand(-4, 10)), d = Math.floor(Math.random() * 4); const list = [[i, j]], W4 = [[1, 0], [0, 1], [-1, 0], [0, -1]];
-      for (let q = 0, long = rand(2, 9); q < long; q++) { const turn = Math.random() < .34 ? pick([1, 3]) : 0, e = [(d + turn) % 4, d, (d + 1) % 4, (d + 3) % 4].find(e => open(i, j, ...W4[e])); if (e === undefined) break; d = e; i += W4[d][0]; j += W4[d][1]; list.push([i, j]); }
+    const roads = [], from = shown.filter(n => { const [x, y] = spot(n.x, n.y); return x > 0 && x < W && y < world; });
+    for (let n = 0; n < 900 && roads.length < (wide ? 120 : 56) && from.length; n++) {
+      let a = pick(from), dir0 = null, left = rand(2, 8) * PA; const list = [[a.x, a.y]];
+      for (let q = 0; q < 60 && left > 0; q++) {
+        const ways = [...a.to].filter(([, e]) => dryEdge(e)).map(([i]) => { const b = nodes0[i], d = turnTo([a.x, a.y], [b.x, b.y]); return { b, d, ahead: dir0 ? d[0] * dir0[0] + d[1] * dir0[1] : 0 }; }).filter(w => !dir0 || w.ahead > -.3); if (!ways.length) break;
+        const w = dir0 && Math.random() > .22 ? ways.reduce((p, q) => q.ahead > p.ahead ? q : p) : pick(ways); a = w.b; dir0 = w.d; left -= w.d[2]; list.push([a.x, a.y]);
+      }
       if (list.length < 3) continue;
-      const l = way(G(list), 2.6 * size, { corner: 6 * size }), good = l.pts.filter((q, k) => k % 2 ? q < world && q > H * .6 : q > 0 && q < W).length / l.pts.length;
+      const l = way(list, 2.6 * size, { corner: 6 * size }), good = l.pts.filter((q, k) => k % 2 ? q < world && q > H * .6 : q > 0 && q < W).length / l.pts.length;
       if (l.N > 12 && good > .85) roads.push(l);
     }
-    const corners = []; for (let i = -far; i <= far; i++) for (let j = -7; j <= 13; j++) if (front(vec(i * PA, j * PB))) corners.push(stand(i * PA, j * PB));
-    return { size, stand, cells, rails, stops, roads, corners, water };
+    const corners = shown.map(n => stand(n.x, n.y));
+    return { size, stand, cells, rails, stops, roads, corners, water, sights: { 'The Logic Gate': stars0[0].at, 'The Signal Tower': at0([-3.55, .1]) } };
   }
 
   /* ---------- Build the scene ---------- */
+  let redraws = 0;
   function build() {
     dpr = Math.min(window.devicePixelRatio || 1, 2);
     W = window.innerWidth; H = window.innerHeight;
@@ -1006,38 +1129,42 @@
     pools = Array.from({ length: 11 }, (_, i) => [rand(0, W), lerp(H * .62, world, (i + Math.random()) / 11), rand(.1, .24) * Math.max(W, 700)]);   // dark blue water under the board
 
     /* company towers that stand inside the city move onto the nearest block */
-    const label = s => { const w = W * (wide ? .083 : .27) / 2 + 5 * fit, x = clamp(s.left, w, W - w), h = 15 * fit + w * Math.abs(Math.sin(s.tilt)) * .7; return [x - w, s.y - h, x + w, s.y + h]; }, hit = (a, b) => a[0] < b[2] && a[2] > b[0] && a[1] < b[3] && a[3] > b[1];
-    const set = signs.filter(s => s.v < 10 * DEG).map(label);
+    const label = s => { const w = W * (wide ? .083 : .27) / 2 + 7 * fit, x = clamp(s.left, w, W - w), h = 17 * fit + w * Math.abs(Math.sin(s.tilt)) * .7; return [x - w, s.y - h, x + w, s.y + h]; }, hit = (a, b) => a[0] < b[2] && a[2] > b[0] && a[1] < b[3] && a[3] > b[1];
+    let crowded = false; const set = signs.filter(s => s.v < 10 * DEG).map(label);
     for (const s of signs) {
       if (s.v < 10 * DEG) { const near = plan.corners.reduce((a, b) => Math.hypot(a.x - roofX(s), a.y - at(s.u, s.v)[1]) < Math.hypot(b.x - roofX(s), b.y - at(s.u, s.v)[1]) ? a : b); s.turn = near.turn; continue; }
-      const [x, y] = at(s.u, s.v), list = plan.cells.filter(c => !c.use && c.v > 9 * DEG && c.x > 40 * fit && c.x < W - 40 * fit).map(c => [Math.hypot(c.x - x, c.y - y), c]).sort((a, b) => a[0] - b[0]).slice(0, 40);
-      const fits = ([, c]) => { const top = at(c.u, c.v, 1 + s.h + 24 * size / R + 5 / R); return { ...s, u: c.u, v: c.v, turn: c.turn, roof: at(c.u, c.v, 1 + s.h), left: top[0], y: top[1] - 6 * size, tilt: c.u * .45, cell: c }; };
-      const best = list.map(fits).find(q => !set.some(t => hit(label(q), t))) || (list[0] && fits(list[0])); if (!best) continue;
-      Object.assign(s, best); s.cell.use = 'tower'; set.push(label(s));
+      const [x, y] = at(s.u, s.v), list = plan.cells.filter(c => !c.use && !c.calm && c.s > .36 && c.v > 9 * DEG && c.x > 40 * fit && c.x < W - 40 * fit).map(c => [Math.hypot(c.x - x, c.y - y), c]).sort((a, b) => a[0] - b[0]);
+      const fits = m => ([, c]) => { const h = s.h * m, top = at(c.u, c.v, 1 + h + 24 * size / R + 5 / R); return { ...s, h, u: c.u, v: c.v, turn: c.turn, roof: at(c.u, c.v, 1 + h), left: top[0], y: top[1] - 6 * size, tilt: c.u * .45, cell: c }; };
+      const open = [1, .75, 1.3, .55, 1.6].flatMap(m => list.map(fits(m))).filter(q => q.y < H - 26 * fit), best = open.find(q => !set.some(t => hit(label(q), t))) || open[0] || (list[0] && fits(1)(list[0])); if (!best) continue;
+      Object.assign(s, best); s.cell.use = 'tower'; if (set.some(t => hit(label(s), t))) crowded = true; set.push(label(s));
     }
+    if (crowded && redraws++ < 5) return build(); redraws = 0;                       // no room left for a name: plan the city again
     signs.forEach((s, i) => name(s, deck[i]));
 
     /* landmarks: each district gathers around its own part of town, one landmark to a block */
     const taken = signs.map(s => { const w = Math.max(s.def.art.inner, wide ? 0 : W * .25) / 2 + 3; return [s.x - w, s.y - 14 * fit, s.x + w, s.y + 14 * fit]; });
     const scrap = layer(4, 4, 1)[1]; eggs = []; plan.signs = [];
-    const scale = c => Math.min(1.12 * fit, c.sw / 110, c.sh / 33);
+    const scale = c => Math.min(1.12 * fit, c.sw / (wide ? 100 : 90), c.sh / (wide ? 30 : 27));
+    const settleIn = (best, k, title, color) => { const egg = EGGS.find(e => e.name === title); pad = null; egg.draw(scrap); best.round = best.use === 'star'; best.use = 'egg'; best.color = pad || color; eggs.push({ u: best.u, v: best.v, x: best.x, y: best.y + 2 * k, k, slope: best.slope, egg, o: rand(0, TAU) }); taken.push([best.x - 50 * k, best.y - 56 * k, best.x + 50 * k, best.y + 20 * k]); };
+    for (const [title, [X, Y]] of Object.entries(plan.sights)) {                     // two monuments stand where Paris keeps its own
+      const c = plan.cells.filter(c => (!c.use || c.use === 'star') && c.l > 2 && c.r < W - 2 && scale(c) > .2 * fit).sort((a, b) => Math.hypot(a.X - X, a.Y - Y) - Math.hypot(b.X - X, b.Y - Y))[0]; if (c) settleIn(c, Math.max(scale(c), (wide ? .62 : .42) * fit), title, C.road);
+    }
     for (const [district, members] of Object.entries(DISTRICTS)) {
       const home = CENTERS[district], mine = [];
       for (const title of shuffle(members)) {
-        const egg = EGGS.find(e => e.name === title); let best = null, top = 1e9;
-        for (let level = 0; level < 4 && !best; level++) for (const c of plan.cells) {
+        let best = null, top = 1e9;
+        for (let level = 0; level < 5 && !best; level++) for (const c of plan.cells) {
           if (c.use || c.v < 6 * DEG || c.l < 2 || c.r > W - 2 || c.b > world - 4 || c.y < H * .62) continue;
-          const k = scale(c); if (k < (wide ? .52 : .42) * fit * (1 - level * .12)) continue;
+          const k = scale(c); if (k < (wide ? .56 : .44) * fit * (1 - level * .15)) continue;
           if (level < 3 && taken.some(t => hit([c.x - 50 * k, c.y - 58 * k, c.x + 50 * k, c.y + 20 * k], t))) continue;
-          if (level < 1 && mine.some(m => Math.abs(m.i - c.i) + Math.abs(m.j - c.j) < 2)) continue;     // leave ordinary blocks in between
+          if (level < 1 && mine.some(m => Math.hypot(m.X - c.X, m.Y - c.Y) < 118 * plan.size)) continue;     // leave ordinary blocks in between
           const cost = (home ? Math.hypot((c.x / W - home[0]) * (wide ? 1.5 : .6), c.y / H - home[1]) : c.wet ? Math.abs(c.x / W - .5) * .4 : 2) + rand(0, .13) + (home && c.wet ? .12 : 0);
           if (cost < top) { top = cost; best = c; }
         }
         if (!best) continue;
-        const k = scale(best); pad = null; egg.draw(scrap); best.use = 'egg'; best.color = pad || (district === 'HARBOR' ? '#0b2d66' : title === 'The Hedge Maze' ? C.grass : C.road); mine.push(best);
-        eggs.push({ u: best.u, v: best.v, x: best.x, y: best.y + 2 * k, k, slope: best.slope, egg, o: rand(0, TAU) }); taken.push([best.x - 50 * k, best.y - 56 * k, best.x + 50 * k, best.y + 20 * k]);
+        settleIn(best, scale(best), title, district === 'HARBOR' ? '#0b2d66' : title === 'The Hedge Maze' ? C.grass : C.road); mine.push(best);
       }
-      const c = mine.filter(m => m.y < world - 60 * fit).sort((a, b) => b.sw - a.sw)[0]; if (c) plan.signs.push({ text: district, ...plan.stand(c.X, c.y1 + 8.5 * plan.size) });
+      const c = mine.filter(m => m.y < world - 60 * fit).sort((a, b) => b.sw - a.sw)[0]; if (c) plan.signs.push({ text: district, ...plan.stand(...c.kerb) });
     }
 
     circuits = plan.roads.map((c, i) => ({ ...c, color: COLORS[i % COLORS.length],
@@ -1045,10 +1172,11 @@
 
     /* buildings: each block is split into lots. Towers downtown, lower toward the edges, and never blocking a landmark, a train or the river */
     const px = fit / R, seen0 = {}, z = plan.size;
-    for (const l of [...plan.rails, river]) for (let i = 0; i < l.pts.length; i += 2) (seen0[Math.round(l.pts[i] / 6)] ||= []).push(l.pts[i + 1]);
-    const put = (X, Y, w, d, h, paint, kind) => {
-      const s = plan.stand(X, Y); if (s.v < -1.5 * DEG || s.y > world + 25 || s.x < -30 || s.x > W + 30) return;
-      const up = Math.max(.2, (s.y - at(s.u, s.v, 1 + px)[1]) / fit), wide2 = w * fit * .6; let room = 1e4;
+    for (const l of [...plan.rails, river, river.south]) for (let i = 0; i < l.pts.length; i += 2) (seen0[Math.round(l.pts[i] / 6)] ||= []).push(l.pts[i + 1]);
+    const put = (X, Y, w, d, h, paint, kind, a = 0) => {
+      const q0 = Math.round(a / (Math.PI / 2)); a -= q0 * Math.PI / 2; if (q0 % 2) [w, d] = [d, w];      // always keep a wall toward the viewer
+      const s = plan.stand(X, Y, a); if (s.v < -1.5 * DEG || s.y > world + 25 || s.x < -30 || s.x > W + 30) return;
+      const up = Math.max(.2, (s.y - at(s.u, s.v, 1 + px)[1]) / fit), wide2 = Math.max(w, d) * fit * .6; let room = 1e4;
       for (const e of eggs) if (Math.abs(e.x - s.x) < 52 * e.k + wide2 && s.y > e.y) room = Math.min(room, (s.y - e.y - 17 * e.k) / fit / up);
       for (let q = Math.floor((s.x - wide2) / 6); q <= Math.ceil((s.x + wide2) / 6); q++) for (const y of seen0[q] || []) if (y < s.y && s.y - y < 120 * fit) room = Math.min(room, (s.y - y - 3 * fit) / fit / up);
       if (room < 4) return; h = Math.min(h, room);
@@ -1056,23 +1184,31 @@
     };
     const green = (X, Y, k = 1) => { const s = plan.stand(X, Y); if (s.y < world + 20 && s.v > 2 * DEG) blocks.push({ ...s, tree: true, k: .62 * fit * k * z }); };
     for (const c of plan.cells) {
-      const w = c.x1 - c.x0, d = c.y1 - c.y0, core = Math.exp(-Math.pow((c.x - W / 2) / (W * .42), 2)) * Math.exp(-Math.pow(Math.max(0, c.v) / (12 * DEG), 2)), main = pick(PAINT);
-      if (!c.use) { const luck = Math.random(); c.use = c.v > 11 * DEG && luck < .09 ? 'park' : c.v > 11 * DEG && luck < .15 ? 'tower' : 'homes'; if (c.use === 'park') c.color = C.grass; }
-      if (c.use === 'egg') continue;
-      if (c.use === 'park') { for (let q = 0; q < 9; q++) green(rand(c.x0 + 8, c.x1 - 8), rand(c.y0 + 8, c.y1 - 8), rand(.8, 1.4)); continue; }
+      const core = Math.exp(-Math.pow((c.x - W / 2) / (W * .42), 2)) * Math.exp(-Math.pow(Math.max(0, c.v) / (12 * DEG), 2)), main = pick(PAINT);
+      const inside = (X, Y) => Math.min(...c.sides.map(e => (X - e.x) * e.nx + (Y - e.y) * e.ny));
+      const trees = n => { for (let q = 0, left = n; q < n * 5 && left; q++) { const X = rand(c.box[0], c.box[2]), Y = rand(c.box[1], c.box[3]); if (inside(X, Y) > 7 * z) { green(X, Y, rand(.8, 1.4)); left--; } } };
+      if (!c.use) { const luck = Math.random(); c.use = c.v > 11 * DEG && luck < .07 ? 'park' : c.v > 11 * DEG && luck < .11 && c.s > .5 ? 'tower' : 'homes'; }
+      const egg = c.use === 'egg' && eggs.find(e => e.u === c.u && e.v === c.v), half = egg ? 55 * egg.k / fit : 0; if (egg && c.round) continue;
+      if (c.use === 'park' || c.use === 'star') { c.color = C.grass; if (c.use === 'park') trees(Math.min(12, Math.round(c.area / 520 / z / z))); else for (let q = 0; q < 6; q++) green(c.X + Math.cos(q * TAU / 6) * c.reach * .62, c.Y + Math.sin(q * TAU / 6) * c.reach * .62, .9); continue; }
       if (c.use === 'tower') {                                    // one high-rise on a square with trees
-        if (!signs.some(s => s.cell === c)) put(c.X, c.Y, rand(24, 32) * z, rand(22, 28) * z, rand(46, 78), main, pick([1, 1, 3]));
-        for (const [a, b] of [[c.x0 + 8, c.y0 + 8], [c.x1 - 8, c.y0 + 8], [c.x0 + 8, c.y1 - 7], [c.x1 - 8, c.y1 - 7], [c.X, c.y1 - 6]]) green(a, b, 1.1); continue;
+        if (!signs.some(s => s.cell === c)) { const w = Math.min(1, c.s / .6) * z; put(c.X, c.Y, rand(26, 34) * w, rand(24, 30) * w, rand(46, 78), main, pick([1, 1, 3])); }
+        for (const e of c.sides) if (e.l > 16 * z) green(e.x + e.dx * e.l * .12 + e.nx * 8 * z, e.y + e.dy * e.l * .12 + e.ny * 8 * z, 1.1); continue;
       }
-      const lot0 = (core > .45 ? 20 : 25) * z, nx = Math.max(2, Math.round((w - 6) / lot0)), ny = Math.max(2, Math.round((d - 6) / lot0)), lw = (w - 6 * z) / nx, ld = (d - 6 * z) / ny;
-      for (let b = 0; b < ny; b++) for (let a = 0; a < nx; a++) {
-        const X = c.x0 + 3 * z + (a + .5) * lw, Y = c.y0 + 3 * z + (b + .5) * ld;
-        if (core < .4 && a && b && a < nx - 1 && b < ny - 1) { green(X, Y, 1.2); continue; }                 // a courtyard in the middle
-        if (Math.random() > (core > .4 ? .93 : .84)) { if (Math.random() < .5) green(X, Y); continue; }
-        const both = a < nx - 1 && Math.random() < .16, near = clamp(1 - c.v / (60 * DEG), .55, 1), low = Math.random() < .55 ? rand(5, 13) : rand(12, 26);
-        const h = lerp(low * (b === ny - 1 ? .7 : 1.15), rand(16, 58) + (Math.random() < .2 ? rand(10, 36) : 0), clamp(core * 1.25)) * near;
-        put(X + (both ? lw / 2 : 0), Y, (both ? lw * 2 : lw) * rand(.66, .84), ld * rand(.66, .84), h, Math.random() < .7 ? main : pick(PAINT), pick(core > .4 ? [0, 0, 1, 1, 2, 3] : [0, 0, 0, 0, 1, 3])); if (both) a++;
-      }
+      /* Paris blocks: houses stand shoulder to shoulder along every street, with a courtyard behind them */
+      const near = clamp(1 - c.v / (60 * DEG), .55, 1), built = [], row = (gap, rows) => {
+        for (const e of [...c.sides].sort((a, b) => b.l - a.l)) {
+          const deep = clamp(c.reach * .86, 9 * z, 20 * z), n = Math.max(1, Math.round((e.l - 6 * z) / (rows ? 24 * z : 19 * z))), w = (e.l - 4 * z) / n; if (e.l < 13 * z) continue;
+          for (let q = 0; q < n; q++) {
+            const f = 2 * z + (q + .5) * w, X = e.x + e.dx * f + e.nx * (gap + deep / 2 + 2 * z), Y = e.y + e.dy * f + e.ny * (gap + deep / 2 + 2 * z), size = Math.min(w, deep * 1.7);
+            if (egg && Math.abs(X - c.X) < half + size / 2 && Y > c.Y - half * 1.3 && Y < c.Y + half) continue;
+            if (inside(X, Y) < deep * .46 || built.some(b => Math.hypot(b[0] - X, b[1] - Y) < (b[2] + size) * .47)) continue; built.push([X, Y, size]);
+            if (Math.random() > (core > .4 ? .96 : .9)) { green(X, Y); continue; }
+            const low = Math.random() < .6 ? rand(7, 13) : rand(12, 24), h = lerp(low * (e.ny < -.5 ? .7 : 1.1), rand(16, 58) + (Math.random() < .2 ? rand(10, 36) : 0), clamp(core * 1.25)) * near, tall = egg ? Math.min(h, 12) : c.calm ? Math.min(h, 15) : h;
+            put(X, Y, Math.min(w, size) * rand(.84, .94), deep * rand(.76, .88), tall, Math.random() < .75 ? main : pick(PAINT), pick(core > .4 ? [0, 0, 1, 1, 2, 3] : [0, 0, 0, 0, 1, 3]), Math.atan2(e.dy, e.dx));
+          }
+        }
+      };
+      row(0, 0); if (egg) continue; if (c.reach > 34 * z && core > .35) row(24 * z, 1); else if (c.reach > 25 * z) { green(c.X - 5 * z, c.Y, 1.2); green(c.X + 6 * z, c.Y + 3 * z, 1); }
     }
     // rim towers need their spot to themselves
     blocks = blocks.filter(b => b.tree || !signs.some(s => !s.cell && Math.abs(s.u - b.u) < 13 * px && Math.abs(s.v - b.v) < 2.2 * DEG));
@@ -1199,9 +1335,9 @@
     g.setLineDash([5 * fit, 4 * fit]); g.stroke(board.lanes); g.setLineDash([]);
     g.fillStyle = '#020e09'; g.fill(board.rings); g.strokeStyle = '#1a5c3c'; g.stroke(board.rings);
     water(.3, '#0a2c6e');                                                            // tints the copper that runs through the water
-    for (const [p, a] of river.banks) { g.globalAlpha = a; g.fillStyle = '#041230'; g.fill(p); }
+    for (const [p, a] of [...river.banks, ...river.south.banks].sort((a, b) => a[1] - b[1])) { g.globalAlpha = a; g.fillStyle = '#041230'; g.fill(p); }
     const run = l => { g.beginPath(); for (let i = 0; i < l.pts.length; i += 2) g.lineTo(l.pts[i], l.pts[i + 1]); g.stroke(); };
-    g.globalAlpha = 1; g.strokeStyle = '#174f8f'; g.lineWidth = 1.15 * fit; river.lanes.forEach(run);
+    g.globalAlpha = 1; g.strokeStyle = '#174f8f'; g.lineWidth = 1.15 * fit; [...river.lanes, ...river.south.lanes].forEach(run);
     for (const l of plan.rails) {                                                    // train tracks
       g.fillStyle = '#080d26'; g.fill(l.bed, 'evenodd'); g.strokeStyle = l.color; g.globalAlpha = .45; g.lineWidth = 1 * fit; g.stroke(l.bed);
       g.globalAlpha = 1; g.strokeStyle = '#2a356b'; g.lineWidth = 1.5 * fit; g.stroke(l.ties); g.strokeStyle = '#7d8fd0'; g.lineWidth = .9 * fit; g.stroke(l.steel);
@@ -1299,7 +1435,7 @@
     ctx.globalCompositeOperation = 'source-over';
     const seen = [l, t0, l + W / view.s, t0 + H / view.s];
     ctx.lineWidth = 1.3 * fit; ctx.strokeStyle = '#3f9be6'; ctx.globalAlpha = .75 * show;      // data flowing down the river's traces
-    river.waves.forEach((w, i) => { ctx.setLineDash([[16, 9, 22, 12, 14][i] * fit, [90, 130, 160, 110, 140][i] * fit]); ctx.lineDashOffset = -time / [38, 27, 45, 32, 35][i] * fit; trace(w, 0, 1); ctx.stroke(); });
+    [...river.waves, ...river.south.waves].forEach((w, i) => { i %= 5; ctx.setLineDash([[16, 9, 22, 12, 14][i] * fit, [90, 130, 160, 110, 140][i] * fit]); ctx.lineDashOffset = -time / [38, 27, 45, 32, 35][i] * fit; trace(w, 0, 1); ctx.stroke(); });
     ctx.setLineDash([]);
     stepLife(time, dt); drawLife(time, show, true, seen);
     part('city');
@@ -1466,15 +1602,20 @@
   const zoomAt = (px, py, by) => { const c = goal || view, s = clamp(c.s * by, 1, NEAR), k = s / c.s; goal = keepIn({ s, x: px - (px - c.x) * k, y: py - (py - c.y) * k }); };
   const slide = (dx, dy) => { const c = goal || view; goal = keepIn({ s: c.s, x: c.x + dx, y: c.y + dy }); };
 
-  function tell(title, text) {
-    const [a, b, c] = note.children; a.textContent = title; b.textContent = text;
-    c.textContent = found.size + ' of ' + (eggs.length + Object.keys(LIFE).length + clouds.length + plan.rails.length) + ' found'; note.hidden = false;
+  function tell(title, text, it, car) {
+    const [a, b, list, c] = note.children, load = it && it.load; a.textContent = title; b.textContent = text; list.textContent = ''; list.hidden = !load;
+    if (load) load.cars.forEach(([name, color, about], n) => {     // one button for every car, front of the train first
+      const button = document.createElement('button'); button.type = 'button'; button.textContent = name; button.style.setProperty('--c', color); button.setAttribute('aria-pressed', n === car);
+      button.addEventListener('click', () => { it.hold = clock + 12000; tell(title, text, it, n); note.children[2].children[n].focus({ preventScroll: true }); }); list.append(button); if (n === car) b.textContent = about;
+    });
+    if (load && car === undefined) b.textContent = text + ' Tap a car to see what it carries.';
+    c.textContent = found.size + ' of ' + (eggs.length + Object.keys(LIFE).length + clouds.length + new Set(creatures.filter(q => q.load).map(q => q.load.title)).size) + ' found'; note.hidden = false;
   }
   const kinds = () => creatures.map(c => ({ it: c, kind: c.kind })).concat(homes.map(b => ({ it: b, kind: b.state })));
-  function meet({ it, kind }) {                            // creatures hold still for a moment so you can look
-    const line = it.path && it.path.mcp, [title, text] = line ? [line.title, line.text] : LIFE[kind], s = Math.max(view.s, 4.5), [x, y] = it.top || [it.x, it.y];
-    found.add(title); if (!it.top) it.hold = clock + 7000;
-    goal = keepIn({ s, x: W / 2 - x * s, y: H * .5 - y * s }); tell(title, text);
+  function meet({ it, kind, car }) {                            // creatures hold still for a moment so you can look
+    const load = it.load, [title, text] = load ? [load.title, load.text] : LIFE[kind], s = Math.max(view.s, 4.5), [x, y] = it.top || [it.x, it.y];
+    found.add(title); if (!it.top) it.hold = clock + (it.load ? 14000 : 7000);
+    goal = keepIn({ s, x: W / 2 - x * s, y: H * (it.load ? .62 : .5) - y * s }); tell(title, text, it, car);
   }
   function visit(m) {
     if (m.kind) return meet(m);
@@ -1491,7 +1632,7 @@
       takeOver();
       canvas.tabIndex = 0; canvas.focus({ preventScroll: true });
       goal = keepIn({ s: 1.35, x: W / 2 - W / 2 * 1.35, y: H * .3 - H * .63 * 1.35 });
-      tell('Explore the world', 'Drag to look around and zoom in. Tap the places, MCP trains, clouds and creatures you find to see what they mean.');
+      tell('Explore the world', 'Drag to look around and zoom in. Tap the places, packet trains, clouds and creatures you find to see what they mean.');
     } else { canvas.removeAttribute('tabindex'); note.hidden = true; goal = { ...rest }; offer(false); cmd.focus({ preventScroll: true }); }
   }
   explore.addEventListener('click', () => setExplore(true));
@@ -1499,13 +1640,14 @@
   $('in').addEventListener('click', () => zoomAt(W / 2, H / 2, 1.6));
   $('out').addEventListener('click', () => zoomAt(W / 2, H / 2, 1 / 1.6));
   $('next').addEventListener('click', () => {
-    const left = eggs.filter(m => !found.has(m.egg.name)).concat(clouds.filter(c => !found.has(c.title)), kinds().filter(q => q.kind === 'train' && !found.has(q.it.path.mcp.title) && q.it.x > 30 && q.it.x < W - 30 && q.it.y < world - 30).slice(0, 1), Object.keys(LIFE).filter(k => !found.has(LIFE[k][0])).map(k => pick(kinds().filter(q => q.kind === k && q.it.x > 20 && q.it.x < W - 20 && q.it.y < world - 20))).filter(Boolean));
+    const left = eggs.filter(m => !found.has(m.egg.name)).concat(clouds.filter(c => !found.has(c.title)), kinds().filter(q => q.kind === 'train' && !found.has(q.it.load.title) && q.it.x > 30 && q.it.x < W - 30 && q.it.y < world - 30).slice(0, 1), Object.keys(LIFE).filter(k => !found.has(LIFE[k][0])).map(k => pick(kinds().filter(q => q.kind === k && q.it.x > 20 && q.it.x < W - 20 && q.it.y < world - 20))).filter(Boolean));
     visit(pick(left) || pick(eggs));
   });
 
   const under = e => {
     const x = (e.clientX - view.x) / view.s, y = (e.clientY - view.y) / view.s;
     const reach = Math.max(8 * fit, 13 / view.s), close = kinds().map(q => { const [a, b] = q.it.top || [q.it.x, q.it.y]; return [Math.hypot(a - x, b - (q.it.top ? 3 * fit : 0) - y), q]; }).filter(q => q[0] < reach).sort((a, b) => a[0] - b[0])[0];
+    for (const c of creatures) if (c.load) for (const [a, b, n] of c.cars || []) if (Math.hypot(a - x, b - y) < 12 * fit * plan.size) return { it: c, kind: 'train', car: view.s > 1.9 ? n : undefined };
     if (close) return close[1];
     const sky = clouds.find(c => { const [a, b] = drift(c, clock); return Math.abs(x - a) < c.w / 2 && Math.abs(y - b) < c.h / 2; }); if (sky) return sky;
     return eggs.find(m => Math.abs(x - m.x) < 50 * m.k && y > m.y - 62 * m.k && y < m.y + 24 * m.k);
