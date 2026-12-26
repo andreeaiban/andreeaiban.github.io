@@ -247,7 +247,7 @@
   /* ---------- Globe ----------
      A spot on the globe is u (left-right), v (0 = horizon, bigger = toward you)
      and r (1 = ground). project() turns it into a place on the screen. */
-  let W, H, dpr, R, cx, cy, stars, sparkles, nodes, roofs, links, shots, hits, signs, waiting, target, blocks, eggs, circuits, river, homes, creatures, ripples, board, pools, sweep = null, edgeR, maxV, world, base, detail, fit, shotCount, nextShot;
+  let W, H, dpr, R, cx, cy, stars, sparkles, nodes, roofs, links, shots, hits, signs, waiting, target, blocks, eggs, circuits, river, homes, creatures, ripples, board, pools, plan, clouds = [], sweep = null, edgeR, maxV, world, base, detail, fit, shotCount, nextShot;
   let clock = 0, done = false, exploring = false, calm = 0, view = { s: 1, x: 0, y: 0 }, rest, goal = null;
   const found = new Set(), still = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const EYE = 3.2, RIM = Math.asin(1 / EYE);   // how far away we are, and where that puts the horizon
@@ -259,11 +259,6 @@
   const at = (u, v, r = 1) => project(dir(u, v).map(c => c * r));
   const across = (fx, v) => Math.asin(clamp((fx * W - cx) / R / Math.cos(v + RIM) * (EYE - Math.sin(v + RIM)) / EYE, -.95, .95));
 
-  // the other way round: which spot on the globe is under this place on the picture?
-  function locate(x, y) {
-    const qx = (x - cx) / R, qy = (cy - y) / R, a = (qx * qx + qy * qy) / (EYE * EYE), under = a * a * EYE * EYE - (a + 1) * (a * EYE * EYE - 1);
-    return under < 0 ? null : { u: Math.atan2(qx, qy), v: Math.asin((a * EYE + Math.sqrt(under)) / (a + 1)) - RIM };
-  }
   // how much a ring at v shrinks toward the pole, and how far round it we can see
   const ringSize = v => Math.cos(v + RIM) * EYE / (EYE - Math.sin(v + RIM));
   const reach = v => { const k = W * .56 / R / ringSize(v); return k < 1 ? Math.asin(k) : 2.4; };
@@ -301,12 +296,9 @@
   function say(g, text, x, y, px, color, font = MONO, align = 'center') {
     g.font = `700 ${px}px ${font}`; g.textAlign = align; g.textBaseline = 'middle'; g.fillStyle = color; g.fillText(text, x, y);
   }
-  // the plot each landmark sits on, wired into the ground like a chip
-  function lot(g, color, w = 50, h = 15) {
-    strokes(g, 'rgba(90,200,255,.55)', 1.2, () => { for (let x = -w + 10; x <= w - 9; x += 10) { g.moveTo(x, h); g.lineTo(x, h + 5); } });
-    rect(g, '#050a20', -w, -h + 3, w * 2, h * 2, 6); rect(g, color, -w, -h, w * 2, h * 2, 6);
-    g.strokeStyle = 'rgba(120,210,255,.6)'; g.lineWidth = .8; g.stroke();
-  }
+  // each landmark fills a city block: this only notes which colour that block should be
+  let pad = null;
+  function lot(g, color) { pad = color; }
   // a simple solid block: front, right side and roof
   function block(g, x, y, w, h, d = 10, front = C.wall, side = C.shade, roof = C.roof) {
     const a = d * .7, b = d * .5;
@@ -525,6 +517,25 @@
   ];
 
   /* ---------- 3D buildings ---------- */
+  /* Which part of town each landmark belongs to. */
+  const DISTRICTS = {
+    HARBOR: ['The Ports', 'Phishing Boat', 'Shark Bite', 'Cursor Island'],
+    'SECURITY DISTRICT': ['The Firewall', 'Honeypot', 'The Sandbox', 'First National Vault', 'Trojan Carousel', 'Bug on the Wall', 'Zombie Crowd', 'The Cloud'],
+    'OFFICE PARK': ['The Friendly Tower', 'Folder Flats', 'Almost Tower', 'Keyboard Row', 'Epoch Clock', 'The Save Garage', 'Blue Billboard', 'Ctrl+C Crossing'],
+    'CENTRAL PARK': ['Power Lake', 'Binary Farm', 'Mount Wi-Fi', 'The Hedge Maze', 'Dead Pixel Forest', 'Worm Park'],
+    SUBURBS: ['Home', '404 Lost Lane', 'Cookie Trail', 'Recycle Bin', 'Teapot Cafe 418', 'Free Wi-Fi Cafe', 'Loading Roundabout', '/dev/null']
+  };
+  const CENTERS = { 'SECURITY DISTRICT': [.2, .93], 'OFFICE PARK': [.8, .9], 'CENTRAL PARK': [.5, 1.12], SUBURBS: [.5, 1.44] };   // where each district sits: [left-right, down]
+  const STATIONS = ['Ping Sq', 'Login Ave', 'Cache St', 'Kernel Sq', 'Router Rd', 'Proxy Pl', 'Byte Blvd', 'Token Ter', 'Cookie Ct', 'Socket St', 'Packet Pk', 'Patch Pt', 'Root Rd', 'Shell St'];
+  const CLOUDS = [   // the cloud providers: [name, colour, what to know]
+    ['aww Cloud', '#ff8a4a', 'Rents out computers by the second. The classic mistake here is leaving a storage bucket open to the whole internet.'],
+    ['Azurr', '#2f9bff', 'Many offices log in through this one. One stolen password can open many doors, so turn on two-step login.'],
+    ['Goggloo Cloud', '#2ee59d', 'Good at sorting huge piles of data. Give each app only the access it really needs.'],
+    ['Oracool', '#ff4b5c', 'Known for its databases. Keep backups, and test that they really work.'],
+    ['DigitalPuddle', '#38b6ff', 'A small, friendly cloud for small projects. They still need updates, just like the big ones.'],
+    ['Cloudfluff', '#c58bff', 'Floats in front of websites and soaks up floods of fake traffic before they land.']
+  ];
+
   const PAINT = [   // [bottom glow, body, shaded side, roof]
     ['#1f7fd6', '#0c2250', '#071433', '#2c5fae'], ['#1aa6b8', '#0b2b4a', '#071b33', '#2a7f9c'],
     ['#4a48c9', '#1a1a55', '#0e0e36', '#4b4aa8'], ['#7a3fc4', '#261650', '#160c33', '#6a45a6'],
@@ -579,6 +590,7 @@
     } else box(g, u, v, w, d, .995, 1 + h, paint, turn);
   }
 
+  const roofX = s => at(s.u, s.v)[0];
   function name(s, def) {
     s.def = def; s.x = clamp(s.left, def.art.inner / 2 + 8, W - def.art.inner / 2 - 8);
   }
@@ -591,6 +603,7 @@
     bug: ['Loose Bug', 'A mistake in the code that got away. Somebody should file a ticket.'],
     crawler: ['Web Crawler', 'Search engines send these spiders out to read every page on the web.'],
     cookie: ['Rolling Cookie', 'Websites hand these out to remember you. Some of them follow you around.'],
+    train: ['Packet Express', 'Data travels like a train: split into small packets, sent from station to station, and put back together at the end.'],
     fish: ['Phish in the Data Stream', 'Most fish are harmless. A phish only pretends to be, just like a fake email from your bank.'],
     virus: ['Virus', 'It needs an open door to get in. Watch it bounce off the locked buildings.'],
     key: ['Flying Key', 'Whoever holds the key gets in. That is why you never share your password.'],
@@ -645,7 +658,7 @@
   /* Fill the world with creatures and decide which buildings are locked. */
   function populate(wide) {
     const lively = wide ? 1 : .6, many = n => Math.round(n * lively);
-    homes = shuffle(blocks.filter(b => !b.egg && b.kind !== 2 && b.w * R > 6 * fit && b.h * R > 11 * fit && b.h * R < 60 * fit && b.v > 4 * DEG && b.x > 14 && b.x < W - 14 && b.y < world - 12))
+    homes = shuffle(blocks.filter(b => b.h && b.kind !== 2 && b.w * R > 6 * fit && b.h * R > 11 * fit && b.h * R < 60 * fit && b.v > 4 * DEG && b.x > 14 && b.x < W - 14 && b.y < world - 12))
       .filter((b, i, all) => !all.slice(0, i).some(q => q.pickd && Math.hypot(q.x - b.x, q.y - b.y) < 34 * fit) && (b.pickd = true)).slice(0, wide ? 90 : 34);
     homes.forEach(b => { const [x, y] = at(b.u, b.v, 1 + b.h); Object.assign(b, { top: [x, y - 3 * fit], state: Math.random() < .6 ? 'locked' : 'open', claimed: null }); });
     const roads = shuffle(circuits.filter(c => c.total > 130 * fit && c.pts[0] > 0 && c.pts[0] < W)), life = [];
@@ -653,6 +666,7 @@
     let road = 0; const walk = (kind, n, slow, fast) => { for (let i = 0; i < many(n) && roads.length; i++) { const c = roads[road++ % roads.length]; add(kind, { path: c, t: Math.random(), way: Math.random() < .5 ? 1 : -1, v: rand(slow, fast) * fit / c.total / 1000, roll: 0 }); } };
     walk('worm', 8, 7, 13); walk('bug', 7, 14, 26); walk('crawler', 5, 16, 26); walk('cookie', 6, 14, 24);
     for (let i = 0; i < many(13); i++) add('fish', { path: river, t: Math.random(), way: i % 4 ? 1 : -1, v: rand(12, 26) * fit / river.total / 1000, side: rand(-3.4, 3.4) * fit, phish: i % 4 === 0, color: pick(['#ff5fb4', '#ff8a4a', '#8fe9ff', '#c58bff', '#2ee59d']) });
+    for (const rail of plan.rails) for (let i = 0, n = wide ? 2 : 1; i < n; i++) add('train', { path: rail, t: (i + .3) / n, way: 1, v: 34 / rail.units / 1000, dwell: 0 });
     const fly = (kind, n) => { for (let i = 0; i < many(n) && homes.length > 4; i++) { const b = pick(homes); add(kind, { from: b, to: b, x: b.top[0], y: b.top[1], start: 0, time: 1, wait: clock + rand(500, 4000) }); } };
     fly('virus', 7); fly('key', 4); fly('shield', 3);
     creatures = life; ripples = [];
@@ -662,10 +676,11 @@
   const WANTS = { virus: b => b.state !== 'sick', key: b => b.state === 'locked', shield: b => b.state === 'sick' };
   function stepLife(time, dt) {
     for (const c of creatures) {
-      const resting = time < c.hold;
+      const resting = time < c.hold || time < c.dwell;
       if (c.path) {
+        if (!resting && c.kind === 'train') { const next = c.t + c.v * dt; if (c.path.stops.some(q => q > c.t && q <= next)) c.dwell = time + 1900; }   // stop at the station
         if (!resting) { c.t += c.v * c.way * dt; if (c.kind === 'cookie') c.roll += c.v * c.way * dt * c.path.total / (5 * fit); }
-        if (c.t > 1 || c.t < 0) { if (c.kind === 'fish') c.t = (c.t + 1) % 1; else { c.t = clamp(c.t); c.way *= -1; } }
+        if (c.t > 1 || c.t < 0) { if (c.kind === 'fish' || c.kind === 'train') c.t = (c.t + 1) % 1; else { c.t = clamp(c.t); c.way *= -1; } }
         [c.x, c.y] = linePoint(c.path, c.t);
         const [ax, ay] = linePoint(c.path, c.t + .004 * c.way * (300 / c.path.total)); if (ax !== c.x || ay !== c.y) c.face = Math.atan2(ay - c.y, ax - c.x);
         if (c.kind === 'fish') { const hop = Math.pow(Math.max(0, Math.sin(time * .0007 + c.o * 3)), 24); c.lift = resting ? 0 : hop * 13 * fit; c.y += c.side - c.lift; }
@@ -699,6 +714,21 @@
     ripples = ripples.filter(r => time - r.at < 800);
   }
 
+  /* A little train: every carriage bends around the corners of its track. */
+  function train(c, time, show) {
+    const path = c.path, cars = 4, long = 17, gap = 2.6, unit = 1 / path.units, k = fit * lerp(.8, 1.2, clamp((c.y - H * .6) / H)), y0 = 1.2 * k;
+    const point = t => { if (path.loop) t -= Math.floor(t); return t < 0 || t > 1 ? null : linePoint(path, t); };
+    ctx.lineCap = 'butt'; ctx.lineJoin = 'round';
+    for (let n = 0; n < cars; n++) {
+      const from = c.t + (n * (long + gap) - cars * (long + gap) / 2) * unit, pts = [0, .25, .5, .75, 1].map(q => point(from + q * long * unit)); if (pts.some(q => !q)) continue;
+      const line = (color, width, up, a = 1) => { ctx.globalAlpha = show * a; ctx.strokeStyle = color; ctx.lineWidth = width * k; ctx.beginPath(); pts.forEach(([x, y], i) => ctx[i ? 'lineTo' : 'moveTo'](x, y - up * k + y0)); ctx.stroke(); };
+      line('#000', 10, -1.2, .5); line(path.dark, 7, 1); line(path.dark, 7, 3); line(path.color, 6.4, 5.4); line('#eaf6ff', 2.2, 6.2, .85);
+      ctx.setLineDash([2.4 * k, 1.8 * k]); line('#dff6ff', 1.7, .6, .95); ctx.setLineDash([]);
+      if (n === cars - 1) { ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = show * .9; glow('#cfe9ff', pts[4][0], pts[4][1] - 1.5 * k, 15 * k); ctx.globalCompositeOperation = 'source-over'; }
+    }
+    ctx.lineCap = 'round';
+  }
+
   function drawLife(time, show, ground, seen) {
     const k = 1.05 * fit, out = (x, y) => x < seen[0] - 30 || x > seen[2] + 30 || y < seen[1] - 30 || y > seen[3] + 30;
     if (!ground) {
@@ -713,7 +743,7 @@
       const front = !c.path || time < c.hold;                 // a creature you tapped steps out in front of the buildings
       if (front === ground || out(c.x, c.y)) continue;
       ctx.save(); ctx.globalAlpha = show;
-      if (c.kind === 'worm') {                                // the body follows the same bends as its head
+      if (c.kind === 'train') train(c, time, show); else if (c.kind === 'worm') {     // the body follows the same bends as its head
         const len = 15 * fit * (1 + .22 * Math.sin(time / 260 + c.o)), n = 9;
         for (let i = n; i >= 0; i--) { const [x, y] = linePoint(c.path, clamp(c.t - c.way * len * i / n / c.path.total)); dot(ctx, i % 3 === 1 ? '#d95f8e' : '#ff8fb8', x, y - Math.max(0, Math.sin(i * 1.1 - time / 160 + c.o)) * 1.5 * fit, (i ? 2.3 : 2.7) * fit); }
         dot(ctx, '#fff', c.x, c.y - 1.2 * fit, .95 * fit); dot(ctx, '#200511', c.x + Math.cos(c.face) * .4 * fit, c.y - 1.2 * fit, .5 * fit);
@@ -730,69 +760,127 @@
     }
   }
 
-  /* ---------- The circuit board ----------
-     The whole ground is one big board. Chips are placed first, then copper traces are routed
-     cell by cell: they run side by side, turn at 45 degrees and never cross each other. */
-  function etch() {
-    const pitch = 9.5 * fit / R, top = 1.2 * DEG, rows = Math.ceil((maxV + .06 - top) / pitch), half = Math.ceil(2.4 / pitch), cols = half * 2 + 1;
-    const used = new Uint8Array(cols * rows), slash = new Uint8Array(cols * rows), id = (i, j) => j * cols + i;
-    const spot = (i, j) => at((i - half) * pitch, top + j * pitch);
-    const edge = Array.from({ length: rows }, (_, j) => Math.min(half - 1, Math.ceil(reach(top + j * pitch) / pitch) + 2));
-    const free = (i, j) => j >= 0 && j < rows && Math.abs(i - half) <= edge[j] && !used[id(i, j)];
-    const around = () => { const j = Math.floor(Math.random() * rows); return [half + Math.round(rand(-1, 1) * edge[j]), j]; };
-    const parts = [], lanes = [];
-    for (let n = 0; n < 420; n++) {                               // chips, pin headers and capacitors
-      const kind = pick(['chip', 'chip', 'pins', 'pins', 'cap']), [i, j] = around();
-      const w = kind === 'chip' ? pick([4, 5, 11]) : kind === 'pins' ? pick([4, 7]) : 3, h = kind === 'chip' ? (w === 11 ? 3 : w) : kind === 'pins' ? 2 : 3;
-      let ok = true; for (let a = -2; a <= w + 2 && ok; a++) for (let b = -2; b <= h + 2; b++) if (!free(i + a, j + b)) { ok = false; break; }
-      if (!ok) continue;
-      for (let a = -1; a <= w + 1; a++) for (let b = -1; b <= h + 1; b++) used[id(i + a, j + b)] = 1;
-      parts.push({ kind, i, j, w, h });
+  /* ---------- The city plan ----------
+     A street grid laid over the globe, measured in small steps east (X) and south (Y).
+     Every block is drawn as a chip and every street as the copper traces that run around it,
+     so the lines on the floor and the buildings always agree. */
+  function survey(wide) {
+    const px = fit / R, q0 = RIM + 20 * DEG, tilt = .2, size = wide ? 1 : .74, PA = 104 * size, PB = 88 * size;
+    const n0 = [0, Math.cos(q0), Math.sin(q0)], s0 = [0, -Math.sin(q0), Math.cos(q0)], ct = Math.cos(tilt), st = Math.sin(tilt);
+    const ea = [ct, s0[1] * st, s0[2] * st], so = [-st, s0[1] * ct, s0[2] * ct];
+    const vec = (X, Y) => { const a = X * px, b = Y * px, c = Math.cos(a); return n0.map((n, i) => ea[i] * Math.sin(a) + c * (n * Math.cos(b) + so[i] * Math.sin(b))); };
+    const front = q => q[2] > 1 / EYE + .004, spot = (X, Y) => project(vec(X, Y));
+    // everything a building needs to stand straight on its street
+    const stand = (X, Y) => {
+      const q = vec(X, Y), n = vec(X + 1, Y), t = n.map((c, i) => c - q[i]), v = Math.asin(q[2]) - RIM, u = Math.atan2(q[0], q[1]), m = v + RIM, [x, y] = project(q), [x2, y2] = project(n);
+      const east = t[0] * Math.cos(u) - t[1] * Math.sin(u), south = -t[0] * Math.sin(m) * Math.sin(u) - t[1] * Math.sin(m) * Math.cos(u) + t[2] * Math.cos(m);
+      return { u, v, x, y, turn: Math.atan2(south, east), slope: Math.atan2(y2 - y, x2 - x) };
+    };
+    // a line through these places: corners are cut at 45 degrees like a trace, and it can run beside the middle
+    function way(pts, off = 0, { corner = 9 * size, loop = false, step = 6 } = {}) {
+      const n = pts.length, v = [];
+      pts.forEach((p, i) => {
+        const a = pts[(i + n - 1) % n], b = pts[(i + 1) % n]; if (!loop && (!i || i === n - 1)) return v.push(p);
+        const la = Math.hypot(a[0] - p[0], a[1] - p[1]), lb = Math.hypot(b[0] - p[0], b[1] - p[1]), c = Math.min(corner, la / 2, lb / 2);
+        v.push([p[0] + (a[0] - p[0]) / la * c, p[1] + (a[1] - p[1]) / la * c], [p[0] + (b[0] - p[0]) / lb * c, p[1] + (b[1] - p[1]) / lb * c]);
+      });
+      const m = v.length, side = (a, b) => { const l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1; return [-(b[1] - a[1]) / l, (b[0] - a[0]) / l]; };
+      const w = off ? v.map((p, i) => {
+        const s1 = loop || i ? side(v[(i + m - 1) % m], p) : side(p, v[1]), s2 = loop || i < m - 1 ? side(p, v[(i + 1) % m]) : s1, k = off / Math.max(.3, 1 + s1[0] * s2[0] + s1[1] * s2[1]);
+        return [p[0] + (s1[0] + s2[0]) * k, p[1] + (s1[1] + s2[1]) * k];
+      }) : v;
+      if (loop) w.push(w[0]);
+      const out = []; let units = 0, total = 0, left = 0;
+      const put = (x, y) => { const q = vec(x, y); if (!front(q)) return; const [a, b] = project(q), k = out.length; if (k) total += Math.hypot(a - out[k - 2], b - out[k - 1]); out.push(a, b); };
+      for (let i = 1; i < w.length; i++) { const [ax, ay] = w[i - 1], [bx, by] = w[i], l = Math.hypot(bx - ax, by - ay); if (step > 50) put(ax, ay); else for (; left < l; left += step) put(lerp(ax, bx, left / l), lerp(ay, by, left / l)); left -= l; units += l; }
+      put(...w[w.length - 1]);
+      return { pts: out, N: out.length / 2 - 1, total, units: (out.length / 2 - 1) * (step > 50 ? 1 : step) || units, loop };
     }
-    const WAYS = [[1, 0], [1, 1], [0, 1], [-1, 1], [-1, 0], [-1, -1], [0, -1], [1, -1]];
-    const areas = Array.from({ length: 70 }, () => [...around(), Math.floor(Math.random() * 8)]);
-    const flow = (i, j) => { let best = 1e9, d = 0; for (const [a, b, way] of areas) { const q = (a - i) * (a - i) + (b - j) * (b - j); if (q < best) { best = q; d = way; } } return d; };
-    for (let n = 0; n < 5200; n++) {
-      const [i0, j0] = around(); if (!free(i0, j0)) continue;
-      const d0 = flow(i0, j0), side = WAYS[(d0 + 2) % 8], count = pick([2, 4, 6, 9]), long = rand(9, 62), thick = Math.random() < .06;
-      for (let k = 0; k < (thick ? 1 : count); k++) {
-        let i = i0 + side[0] * k, j = j0 + side[1] * k, d = d0; if (!free(i, j)) break;
-        const path = [[i, j]]; used[id(i, j)] = 1;
-        for (let step = 0; step < long + rand(-3, 3); step++) {
-          const want = flow(i, j), turn = (want - d + 8) % 8, lean = turn === 0 ? 0 : turn <= 4 ? 1 : -1;
-          let moved = false;
-          for (const t of lean && step % 3 === 2 ? [lean, 0, -lean] : [0, 1, -1]) {
-            const q = (d + t + 8) % 8, [dx, dy] = WAYS[q], x = i + dx, y = j + dy, sq = id(Math.min(i, x), Math.min(j, y));
-            if (!free(x, y) || (dx && dy && slash[sq])) continue;
-            if (dx && dy) slash[sq] = 1;
-            i = x; j = y; d = q; used[id(i, j)] = 1; path.push([i, j]); moved = true; break;
-          }
-          if (!moved) break;
-        }
-        if (path.length > 3) lanes.push({ path, thick });
+    const draw = (p, l) => { for (let i = 0; i < l.pts.length; i += 2) p[i ? 'lineTo' : 'moveTo'](l.pts[i], l.pts[i + 1]); };
+    const ribbon = (p, pts, half, more) => { const a = way(pts, half, more).pts, b = way(pts, -half, more).pts; for (let i = 0; i < a.length; i += 2) p[i ? 'lineTo' : 'moveTo'](a[i], a[i + 1]); for (let i = b.length - 2; i >= 0; i -= 2) p.lineTo(b[i], b[i + 1]); p.closePath(); };
+    const ring = (p, X, Y, r) => { if (!front(vec(X, Y))) return; const [x, y] = spot(X, Y); p.moveTo(x + r * fit, y); p.ellipse(x, y, r * fit, r * fit * .68, 0, 0, TAU); };
+    const G = list => list.map(([i, j]) => [i * PA, j * PB]);
+
+    /* the main routes, as street corners: the river, then three train lines */
+    const far = 14, wob = () => Math.random() < .5 ? 0 : 1;
+    let stream, tracks;
+    if (wide) {
+      const a = -5 + wob(), b = 1 + wob(), c = 6;
+      stream = [[-far, 3], [a, 3], [a, 2], [b, 2], [b, 1], [c, 1], [c, 0], [far, 0]];
+      tracks = [{ color: '#38b6ff', loop: true, at: [[-4, -3], [4, -3], [4, -1], [-4, -1]], stops: [[-2.5, -3], [2.5, -3], [2.5, -1], [-2.5, -1]] },
+        { color: '#ff5fb4', at: [[-far, 5], [-2, 5], [-2, 4], [3, 4], [3, 3], [far, 3]], stops: [[-4.5, 5], [-.5, 4], [1.5, 4], [4.5, 3]] },
+        { color: '#2ee59d', at: [[0, -5], [0, 10]], stops: [[0, -1.6], [0, 2.5], [0, 6.5]] }];
+    } else {
+      stream = [[-far, 2], [-1, 2], [-1, 1], [1, 1], [1, 0], [far, 0]];
+      tracks = [{ color: '#38b6ff', loop: true, at: [[-1, -4], [2, -4], [2, -2], [-1, -2]], stops: [[.5, -4], [.5, -2]] },
+        { color: '#ff5fb4', at: [[-far, 5], [0, 5], [0, 4], [far, 4]], stops: [[-.5, 5], [1.5, 4]] }];
+    }
+    const wideAt = {}, along = (list, loop, kind, half) => { const n = list.length; for (let q = 0; q < (loop ? n : n - 1); q++) { let [i, j] = list[q]; const [i2, j2] = list[(q + 1) % n]; while (i !== i2 || j !== j2) { const a = Math.sign(i2 - i), b = Math.sign(j2 - j), key = a ? 'h' + Math.min(i, i + a) + ',' + j : 'v' + i + ',' + Math.min(j, j + b); wideAt[key] = { kind, half: Math.max(half, (wideAt[key] || {}).half || 0) }; i += a; j += b; } } };
+    along(stream, false, 'river', 20 * size); tracks.forEach(l => along(l.at, l.loop, 'rail', 15 * size));
+    const half = (d, i, j) => (wideAt[d + i + ',' + j] || {}).half || ((d === 'h' ? j % 3 === 0 : i % 4 === 0) ? 12.5 : 9) * size;
+
+    /* city blocks: whatever the streets leave over */
+    const cells = [], plots = [];
+    for (let j = -7; j < 14; j++) for (let i = -far; i < far; i++) {
+      const x0 = i * PA + half('v', i, j), x1 = (i + 1) * PA - half('v', i + 1, j), y0 = j * PB + half('h', i, j), y1 = (j + 1) * PB - half('h', i, j + 1);
+      const X = (x0 + x1) / 2, Y = (y0 + y1) / 2; if (!front(vec(X, Y))) continue;
+      const c = stand(X, Y); if (c.x < -110 * fit || c.x > W + 110 * fit || c.y > world + 90 * fit) continue;
+      const [lx] = spot(x0, Y), [rx] = spot(x1, Y), [, ty] = spot(X, y0), [, by] = spot(X, y1);
+      const wet = [['h', i, j], ['h', i, j + 1], ['v', i, j], ['v', i + 1, j]].some(([d, a, b]) => (wideAt[d + a + ',' + b] || {}).kind === 'river');
+      cells.push({ i, j, x0, x1, y0, y1, X, Y, ...c, sw: rx - lx, sh: by - ty, l: lx, r: rx, t: ty, b: by, wet, use: '' });
+    }
+
+    /* river, bridges, rails */
+    const at2 = G(stream), bridges = new Path2D(), edges = new Path2D(), dashes = new Path2D();
+    const water = way(at2, 0, { corner: 15 * size }); water.lanes = [-11, -7, -2.4, 2.4, 7, 11].map(o => way(at2, o * size, { corner: 15 * size })); water.waves = [-9, -4.6, 0, 4.6, 9].map(o => way(at2, o * size, { corner: 15 * size }));
+    water.banks = [[23, .3], [18, .55], [14.5, 1]].map(([h, a]) => { const p = new Path2D(); ribbon(p, at2, h * size, { corner: 15 * size }); return [p, a]; });
+    for (let q = 1; q < stream.length; q++) { const [i, j] = stream[q - 1], [i2, j2] = stream[q]; if (j !== j2) continue; for (let a = i + 1; a < i2; a++) { if ((wideAt['v' + a + ',' + j] || {}).kind) continue; const w = (a % 4 ? 5 : 8) * size, line = [[a * PA, j * PB - 21 * size], [a * PA, j * PB + 21 * size]]; ribbon(bridges, line, w); for (const o of [-w, w]) draw(edges, way(line, o)); draw(dashes, way(line)); } }
+    const names = shuffle(STATIONS), stops = [];
+    const rails = tracks.map(l => {
+      const at = G(l.at), o = { loop: l.loop, corner: 13 * size }, line = way(at, 0, o), bed = new Path2D(), steel = new Path2D(), ties = new Path2D(), a = way(at, 4.6 * size, o).pts, b = way(at, -4.6 * size, o).pts;
+      ribbon(bed, at, 7.4 * size, o); for (const w of [-2.7, 2.7]) draw(steel, way(at, w * size, o));
+      for (let i = 0; i < Math.min(a.length, b.length); i += 2) if (Math.hypot(a[i] - b[i], a[i + 1] - b[i + 1]) < 14 * fit) { ties.moveTo(a[i], a[i + 1]); ties.lineTo(b[i], b[i + 1]); }
+      line.stops = l.stops.map(([i, j]) => {
+        const X = i * PA, Y = j * PB, flat = Number.isInteger(j), [x, y] = spot(X, Y); let best = 1e9, t = 0;
+        for (let q = 0; q <= line.N; q++) { const e = Math.hypot(line.pts[q * 2] - x, line.pts[q * 2 + 1] - y); if (e < best) { best = e; t = q / line.N; } }
+        if (x > 30 * fit && x < W - 30 * fit) { const w = stand(...(flat ? [X, Y - 11.5 * size] : [X - 13 * size, Y])); stops.push({ ...w, stop: names.pop() || 'Main St', color: l.color, k: .72 * fit * (wide ? 1 : .85), flat }); }
+        return t;
+      });
+      return Object.assign(line, { color: l.color, dark: { '#38b6ff': '#0d4f8c', '#ff5fb4': '#8c1f58', '#2ee59d': '#0f6b4c' }[l.color], bed, steel, ties });
+    });
+
+    /* the copper: a chip under every block, traces around it, and lane lines down the streets */
+    const plates = new Path2D(), legs = new Path2D(), thin = new Path2D(), rings = new Path2D(), lanes = new Path2D(), avenue = new Path2D();
+    const box4 = (c, o) => [[c.x0 - o, c.y0 - o], [c.x1 + o, c.y0 - o], [c.x1 + o, c.y1 + o], [c.x0 - o, c.y1 + o]];
+    const close = { loop: true, step: 99, corner: 6 * size };
+    for (const c of cells) {
+      c.shape = new Path2D(); draw(c.shape, way(box4(c, 0), 0, close)); c.shape.closePath(); plates.addPath(c.shape);
+      const tick = (x, y, dx, dy) => { const a = vec(x, y), b = vec(x + dx, y + dy); if (front(a) && front(b)) { legs.moveTo(...project(a)); legs.lineTo(...project(b)); } }, z = 2.6 * size;
+      for (let x = c.x0 + 9 * size; x < c.x1 - 7 * size; x += 6.5 * size) { tick(x, c.y0, 0, -z); tick(x, c.y1, 0, z); } for (let y = c.y0 + 9 * size; y < c.y1 - 7 * size; y += 6.5 * size) { tick(c.x0, y, -z, 0); tick(c.x1, y, z, 0); }
+      for (const [o, chance] of [[4.4, 1], [6.8, .75]]) {                 // traces that wrap the block and end in a ring
+        if (Math.random() > chance) continue; const l = way(box4(c, o * size), 0, { loop: true, corner: 8 * size, step: 5 }), n = l.pts.length / 2, a = Math.floor(Math.random() * n), len = Math.floor(n * rand(.5, .93));
+        if (n < 8) continue; for (let q = 0; q <= len; q++) { const k = (a + q) % n * 2; thin[q ? 'lineTo' : 'moveTo'](l.pts[k], l.pts[k + 1]); if (!q || q === len) { rings.moveTo(l.pts[k] + 1.7 * fit, l.pts[k + 1]); rings.ellipse(l.pts[k], l.pts[k + 1], 1.7 * fit, 1.2 * fit, 0, 0, TAU); } }
       }
     }
-    // turn it into pictures: one path for the thin copper, one for the thick, one for the ring-shaped ends
-    const thin = new Path2D(), thick = new Path2D(), rings = new Path2D(), solid = new Path2D(), legs = new Path2D(), holes = new Path2D(), found = [];
-    const round = (p, x, y, r) => { p.moveTo(x + r, y); p.ellipse(x, y, r, r * .68, 0, 0, TAU); };
-    for (const l of lanes) {
-      const pts = [], p = l.thick ? thick : thin; let total = 0;
-      l.path.forEach(([i, j], n) => { const [x, y] = spot(i, j); if (n) { total += Math.hypot(x - pts[pts.length - 2], y - pts[pts.length - 1]); p.lineTo(x, y); } else p.moveTo(x, y); pts.push(x, y); });
-      round(rings, pts[0], pts[1], 2.3 * fit); round(rings, pts[pts.length - 2], pts[pts.length - 1], 2.3 * fit);
-      const inside = pts.filter((q, n) => n % 2 ? q < world : q > 0 && q < W).length / pts.length;
-      if (inside > .8 && l.path.length > 12) found.push({ pts, N: l.path.length - 1, total });
+    for (let i = -far; i <= far; i++) for (let j = -7; j <= 13; j++) {
+      const X = i * PA, Y = j * PB, gap = 15 * size;
+      if (!wideAt['h' + i + ',' + j]) { const line = [[X + gap, Y], [X + PA - gap, Y]]; if (j % 3 === 0) for (const o of [-1.6, 1.6]) draw(avenue, way(line, o * size, { step: 99 })); else draw(lanes, way(line, 0, { step: 99 })); }
+      if (!wideAt['v' + i + ',' + j]) { const line = [[X, Y + gap], [X, Y + PB - gap]]; if (i % 4 === 0) for (const o of [-1.6, 1.6]) draw(avenue, way(line, o * size, { step: 99 })); else draw(lanes, way(line, 0, { step: 99 })); }
+      if (!['h' + i + ',' + j, 'h' + (i - 1) + ',' + j, 'v' + i + ',' + j, 'v' + i + ',' + (j - 1)].some(k => wideAt[k])) ring(rings, X, Y, i % 4 && j % 3 ? 2.4 : 3.6);
     }
-    for (const { kind, i, j, w, h } of parts) {
-      if (kind === 'chip') {
-        [[0, 0], [w, 0], [w, h], [0, h]].forEach(([a, b], n) => solid[n ? 'lineTo' : 'moveTo'](...spot(i + a, j + b))); solid.closePath();
-        for (let a = .5; a < w; a += .8) for (const [b, c] of [[0, -.7], [h, h + .7]]) { legs.moveTo(...spot(i + a, j + b)); legs.lineTo(...spot(i + a, j + c)); }
-        if (w < 11) for (let b = .5; b < h; b += .8) for (const [a, c] of [[0, -.7], [w, w + .7]]) { legs.moveTo(...spot(i + a, j + b)); legs.lineTo(...spot(i + c, j + b)); }
-        round(holes, ...spot(i + .8, j + .8), 1.2 * fit);
-      } else if (kind === 'pins') { for (let a = 0; a <= w; a++) for (let b = 0; b <= h; b++) round(solid, ...spot(i + a, j + b), 2.2 * fit); }
-      else { const [x, y] = spot(i + 1.5, j + 1.5); round(rings, x, y, 11 * fit); for (const q of [-2.4, 2.4]) { legs.moveTo(x + q * fit, y - 2.4 * fit); legs.lineTo(x + q * fit, y + 2.4 * fit); } }
+    board = { plates, legs, thin, rings, lanes, avenue, bridges, edges, dashes };
+
+    /* traffic: drives along the streets, turns at corners and keeps to its side of the road */
+    const roads = [], open = (i, j, a, b) => { const k = a ? 'h' + Math.min(i, i + a) + ',' + j : 'v' + i + ',' + Math.min(j, j + b); return !wideAt[k]; };
+    for (let n = 0; n < 900 && roads.length < (wide ? 120 : 56); n++) {
+      let i = Math.round(rand(-8, 8)), j = Math.round(rand(-4, 10)), d = Math.floor(Math.random() * 4); const list = [[i, j]], W4 = [[1, 0], [0, 1], [-1, 0], [0, -1]];
+      for (let q = 0, long = rand(2, 9); q < long; q++) { const turn = Math.random() < .34 ? pick([1, 3]) : 0, e = [(d + turn) % 4, d, (d + 1) % 4, (d + 3) % 4].find(e => open(i, j, ...W4[e])); if (e === undefined) break; d = e; i += W4[d][0]; j += W4[d][1]; list.push([i, j]); }
+      if (list.length < 3) continue;
+      const l = way(G(list), 2.6 * size, { corner: 6 * size }), good = l.pts.filter((q, k) => k % 2 ? q < world && q > H * .6 : q > 0 && q < W).length / l.pts.length;
+      if (l.N > 12 && good > .85) roads.push(l);
     }
-    board = { thin, thick, rings, solid, legs, holes };
-    return found;
+    const corners = []; for (let i = -far; i <= far; i++) for (let j = -7; j <= 13; j++) if (front(vec(i * PA, j * PB))) corners.push(stand(i * PA, j * PB));
+    return { size, stand, cells, rails, stops, roads, corners, water };
   }
 
   /* ---------- Build the scene ---------- */
@@ -834,73 +922,85 @@
       return { u, v, h, roof, left: top[0], y: top[1] - 6 * size, tilt: u * .45,
         first: 2200 + order[i] / spots.length * (TRAFFIC_MS - 5500), lit: 0, on: false, hum: rand(.0012, .0026), o: rand(0, TAU) };
     });
-    signs.forEach((s, i) => name(s, deck[i]));
     waiting = deck.slice(signs.length);                // small screens: names still to be shown
 
-    /* the data stream: a river that winds across the land */
-    river = { pts: [], total: 0, N: 300 }; const swap = Math.random() < .5, bank = rand(0, TAU), bends = Math.max(4, Math.round(W / (150 * fit)));
-    const depth = Array.from({ length: bends + 1 }, (_, i) => { const t = i / bends; return H * (lerp(.15, .5, swap ? 1 - t : t) + .06 * Math.sin(t * 13 + bank)); });
-    for (let i = 0; i <= river.N; i++) {
-      const t = i / river.N, x = lerp(-30, W + 30, t), rim = cy - Math.sqrt(edgeR * edgeR - (x - cx) * (x - cx)), n = river.pts.length;
-      const k = Math.min(bends - 1, Math.floor(t * bends)), step = depth[k + 1] - depth[k], wide1 = (W + 60) / bends, ramp = Math.min(.8, Math.max(.12, Math.abs(step) / wide1));
-      const y = rim + depth[k] + step * clamp((t * bends - k - (1 - ramp) / 2) / ramp);
-      if (n) river.total += Math.hypot(x - river.pts[n - 2], y - river.pts[n - 1]);
-      river.pts.push(x, y);
-    }
-    const beside = off => ({ N: river.N, pts: river.pts.map((q, i) => i % 2 ? q + off * fit : q) });
-    river.lanes = [-7.5, -4.5, -1.5, 1.5, 4.5, 7.5].map(beside); river.waves = [-3, 0, 3, 6].map(beside);
-    river.twigs = Array.from({ length: Math.round(W / (34 * fit)) }, () => {           // little traces that branch off and end in a ring
-      const [x, y] = linePoint(river, Math.random()), up = Math.random() < .5 ? -1 : 1, side = Math.random() < .5 ? -1 : 1, a = rand(7, 20) * fit, b = rand(6, 34) * fit;
-      return [[x, y + up * 7.5 * fit], [x + side * a, y + up * (7.5 * fit + a * .8)], [x + side * (a + b), y + up * (7.5 * fit + a * .8)]];
-    });
+    /* the street plan */
+    plan = survey(wide); river = plan.water; blocks = [];
     pools = Array.from({ length: 11 }, (_, i) => [rand(0, W), lerp(H * .62, world, (i + Math.random()) / 11), rand(.1, .24) * Math.max(W, 700)]);   // dark blue water under the board
 
-    /* landmarks: each gets a free plot, away from company signs and from each other */
-    const taken = signs.map(s => { const w = Math.max(s.def.art.inner, wide ? 0 : W * .25) / 2 + 3; return [s.x - w, s.y - 15 * fit, s.x + w, at(s.u, s.v)[1] + 3]; });
-    let unit = .64 * fit; eggs = [];
-    shuffle(EGGS).forEach((egg, i) => {
-      for (let n = 0; ; n++) {
-        if (n && n % 500 === 0) unit *= .93;                      // tight screen: make plots a little smaller
-        const x = rand(.045, .955) * W, y = rand(H * .6, i % 3 && n < 350 ? H - 16 * fit : world - 20 * fit), spot = locate(x, y);
-        if (!spot || spot.v < 4.5 * DEG) continue;
-        const k = unit * clamp(ringSize(0) / Math.cos(RIM) * (EYE / (EYE - Math.sin(spot.v + RIM))) / 1.16, .85, 1.25);
-        const area = [x - 54 * k, y - 60 * k, x + 54 * k, y + 27 * k];
-        if (area[0] < 4 || area[2] > W - 4 || river.pts.some((q, j) => j % 2 === 0 && q > area[0] - 6 && q < area[2] + 6 && river.pts[j + 1] > area[1] + 24 * k && river.pts[j + 1] < area[3] + 9 * fit) || taken.some(t => area[0] < t[2] && area[2] > t[0] && area[1] < t[3] && area[3] > t[1])) continue;
-        taken.push(area); eggs.push({ ...spot, x, y, k, egg, o: rand(0, TAU) }); break;
+    /* company towers that stand inside the city move onto the nearest block */
+    const label = s => { const w = W * (wide ? .083 : .27) / 2 + 5 * fit, x = clamp(s.left, w, W - w), h = 15 * fit + w * Math.abs(Math.sin(s.tilt)) * .7; return [x - w, s.y - h, x + w, s.y + h]; }, hit = (a, b) => a[0] < b[2] && a[2] > b[0] && a[1] < b[3] && a[3] > b[1];
+    const set = signs.filter(s => s.v < 10 * DEG).map(label);
+    for (const s of signs) {
+      if (s.v < 10 * DEG) { const near = plan.corners.reduce((a, b) => Math.hypot(a.x - roofX(s), a.y - at(s.u, s.v)[1]) < Math.hypot(b.x - roofX(s), b.y - at(s.u, s.v)[1]) ? a : b); s.turn = near.turn; continue; }
+      const [x, y] = at(s.u, s.v), list = plan.cells.filter(c => !c.use && c.v > 9 * DEG && c.x > 40 * fit && c.x < W - 40 * fit).map(c => [Math.hypot(c.x - x, c.y - y), c]).sort((a, b) => a[0] - b[0]).slice(0, 40);
+      const fits = ([, c]) => { const top = at(c.u, c.v, 1 + s.h + 24 * size / R + 5 / R); return { ...s, u: c.u, v: c.v, turn: c.turn, roof: at(c.u, c.v, 1 + s.h), left: top[0], y: top[1] - 6 * size, tilt: c.u * .45, cell: c }; };
+      const best = list.map(fits).find(q => !set.some(t => hit(label(q), t))) || (list[0] && fits(list[0])); if (!best) continue;
+      Object.assign(s, best); s.cell.use = 'tower'; set.push(label(s));
+    }
+    signs.forEach((s, i) => name(s, deck[i]));
+
+    /* landmarks: each district gathers around its own part of town, one landmark to a block */
+    const taken = signs.map(s => { const w = Math.max(s.def.art.inner, wide ? 0 : W * .25) / 2 + 3; return [s.x - w, s.y - 14 * fit, s.x + w, s.y + 14 * fit]; });
+    const scrap = layer(4, 4, 1)[1]; eggs = []; plan.signs = [];
+    const scale = c => Math.min(1.12 * fit, c.sw / 110, c.sh / 33);
+    for (const [district, members] of Object.entries(DISTRICTS)) {
+      const home = CENTERS[district], mine = [];
+      for (const title of shuffle(members)) {
+        const egg = EGGS.find(e => e.name === title); let best = null, top = 1e9;
+        for (let level = 0; level < 4 && !best; level++) for (const c of plan.cells) {
+          if (c.use || c.v < 6 * DEG || c.l < 2 || c.r > W - 2 || c.b > world - 4 || c.y < H * .62) continue;
+          const k = scale(c); if (k < (wide ? .52 : .42) * fit * (1 - level * .12)) continue;
+          if (level < 3 && taken.some(t => hit([c.x - 50 * k, c.y - 58 * k, c.x + 50 * k, c.y + 20 * k], t))) continue;
+          if (level < 1 && mine.some(m => Math.abs(m.i - c.i) + Math.abs(m.j - c.j) < 2)) continue;     // leave ordinary blocks in between
+          const cost = (home ? Math.hypot((c.x / W - home[0]) * (wide ? 1.5 : .6), c.y / H - home[1]) : c.wet ? Math.abs(c.x / W - .5) * .4 : 2) + rand(0, .13) + (home && c.wet ? .12 : 0);
+          if (cost < top) { top = cost; best = c; }
+        }
+        if (!best) continue;
+        const k = scale(best); pad = null; egg.draw(scrap); best.use = 'egg'; best.color = pad || (district === 'HARBOR' ? '#0b2d66' : title === 'The Hedge Maze' ? C.grass : C.road); mine.push(best);
+        eggs.push({ u: best.u, v: best.v, x: best.x, y: best.y + 2 * k, k, slope: best.slope, egg, o: rand(0, TAU) }); taken.push([best.x - 50 * k, best.y - 56 * k, best.x + 50 * k, best.y + 20 * k]);
       }
-    });
+      const c = mine.filter(m => m.y < world - 60 * fit).sort((a, b) => b.sw - a.sw)[0]; if (c) plan.signs.push({ text: district, ...plan.stand(c.X, c.y1 + 8.5 * plan.size) });
+    }
 
-    /* electricity runs through the longest traces, and buildings keep off those */
-    const wired = new Set(), cell = (x, y) => Math.round(x / 7) + ',' + Math.round(y / 7);
-    circuits = etch().sort((a, b) => b.total - a.total).slice(0, wide ? 130 : 60).map((c, i) => ({ ...c, color: COLORS[i % COLORS.length],
-      pulses: Math.random() < .75 ? Array.from({ length: Math.max(1, Math.round(c.total / 260)) }, () => ({ t: Math.random(), v: rand(45, 120) / c.total / 1000 })) : [] }));
-    for (const c of circuits) for (let q = 0; q <= c.total; q += 5) { const [x, y] = linePoint(c, q / c.total); wired.add(cell(x, y)); }
+    circuits = plan.roads.map((c, i) => ({ ...c, color: COLORS[i % COLORS.length],
+      pulses: Math.random() < .8 ? Array.from({ length: Math.max(1, Math.round(c.total / 300)) }, () => ({ t: Math.random(), v: rand(45, 110) / c.total / 1000 })) : [] }));
 
-    for (let i = 0; i <= 700; i++) { const [x, y] = linePoint(river, i / 700); for (let q = -11; q <= 14; q += 5) wired.add(cell(x, y + q * fit)); }
-
-    /* buildings: every size from huts to high-rises, kept off the circuits and plots */
-    const px = fit / R; blocks = [];
-    for (let v = -1.5 * DEG; v < maxV; v += 1.8 * DEG) {
-      const edge = reach(v), stepU = 17 * px / ringSize(Math.max(v, 0));
-      for (let u = -edge; u < edge; u += stepU) {
-        if (Math.random() > (v < 5 * DEG ? .85 : v < 10 * DEG ? .6 : .36)) continue;
-        const uu = u + rand(-.4, .4) * stepU, vv = v + rand(-.45, .45) * 1.8 * DEG, [x, y] = at(uu, vv);
-        if (y > world + 25 || x < -30 || x > W + 30) continue;
-        if (vv > 1.5 * DEG && wired.has(cell(x, y))) continue;
-        if (signs.some(s => Math.abs(s.u - uu) < 13 * px && Math.abs(s.v - vv) < 2.2 * DEG)) continue;
-        const luck = Math.random(), near = clamp(1 - v / (42 * DEG), .5, 1);
-        let w = lerp(4, 17, Math.pow(Math.random(), 1.7)), d = w * rand(.55, 1.6);
-        let h = (luck < .3 ? rand(3, 9) : luck < .72 ? rand(9, 26) : luck < .94 ? rand(26, 52) : rand(52, 92)) * near;
-        if (luck > .72) { w = Math.max(w, 6); d = Math.min(d, w * 1.2); }
-        let room = 1e4;                                           // never stand on, or in front of, a landmark
-        for (const e of eggs) if (Math.abs(e.x - x) < 56 * e.k + w * fit * .8) { if (y > e.y - 24 * e.k && y < e.y + 30 * e.k) room = 0; else if (y > e.y) room = Math.min(room, (y - e.y) / fit - 26 * e.k / fit); }
-        if (room < 5) continue;
-        blocks.push({ u: uu, v: vv, x, y, w: w * px, d: d * px, h: Math.min(h, room) * px, paint: pick(PAINT), kind: h < 9 ? 0 : pick([0, 0, 0, 1, 1, 2, 3]),
-          turn: .62 + (Math.random() < .3 ? rand(-.5, .5) : rand(-.12, .12)), seed: Math.floor(Math.random() * 1e9) });
+    /* buildings: each block is split into lots. Towers downtown, lower toward the edges, and never blocking a landmark, a train or the river */
+    const px = fit / R, seen0 = {}, z = plan.size;
+    for (const l of [...plan.rails, river]) for (let i = 0; i < l.pts.length; i += 2) (seen0[Math.round(l.pts[i] / 6)] ||= []).push(l.pts[i + 1]);
+    const put = (X, Y, w, d, h, paint, kind) => {
+      const s = plan.stand(X, Y); if (s.v < -1.5 * DEG || s.y > world + 25 || s.x < -30 || s.x > W + 30) return;
+      const up = Math.max(.2, (s.y - at(s.u, s.v, 1 + px)[1]) / fit), wide2 = w * fit * .6; let room = 1e4;
+      for (const e of eggs) if (Math.abs(e.x - s.x) < 52 * e.k + wide2 && s.y > e.y) room = Math.min(room, (s.y - e.y - 17 * e.k) / fit / up);
+      for (let q = Math.floor((s.x - wide2) / 6); q <= Math.ceil((s.x + wide2) / 6); q++) for (const y of seen0[q] || []) if (y < s.y && s.y - y < 120 * fit) room = Math.min(room, (s.y - y - 3 * fit) / fit / up);
+      if (room < 4) return; h = Math.min(h, room);
+      blocks.push({ ...s, w: w * px, d: d * px, h: h * px, paint, kind: h < 9 ? 0 : kind, seed: Math.floor(Math.random() * 1e9) });
+    };
+    const green = (X, Y, k = 1) => { const s = plan.stand(X, Y); if (s.y < world + 20 && s.v > 2 * DEG) blocks.push({ ...s, tree: true, k: .62 * fit * k * z }); };
+    for (const c of plan.cells) {
+      const w = c.x1 - c.x0, d = c.y1 - c.y0, core = Math.exp(-Math.pow((c.x - W / 2) / (W * .42), 2)) * Math.exp(-Math.pow(Math.max(0, c.v) / (12 * DEG), 2)), main = pick(PAINT);
+      if (!c.use) { const luck = Math.random(); c.use = c.v > 11 * DEG && luck < .09 ? 'park' : c.v > 11 * DEG && luck < .15 ? 'tower' : 'homes'; if (c.use === 'park') c.color = C.grass; }
+      if (c.use === 'egg') continue;
+      if (c.use === 'park') { for (let q = 0; q < 9; q++) green(rand(c.x0 + 8, c.x1 - 8), rand(c.y0 + 8, c.y1 - 8), rand(.8, 1.4)); continue; }
+      if (c.use === 'tower') {                                    // one high-rise on a square with trees
+        if (!signs.some(s => s.cell === c)) put(c.X, c.Y, rand(24, 32) * z, rand(22, 28) * z, rand(46, 78), main, pick([1, 1, 3]));
+        for (const [a, b] of [[c.x0 + 8, c.y0 + 8], [c.x1 - 8, c.y0 + 8], [c.x0 + 8, c.y1 - 7], [c.x1 - 8, c.y1 - 7], [c.X, c.y1 - 6]]) green(a, b, 1.1); continue;
+      }
+      const lot0 = (core > .45 ? 20 : 25) * z, nx = Math.max(2, Math.round((w - 6) / lot0)), ny = Math.max(2, Math.round((d - 6) / lot0)), lw = (w - 6 * z) / nx, ld = (d - 6 * z) / ny;
+      for (let b = 0; b < ny; b++) for (let a = 0; a < nx; a++) {
+        const X = c.x0 + 3 * z + (a + .5) * lw, Y = c.y0 + 3 * z + (b + .5) * ld;
+        if (core < .4 && a && b && a < nx - 1 && b < ny - 1) { green(X, Y, 1.2); continue; }                 // a courtyard in the middle
+        if (Math.random() > (core > .4 ? .93 : .84)) { if (Math.random() < .5) green(X, Y); continue; }
+        const both = a < nx - 1 && Math.random() < .16, near = clamp(1 - c.v / (60 * DEG), .55, 1), low = Math.random() < .55 ? rand(5, 13) : rand(12, 26);
+        const h = lerp(low * (b === ny - 1 ? .7 : 1.15), rand(16, 58) + (Math.random() < .2 ? rand(10, 36) : 0), clamp(core * 1.25)) * near;
+        put(X + (both ? lw / 2 : 0), Y, (both ? lw * 2 : lw) * rand(.66, .84), ld * rand(.66, .84), h, Math.random() < .7 ? main : pick(PAINT), pick(core > .4 ? [0, 0, 1, 1, 2, 3] : [0, 0, 0, 0, 1, 3])); if (both) a++;
       }
     }
-    signs.forEach(s => { const w = rand(11, 20) * px, [x, y] = at(s.u, s.v); blocks.push({ u: s.u, v: s.v, x, y, w, d: w, h: s.h, paint: pick(PAINT), kind: pick([0, 0, 1]), turn: .62, seed: Math.floor(Math.random() * 1e9) }); });
-    eggs.forEach(e => blocks.push(e));
+    // rim towers need their spot to themselves
+    blocks = blocks.filter(b => b.tree || !signs.some(s => !s.cell && Math.abs(s.u - b.u) < 13 * px && Math.abs(s.v - b.v) < 2.2 * DEG));
+    signs.forEach(s => { const w = rand(s.cell ? 20 : 12, s.cell ? 27 : 20) * px * z, [x, y] = at(s.u, s.v); blocks.push({ u: s.u, v: s.v, x, y, w, d: w, h: s.h, paint: pick(PAINT), kind: pick([0, 0, 1]), turn: s.turn || 0, seed: Math.floor(Math.random() * 1e9) }); });
+    blocks.push(...eggs, ...plan.stops);
     blocks.sort((a, b) => a.v - b.v);
     populate(wide);
 
@@ -911,11 +1011,12 @@
     const cols = Math.round(clamp(W / 170, 3, 9));
     [4, 12, 20].forEach((deg, row) => {
       for (let i = 0; i < cols; i++) {
-        const v = (deg + rand(-2, 2)) * DEG, u = across((i + .5 + (row % 2 ? .25 : -.2) + rand(-.25, .25)) / cols, v), [x, y] = at(u, v);
-        if (y < H * .97) nodes.push({ u, v, r: 1, x, y, color: COLORS[nodes.length % COLORS.length], at: rand(500, 9000) });
+        const v0 = (deg + rand(-2, 2)) * DEG, [x0, y0] = at(across((i + .5 + (row % 2 ? .25 : -.2) + rand(-.25, .25)) / cols, v0), v0);
+        const { u, v, x, y } = plan.corners.reduce((a, b) => Math.hypot(a.x - x0, a.y - y0) < Math.hypot(b.x - x0, b.y - y0) ? a : b);
+        if (y < H * .97 && !nodes.some(n => n.x === x && n.y === y)) nodes.push({ u, v, r: 1, x, y, color: COLORS[nodes.length % COLORS.length], at: rand(500, 9000) });
       }
     });
-    roofs = blocks.filter(b => !b.egg && b.v > 0 && b.y < H * 1.05).map(b => ({ u: b.u, v: b.v, r: 1 + b.h }));
+    roofs = blocks.filter(b => b.h && b.v > 0 && b.y < H * 1.05).map(b => ({ u: b.u, v: b.v, r: 1 + b.h }));
 
     /* steady lines between dots */
     links = []; const seen = new Set();
@@ -929,6 +1030,20 @@
       links.push(Object.assign(l, { color: COLORS[links.length % COLORS.length], at: Math.max(n.at, 600), grow: clamp(dist * 5, 1400, 3600),
         packets: Array.from({ length: Math.max(1, Math.round(dist / 200)) }, () => ({ t: Math.random(), v: rand(70, 130) / Math.max(dist, 60) / 1000 * (Math.random() < .5 ? -1 : 1), s: rand(8, 14) })) }));
     });
+
+    /* provider clouds: they hang in the clearest parts of the sky, each linked to a roof below */
+    const cw = (wide ? 138 : 112) * fit, ch = cw * .56, busy = signs.map(s => { const w = s.def.art.inner / 2 + 8; return [s.x - w, s.y - 20 * fit, s.x + w, s.y + 20 * fit]; }); clouds = [];
+    for (const [title, color, text] of shuffle(CLOUDS).slice(0, wide ? 6 : 3)) {
+      let best, top = 1e9;
+      for (let n = 0; n < 500; n++) {
+        const x = rand(cw * .6, W - cw * .6), y = rand(H * .07, H * (wide ? .5 : .46)), a = [x - cw / 2 - 12, y - ch / 2 - 6, x + cw / 2 + 12, y + ch / 2 + 6];
+        const over = busy.reduce((sum, b) => sum + Math.max(0, Math.min(a[2], b[2]) - Math.max(a[0], b[0])) * Math.max(0, Math.min(a[3], b[3]) - Math.max(a[1], b[1])), 0), alone = clouds.reduce((m, c) => Math.min(m, Math.hypot(c.x - x, (c.y - y) * 1.6)), W * .5);
+        const cost = over * 3 - alone * 4; if (cost < top) { top = cost; best = [x, y, a]; }
+      }
+      const [x, y, area] = best; busy.push(area);
+      const below = roofs.map(b => at(b.u, b.v, b.r)).filter(q => q[1] > y + ch * .7 && Math.abs(q[0] - x) < cw * .5), roof = below.length ? pick(below) : [x, y + ch * 1.6];
+      clouds.push({ title, color, text, x, y, w: cw, h: ch, roof, o: rand(0, TAU), art: cloudArt(title, color, cw) });
+    }
 
     shots = []; hits = []; shotCount = 0; nextShot = clock + 700;
     if (clock > 0) signs.forEach(s => { s.on = true; s.lit = clock - 5000; });
@@ -945,6 +1060,25 @@
     goal = null; view = clock >= TRAFFIC_MS + ZOOM_MS ? { ...rest } : { s: 1, x: 0, y: 0 };
   }
 
+  function cloudArt(title, color, w) {
+    const k = w / 138, [c, g] = layer(178, 122, k * dpr * 1.6); g.translate(89, 62);
+    const puff = o => { g.beginPath(); for (const [x, y, q] of [[-44, 10, 21], [-22, -10, 25], [10, -15, 27], [38, -1, 21], [50, 12, 18]]) { g.moveTo(x + q + o, y); g.arc(x, y, q + o, 0, TAU); } g.roundRect(-64 - o, 8 - o, 131 + o * 2, 23 + o * 2, 11 + o); g.fill(); };
+    g.save(); g.shadowColor = color; g.shadowBlur = 15 * k * dpr * 1.6; g.fillStyle = color; puff(1.5); g.restore(); g.fillStyle = '#0a1130'; puff(0);
+    const shade = g.createLinearGradient(0, -40, 0, 32); shade.addColorStop(0, color + '4d'); shade.addColorStop(1, color + '0d'); g.save(); g.beginPath(); g.rect(-89, -62, 178, 122); g.clip(); g.fillStyle = shade; g.globalCompositeOperation = 'source-atop'; g.fillRect(-66, -42, 136, 74); g.restore();
+    let px = 17; do g.font = `800 ${px--}px ${SANS}`; while (g.measureText(title).width > 116);
+    g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = WHITE; g.fillText(title, 2, 3);
+    for (let i = 0; i < 5; i++) dot(g, i % 2 ? color : '#ffffff99', -18 + i * 10, 20, 1.7);
+    return { c, w: 178 * k, h: 122 * k };
+  }
+  const drift = (c, time) => [c.x + Math.sin(time / 7000 + c.o) * 9 * fit, c.y + Math.sin(time / 3100 + c.o * 2) * 3 * fit];
+
+  /* A station: shelter, bench and a sign with the stop's name. */
+  function station(g, b) {
+    block(g, -17, 1, 30, 3, 8, '#2b3a78', '#182250', '#3d4f98'); g.fillStyle = C.grey; for (const x of [-14, 10]) g.fillRect(x, -14, 1.4, 13);
+    poly(g, b.color, [[-19, -14], [13, -14], [19, -18], [-13, -18]]); g.fillStyle = '#0006'; g.fillRect(-19, -14, 32, 1.6);
+    g.font = `700 6px ${MONO}`; const w = g.measureText(b.stop).width + 7; rect(g, C.dark, -w / 2 - 1, -29, w, 9, 2); g.strokeStyle = b.color; g.lineWidth = .9; g.stroke(); say(g, b.stop, -1, -24.3, 6, C.white);
+  }
+
   /* ---------- Painting the city ----------
      The ground and the buildings are separate pictures, so electricity can run between them.
      When you zoom in, the part you are looking at is painted again so it stays sharp. */
@@ -952,14 +1086,19 @@
     const make = draw => { const [c, g] = layer(w, h, sharp); g.translate(cam.x, cam.y); g.scale(cam.s, cam.s); draw(g); return c; };
     const seen = { l: -cam.x / cam.s, t: -cam.y / cam.s, r: (w - cam.x) / cam.s, b: (h - cam.y) / cam.s };
     return { cam: { ...cam }, l: seen.l, t: seen.t, w: w / cam.s, h: h / cam.s, ground: make(g => paintGround(g)), city: make(g => {
+      g.lineJoin = g.lineCap = 'round'; g.fillStyle = '#0d1a3f'; g.fill(board.bridges); g.strokeStyle = '#4f7fd0'; g.lineWidth = 1.2 * fit; g.stroke(board.edges); g.setLineDash([3 * fit, 3 * fit]); g.strokeStyle = '#7fa6e6'; g.lineWidth = .8 * fit; g.stroke(board.dashes); g.setLineDash([]);
       for (const b of blocks) {
-        const tall = b.egg ? 75 * b.k : b.h * R * 1.4 + 20;
+        const tall = b.k ? 75 * b.k : b.h * R * 1.4 + 20;
         if (b.x < seen.l - 60 * fit - tall * .6 || b.x > seen.r + 60 * fit + tall * .6 || b.y < seen.t - 40 * fit || b.y - tall > seen.b) continue;
-        if (b.egg) { g.save(); place(g, b); b.egg.draw(g); g.restore(); } else building(g, b);
+        if (b.k) { g.save(); place(g, b); if (b.egg) b.egg.draw(g); else if (b.stop) station(g, b); else tree(g, 0, 0, 1.25, b.x % 2 > 1 ? C.leaf : '#22c78a'); g.restore(); } else building(g, b);
       }
     }) };
   }
-  const place = (g, e) => { g.translate(e.x, e.y); g.rotate(clamp(e.u, -.5, .5) * .5); g.scale(e.k, e.k); };
+  // stand a drawing on its block: its floor follows the street and it leans the way the buildings do
+  const place = (g, e) => {
+    g.translate(e.x, e.y); const lean = clamp(e.u, -.6, .6) * .8, flat = e.egg && e.egg.name === 'The Hedge Maze' ? lean : clamp(e.slope || 0, lean - .4, lean + .4);
+    g.transform(Math.cos(flat), Math.sin(flat), -Math.sin(lean), Math.cos(lean), 0, 0); g.scale(e.k, e.k);
+  };
 
   function paintGround(g) {
     const air = g.createRadialGradient(cx, cy, R * .97, cx, cy, R * 1.2);
@@ -975,17 +1114,24 @@
     const copper = '#12472a', chip = '#0c3520';
     const water = (alpha, color) => { for (const [x, y, size] of pools) { const w = g.createRadialGradient(0, 0, 0, 0, 0, size); w.addColorStop(0, color); w.addColorStop(.55, color); w.addColorStop(1, 'rgba(5,22,58,0)'); g.save(); g.globalAlpha = alpha; g.translate(x, y); g.scale(1, .42); g.fillStyle = w; g.beginPath(); g.arc(0, 0, size, 0, TAU); g.fill(); g.restore(); } };
     water(.8, '#05163a');
-    g.strokeStyle = copper; g.lineWidth = 1.15 * fit; g.stroke(board.thin); g.lineWidth = 3 * fit; g.stroke(board.thick);
-    g.fillStyle = chip; g.fill(board.solid);
-    g.fillStyle = '#020e09'; g.fill(board.rings); g.fill(board.holes); g.lineWidth = 1.1 * fit; g.stroke(board.rings);
-    g.lineWidth = 1.5 * fit; g.stroke(board.legs);
-    water(.42, '#0a2c6e');                                                           // tints the copper that runs through the water
-    const run = l => { g.beginPath(); for (let i = 0; i < l.pts.length; i += 2) g.lineTo(l.pts[i], l.pts[i + 1]); };
-    run(river); for (const [w, a] of [[62, .22], [46, .3], [33, .45], [22, 1]]) { g.globalAlpha = a; g.strokeStyle = '#041230'; g.lineWidth = w * fit; g.stroke(); }
-    g.globalAlpha = 1; g.strokeStyle = '#174f8f'; g.lineWidth = 1.15 * fit;
-    for (const l of river.lanes) { run(l); g.stroke(); }
-    g.fillStyle = '#041230';
-    for (const [a, b, c] of river.twigs) { g.beginPath(); g.moveTo(...a); g.lineTo(...b); g.lineTo(...c); g.stroke(); g.beginPath(); g.ellipse(c[0], c[1], 2.4 * fit, 1.6 * fit, 0, 0, TAU); g.fill(); g.stroke(); }
+    g.fillStyle = 'rgba(8,38,25,.93)'; g.fill(board.plates);                          // a chip under every block
+    for (const c of plan.cells) if (c.color) { g.globalAlpha = .72; g.fillStyle = c.color; g.fill(c.shape); g.globalAlpha = 1; }
+    g.strokeStyle = '#1d6b45'; g.lineWidth = 1.1 * fit; g.stroke(board.plates);
+    g.strokeStyle = '#1a5c3c'; g.lineWidth = 1.5 * fit; g.stroke(board.legs);
+    g.strokeStyle = copper; g.lineWidth = 1 * fit; g.stroke(board.thin); g.strokeStyle = '#123f5e'; g.stroke(board.avenue);
+    g.setLineDash([5 * fit, 4 * fit]); g.stroke(board.lanes); g.setLineDash([]);
+    g.fillStyle = '#020e09'; g.fill(board.rings); g.strokeStyle = '#1a5c3c'; g.stroke(board.rings);
+    water(.3, '#0a2c6e');                                                            // tints the copper that runs through the water
+    for (const [p, a] of river.banks) { g.globalAlpha = a; g.fillStyle = '#041230'; g.fill(p); }
+    const run = l => { g.beginPath(); for (let i = 0; i < l.pts.length; i += 2) g.lineTo(l.pts[i], l.pts[i + 1]); g.stroke(); };
+    g.globalAlpha = 1; g.strokeStyle = '#174f8f'; g.lineWidth = 1.15 * fit; river.lanes.forEach(run);
+    for (const l of plan.rails) {                                                    // train tracks
+      g.fillStyle = '#080d26'; g.fill(l.bed, 'evenodd'); g.strokeStyle = l.color; g.globalAlpha = .45; g.lineWidth = 1 * fit; g.stroke(l.bed);
+      g.globalAlpha = 1; g.strokeStyle = '#2a356b'; g.lineWidth = 1.5 * fit; g.stroke(l.ties); g.strokeStyle = '#7d8fd0'; g.lineWidth = .9 * fit; g.stroke(l.steel);
+    }
+    for (const q of plan.signs) {                                                    // district names, printed on the street like labels on a board
+      g.save(); g.translate(q.x, q.y); g.rotate(q.slope); g.font = `700 ${7.5 * fit}px ${MONO}`; const w = g.measureText(q.text).width + 10 * fit; rect(g, '#020e09', -w / 2, -5 * fit, w, 10 * fit, 2); say(g, q.text, 0, .4 * fit, 7.5 * fit, '#5fd6a4'); g.restore();
+    }
     g.restore();
   }
 
@@ -1062,17 +1208,21 @@
     };
     part('ground');
     ctx.globalCompositeOperation = 'source-over'; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+    const tails = {}, heads = [];                                 // traffic: gathered by colour, so it is quick to draw
     for (const c of circuits) for (const q of c.pulses) {
       q.t = (q.t + q.v * dt) % 1;
       const [x, y] = linePoint(c, q.t);
       if (x < l - 40 || x > l + W / view.s + 40 || y < t0 - 40 || y > t0 + H / view.s + 40) continue;
-      trace(c, Math.max(0, q.t - 26 / c.total), q.t); ctx.strokeStyle = c.color; ctx.globalAlpha = .9 * show; ctx.lineWidth = 1.5; ctx.stroke();
-      ctx.globalAlpha = show; glow(c.color, x, y, 9);
+      const p = tails[c.color] ||= new Path2D(), from = Math.max(0, q.t - 24 / c.total); p.moveTo(...linePoint(c, from));
+      for (let i = Math.ceil(from * c.N); i <= q.t * c.N; i++) p.lineTo(c.pts[i * 2], c.pts[i * 2 + 1]);
+      p.lineTo(x, y); heads.push([c.color, x, y]);
     }
+    ctx.globalAlpha = .9 * show; ctx.lineWidth = 1.5; for (const c in tails) { ctx.strokeStyle = c; ctx.stroke(tails[c]); }
+    ctx.globalAlpha = show; for (const q of heads) glow(...q, 9);
     ctx.globalCompositeOperation = 'source-over';
     const seen = [l, t0, l + W / view.s, t0 + H / view.s];
     ctx.lineWidth = 1.3 * fit; ctx.strokeStyle = '#3f9be6'; ctx.globalAlpha = .75 * show;      // data flowing down the river's traces
-    river.waves.forEach((w, i) => { ctx.setLineDash([[16, 9, 22, 12][i] * fit, [90, 130, 160, 110][i] * fit]); ctx.lineDashOffset = -time / [38, 27, 45, 32][i] * fit; trace(w, 0, 1); ctx.stroke(); });
+    river.waves.forEach((w, i) => { ctx.setLineDash([[16, 9, 22, 12, 14][i] * fit, [90, 130, 160, 110, 140][i] * fit]); ctx.lineDashOffset = -time / [38, 27, 45, 32, 35][i] * fit; trace(w, 0, 1); ctx.stroke(); });
     ctx.setLineDash([]);
     stepLife(time, dt); drawLife(time, show, true, seen);
     part('city');
@@ -1126,6 +1276,14 @@
       const t = (time - h.at) / 900;
       ctx.globalAlpha = (1 - t) * dim * air; glow(h.c, h.x, h.y, 60 * (1 - t * .5));
       ctx.strokeStyle = h.c; ctx.lineWidth = 1.6; ctx.beginPath(); ctx.ellipse(h.x, h.y, 4 + t * 24, 2 + t * 11, 0, 0, TAU); ctx.stroke();
+    }
+
+    const high = ease(clamp((time - 1800) / 2200)) * (1 - e * .25 * (1 - calm));
+    for (const c of clouds) {                                      // provider clouds, swapping data with the city
+      const [x, y] = drift(c, time), [a, b] = [x, y + c.h * .42], [q, w] = c.roof;
+      ctx.globalCompositeOperation = 'lighter'; ctx.strokeStyle = c.color; ctx.lineWidth = thin; ctx.globalAlpha = .22 * high; ctx.setLineDash([3, 5]); ctx.beginPath(); ctx.moveTo(a, b); ctx.lineTo(q, w); ctx.stroke(); ctx.setLineDash([]);
+      for (let i = 0; i < 4; i++) { const t = (time / 3600 + i / 4 + c.o) % 1, p = i % 2 ? t : 1 - t; ctx.globalAlpha = high * .9 * Math.sin(t * Math.PI); glow(c.color, lerp(a, q, p), lerp(b, w, p), 11 * thin); }
+      ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = high; ctx.drawImage(c.art.c, x - c.art.w / 2, y - c.art.h / 2, c.art.w, c.art.h);
     }
 
     /* company names: flash when hit, then stay on and pulse softly */
@@ -1233,7 +1391,7 @@
 
   function tell(title, text) {
     const [a, b, c] = note.children; a.textContent = title; b.textContent = text;
-    c.textContent = found.size + ' of ' + (EGGS.length + Object.keys(LIFE).length) + ' found'; note.hidden = false;
+    c.textContent = found.size + ' of ' + (eggs.length + Object.keys(LIFE).length + clouds.length) + ' found'; note.hidden = false;
   }
   const kinds = () => creatures.map(c => ({ it: c, kind: c.kind })).concat(homes.map(b => ({ it: b, kind: b.state })));
   function meet({ it, kind }) {                            // creatures hold still for a moment so you can look
@@ -1243,6 +1401,7 @@
   }
   function visit(m) {
     if (m.kind) return meet(m);
+    if (m.art) { found.add(m.title); const s = 2.6; goal = keepIn({ s, x: W / 2 - m.x * s, y: H * .5 - m.y * s }); return tell(m.title, m.text); }
     found.add(m.egg.name);
     const s = clamp(Math.min(W / (150 * m.k), H / (190 * m.k)), 2.4, NEAR);
     goal = keepIn({ s, x: W / 2 - m.x * s, y: H * .56 - (m.y - 18 * m.k) * s });
@@ -1255,7 +1414,7 @@
       takeOver();
       canvas.tabIndex = 0; canvas.focus({ preventScroll: true });
       goal = keepIn({ s: 1.35, x: W / 2 - W / 2 * 1.35, y: H * .3 - H * .63 * 1.35 });
-      tell('Explore the world', 'Drag to look around and zoom in. Tap the places, locks and creatures you find to see what they mean.');
+      tell('Explore the world', 'Drag to look around and zoom in. Tap the places, trains, clouds and creatures you find to see what they mean.');
     } else { canvas.removeAttribute('tabindex'); note.hidden = true; goal = { ...rest }; offer(false); cmd.focus({ preventScroll: true }); }
   }
   explore.addEventListener('click', () => setExplore(true));
@@ -1263,7 +1422,7 @@
   $('in').addEventListener('click', () => zoomAt(W / 2, H / 2, 1.6));
   $('out').addEventListener('click', () => zoomAt(W / 2, H / 2, 1 / 1.6));
   $('next').addEventListener('click', () => {
-    const left = eggs.filter(m => !found.has(m.egg.name)).concat(Object.keys(LIFE).filter(k => !found.has(LIFE[k][0])).map(k => pick(kinds().filter(q => q.kind === k && q.it.x > 20 && q.it.x < W - 20 && q.it.y < world - 20))).filter(Boolean));
+    const left = eggs.filter(m => !found.has(m.egg.name)).concat(clouds.filter(c => !found.has(c.title)), Object.keys(LIFE).filter(k => !found.has(LIFE[k][0])).map(k => pick(kinds().filter(q => q.kind === k && q.it.x > 20 && q.it.x < W - 20 && q.it.y < world - 20))).filter(Boolean));
     visit(pick(left) || pick(eggs));
   });
 
@@ -1271,6 +1430,7 @@
     const x = (e.clientX - view.x) / view.s, y = (e.clientY - view.y) / view.s;
     const reach = Math.max(8 * fit, 13 / view.s), close = kinds().map(q => { const [a, b] = q.it.top || [q.it.x, q.it.y]; return [Math.hypot(a - x, b - (q.it.top ? 3 * fit : 0) - y), q]; }).filter(q => q[0] < reach).sort((a, b) => a[0] - b[0])[0];
     if (close) return close[1];
+    const sky = clouds.find(c => { const [a, b] = drift(c, clock); return Math.abs(x - a) < c.w / 2 && Math.abs(y - b) < c.h / 2; }); if (sky) return sky;
     return eggs.find(m => Math.abs(x - m.x) < 50 * m.k && y > m.y - 62 * m.k && y < m.y + 24 * m.k);
   };
   const fingers = new Map(); let moved = 0;
