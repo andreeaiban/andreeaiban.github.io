@@ -34,6 +34,9 @@
   #note .cars button { font: 700 13px/1 inherit; font-family: inherit; color: #04081c; background: var(--c); border: 2px solid var(--c); border-radius: 5px; padding: 6px 7px; cursor: pointer; pointer-events: auto; }
   #note .cars button[aria-pressed=true] { color: #fff; background: #04081c; }
   #note .cars button:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+  #note #enter { margin-top: 10px; pointer-events: auto; color: #04081c; background: #2ee59d; border-color: #2ee59d; font-weight: 700; }
+  body.indoors #note { top: auto; bottom: 20px; width: min(520px, calc(100vw - 40px)); }
+  body.indoors #tools { max-width: calc(100vw - 580px); }
   #note small { display: block; margin-top: 6px; font-size: 13px; color: #c98bb0; }
 
   #terminal {
@@ -75,11 +78,11 @@
 <div id="tools" hidden>
   <button id="out" type="button" aria-label="Zoom out">&minus;</button>
   <button id="in" type="button" aria-label="Zoom in">+</button>
-  <button id="dive" type="button">Network</button>
+  <button id="dive" type="button">Dark web</button>
   <button id="next" type="button">Take me to one</button>
   <button id="back" type="button">Terminal</button>
 </div>
-<div id="note" role="status" hidden><strong></strong><span></span><div class="cars" hidden></div><small></small></div>
+<div id="note" role="status" hidden><strong></strong><span></span><div class="cars" hidden></div><small></small><button id="enter" type="button" hidden>Go inside</button></div>
 
 <main id="terminal" aria-label="Terminal">
   <div id="log" aria-live="polite"></div>
@@ -363,11 +366,31 @@
       strokes(g, '#c58bff', 1, () => { [[4, 19.5, -8, 12.4], [-8, 12.4, -20, 8.6], [-20, 8.6, -32, 5.4], [-32, 5.4, -46, 3]].forEach(([y, a, z, b]) => { g.moveTo(-a, y); g.lineTo(b, z); g.moveTo(a, y); g.lineTo(-b, z); }); });
       rect(g, '#c58bff', -15, -10, 30, 3.4, 1); rect(g, '#c58bff', -9, -27, 18, 3, 1); strokes(g, c, 2, () => { g.moveTo(10, 5); g.arc(0, 5, 10, 0, Math.PI, true); }); dot(g, C.pink, 0, -61, 2.4);
     }, live(g, t) { for (let i = 0; i < 3; i++) { const k = (t / 1800 + i / 3) % 1; g.save(); g.globalAlpha *= 1 - k; strokes(g, C.pink, 1.4, () => { g.arc(0, -61, 4 + k * 17, -.7, .7); g.moveTo(-(4 + k * 17) * Math.cos(.7), -61 + (4 + k * 17) * Math.sin(.7)); g.arc(0, -61, 4 + k * 17, Math.PI - .7, Math.PI + .7); }); g.restore(); } } },
-    { name: 'Docker vs Kubernetes', note: 'They are teammates, not rivals. Docker packs an app into a container. Kubernetes looks after thousands of them.', parts: [['Docker', '#38b6ff', 'Like packing one shipping container. It builds the box and runs it on one computer.'], ['Kubernetes', '#c58bff', 'Like running the whole harbor. It decides which ship takes which box, and replaces any that sink.'], ['Together', '#2ee59d', 'Build with Docker, store the image in a registry, run it with Kubernetes.'], ['Which one?', '#ff8a4a', 'One small app: Docker is enough. Many apps that must never go down: Kubernetes. See both up close on the network level.']], draw(g) {
-      lot(g, C.deep, 52, 17); oval(g, C.water, 0, 2, 50, 15); rect(g, C.road, -46, -7, 36, 11, 1); [['#ff5fb4', -44, -17], ['#38b6ff', -28, -17], ['#2ee59d', -36, -27]].forEach(([c, x, y]) => { rect(g, c, x, y, 15, 9.4, 1); for (let i = 1; i < 4; i++) { g.fillStyle = '#04081c44'; g.fillRect(x + i * 3.7, y + 1, 1, 7.4); } });
-      poly(g, '#e6ecff', [[-2, -2], [46, -2], [40, 9], [5, 9]]); [['#c58bff', 3], ['#ff8a4a', 14], ['#38b6ff', 25]].forEach(([c, x], i) => { rect(g, c, x, -11, 10, 9, 1); if (i < 2) rect(g, i ? '#2ee59d' : '#ff5fb4', x + 5, -20, 10, 9, 1); }); rect(g, '#5b2a86', 37, -20, 7, 18, 1); say(g, 'DOCKER', -29, -34, 7, '#8fd8ff', SANS); say(g, 'KUBERNETES', 22, -28, 7, '#d8c4ff', SANS);
-      strokes(g, '#ff8a4a', 2, () => { g.moveTo(-8, 3); g.lineTo(-8, -58); g.moveTo(-36, -54); g.lineTo(22, -54); g.moveTo(-8, -62); g.lineTo(-30, -54); g.moveTo(-8, -62); g.lineTo(16, -54); });
-    }, live(g, t) { const f = Math.sin(t / 2200), x = lerp(-28, 14, f * .5 + .5), y = -45 + Math.cos(t / 1100) * 3; strokes(g, '#c9d5f5', .9, () => { g.moveTo(x, -54); g.lineTo(x, y); }); rect(g, '#6df0ff', x - 7, y, 14, 7.6, 1); } },
+    { name: 'The Container Harbor', note: 'Docker and Kubernetes are teammates. On the left dock, Docker packs one app into one sealed box. Out on the water, Kubernetes keeps a whole fleet of boxes running, and swaps any box that breaks.', parts: [['Docker', '#38b6ff', 'The packing. One app and everything it needs go into one box, called a container, that runs the same anywhere.'], ['Kubernetes', '#c58bff', 'The harbor master. It decides which ship carries which box, and replaces the broken ones.'], ['Pod', '#2ee59d', 'What Kubernetes calls a box (or a few that belong together) on board.'], ['Node', '#ff8a4a', 'A ship. More ships means room for more boxes.']], draw(g) {
+      lot(g, C.deep, 52, 17); oval(g, C.water, 0, 2, 50, 15); rect(g, '#33427c', -49, -6, 34, 12, 1); rect(g, '#5b2a86', -47, -22, 17, 17, 1); poly(g, '#c58bff', [[-49, -22], [-28, -22], [-38, -29]]); rect(g, '#04081c', -42, -15, 7, 10, 1);
+      wire(g, '#ff8a4a', 2.6, [[-22, -4], [-22, -56]], [[-32, -50], [22, -50]], [[-22, -58], [12, -50]], [[-22, -58], [-32, -50]]); rect(g, '#c9d5f5', -25, -48, 6, 7, 1);
+      poly(g, '#e6ecff', [[0, -2], [49, -2], [43, 10], [7, 10]]); rect(g, '#8fa5ea', 41, -15, 6, 13, 1); wire(g, '#ff5fb4', 1.6, [[3, 3], [46, 3]]);
+    }, live(g, t) {
+      const f = t % 7000 / 7000, up = clamp(f * 5) - clamp((f - .55) * 6), x = -26 + 40 * ease(clamp((f - .18) * 3)), y = lerp(-11, -36, clamp(up)), c = ['#ff5fb4', '#38b6ff', '#2ee59d'][Math.floor(t / 7000) % 3];
+      if (f < .74) { wire(g, '#c9d5f5', .9, [[x, -50], [x, y]]); rect(g, c, x - 6, y, 12, 8, 1); }
+      const u = t % 5200 / 5200, bad = Math.floor(t / 5200) % 3; for (let i = 0; i < 3; i++) { const hurt = i === bad && u > .45, back = i === bad && u > .72; g.save(); if (hurt && !back) { g.globalAlpha *= 1 - (u - .45) / .27; g.translate(rand(-.6, .6), (u - .45) * 34); } rect(g, hurt && !back ? '#ff3b4e' : ['#c58bff', '#2ee59d', '#ff8a4a'][i], 8 + i * 11, -11 - (back ? (1 - u) * 60 : 0), 10, 9, 1); g.restore(); } if (u > .5) say(g, u > .72 ? 'replaced' : 'box down', 25, -21, 5.4, u > .72 ? '#2ee59d' : '#ff8f9a', SANS);
+    } },
+    { name: 'The Post Office', note: 'Every letter in the city is a packet. Here they get wrapped, addressed and sorted, just like your computer does it. Go inside and follow a letter.', draw(g) {
+      lot(g, C.road, 52, 17); rect(g, '#1d5fc0', -42, -34, 84, 40, 2); rect(g, '#16407a', -42, -34, 84, 6, 1); poly(g, '#38b6ff', [[-47, -33], [47, -33], [34, -47], [-34, -47]]); rect(g, '#ffffff', -13, -60, 26, 17, 2); strokes(g, '#1d5fc0', 1.8, () => { g.moveTo(-12, -58.6); g.lineTo(0, -50); g.lineTo(12, -58.6); });
+      for (const x of [-33, 21]) rect(g, '#c9f0ff', x, -22, 12, 12, 1); rect(g, '#04081c', -9, -20, 18, 26, 1); rect(g, '#6df0ff', -7, -18, 14, 24, 1); chip(g, 'POST', 0, -27, '#ffffff', 7); rect(g, '#ff3b4e', 44, -10, 9, 16, 3); rect(g, '#04081c', 46, -6, 5, 1.6);
+    }, live(g, t) { for (let i = 0; i < 3; i++) { const f = (t / 2600 + i / 3) % 1; g.save(); g.globalAlpha *= Math.sin(f * Math.PI); rect(g, '#ffffff', 10 + f * 30, -8 - Math.sin(f * 3) * 12, 8, 5.4, .8); g.restore(); } } },
+    { name: 'City Hall', note: 'Every house needs an address, every clock must agree, and somebody has to know which roads are closed. In a network that is DHCP, NTP and routing. Here, it is City Hall.', draw(g) {
+      lot(g, C.road, 52, 17); for (let i = 0; i < 3; i++) rect(g, ['#8fa5ea', '#a9bbf2', '#c9d5f5'][i], -46 + i * 3, 3 - i * 3, 92 - i * 6, 4, 1); rect(g, '#3a2470', -38, -27, 76, 25); for (let i = 0; i < 6; i++) rect(g, '#e6ecff', -37 + i * 14, -28, 5, 26, 1); rect(g, '#c9d5f5', -42, -33, 84, 6, 1); poly(g, '#e6ecff', [[-42, -33], [42, -33], [0, -45]]);
+      g.fillStyle = '#c58bff'; g.beginPath(); g.ellipse(0, -43, 15, 13, 0, Math.PI, 0); g.fill(); wire(g, '#ffffff', 1.4, [[0, -56], [0, -66]]); dot(g, '#ffffff', 0, -38.6, 4.4);
+    }, live(g, t) { const w = Math.sin(t / 300) * 1.4; poly(g, '#ff5fb4', [[0, -66], [12, -64 + w], [0, -59]]); wire(g, '#04081c', 1, [[0, -38.6], [Math.sin(t / 9000) * 2.4, -38.6 - Math.cos(t / 9000) * 2.4]], [[0, -38.6], [Math.sin(t / 1500) * 3.6, -38.6 - Math.cos(t / 1500) * 3.6]]); } },
+    { name: 'The Packet Circus', note: 'A tightrope walker who checks every step, a man shot out of a cannon, and a car full of clowns. Every act is something your computer really does. Come in!', draw(g) {
+      lot(g, '#2a1145', 52, 17); for (let i = 0; i < 8; i++) { const a = -44 + i * 11, c = i % 2 ? '#ffffff' : '#ff4fa3'; poly(g, c, [[a * .86, 5], [(a + 11) * .86, 5], [a + 11, -24], [a, -24]]); poly(g, c, [[a, -24], [a + 11, -24], [0, -57]]); g.fillStyle = i % 2 ? '#ff4fa3' : '#ffffff'; g.beginPath(); g.arc(a + 5.5, -24, 5.5, 0, Math.PI); g.fill(); }
+      poly(g, '#1a0a30', [[-10, 6], [10, 6], [5, -15], [0, -19], [-5, -15]]); wire(g, '#c9d5f5', 1.4, [[0, -57], [0, -67]]); chip(g, 'CIRCUS', 0, -31, '#38b6ff', 8);
+    }, live(g, t) { const w = Math.sin(t / 260) * 1.6; poly(g, '#38b6ff', [[0, -67], [14, -64 + w], [0, -60]]); for (let i = 0; i < 9; i++) dot(g, ['#ff5fb4', '#38b6ff', '#2ee59d'][(i + Math.floor(t / 300)) % 3], -40 + i * 10, -16.6 + (i % 2) * 1.4, 1.5); for (let i = 0; i < 3; i++) { const a = t / 520 + i * 2.1; dot(g, ['#ff8a4a', '#6df0ff', '#ffffff'][i], 30 + Math.cos(a) * 7, -44 + Math.sin(a) * 9, 2); } } },
+    { name: 'The Unlocked House', note: 'The door is wide open, the key is under the mat, and strangers keep walking in and out. Go inside and lock it up before they take everything.', draw(g) {
+      lot(g, C.road, 52, 17); rect(g, '#7a3450', -32, -31, 64, 37, 1); poly(g, '#ff5c6c', [[-39, -30], [39, -30], [0, -56]]); rect(g, '#5a2038', 17, -55, 8, 16); rect(g, '#ffd9e6', -9, -21, 18, 27, 1); poly(g, '#1d5fc0', [[-9, -21], [-23, -16], [-23, 10], [-9, 6]]); dot(g, '#ffffff', -20, -3, 1.2);
+      for (const x of [15, -29]) { if (x < 0) continue; rect(g, '#c9f0ff', x, -20, 12, 12, 1); wire(g, '#7a3450', 1.2, [[x + 6, -20], [x + 6, -8]], [[x, -14], [x + 12, -14]]); } oval(g, '#8a5f45', 0, 9, 12, 3); strokes(g, '#ffffff', 2.4, () => { g.moveTo(-5, -42); g.lineTo(-5, -46); g.arc(0, -46, 5, Math.PI, -.5); }); rect(g, '#ffffff', -7, -42, 14, 9, 2);
+    }, live(g, t) { const f = t % 5200 / 5200, go = f < .5 ? f * 2 : 2 - f * 2; g.save(); g.translate(lerp(46, 1, go), 7 - go * 3); g.scale(f < .5 ? -.52 : .52, .52); person(g, t, { c: '#5a6a9c', hat: 'mask' }, true); if (f > .5) rect(g, '#c9d5f5', -13, -23, 9, 12, 3); g.restore(); } },
     { name: 'The API Gateway', note: 'Every request stops here first. It checks your API key, counts how often you ask, and says 429 if you ask too much.', draw(g) {
       lot(g, C.road, 50, 15); g.fillStyle = '#0a1026'; g.fillRect(-46, -4, 92, 12); block(g, -38, 7, 18, 40, 7, '#2a6fd0', '#123a78', '#5aa0f0'); block(g, 18, 7, 18, 40, 7, '#2a6fd0', '#123a78', '#5aa0f0'); rect(g, '#141a3a', -38, -50, 78, 15, 3); g.strokeStyle = C.leaf; g.lineWidth = 1.2; g.stroke(); say(g, 'API GATEWAY', 1, -42, 8.6, C.leaf, SANS); rect(g, '#8fe9ff', -34, -24, 10, 9, 1); rect(g, '#8fe9ff', 22, -24, 10, 9, 1); strokes(g, C.pink, 1.6, () => { g.arc(-29, -7, 2.4, 0, TAU); g.moveTo(-26.6, -7); g.lineTo(-22, -7); g.lineTo(-22, -5); }); say(g, '429', 27, -6, 6.4, C.white);
     }, live(g, t) { const up = clamp(Math.sin(t / 900) * 2, 0, 1) * 1.1; g.save(); g.translate(-18, -8); g.rotate(-up); rect(g, C.white, 0, -1.6, 35, 3.2, 1.4); for (let i = 0; i < 4; i++) rect(g, C.red, 3 + i * 9, -1.6, 4.4, 3.2); g.restore(); dot(g, up > .6 ? C.leaf : C.red, 0, -30, 2.6); } },
@@ -561,7 +584,7 @@
       lot(g, C.grass, 40, 11); oval(g, '#041a14', 0, 2, 26, 6);
     }, live(g, t) { g.save(); g.translate(0, Math.sin(t / 900) * 2 - 6); g.fillStyle = '#c9dcff'; g.beginPath(); [[-22, -26, 13], [-8, -36, 16], [11, -35, 15], [25, -25, 12]].forEach(([x, y, r]) => { g.moveTo(x + r, y); g.arc(x, y, r, 0, TAU); }); g.rect(-22, -28, 47, 15); g.fill();
       rect(g, '#22307a', -9, -40, 20, 24, 1.5); for (let i = 0; i < 3; i++) { rect(g, '#3f57b8', -7, -38 + i * 7, 16, 5, .8); dot(g, Math.sin(t / 150 + i * 2) > 0 ? C.leaf : '#14532f', 6, -35.5 + i * 7, 1.1); } g.restore(); } },
-    { name: 'The Firewall', note: 'It checks everything trying to get in and burns what should not be there.', draw(g) {
+    { name: 'The Firewall', note: 'Every visitor from the internet stops here first. The guard reads the rules from top to bottom, burns what is not allowed, and gives the rest a private address.', draw(g) {
       lot(g, C.road, 50, 10); block(g, -44, 5, 80, 22, 9, '#8f2f4a', '#571a30', '#c25a78'); strokes(g, '#571a30', 1, () => { for (let r = 0; r < 3; r++) { const y = 5 - r * 7.4; g.moveTo(-44, y); g.lineTo(36, y); for (let x = -38 + (r % 2) * 7; x < 36; x += 14) { g.moveTo(x, y); g.lineTo(x, y - 7.4); } } }); rect(g, C.dark, -10, -12, 14, 17, 2); padlock(g, -3, 1, .8, C.leaf);
     }, live(g, t) { for (let i = 0; i < 9; i++) { const x = -37 + i * 9.2, h = 17 + 5 * Math.sin(t / 140 + i * 1.9); poly(g, '#ff3b4e', [[x - 6, -19], [x - 3, -19 - h * .5], [x, -19 - h], [x + 3.4, -19 - h * .45], [x + 6, -19]]); poly(g, '#ff8fb0', [[x - 3, -19], [x, -19 - h * .55], [x + 3, -19]]); } } },
     { name: 'Honeypot', note: 'It looks like an easy target, but it is a trap. Security teams use fakes like this to study attackers.', draw(g) {
@@ -578,10 +601,10 @@
   /* ---------- 3D buildings ---------- */
   /* Which part of town each landmark belongs to. */
   const DISTRICTS = {
-    HARBOR: ['Docker vs Kubernetes', 'The Ports', 'Phishing Boat', 'Shark Bite', 'Cursor Island'],
-    'SECURITY DISTRICT': ['The Firewall', 'Honeypot', 'The Sandbox', 'First National Vault', 'Trojan Carousel', 'Bug on the Wall', 'Zombie Crowd', 'The Cloud'],
-    'OFFICE PARK': ['The Friendly Tower', 'Folder Flats', 'Almost Tower', 'Keyboard Row', 'Epoch Clock', 'The Save Garage', 'Blue Billboard', 'Ctrl+C Crossing'],
-    'CENTRAL PARK': ['Power Lake', 'Binary Farm', 'Mount Wi-Fi', 'The Hedge Maze', 'Dead Pixel Forest', 'Worm Park'],
+    HARBOR: ['The Container Harbor', 'The Ports', 'Phishing Boat', 'Shark Bite', 'Cursor Island'],
+    'SECURITY DISTRICT': ['The Firewall', 'Honeypot', 'The Sandbox', 'First National Vault', 'Trojan Carousel', 'Bug on the Wall', 'Zombie Crowd', 'The Cloud', 'The Unlocked House'],
+    'OFFICE PARK': ['The Post Office', 'City Hall', 'The Friendly Tower', 'Folder Flats', 'Almost Tower', 'Keyboard Row', 'Epoch Clock', 'The Save Garage', 'Blue Billboard', 'Ctrl+C Crossing'],
+    'CENTRAL PARK': ['The Packet Circus', 'Power Lake', 'Binary Farm', 'Mount Wi-Fi', 'The Hedge Maze', 'Dead Pixel Forest', 'Worm Park'],
     'AI QUARTER': ['The MCP Plug', 'The API Gateway', 'Neural Network', 'The Chatbot', 'GPU Power Plant', 'Six-Finger Statue', 'The Sneaky Prompt', 'Robot School'],
     SUBURBS: ['Home', '404 Lost Lane', 'Cookie Trail', 'Recycle Bin', 'Teapot Cafe 418', 'Free Wi-Fi Cafe', 'Loading Roundabout', '/dev/null']
   };
@@ -706,6 +729,7 @@
     bug: ['Loose Bug', 'A mistake in the code that got away. Somebody should file a ticket.'],
     crawler: ['Web Crawler', 'Search engines send these spiders out to read every page on the web.'],
     cookie: ['Rolling Cookie', 'Websites hand these out to remember you. Some of them follow you around.'],
+    van: ['Packet Van', 'Every van is a packet. Tap one and ride along to see how it finds its way.'],
     agent: ['AI Agent', 'An AI that can take steps by itself, like opening files or sending messages. Good ones ask before doing anything big.'],
     fish: ['Phish in the Data Stream', 'Most fish are harmless. A phish only pretends to be, just like a fake email from your bank.'],
     key: ['Flying Key', 'Whoever holds the key gets in. That is why you never share your password.'],
@@ -777,7 +801,7 @@
     const fly = (kind, n) => { for (let i = 0; i < many(n) && homes.length > 4; i++) { const b = pick(homes); add(kind, { from: b, to: b, x: b.top[0], y: b.top[1], start: 0, time: 1, wait: clock + rand(500, 4000) }); } };
     fly('key', 4); fly('shield', 4); fly('agent', 5);
     couriers = []; if (homes.length > 8) for (const load of shuffle(APIS)) { const c = { kind: 'api', load, o: rand(0, TAU), hold: 0, n: 0, p: rand(0, .8), phase: 0, until: 0 }; plot(c); life.push(c); couriers.push(c); }
-    creatures = life; ripples = [];
+    ripples = []; wireUp(wide, life); creatures = life;
     // AI symbols glow over a few roofs that are clear of company names
     const clear = shuffle(blocks.filter(b => b.h && !homes.includes(b) && b.v > 3 * DEG && b.w * R > 9 * fit && b.x > 24 * fit && b.x < W - 24 * fit && b.y < world - 40 * fit)); halos = [];
     for (const b of clear) {
@@ -821,8 +845,10 @@
   /* What each flyer looks for next. */
   const WANTS = { agent: () => false, key: b => b.state === 'locked', shield: b => b.state === 'open' };
   function stepLife(time, dt) {
+    runStreets(time);
     for (const c of creatures) {
       const resting = time < c.hold || time < c.dwell;
+      if (c.kind === 'van') { driveVan(c, time, dt); continue; }
       if (c.kind === 'api') { deliver(c, time, dt, resting); continue; }
       if (c.path) {
         if (!resting && c.kind === 'train') { const next = c.t + c.v * dt; if (c.path.stops.some(q => q > c.t && q <= next)) c.dwell = time + 1900; }   // stop at the station
@@ -897,7 +923,7 @@
       const front = !c.path || time < c.hold;                 // a creature you tapped steps out in front of the buildings
       if (front === ground || out(c.x, c.y)) continue;
       ctx.save(); ctx.globalAlpha = show;
-      if (c.kind === 'train') train(c, time, show); else if (c.kind === 'api') courier(c, time, show); else if (c.kind === 'worm') {     // the body follows the same bends as its head
+      if (c.kind === 'van') drawVan(c, time); else if (c.kind === 'train') train(c, time, show); else if (c.kind === 'api') courier(c, time, show); else if (c.kind === 'worm') {     // the body follows the same bends as its head
         const len = 15 * fit * (1 + .22 * Math.sin(time / 260 + c.o)), n = 9;
         for (let i = n; i >= 0; i--) { const [x, y] = linePoint(c.path, clamp(c.t - c.way * len * i / n / c.path.total)); dot(ctx, i % 3 === 1 ? '#d95f8e' : '#ff8fb8', x, y - Math.max(0, Math.sin(i * 1.1 - time / 160 + c.o)) * 1.5 * fit, (i ? 2.3 : 2.7) * fit); }
         dot(ctx, '#fff', c.x, c.y - 1.2 * fit, .95 * fit); dot(ctx, '#200511', c.x + Math.cos(c.face) * .4 * fit, c.y - 1.2 * fit, .5 * fit);
@@ -919,6 +945,111 @@
       [0, 1, 2].forEach(i => rect(ctx, c.load.cars[2 - i][1], -w / 2 + 4 + i * 4.6, -2.6, 3.8, 5.2, 1)); say(ctx, tag, 8, .4, 7, C.white); ctx.restore();
     }
   }
+
+  /* ---------- The city is a network ----------
+     Neighborhoods are networks (10.0.20.0/24), roundabouts are their routers, and the vans are packets.
+     Every van really does what a packet does: stay local or go to the gateway, hop from router to router,
+     lose one TTL each time, take the cheapest open road, and ask around for the right door at the end. */
+  let hoods = [], links2 = [], works = null, shouts = [], chase = null;
+  const nice = s => s.toLowerCase().replace(/(^|\s)\w/g, c => c.toUpperCase()).replace('Ai ', 'AI ');
+  const VANS = {
+    mail: { title: 'Mail Van', color: '#38b6ff', speed: 30, text: 'An everyday packet, using TCP: it waits for a signature, so nothing gets lost.' },
+    voice: { title: 'Voice Ambulance', color: '#ff5c6c', speed: 58, text: 'A phone call. It goes first and everyone else waits, because a late word is a useless word. That is QoS.' },
+    file: { title: 'Download Truck', color: '#2ee59d', speed: 19, text: 'A big file. It is in no hurry, so it lets the phone calls pass.' },
+    guest: { title: 'Visitor From Outside', color: '#ff8a4a', speed: 28, text: 'Traffic from the internet. It has to stop at the Firewall before it may enter.' },
+    mover: { title: 'Moving Van', color: '#ff8fcb', speed: 26, text: 'A new neighbor who needs an address. City Hall hands them out. That is DHCP.' }
+  };
+  function shortest(a, b) {                                  // the shortest drive between two crossings
+    const G = plan.graph, cost = new Map([[a, 0]]), back = new Map(), heap = [[0, a]], done = new Set();
+    const up = i => { while (i) { const p = (i - 1) >> 1; if (heap[p][0] <= heap[i][0]) break; [heap[p], heap[i]] = [heap[i], heap[p]]; i = p; } }, down = () => { let i = 0; for (;;) { let m = i; for (const c of [2 * i + 1, 2 * i + 2]) if (c < heap.length && heap[c][0] < heap[m][0]) m = c; if (m === i) break; [heap[m], heap[i]] = [heap[i], heap[m]]; i = m; } };
+    while (heap.length) { const [d, n] = heap[0], last0 = heap.pop(); if (heap.length) { heap[0] = last0; down(); } if (done.has(n)) continue; done.add(n); if (n === b) break; for (const [m, l] of G.get(n).out) { const q = d + l; if (q < (cost.get(m) ?? 1e9)) { cost.set(m, q); back.set(m, n); heap.push([q, m]); up(heap.length - 1); } } }
+    if (!cost.has(b)) return null; const list = [b]; while (list[0] !== a) list.unshift(back.get(list[0])); return { list, cost: cost.get(b) };
+  }
+  const crossing = (x, y) => { let best, top = 1e9; for (const n of plan.graph.values()) { const d = Math.hypot(n.x - x, n.y - y); if (d < top) { top = d; best = n.i; } } return best; };
+  const driveTo = (a, b) => { if (a === b) return null; const r = shortest(a, b); return r && plan.drive(r.list); };
+  function wireUp(wide, life) {
+    hoods = []; links2 = []; works = null; shouts = []; chase = null; if (plan.graph.size < 30) return;
+    Object.entries(DISTRICTS).forEach(([name, members], i) => { const own = eggs.filter(e => members.includes(e.egg.name)); if (own.length) hoods.push({ own, name: nice(name), n: (i + 1) * 10, color: ['#c58bff', '#38b6ff', '#ff8a4a', '#2ee59d', '#ff5fb4', '#6df0ff'][i % 6], cx: own.reduce((t, e) => t + e.x, 0) / own.length, cy: own.reduce((t, e) => t + e.y, 0) / own.length, size: 0, last: 10, links: [] }); });
+    const hoodOf = (x, y) => hoods.reduce((a, b) => Math.hypot(a.cx - x, (a.cy - y) * 1.3) < Math.hypot(b.cx - x, (b.cy - y) * 1.3) ? a : b);
+    for (const b of homes) { b.hood = hoodOf(b.x, b.y); b.ip = `10.0.${b.hood.n}.${++b.hood.last}`; b.at = crossing(b.x, b.y); b.hood.size = Math.max(b.hood.size, Math.min(150 * fit, Math.hypot(b.x - b.hood.cx, b.y - b.hood.cy))); }
+    for (const e of eggs) { e.hood = hoods.find(h => h.own.includes(e)) || hoodOf(e.x, e.y); e.ip = `10.0.${e.hood.n}.${200 + eggs.indexOf(e)}`; }
+    const used = []; for (const h of hoods) { let top = 1e9; for (const n of plan.graph.values()) { if (n.out.length < 3 || n.x < 34 * fit || n.x > W - 34 * fit || n.y < H * .62 || n.y > world - 26 * fit) continue; const d = Math.hypot(n.x - h.cx, n.y - h.cy) - n.out.length * 12 * fit + (eggs.some(e => Math.abs(e.x - n.x) < 46 * e.k + 12 * fit && n.y > e.y - 58 * e.k && n.y < e.y + 14 * e.k + 8 * fit) ? 400 * fit : 0) + (used.some(q => Math.hypot(q.x - n.x, q.y - n.y) < 60 * fit) ? 900 : 0); if (d < top) { top = d; h.at = n.i; h.x = n.x; h.y = n.y; } } used.push(h); h.hello = rand(0, 10000); }
+    hoods = hoods.filter(h => h.at !== undefined);
+    const pairs = []; hoods.forEach((a, i) => hoods.slice(i + 1).forEach(b => { const r = shortest(a.at, b.at); if (r) pairs.push({ a, b, cost: r.cost, list: r.list }); })); pairs.sort((p, q) => p.cost - q.cost);
+    const team = new Map(hoods.map(h => [h, h])), boss = h => { while (team.get(h) !== h) h = team.get(h); return h; };
+    for (const p of pairs) { const joins = boss(p.a) !== boss(p.b); if (joins) team.set(boss(p.a), boss(p.b)); if (joins || (p.a.links.length < 3 && p.b.links.length < 3)) { p.there = plan.drive(p.list); p.back = plan.drive([...p.list].reverse()); if (!p.there || !p.back) continue; links2.push(p); p.a.links.push(p); p.b.links.push(p); } }
+    if (hoods.length < 2 || homes.length < 8) return;
+    const fleet = wide ? ['mail', 'mail', 'mail', 'mail', 'mail', 'voice', 'voice', 'file', 'file', 'guest', 'guest', 'mover'] : ['mail', 'mail', 'mail', 'voice', 'file', 'guest', 'mover'];
+    for (const type of fleet) { const b = pick(homes); life.push({ kind: 'van', type, o: rand(0, TAU), hold: 0, until: clock + rand(0, 3000), x: b.top[0], y: b.top[1], hidden: true, face: 0, tale: '', bubble: '' }); }
+  }
+  /* What a router does: pick the next hop on the cheapest path that is open (that is OSPF). */
+  function nextHop(from, to) {
+    const cost = new Map([[to, 0]]), via = new Map(); for (let i = 0; i < hoods.length; i++) for (const l of links2) { if (works && works.link === l) continue; for (const [p, q] of [[l.a, l.b], [l.b, l.a]]) if (cost.has(q) && cost.get(q) + l.cost < (cost.get(p) ?? 1e9)) { cost.set(p, cost.get(q) + l.cost); via.set(p, l); } } return via.get(from);
+  }
+  const say2 = (ms, bubble, tale) => ({ ms, bubble, tale });
+  function* errand(c) {
+    const type = c.type, v = VANS[type], far = b => b && b.hood.at !== undefined; let from = far(c.home) ? c.home : pick(homes.filter(far)), here = from.at, hood = from.hood; const targets = homes.filter(b => b !== from && far(b)), to = Math.random() < .72 ? pick(targets.filter(b => b.hood !== from.hood)) || pick(targets) : pick(targets.filter(b => b.hood === from.hood)) || pick(targets);
+    c.ttl = 64; c.src = from.ip; c.dst = to.ip; c.hidden = false; const go = at => { const path = driveTo(here, at); here = at; return { path }; };
+    if (type === 'mover') {
+      const hall = eggs.find(e => e.egg.name === 'City Hall'); c.src = '0.0.0.0'; c.dst = 'everyone'; [c.x, c.y] = [plan.graph.get(here).x, plan.graph.get(here).y];
+      shout(hood, c, from); yield say2(2600, 'DISCOVER: any address free?', 'This family just moved in and has no address yet. They shout to everyone: is there a DHCP server here?');
+      if (hall) { yield go(crossing(hall.x, hall.y)); yield say2(2000, 'OFFER: ' + `10.0.${hood.n}.${hood.last + 1}`, 'City Hall answers with an offer: here is a free address.'); yield say2(1500, 'REQUEST: yes please', 'The family says: we will take that one.'); yield say2(1500, 'ACK: it is yours', 'Done. The address is on loan. Discover, Offer, Request, Acknowledge: remember it as DORA.'); yield go(from.at); }
+      from.ip = `10.0.${hood.n}.${++hood.last}`; if (hood.last > 180) hood.last = 60; c.src = from.ip; ripples.push({ at: clock, x: from.top[0], y: from.top[1], c: '#2ee59d' }); yield say2(2400, 'We live at ' + from.ip, 'Home at last. Now letters can find them at ' + from.ip + '.'); c.home = null; c.hidden = true; yield say2(3000, '', ''); return;
+    }
+    if (type === 'guest') {
+      const gate = eggs.find(e => e.egg.name === 'The Firewall'); if (gate) {
+        here = crossing(gate.x, gate.y); hood = gate.hood; [c.x, c.y] = [plan.graph.get(here).x, plan.graph.get(here).y]; c.src = '203.0.113.' + Math.floor(rand(5, 250)); c.dst = '198.51.100.7'; const port = pick([443, 443, 443, 23, 3389]); yield say2(1900, 'Port ' + port + ', please', 'A visitor from the internet stops at the Firewall. The guard looks at the rules, from top to bottom.');
+        if (port !== 443) { ripples.push({ at: clock, x: c.x, y: c.y, c: '#ff3b4e' }); yield say2(2300, 'DENIED', port === 23 ? 'Port 23 is Telnet, which sends passwords in plain sight. The rule says deny, so the visitor is sent away.' : 'Port 3389 is remote desktop. Nobody outside may use it, so the visitor is sent away.'); const out = pick([...plan.graph.values()].filter(n => n.x < 60 * fit || n.x > W - 60 * fit)); if (out) yield go(out.i); c.hidden = true; yield say2(2500, '', ''); return; }
+        ripples.push({ at: clock, x: c.x, y: c.y, c: '#2ee59d' }); c.dst = to.ip; yield say2(2300, 'ALLOWED. New label: ' + to.ip, 'Port 443 is secure web traffic: allowed. The gate also swaps the public address for a private one. That is NAT.'); }
+    } else { [c.x, c.y] = [plan.graph.get(here).x, plan.graph.get(here).y]; yield say2(1300, 'To ' + to.ip, v.text); }
+    if (type === 'mail' && Math.random() < .3) { const post = eggs.find(e => e.egg.name === 'The Post Office'); if (post) { yield say2(1500, 'Where is cats.example?', 'The driver only has a name, not an address. The Post Office can look it up. That is DNS.'); yield go(crossing(post.x, post.y)); hood = post.hood; yield say2(1900, 'It is at ' + to.ip, 'The Post Office finds the name in its book and gives back the address: ' + to.ip + '.'); } }
+    if (hood !== to.hood) {
+      yield say2(1700, 'Other neighborhood', `${to.ip} is not in ${hood.name}, so the van goes to its own router first. That is the default gateway, 10.0.${hood.n}.1.`); yield go(hood.at);
+      for (let guard = 0; hood !== to.hood && guard < 9; guard++) {
+        const l = nextHop(hood, to.hood); if (!l) break; const next = l.a === hood ? l.b : l.a; c.ttl--; const shut = works && works.link && (works.link.a === hood || works.link.b === hood);
+        yield say2(1900, `TTL ${c.ttl}, next: ${next.name}`, `The router at ${hood.name} takes one off the TTL, writes a new MAC label and picks the cheapest open road, toward ${next.name}.` + (shut ? ' One road here is closed, so it knows to avoid it.' : '')); yield { path: l.a === hood ? l.there : l.back }; hood = next; here = next.at;
+      } c.ttl--;
+    } else yield say2(1500, 'Same neighborhood', 'The address is on the same network, so no router is needed. The van drives straight there.');
+    shout(to.hood, c, to); yield say2(2300, 'Who is ' + to.ip + '?', 'The driver knows the address but not the door, so he shouts it to the whole neighborhood. Only the right house answers. That is ARP.');
+    yield go(to.at); ripples.push({ at: clock, x: to.top[0], y: to.top[1], c: v.color });
+    yield say2(2300, type === 'mail' || type === 'guest' ? 'ACK: got it!' : type === 'voice' ? 'Hello? Loud and clear!' : 'Part 7 of 900 delivered', type === 'voice' ? 'The call arrives with no waiting. Calls use UDP, so there is no signature.' : 'Delivered. The house signs for it, which is called an ACK. Without one, the sender would send it again.'); c.home = to;
+    if (type === 'guest') { c.hidden = true; yield say2(2500, '', ''); }
+  }
+  const shout = (hood, c, b) => { const p = plan.graph.get(b.at); shouts.push({ at: clock, x: p.x, y: p.y, r: Math.max(60 * fit, hood.size), color: hood.color, door: b, asker: c }); };
+  function driveVan(c, time, dt) {
+    if (time < c.hold && chase !== c) return; if (time < c.until) return;
+    if (c.path) { c.t += VANS[c.type].speed * fit * dt / 1000 / c.path.total; const t = Math.min(1, c.t); [c.x, c.y] = linePoint(c.path, t); const [a, b] = linePoint(c.path, Math.min(1, t + 5 / c.path.total)); if (a !== c.x || b !== c.y) c.face = Math.atan2(b - c.y, a - c.x); if (c.t < 1) return; c.path = null; }
+    c.job ||= errand(c); const { value, done: over } = c.job.next(); if (over) { c.job = null; return; }
+    if (value.ms) { c.until = time + value.ms * (chase === c ? 2.6 : 1); c.bubble = value.bubble; c.tale = value.tale; } else if (value.path) { c.path = value.path; c.t = 0; c.bubble = ''; }
+  }
+  function runStreets(time) {                                // roadworks come and go; routers find a way around
+    shouts = shouts.filter(s => time - s.at < 2600); if (!links2.length || (works && time < works.until)) return;
+    if (!works || works.link) { works = { until: time + 9000 }; return; }
+    const ok = links2.filter(l => { works = { link: l }; return nextHop(l.a, l.b); }), l = ok.length && pick(ok); if (!l) { works = { until: time + 60000 }; return; }
+    const [x, y] = linePoint(l.there, .5); works = { link: l, x, y, until: time + 26000 };
+  }
+  const tag = (text, x, y, px, color, back = '#050a20ee') => { px = Math.min(px, 15 / view.s); ctx.font = `700 ${px}px ${MONO}`; const w = ctx.measureText(text).width + px * 1.5; rect(ctx, back, x - w / 2, y - px * .95, w, px * 1.9, px * .5); ctx.strokeStyle = color; ctx.lineWidth = px * .13; ctx.stroke(); say(ctx, text, x, y + px * .06, px, '#ffffff'); };
+  function drawStreets(time, show, ground) {
+    const near = !ground && view.s > 1.7; if (!ground) { for (const c of creatures) if (c.kind === 'van' && !c.hidden && c.bubble && time < c.until && near) { ctx.globalAlpha = show; tag(c.bubble, c.x, c.y - 22 * fit * plan.size, 6 * fit, VANS[c.type].color); } }
+    if (!ground) for (const s of shouts) { const f = (time - s.at) / 1700; if (f < 1) { ctx.globalAlpha = show * (1 - f) * .8; ctx.strokeStyle = s.color; ctx.lineWidth = 2 * fit; ctx.beginPath(); ctx.ellipse(s.x, s.y, s.r * f, s.r * f * .62, 0, 0, TAU); ctx.stroke(); } if (time - s.at > 1100 && near && s.asker.type !== 'mover') { ctx.globalAlpha = show; tag('That is me!', s.door.top[0], s.door.top[1] - 15 * fit, 5.6 * fit, '#2ee59d'); } }
+    for (const h of hoods) {                                 // the router roundabouts
+      const k = fit * plan.size; if (near) { ctx.globalAlpha = show; tag(`10.0.${h.n}.1`, h.x, h.y + 17 * k, 5.4 * fit, h.color); } if (!ground) continue; ctx.save(); ctx.globalAlpha = show; ctx.translate(h.x, h.y); const f = ((time + h.hello) % 10000) / 1500; if (f < 1) { ctx.globalAlpha = show * (1 - f) * .7; ctx.strokeStyle = h.color; ctx.lineWidth = 1.4 * fit; ctx.beginPath(); ctx.ellipse(0, 0, 14 * k + 34 * fit * f, 9 * k + 21 * fit * f, 0, 0, TAU); ctx.stroke(); ctx.globalAlpha = show; }
+      oval(ctx, '#050a20', 0, 1.6 * k, 16 * k, 10.6 * k); oval(ctx, h.color, 0, 0, 14.6 * k, 9.4 * k); oval(ctx, '#0b1c4d', 0, 0, 12 * k, 7.6 * k); strokes(ctx, '#ffffff', 1.5 * k, () => { for (const e of [-1, 1]) { ctx.moveTo(e * 9 * k, 0); ctx.lineTo(e * 3.4 * k, 0); ctx.moveTo(e * 5.6 * k, -1.7 * k); ctx.lineTo(e * 3.4 * k, 0); ctx.lineTo(e * 5.6 * k, 1.7 * k); ctx.moveTo(0, e * 1.8 * k); ctx.lineTo(0, e * 5.8 * k); ctx.moveTo(-2 * k, e * 4.3 * k); ctx.lineTo(0, e * 5.8 * k); ctx.lineTo(2 * k, e * 4.3 * k); } }); ctx.restore();
+    }
+    if (!ground && works && works.link) { const k = fit * plan.size * 1.2; ctx.save(); ctx.globalAlpha = show; ctx.translate(works.x, works.y); rect(ctx, '#c9d5f5', -9 * k, -3 * k, 2 * k, 8 * k); rect(ctx, '#c9d5f5', 7 * k, -3 * k, 2 * k, 8 * k); rect(ctx, '#ffffff', -12 * k, -7 * k, 24 * k, 6 * k, 1 * k); for (let i = 0; i < 4; i++) poly(ctx, '#ff5c2e', [[(-11 + i * 6) * k, -1 * k], [(-8 + i * 6) * k, -1 * k], [(-5 + i * 6) * k, -7 * k], [(-8 + i * 6) * k, -7 * k]]); for (const e of [-8, 8]) dot(ctx, Math.sin(time / 180 + e) > 0 ? '#ff3b4e' : '#5a1420', e * k, -9 * k, 2 * k); ctx.restore(); if (near) { ctx.globalAlpha = show; tag('ROAD CLOSED', works.x, works.y - 17 * k, 5.4 * fit, '#ff8a4a'); } }
+    if (near) for (const e of eggs) if (PLACES[e.egg.name]) { ctx.globalAlpha = show * (.75 + .25 * Math.sin(time / 400)); tag('COME IN', e.x, e.y - 72 * e.k, 5.6 * fit, '#2ee59d', '#0a3d29'); }
+    if (near) for (const b of homes) if (b.ip) { ctx.globalAlpha = show * .95; const [x, y] = b.top; say(ctx, b.ip, x, y + 7 * fit, Math.min(3.5 * fit, 12 / view.s), '#dfe9ff'); }
+  }
+  function drawVan(c, time) {                                // seen from above and a little behind
+    if (c.hidden) return; const v = VANS[c.type], k = fit * plan.size * 1.35, dx = Math.cos(c.face), dy = Math.sin(c.face), long = c.type === 'file' ? 9 : 7, at0 = (f, s, up) => [c.x + (dx * f * k - dy * s * k), c.y + (dy * f * k + dx * s * k) * .8 - up * k], body = (f0, f1, w, lo, hi, side, top) => { const base = [[f0, -w], [f1, -w], [f1, w], [f0, w]], hull = u => base.map(([f, s]) => at0(f, s, u)); for (let i = 0; i < 4; i++) { const j = (i + 1) % 4, a = hull(lo), b = hull(hi); poly(ctx, side, [a[i], a[j], b[j], b[i]]); } poly(ctx, top, hull(hi)); };
+    oval(ctx, '#00000088', c.x, c.y + 1 * k, long * 1.15 * k, 4.6 * k); body(-long, long, 3.3, .6, 2.2, '#04081c', '#04081c'); body(-long, long * .45, 3.2, 1.4, 6.6, c.type === 'voice' ? '#c9d5f5' : '#0b1c4d', c.type === 'voice' ? '#ffffff' : v.color); body(long * .45, long, 3, 1.4, 5, v.color, '#8fe9ff');
+    const [x, y] = at0(-long * .3, 0, 6.8); if (c.type === 'voice') { rect(ctx, '#ff3b4e', x - 2.6 * k, y - .9 * k, 5.2 * k, 1.8 * k); rect(ctx, '#ff3b4e', x - .9 * k, y - 2.2 * k, 1.8 * k, 4.4 * k); const [a, b] = at0(long * .35, 0, 8); dot(ctx, Math.sin(time / 90) > 0 ? '#38b6ff' : '#ff3b4e', a, b, 1.7 * k); } else { rect(ctx, '#ffffff', x - 2.6 * k, y - 1.7 * k, 5.2 * k, 3.4 * k, .4 * k); strokes(ctx, '#0b1c4d', .7 * k, () => { ctx.moveTo(x - 2.6 * k, y - 1.7 * k); ctx.lineTo(x, y + .3 * k); ctx.lineTo(x + 2.6 * k, y - 1.7 * k); }); }
+  }
+  /* Ride along with a van and read what is happening at every step. */
+  function ride(c) { if (inside) leaveInside(); chase = c; quiet = clock + 1e9; found.add(LIFE.van[0]); const s = Math.max(2.8, Math.min(view.s, 4)); goal = keepIn({ s, x: W / 2 - c.x * s, y: H * .6 - c.y * s }); narrate(true); }
+  function endRide() { if (chase) { chase = null; quiet = 0; } }
+  function narrate(first) { const c = chase, v = VANS[c.type], text = `${c.src} to ${c.dst}. TTL ${c.ttl}.\n${c.tale || v.text}`; if (!first && text === c.told) return; c.told = text; tell('Riding along: ' + v.title, text); }
+  function keepUp() { const c = chase; if (c.hidden) { chase = null; quiet = 0; return; } const s = (goal || view).s, x = c.x * view.s + view.x, y = c.y * view.s + view.y; if (Math.abs(x - W / 2) > W * .2 || Math.abs(y - H * .6) > H * .14) goal = keepIn({ s, x: W / 2 - (c.x + Math.cos(c.face) * 20 * fit) * s, y: H * .6 - (c.y + Math.sin(c.face) * 14 * fit) * s }); narrate(); }
 
   /* ---------- The city plan ----------
      Laid out like Paris: avenues that fan out from star-shaped squares, ring boulevards where the old
@@ -1084,7 +1215,7 @@
     const water = stream(north, WET); water.south = stream(south, BRANCH * 1.15);
     for (const n of nodes0) {
       const wet = [...n.to].filter(([, e]) => e.kind === 'river'); if (wet.length !== 2) continue; const [p, q] = wet.map(([i]) => nodes0[i]), [dx, dy] = turnTo([p.x, p.y], [q.x, q.y]);
-      const dry = [...n.to].filter(([, e]) => e.kind !== 'river' && e.kind !== 'rail').map(([i, e]) => ({ d: turnTo([n.x, n.y], [nodes0[i].x, nodes0[i].y]), e })), side = q => q.d[0] * -dy + q.d[1] * dx, one = dry.filter(q => side(q) > .3), two = dry.filter(q => side(q) < -.3); if (!one.length || !two.length) continue;
+      const dry = [...n.to].filter(([, e]) => e.kind !== 'river' && e.kind !== 'rail').map(([i, e]) => ({ d: turnTo([n.x, n.y], [nodes0[i].x, nodes0[i].y]), e })), side = q => q.d[0] * -dy + q.d[1] * dx, one = dry.filter(q => side(q) > .3), two = dry.filter(q => side(q) < -.3); if (!one.length || !two.length) continue; n.bridge = true;
       for (const { d, e } of [one[0], two[0]]) { const l = Math.min(d[2], (Math.max(...wet.map(q => q[1].half)) + 3 * size) / Math.max(.5, Math.abs(d[0] * -dy + d[1] * dx))), w = Math.min(7, e.half / size * .6) * size, line = [[n.x, n.y], [n.x + d[0] * l, n.y + d[1] * l]]; ribbon(bridges, line, w); for (const o of [-w, w]) draw(edges, way(line, o)); draw(dashes, way(line)); }
     }
     const names = shuffle(STATIONS), stops = [];
@@ -1131,7 +1262,12 @@
       if (l.N > 12 && good > .85) roads.push(l);
     }
     const corners = shown.map(n => stand(n.x, n.y));
-    return { size, stand, cells, rails, stops, roads, corners, water, sights: { 'The Logic Gate': stars0[0].at, 'The Signal Tower': at0([-3.55, .1]) } };
+    const all = new Map(), seen2 = new Set(); let graph = [];                        // every crossing you can drive to, for the vans
+    nodes0.forEach((n, i) => { if (!front(vec(n.x, n.y)) || (!n.bridge && ![...n.to.values()].every(dryEdge) && [...n.to.values()].some(e => e.kind === 'river'))) return; const [x, y] = spot(n.x, n.y); if (x > 4 && x < W - 4 && y > at(0, 3 * DEG)[1] && y < world - 8 * fit) all.set(i, { i, x, y, out: [] }); });
+    for (const n of all.values()) for (const [j, e] of nodes0[n.i].to) if (dryEdge(e) && all.has(j)) n.out.push([j, Math.hypot(nodes0[j].x - nodes0[n.i].x, nodes0[j].y - nodes0[n.i].y) * (e.kind === 'lane' ? 1.2 : 1)]);
+    for (const n of all.values()) { if (seen2.has(n.i)) continue; const team = [n]; seen2.add(n.i); for (let q = 0; q < team.length; q++) for (const [j] of team[q].out) if (!seen2.has(j)) { seen2.add(j); team.push(all.get(j)); } if (team.length > graph.length) graph = team; }
+    const drive = list => { const l = way(list.map(i => [nodes0[i].x, nodes0[i].y]), 2.6 * size, { corner: 6 * size }); return l.N > 1 && l.total > 1 ? l : null; };
+    return { graph: new Map(graph.map(n => [n.i, n])), drive, size, stand, cells, rails, stops, roads, corners, water, sights: { 'The Logic Gate': stars0[0].at, 'The Signal Tower': at0([-3.55, .1]) } };
   }
 
   /* ---------- Build the scene ---------- */
@@ -1216,7 +1352,7 @@
         if (!best) continue;
         settleIn(best, scale(best), title, district === 'HARBOR' ? '#0b2d66' : title === 'The Hedge Maze' ? C.grass : C.road); mine.push(best);
       }
-      const c = mine.filter(m => m.y < world - 60 * fit).sort((a, b) => b.sw - a.sw)[0]; if (c) plan.signs.push({ text: district, ...plan.stand(...c.kerb) });
+      const c = mine.filter(m => m.y < world - 60 * fit).sort((a, b) => b.sw - a.sw)[0]; if (c) plan.signs.push({ text: `${district} 10.0.${(Object.keys(DISTRICTS).indexOf(district) + 1) * 10}.0/24`, ...plan.stand(...c.kerb) });
     }
 
     circuits = plan.roads.map((c, i) => ({ ...c, color: COLORS[i % COLORS.length],
@@ -1398,16 +1534,14 @@
     }, live(g, t) { const a = Math.sin(t / 1500) * .5; g.globalAlpha *= .2; for (const e of [-1, 1]) poly(g, '#8fe9ff', [[e * 12, -44], [e * 78, -56 + a * 40], [e * 78, -28 + a * 40]]); } }
   ];
   const ZONES = {
-    net: ['The Network Level', 'The cables and rules under every website. Each room is one part of the CCNA, the well-known networking exam from Cisco. Tap anything.'],
     show: ['The Road Down', 'Two true stories: how stolen data ends up on the dark web, and how Tor hides people. Follow the belt, and tap each stop.'],
     deep: ['The Deep Web', 'Everything search engines cannot see: your email, bank pages, school portals. It is most of the internet, and mostly boring. Keep scrolling down.'],
     dark: ['The Dark Web', 'A small hidden corner that needs special software to reach. Nothing here is real, it is all drawings. Tap around to learn how people stay safe from it.']
   };
 
   let cave, dens = [], dwellers = [];
-  /* ---------- Under the street ----------
-     The network level follows Cisco's own CCNA topic list (200-301 v1.1), one room for each domain.
-     A room is a row of stations; "flow" rooms also send something along the belt so you can follow the story. */
+  /* ---------- How a network works ----------
+     Drawings and notes that follow Cisco's own CCNA topic list (200-301 v1.1). They turn up inside the city's buildings. */
   const chip = (g, t, x, y, c, px = 6, w = 0, ink = '#04081c') => { g.font = `800 ${px}px ${SANS}`; w = w || g.measureText(t).width + px; rect(g, c, x - w / 2, y - px * .85, w, px * 1.7, px * .35); say(g, t, x, y + .3, px, ink, SANS); };
   const panel = (g, x, y, w, h, c) => { rect(g, '#07102a', x, y, w, h, 3); g.strokeStyle = c; g.lineWidth = 1.2; g.stroke(); };
   const wire = (g, c, w, ...lines) => strokes(g, c, w, () => lines.forEach(l => l.forEach((p, i) => g[i ? 'lineTo' : 'moveTo'](...p))));
@@ -1574,7 +1708,7 @@
   ];
 
   /* ---------- Rooms: lay them out, paint them, and bring them to life ---------- */
-  let rooms = [], caveTop = 0, net = null;
+  let rooms = [], caveTop = 0;
   const evenly = pts => { let total = 0; const far = pts.map((p, i) => i ? total += Math.hypot(p[0] - pts[i - 1][0], p[1] - pts[i - 1][1]) : 0), N = Math.max(2, Math.round(total / 6)), flat = []; for (let i = 0, j = 0; i <= N; i++) { const d = total * i / N; while (j < pts.length - 2 && far[j + 1] < d) j++; const t = clamp((d - far[j]) / (far[j + 1] - far[j] || 1)); flat.push(lerp(pts[j][0], pts[j + 1][0], t), lerp(pts[j][1], pts[j + 1][1], t)); } return { pts: flat, N, total, far }; };
   function layRooms(list, top, wide, area) {
     const x0 = Math.max(W * .035, 17 * fit) + (wide ? 24 : 12) * fit, x1 = W - (wide ? 34 : 9) * fit, k = Math.min(fit * (wide ? 1.34 : 1.02), (x1 - x0) / (wide ? 8 : 3) / 104); let y = top;
@@ -1613,32 +1747,15 @@
   }
   const sheet = (top, end) => layer(W, end - top, Math.min(dpr, 3800 / W, 7500 / (end - top), Math.sqrt(14e6 / W / (end - top))));
 
-  /* The network level: solid ground, cables in the dirt, and the rooms */
-  function paintNet(g, seen) {
-    const dirt = g.createLinearGradient(0, net.top, 0, caveTop); dirt.addColorStop(0, '#07160f'); dirt.addColorStop(.06, '#060b1a'); dirt.addColorStop(1, '#080a18'); g.lineJoin = 'round'; g.fillStyle = dirt; g.fill(net.edge); g.strokeStyle = '#1a5c3c'; g.lineWidth = 1.6 * fit; g.stroke(net.edge);
-    g.strokeStyle = '#15402e'; g.lineWidth = 1.2 * fit; for (const l of net.traces) { g.beginPath(); l.forEach(p => g.lineTo(...p)); g.stroke(); g.fillStyle = '#060b1a'; for (const p of [l[0], l[l.length - 1]]) { g.beginPath(); g.arc(...p, 2 * fit, 0, TAU); g.fill(); g.stroke(); } }
-    for (const [c, w] of [['#040208', 15], ['#4b2f7a', 12], ['#150a28', 9]]) { g.strokeStyle = c; g.lineWidth = w * fit; g.beginPath(); g.moveTo(net.pipe, world - 8 * fit); g.lineTo(net.pipe, caveTop + 9); g.stroke(); }
-    const s = Math.min(25 * fit, W * .058), y = net.sign; g.font = `800 ${s}px ${SANS}`; const w = g.measureText('THE NETWORK LEVEL').width; rect(g, '#050a1c', W / 2 - w / 2 - s * .6, y - s * .85, w + s * 1.2, s * 2.2, s * .3); g.strokeStyle = '#2ee59d'; g.lineWidth = 1.7 * fit; g.stroke(); say(g, 'THE NETWORK LEVEL', W / 2, y, s, '#2ee59d', SANS); say(g, 'CCNA topics, under your feet', W / 2, y + s * .88, s * .42, '#dfe6ff');
-    paintRooms(g, seen, 'net');
-    const a = rooms.find(r => r.half === 0), b = rooms.find(r => r.half === 1), x = a.y0 === b.y0 ? (a.x1 + b.x0) / 2 : (a.x0 + a.x1) / 2, m = a.y0 === b.y0 ? (a.y0 + a.y1) / 2 : (a.y1 + b.y0) / 2; dot(g, '#ff5fb4', x, m, 16 * a.k); say(g, 'VS', x, m + .5 * a.k, 14 * a.k, '#04081c', SANS);
-  }
-  function drawNet(time, seen, thin) {
-    if (!net.base) { const [c, g] = sheet(net.top, caveTop + 6); g.translate(0, -net.top); paintNet(g, { l: 0, t: net.top, r: W, b: caveTop + 6 }); net.base = c; }
-    ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over'; ctx.drawImage(net.base, 0, net.top, W, caveTop + 6 - net.top); if (detail && detail.net) ctx.drawImage(detail.net, detail.l, detail.t, detail.w, detail.h);
-    ctx.setLineDash([10 * fit, 22 * fit]); ctx.lineDashOffset = -time / 45 * fit; ctx.strokeStyle = '#a56cf0'; ctx.lineWidth = 1.4 * fit; ctx.beginPath(); ctx.moveTo(net.pipe, world); ctx.lineTo(net.pipe, caveTop + 6); ctx.stroke(); ctx.setLineDash([]);
-    liveRooms(time, seen, thin, 'net');
-  }
-
   DENS.push(...STALLS);
 
   function dig(wide) {
     const edge = 34 * fit, k = (wide ? 1.3 : 1.05) * fit, craggy = (y, rough, step, from = -20, to = W + 20) => { const out = []; for (let x = from; x <= to; x += step * rand(.6, 1.3)) out.push([x, y + rand(-rough, rough)]); out.push([to, y]); return out; };
     const path = pts => { const p = new Path2D(); pts.forEach(([x, y], i) => p[i ? 'lineTo' : 'moveTo'](x, y)); p.closePath(); return p; };
-    dens = []; rooms = []; const start = world + 104 * fit; caveTop = layRooms(LESSONS, start, wide, 'net') + 34 * fit;
-    net = { top: world - edge, sign: world + 48 * fit, pipe: Math.max(W * .035, 17 * fit), edge: path([...craggy(world - edge * .2, edge * .18, 26 * fit), [W + 20, caveTop + 7], [-20, caveTop + 7]]), traces: Array.from({ length: wide ? 16 : 8 }, () => { let x = rand(0, W), y = rand(world + 6 * fit, start - 14 * fit); const e = pick([-1, 1]), a = rand(20, 70) * fit, b = 9 * fit * pick([-1, 1]); return [[x, y], [x + a * e, y], [x + a * e + 9 * fit * e, y + b], [x + (a + 50 * fit) * e, y + b]]; }) };
+    dens = []; rooms = []; caveTop = world;
     const deep = H * (wide ? 1.75 : 1.95), full = wide ? 1.22 : 1.32, gap = caveTop + .255 * deep, shift = layRooms(SHOW, gap + 26 * fit, wide, 'show') - gap, Y = q => caveTop + q * deep + (q > .27 ? shift : 0); bottom = Y(full);
     const rows = wide ? [.235, .475, .7, .92, 1.13] : [.215, .42, .58, .74, .9, 1.06, 1.22], pipes = wide ? [.355, .59, .81] : [.345, .5, .66], roof = [Y(.085), Y(.315)], floor = [Y(rows[0]) + 14 * k];
-    cave = { top: caveTop - edge, rows: rows.map(Y), deep: Y(.03), show: gap, dark: Y(.29), river: Y(full - .045), edge: path([...craggy(caveTop - edge * .45, edge * .3, 26 * fit), [W + 20, bottom + 5], [-20, bottom + 5]]) };
+    cave = { top: caveTop - edge, rows: rows.map(Y), deep: Y(.03), show: gap, dark: Y(.29), river: Y(full - .045), edge: path([...craggy(caveTop - edge * .2, edge * .18, 26 * fit), [W + 20, bottom + 5], [-20, bottom + 5]]) };
     const fangs = (y, n, big) => Array.from({ length: n }, () => { const x = rand(0, W), w = rand(5, 13) * fit, h = rand(12, big) * fit; return [[x - w, y - 9 * fit], [x + w, y - 9 * fit], [x + rand(-2, 2) * fit, y + h]]; });
     cave.rooms = [0, 1].map(i => path([...craggy(roof[i], 9 * fit, 30 * fit), ...craggy(i ? bottom + 10 : floor[0] + 10 * k, 4 * fit, 40 * fit).reverse()]));
     cave.fangs = [...fangs(roof[0], wide ? 26 : 12, 30), ...fangs(roof[1], wide ? 40 : 18, 62)].map(path);
@@ -1745,13 +1862,165 @@
     ctx.globalAlpha = 1;
   }
 
+  /* ---------- Going inside ----------
+     Tap a place, step in, and see the building cut open like a dollhouse. The people work the way the real machines do. */
+  const LESSON = Object.fromEntries(LESSONS.flatMap(r => r.eggs).map(e => [e.name, e]));
+  const as = (old, name, note, parts) => ({ ...LESSON[old], name, note, parts: parts || LESSON[old].parts });
+  const desk = (g, x, y, w, c = '#8a5f45') => { rect(g, c, x - w / 2, y - 14, w, 4, 1); rect(g, '#5b3a2a', x - w / 2 + 3, y - 10, 4, 10); rect(g, '#5b3a2a', x + w / 2 - 7, y - 10, 4, 10); };
+  /* a person: c is the coat, hat is what they wear, t makes them walk */
+  function person(g, t, { c = '#38b6ff', hat = '', skin = '#d9b7a0' }, walking) {
+    const s = walking ? Math.sin(t / 95) * 4 : 0; wire(g, '#23306a', 3.4, [[-2, -11], [-2 + s, 0]], [[2, -11], [2 - s, 0]]); poly(g, c, [[-7, -10], [-5, -25], [5, -25], [7, -10]]); wire(g, c, 3, [[-5, -23], [-8 - s * .5, -13]], [[5, -23], [8 - s * .5, -13]]); dot(g, skin, 0, -31, 5.6); dot(g, '#04081c', 1.4, -31.6, .8); dot(g, '#04081c', 4, -31.6, .8);
+    if (hat === 'cap') { rect(g, c, -6, -38, 12, 5, 2); rect(g, c, 3, -35, 7, 2, 1); } else if (hat === 'guard') { rect(g, '#23306a', -6.5, -39, 13, 6, 2); rect(g, '#04081c', -6, -34, 14, 2, 1); star(g, '#ffffff', 0, -36.4, 2, 5, .5); }
+    else if (hat === 'top') { rect(g, '#04081c', -8, -36, 16, 2.4, 1); rect(g, '#04081c', -5, -46, 10, 11, 1); rect(g, '#ff5fb4', -5, -39, 10, 2.4); } else if (hat === 'clown') { for (const e of [-6, 6]) dot(g, '#ff8a4a', e, -33, 3.6); dot(g, '#ff3b4e', 3, -30, 2); poly(g, '#38b6ff', [[-4, -36], [4, -36], [0, -46]]); dot(g, '#ffffff', 0, -46, 1.8); }
+    else if (hat === 'mask') { rect(g, '#04081c', -6, -34, 12, 4.4, 1); dot(g, '#ffffff', 1.4, -31.8, 1); dot(g, '#ffffff', 4.4, -31.8, 1); rect(g, '#04081c', -6, -39, 12, 5, 3); } else if (hat === 'hard') { g.fillStyle = '#ff8a4a'; g.beginPath(); g.arc(0, -33, 6.4, Math.PI, 0); g.fill(); rect(g, '#ff8a4a', -8, -34, 16, 2, 1); } else if (hat === 'sail') { oval(g, '#ffffff', 0, -37, 7, 3); rect(g, '#23306a', -5, -36, 11, 2.4, 1); }
+    else if (hat === 'hair') { g.fillStyle = '#4b2f1f'; g.beginPath(); g.arc(0, -32, 6.2, Math.PI * .95, .1); g.fill(); }
+  }
+  const CIRCUS = [
+    { name: 'The Ticket Booth', note: 'Show your password once and you get a wristband. After that you just show the band. On the web it is called a session token.', parts: [['Login', '#38b6ff', 'You prove who you are one time.'], ['Token', '#2ee59d', 'The wristband. Whoever wears it gets in, so never share it.'], ['Expires', '#ff8a4a', 'The band falls off after a while, and you have to log in again.']], draw(g) { rect(g, '#ff5fb4', -30, -34, 60, 41, 2); rect(g, '#07102a', -22, -30, 44, 22, 2); for (let i = 0; i < 7; i++) rect(g, i % 2 ? '#ffffff' : '#ff5fb4', -35 + i * 10, -48, 10, 14, 2); dot(g, '#d9b7a0', 0, -18, 6); poly(g, '#38b6ff', [[-9, -8], [-6, -13], [6, -13], [9, -8]]); chip(g, 'TICKETS', 0, 0, '#ffffff', 6); } },
+    { name: 'The Clown Car', note: 'Clowns keep pouring out until nobody can move. That is a DDoS attack: thousands of fake visitors, so the real ones cannot get in.', parts: [['Botnet', '#ff5c6c', 'The clowns are hacked computers and cameras, all told to come at once.'], ['Rate limit', '#2ee59d', 'The fix: only so many visitors per minute from one place.'], ['Shield', '#38b6ff', 'Big companies put a huge network in front to soak up the crowd.']], draw(g) { rect(g, '#2ee59d', -40, -18, 50, 18, 6); rect(g, '#2ee59d', -28, -32, 27, 16, 6); rect(g, '#c9f0ff', -24, -29, 19, 10, 2); for (const x of [-28, -2]) { dot(g, '#04081c', x, 1, 6); dot(g, '#c9d5f5', x, 1, 2.6); } }, live(g, t) { for (let i = 0; i < 5; i++) { const f = (t / 3200 + i / 5) % 1; g.save(); g.translate(10 + f * 34, 6); g.scale(.62, .62); g.globalAlpha = Math.min(1, f * 6, (1 - f) * 6); person(g, t + i * 90, { c: ['#ff5fb4', '#c58bff', '#ff8a4a', '#38b6ff', '#ff5c6c'][i], hat: 'clown' }, true); g.restore(); } } },
+    { name: 'The Tightrope', wide: true, note: 'She takes one careful step at a time and waits for "OK!" after each one. If she slips, she does that step again. That is TCP.', parts: [['Handshake', '#38b6ff', 'Before she starts: ready? Ready! Go. That is SYN, SYN-ACK, ACK.'], ['ACK', '#2ee59d', 'The "OK!" after every step.'], ['Retry', '#ff8a4a', 'No answer? She repeats that step, so nothing is ever missing.'], ['Used for', '#c58bff', 'Web pages, email, files: things that must be complete.']], draw(g) { wire(g, '#c9d5f5', 3, [[-42, 7], [-42, -36]], [[42, 7], [42, -36]]); wire(g, '#ffffff', 1.4, [[-42, -36], [42, -36]]); wire(g, '#6df0ff88', 1, [[-38, -8], [-20, 0], [20, 0], [38, -8]]); for (let i = -3; i < 4; i++) wire(g, '#6df0ff55', .8, [[i * 10, 0], [i * 10 + 5, -5]]); rect(g, '#8a5f45', -48, -37, 12, 3, 1); rect(g, '#8a5f45', 36, -37, 12, 3, 1); }, live(g, t) { const u = t % 9000 / 9000 * 8, i = Math.floor(u), f = Math.min(1, (u - i) * 2), oops = i === 4, x = -36 + Math.min(72, (i > 4 ? i - 1 : i) * 10.3 + (oops ? f < 1 ? f * 6 : 0 : f * 10.3)); g.save(); g.translate(x, -36); if (oops && f < 1) g.rotate(.3); g.scale(.62, .62); person(g, t, { c: '#ff5fb4', hat: 'hair' }, f < 1); g.restore(); say(g, f < 1 ? oops ? 'oops, again' : '' : 'OK!', x, -64, 6.4, oops ? '#ff8a4a' : '#2ee59d', SANS); } },
+    { name: 'The Human Cannon', wide: true, note: 'BOOM! No questions, no waiting. He is fast, but nobody checks where he lands. That is UDP.', parts: [['No handshake', '#ff8a4a', 'It simply fires.'], ['No receipt', '#ff5c6c', 'If one gets lost, the show goes on.'], ['Used for', '#2ee59d', 'Calls, games and live video, where being late is worse than missing one bit.']], draw(g) { g.save(); g.translate(-30, -8); g.rotate(-.55); rect(g, '#ff3b4e', -10, -9, 32, 18, 4); rect(g, '#ffffff', 16, -10, 6, 20, 1); g.restore(); dot(g, '#5b3a2a', -31, 0, 8); dot(g, '#c9d5f5', -31, 0, 3); rect(g, '#33427c', 26, -6, 20, 13, 2); chip(g, 'bucket', 36, 1, '#6df0ff', 4.4); }, live(g, t) { for (let i = 0; i < 3; i++) { const q = t / 1500 + i / 3, f = q % 1, miss = Math.floor(q) * 3 % 4 === 0 ? 14 : 0, x = lerp(-14, 36 - miss, f), y = -20 - Math.sin(f * Math.PI) * 34 + f * 16; g.save(); g.globalAlpha = f > .94 ? 0 : 1; g.translate(x, y); g.rotate(f * 2.4 - .6); g.scale(.4, .4); person(g, t, { c: '#ff8a4a', hat: 'hard' }, true); g.restore(); } if (t % 500 < 110) star(g, '#ffffff', -11, -20, 9, 8, .5); } },
+    { name: 'The Juggler', note: 'Many balls come in and he spreads them over three pots so none of them overflows. That is a load balancer.', parts: [['Round robin', '#38b6ff', 'One for you, one for you, one for you.'], ['Health check', '#2ee59d', 'If a pot is broken, he stops using it.'], ['Least busy', '#ff5fb4', 'Or the next ball goes to the emptiest pot.']], draw(g) { [-28, 0, 28].forEach((x, i) => { rect(g, ['#38b6ff', '#2ee59d', '#ff5fb4'][i], x - 10, -8, 20, 15, 3); say(g, String(i + 1), x, 0, 8, '#04081c', SANS); }); }, live(g, t) { g.save(); g.translate(0, -9); g.scale(.75, .75); person(g, t, { c: '#c58bff', hat: 'top' }, false); g.restore(); for (let i = 0; i < 6; i++) { const q = t / 1400 + i / 6, f = q % 1, to = [-28, 0, 28][(Math.floor(q) + i) % 3]; dot(g, ['#ffffff', '#ff8a4a', '#6df0ff'][i % 3], f < .5 ? Math.cos(f * 2 * Math.PI) * 14 : lerp(-14, to, f * 2 - 1), f < .5 ? -36 - Math.sin(f * 2 * Math.PI) * 24 : lerp(-36, -8, f * 2 - 1) - Math.sin((f * 2 - 1) * Math.PI) * 12, 2.6); } } },
+    { name: 'The Lion Cage', note: 'The lion can roar all he likes, but he cannot leave. Risky programs get a cage too, called a sandbox. Every tab in your browser has one.', draw(g) { oval(g, '#ff8a4a', 0, -18, 15, 14); dot(g, '#d97a4a', 0, -18, 9.6); dot(g, '#04081c', -3.6, -20, 1.4); dot(g, '#04081c', 3.6, -20, 1.4); poly(g, '#04081c', [[-2, -16], [2, -16], [0, -13.6]]); for (let i = 0; i < 9; i++) wire(g, '#c9d5f5', 1.8, [[-36 + i * 9, 5], [-36 + i * 9, -46]]); rect(g, '#8fa5ea', -39, -50, 78, 5, 1); rect(g, '#8fa5ea', -39, 3, 78, 5, 1); } },
+    { name: 'The Remembering Elephant', note: 'An elephant never forgets. Ask her once and she fetches the answer. Ask again and she already knows it. That is a cache.', parts: [['Hit', '#2ee59d', 'She remembers: the answer comes at once.'], ['Miss', '#ff8a4a', 'She has to go and look, which takes longer.'], ['Stale', '#ff5c6c', 'Her memory can be out of date. Clearing the cache makes her look again.']], draw(g) { oval(g, '#8fa5ea', 6, -22, 27, 19); for (const x of [-10, 2, 14, 25]) rect(g, '#7d92d6', x - 4, -12, 8, 19, 2); dot(g, '#8fa5ea', -20, -32, 13); oval(g, '#b9c8f5', -12, -32, 7, 10); strokes(g, '#8fa5ea', 5.4, () => { g.moveTo(-29, -28); g.quadraticCurveTo(-37, -14, -30, -3); }); dot(g, '#04081c', -24, -35, 1.5); rect(g, '#ff5fb4', -2, -43, 22, 7, 2); }, live(g, t) { const hit0 = t % 6000 > 3000; rect(g, '#ffffff', -42, -62, hit0 ? 36 : 44, 12, 3); say(g, hit0 ? 'I know!' : 'let me look', hit0 ? -24 : -20, -55.6, 6, '#04081c', SANS); } },
+    { name: 'The Magic Lock Box', note: 'Anybody may snap this box shut, but only the magician can open it. That is public key encryption, and it protects every https page.', parts: [['Public key', '#2ee59d', 'The open padlock. Give it to everybody.'], ['Private key', '#ff5c6c', 'The only key that opens it. Never share it.'], ['Certificate', '#38b6ff', 'A trusted stamp saying the padlock really belongs to that website.']], draw(g) { rect(g, '#5b2a86', -26, -26, 52, 33, 3); rect(g, '#8a45c4', -28, -32, 56, 9, 2); star(g, '#ffffff', -14, -8, 5, 5, .5); star(g, '#ffffff', 15, -14, 4, 5, .5); strokes(g, '#c9d5f5', 2.6, () => g.arc(0, -13, 6, Math.PI, 0)); rect(g, C.leaf, -9, -13, 18, 14, 3); }, live(g, t) { const y = Math.sin(t / 500) * 3; g.save(); g.translate(0, -48 + y); LOOT.key(g); g.restore(); } }
+  ];
+  /* Everything wrong with the unlocked house. "fixed" is what the lesson says once you repair it. */
+  const lamp = (g, ok) => { dot(g, ok ? '#2ee59d' : '#ff3b4e', 40, -56, 4.4); say(g, ok ? 'OK' : '!', 40, -55.6, ok ? 4.4 : 7, '#ffffff', SANS); };
+  const HOLES = [
+    { name: 'The Open Front Door', fix: 'Lock the door', note: 'No password at all, so anyone can walk in, and they do. Anything connected to the internet gets tried sooner or later, usually sooner.', fixed: 'Locked, with a long password. Nobody just walks in anymore.', draw(g, ok) { rect(g, '#5b3a2a', -20, -54, 40, 61, 1); if (ok) { rect(g, '#1d5fc0', -17, -51, 34, 58, 1); dot(g, '#ffffff', 10, -20, 2); } else { rect(g, '#04081c', -17, -51, 34, 58, 1); poly(g, '#1d5fc0', [[-17, -51], [-34, -44], [-34, 12], [-17, 7]]); dot(g, '#ffffff', -31, -16, 1.6); } } },
+    { name: 'Key Under The Mat', fix: 'Hide the key', note: 'The first place a burglar looks. Backup codes in a file called "passwords.txt" are the same thing.', fixed: 'The key now lives in a password manager, which is itself locked.', draw(g, ok) { oval(g, '#8a5f45', 0, 3, 36, 7); say(g, 'WELCOME', 0, 3.4, 7, '#ffd9c2', SANS); if (!ok) { g.save(); g.translate(22, -5); g.rotate(-.3); g.scale(1.3, 1.3); LOOT.key(g); g.restore(); } } },
+    { name: 'The Sticky Note', fix: 'Change the password', note: 'The password is "password1", and it is stuck to the screen. Anyone who walks past, or sees a photo of this desk, has it.', fixed: 'A new long password, and two-step login on top. The note went into the shredder.', draw(g, ok) { desk(g, 0, 7, 80); g.save(); g.translate(0, -8); g.scale(1.5, 1.5); GEAR.pc(g, 0, 1); g.restore(); if (!ok) { g.save(); g.translate(15, -26); g.rotate(.12); rect(g, '#ff8fcb', -13, -8, 26, 16, 1); say(g, 'password1', 0, 0, 4.4, '#04081c'); g.restore(); } } },
+    { name: 'The Forgotten Update', fix: 'Install updates', note: '"Remind me later" was clicked 214 times. The hole was fixed long ago, but the fix never got installed.', fixed: 'Updated and restarted. Many attacks use old holes, so this one click stops a lot of them.', draw(g, ok) { rect(g, '#33427c', -38, -46, 76, 50, 4); rect(g, ok ? '#0d5a3a' : '#5a1420', -33, -41, 66, 38, 2); say(g, ok ? 'UP TO DATE' : 'UPDATE NOW?', 0, -29, 7.6, '#ffffff', SANS); if (!ok) { chip(g, 'later', -14, -13, '#8fa5ea', 5.6); chip(g, 'later', 14, -13, '#8fa5ea', 5.6); } else strokes(g, '#2ee59d', 3, () => { g.moveTo(-8, -15); g.lineTo(-2, -9); g.lineTo(9, -20); }); } },
+    { name: 'The Lazy Router', fix: 'Set a new login', note: 'It still uses the login from the box: admin and admin. Lists of those are free for anyone to read.', fixed: 'New admin password, WPA3 turned on, and guests get their own Wi-Fi.', draw(g, ok) { desk(g, 0, 7, 76); rect(g, '#ffffff', -24, -20, 48, 13, 3); for (const x of [-17, 17]) wire(g, '#ffffff', 3, [[x, -20], [x * 1.3, -46]]); for (let i = 0; i < 4; i++) dot(g, '#2ee59d', -13 + i * 8, -13.6, 1.5); chip(g, ok ? 'locked' : 'admin / admin', 0, -32, ok ? '#2ee59d' : '#ff8fcb', 5.6); } },
+    { name: 'The Chatty Camera', fix: 'Turn on privacy', note: 'A baby camera that the whole internet can watch, because nobody ever set a password for it.', fixed: 'Password set, and it only talks to the family now. It moved to its own VLAN, away from the laptops.', draw(g, ok) { wire(g, '#8fa5ea', 3, [[0, 5], [0, -22]]); rect(g, '#8fa5ea', -14, 3, 28, 4, 2); dot(g, '#e6ecff', 0, -34, 15); dot(g, '#04081c', 0, -34, 8.4); dot(g, ok ? '#2ee59d' : '#ff3b4e', 0, -34, 3.4); if (!ok) for (const e of [-1, 1]) for (const r of [21, 27]) strokes(g, '#ff5c6c', 1.4, () => g.arc(0, -34, r, e < 0 ? 2.7 : -.44, e < 0 ? 3.58 : .44)); } },
+    { name: 'The Smart Fridge', fix: 'Take it offline', note: 'Why does a fridge need the internet? Every extra gadget is one more door. This one has been sending spam for a year.', fixed: 'Unplugged from the internet. It still keeps the milk cold.', draw(g, ok) { rect(g, '#c9d5f5', -22, -58, 44, 65, 4); wire(g, '#8fa5ea', 1.4, [[-22, -28], [22, -28]]); rect(g, '#6f7db8', -17, -48, 3, 14, 1); rect(g, '#6f7db8', -17, -22, 3, 18, 1); rect(g, '#07102a', -6, -51, 22, 16, 2); say(g, ok ? ':)' : 'SPAM', 5, -42.6, 5.6, ok ? '#2ee59d' : '#ff8f9a', SANS); } },
+    { name: 'The Empty Backup Shelf', fix: 'Make a backup', note: 'Nothing is saved anywhere else. If ransomware comes, or the laptop falls in the bath, everything is gone.', fixed: 'Three copies, on two kinds of storage, with one kept somewhere else. That is the 3-2-1 rule.', draw(g, ok) { for (const y of [-46, -26, -6]) rect(g, '#8a5f45', -36, y, 72, 4, 1); for (const x of [-36, 32]) rect(g, '#5b3a2a', x, -52, 4, 59, 1); if (ok) [[-22, -46, '#38b6ff'], [4, -46, '#ff5fb4'], [-10, -26, '#2ee59d']].forEach(([x, y, c]) => { rect(g, c, x - 9, y - 13, 20, 13, 2); rect(g, '#04081c', x - 5, y - 10, 12, 4, 1); }); else strokes(g, '#c9d5f577', .8, () => { for (let i = 1; i < 5; i++) { g.moveTo(-32 + i * 4, -42); g.arc(-32, -42, i * 4, 0, 1.57); } }); } }
+  ];
+  const mended = new Set();
+  for (const h of HOLES) { const art = h.draw; h.draw = g => { art(g, mended.has(h.name)); lamp(g, mended.has(h.name)); }; }
+  const sea = (g, t, y = 2) => { g.fillStyle = '#1f6fd8'; g.beginPath(); g.moveTo(-50, 8); for (let i = 0; i <= 20; i++) g.lineTo(-50 + i * 5, y + Math.sin(i * 1.3 + t / 420) * 1.5); g.lineTo(50, 8); g.fill(); };
+  const boat = (g, x, y, w, c) => { poly(g, c, [[x - w / 2, y - 9], [x + w / 2, y - 9], [x + w / 2 - 6, y + 3], [x - w / 2 + 6, y + 3]]); rect(g, '#ffffff', x - w / 2 + 1, y - 7.4, w - 2, 1.6); };
+  const crate = (g, x, y, c, text, w = 17) => { rect(g, c, x - w / 2, y - 12, w, 12, 1); if (text) say(g, text, x, y - 5.6, 6, '#04081c', SANS); };
+  const AFLOAT = {
+    one(g, t) { const y = Math.sin(t / 700) * 1.6; g.save(); g.translate(0, y); boat(g, 0, 0, 78, '#38b6ff'); [['#ff5fb4', 'web'], ['#2ee59d', 'api'], ['#ff8a4a', 'db']].forEach(([c, n], i) => crate(g, -22 + i * 19, -9, c, n)); rect(g, '#c9d5f5', 26, -25, 9, 16, 1); g.restore(); sea(g, t); },
+    fleet(g, t) { [[0, -26, 52, '#8a45c4'], [-24, -8, 50, '#38b6ff'], [25, -5, 46, '#ff5fb4']].forEach(([x, y, w, c], i) => { g.save(); g.translate(x, y + Math.sin(t / 700 + i * 2) * 1.4); boat(g, 0, 0, w, c); for (let q = 0; q < 2; q++) crate(g, -10 + q * 13, -9, ['#2ee59d', '#ff8a4a', '#6df0ff'][(i + q) % 3], '', 11); rect(g, '#c9d5f5', w / 2 - 13, -20, 6, 11, 1); chip(g, 'node ' + (i + 1), 0, -29, '#ffffff', 5); g.restore(); }); sea(g, t); },
+    heal(g, t) { const u = t % 5200 / 5200, bad = Math.floor(t / 5200) % 3; boat(g, 0, 1 + Math.sin(t / 700), 86, '#8fa5ea'); for (let i = 0; i < 3; i++) { const hurt = i === bad && u > .35, back = i === bad && u > .68, x = -26 + i * 26; g.save(); g.translate(x, -8 + Math.sin(t / 700)); if (hurt && !back) { g.translate(0, (u - .35) * 60); g.rotate((u - .35) * 2); g.globalAlpha *= clamp(1 - (u - .35) * 3); } else if (back) g.translate(0, -44 * (1 - clamp((u - .68) * 6))); crate(g, 0, 0, hurt && !back ? '#ff3b4e' : '#2ee59d', hurt && !back ? 'x_x' : ':)', 21); g.restore(); if (back && u < .85) wire(g, '#c9d5f5', 1, [[x, -60], [x, -20 - 44 * (1 - clamp((u - .68) * 6))]]); } sea(g, t); chip(g, u > .35 && u < .68 ? 'have 2, want 3' : 'have 3, want 3', 0, -44, u > .35 && u < .68 ? '#ff8f9a' : '#2ee59d', 6.4); }
+  };
+  const floats = (egg, live) => ({ ...egg, draw() {}, live });
+  const PLACES = {
+    'The Post Office': { color: '#38b6ff', roof: 'gable', about: 'Every message in the city passes through here. Watch the workers wrap it, look up the address and send it out.', rooms: [
+      { name: 'FRONT DESK', wall: '#16407a', decor: 'window', eggs: [as('DNS Phone Book', 'The Address Book', 'You know the name, but the van needs a number. The clerk looks it up in this book. That is DNS.'), as('The CRUD Counter', 'The Four Windows', 'Send something new, read it, change it or throw it away. Every web service has these same four windows.')], folk: [{ c: '#ff8fcb', hat: 'hair', say: ['Where is cats.example?', 'Thank you!'] }, { c: '#38b6ff', hat: 'cap', say: ['It is at 203.0.113.5', 'Next, please!'] }] },
+      { name: 'WRAPPING ROOM', wall: '#3a2a6b', decor: 'shelf', eggs: [as('The OSI Tower', 'The Wrapping Line', 'A letter goes in an envelope, the envelope in a bag, the bag in a van. Each worker adds one layer, and the other side takes them off in reverse. Those are the OSI layers.'), as('NAT Costume Shop', 'The Relabel Desk', 'House numbers in this city only work inside the city. Before a letter leaves, this desk puts the city\'s one public address on it, and remembers whose it was. That is NAT.')], folk: [{ c: '#c58bff', hat: 'cap', say: ['Add the port number', 'Add the IP address', 'Add the MAC label'] }] },
+      { name: 'SORTING HALL', wall: '#0f4a4a', decor: 'window', eggs: [as('The Switch Brain', 'The Sorting Machine', 'It learns who lives behind which chute by reading the sender on every letter. If it does not know, it sends a copy down every chute. That is how a switch works.'), as('Longest Match', 'The Closest Address', 'The label could match the country, the city or the street. The sorter always picks the most exact one. That is longest prefix match.')], folk: [{ c: '#2ee59d', hat: 'cap', say: ['New sender? Write it down', 'Unknown? Copy to all', 'Chute 2!'] }] },
+      { name: 'VAN GARAGE', wall: '#4a2f1c', decor: 'garage', eggs: [as('The Routing Table', 'The Route Board', 'Before leaving, every driver reads this board: to reach that neighborhood, turn here. That is a routing table.'), as('The Cable Shop', 'The Road Workshop', 'Some roads are copper, others are glass. Glass is faster and goes much farther.')], folk: [{ c: '#ff8a4a', hat: 'cap', say: ['Harbor? Next hop: left', 'No match? Default route'] }] }
+    ] },
+    'City Hall': { color: '#c58bff', roof: 'dome', about: 'The people who keep the city running: addresses, clocks, records, traffic and repairs.', rooms: [
+      { name: 'ADDRESS OFFICE', wall: '#3a2470', decor: 'window', eggs: [as('The DHCP Desk', 'The New Neighbor Desk', 'New in town? This desk lends you an address, tells you where your router is and which address book to use. That is DHCP.'), as('Subnet Pizza', 'The City Map Pizza', 'The planners cut the city into neighborhoods like a pizza. Smaller slices mean more neighborhoods with fewer houses. That is subnetting.'), as('IPv6 Planet', 'The Big New Map', 'The city ran out of house numbers, so a new map was made with more numbers than anyone could ever use. That is IPv6.')], folk: [{ c: '#ff8a4a', hat: 'hair', say: ['Any address free?', 'I will take it!'] }, { c: '#c58bff', hat: '', say: ['Here is 10.0.20.14', 'Yours for 24 hours'] }] },
+      { name: 'RECORDS AND CLOCKS', wall: '#1c3a5e', decor: 'shelf', eggs: [as('NTP Clock', 'The Town Clock', 'Every clock in the city copies this one. If they disagreed, nobody could tell which thing happened first. That is NTP.'), as('The Syslog Ladder', 'The Town Diary', 'Everything that happens is written here with a number from 0 to 7. Zero means drop everything and run. That is syslog.'), as('The File Drop', 'The Mail Slot', 'Copies of every plan are dropped in here, in case one gets lost. Devices do this with TFTP and FTP, or better, SFTP.')], folk: [{ c: '#8fe9ff', hat: '', say: ['Level 5: lamp changed', 'Level 1: act now!', 'Set your watch!'] }] },
+      { name: 'TRAFFIC CONTROL', wall: '#14452f', decor: 'screen', eggs: [as('The QoS Fast Lane', 'The Ambulance Lane', 'Phone calls ride in the ambulance lane, and big downloads wait. That is QoS.'), as('OSPF Town', 'The Roundabout Gossip', 'The roundabouts tell each other which roads are open. When one closes, they all find a way around. That is OSPF.'), as('Backup Gateway', 'The Spare Roundabout', 'Two roundabouts, one name on the sign. If the first floods, cars use the second and never notice. That is HSRP.')], folk: [{ c: '#2ee59d', hat: 'hard', say: ['Road closed? Detour!', 'Ambulance first', 'Hello, still there?'] }] },
+      { name: 'PLANNING ROOM', wall: '#143a66', decor: 'screen', eggs: [as('The SDN Brain', 'The Master Plan', 'Instead of every roundabout deciding alone, one planner sees the whole city and tells them all what to do. That is a controller, or SDN.'), as('The Config Robots', 'The Repair Robots', 'Give them one list and they paint 200 road signs exactly the same. That is automation, with tools like Ansible and Terraform.'), as('The AI Operator', 'The Fortune Teller', 'It has seen so many ordinary days that it notices a strange one early. That is AI in network operations.')], folk: [{ c: '#38b6ff', hat: 'hard', say: ['Same change everywhere', 'Hmm, busy at 8 today'] }] },
+      { name: 'CITY CLINIC', wall: '#5a1f3f', decor: 'window', eggs: [as('SNMP Checkup', 'The City Doctor', 'Every few minutes the doctor asks each machine how it feels. Machines in pain call by themselves. That is SNMP.'), as('The Gear Shelf', 'The Spare Parts Shelf', 'Routers are roundabouts, switches are sorting machines, firewalls are border gates, and access points are radio towers.')], folk: [{ c: '#ffffff', hat: '', say: ['Any fever?', 'Take one update daily'] }] },
+      { name: 'THE LETTER LAB', wall: '#24345c', decor: 'shelf', eggs: [as('The JSON Box', 'The Tidy Form', 'A form that people and machines can both read. That is JSON.'), as('The Topology Table', 'The Model City', 'A small model of how everything connects. The shape decides what still works when something breaks.')], folk: [{ c: '#ff8a4a', hat: 'hair', say: ['Name, then value', 'Do not forget the comma'] }] }
+    ] },
+    'Folder Flats': { color: '#ff5fb4', roof: 'flat', about: 'One building, three separate worlds. People on different floors cannot meet unless they go through the lobby. Each floor is a VLAN.', rooms: [
+      { name: 'ROOF RADIO', wall: '#1d2f66', decor: 'sky', eggs: [as('Wi-Fi Control Room', 'The Roof Radio', 'Three stations play on channels 1, 6 and 11, so nobody talks over anybody else.')], folk: [{ c: '#ff5fb4', hat: 'hair', say: ['Too loud on channel 6!', 'Ah, 11 is quiet'] }] },
+      { name: 'FLOORS 10, 20, 30', wall: '#5a2348', decor: 'window', eggs: [as('VLAN Apartments', 'The Three Floors', 'Staff on 10, guests on 20, phones on 30. Same building and same wires, but guests can never open a staff door. That is a VLAN.'), as('Neighbor Chat', 'The Chatty Neighbors', 'They knock on the wall and say who they are. Useful, but do not tell strangers too much. That is CDP and LLDP.')], folk: [{ c: '#ff8a4a', hat: '', say: ['Guest floor only? Fine', 'I hear them, never see them'] }] },
+      { name: 'ELEVATOR', wall: '#2a2a6b', decor: 'garage', eggs: [as('The Trunk Tunnel', 'The Elevator', 'One shaft serves every floor. Your badge has the floor number on it, so you always get out at the right one. That is a trunk with VLAN tags.'), as('EtherChannel Rope', 'The Elevator Ropes', 'Four ropes work as one. If one snaps, the ride goes on. That is EtherChannel.')], folk: [{ c: '#38b6ff', hat: 'cap', say: ['Floor 10, please', 'Floor 30, going up'] }] },
+      { name: 'LOBBY', wall: '#4a3a1f', decor: 'window', eggs: [as('The Port Guards', 'The Doormen', 'They know every tenant by face. A stranger with a copied badge, or a fake landlord handing out addresses, gets stopped. That is port security, DHCP snooping and ARP inspection.'), as('Spanning Tree', 'The Lobby Tree', 'There are two staircases, but one stays roped off so people do not run in circles. If the other breaks, the rope comes down. That is Spanning Tree.')], folk: [{ c: '#23306a', hat: 'guard', say: ['I know that face', 'You are not the landlord!'] }] }
+    ] },
+    'First National Vault': { color: '#2ee59d', roof: 'gable', about: 'A bank is good at one thing: letting the right people in and keeping everyone else out.', rooms: [
+      { name: 'ENTRANCE', wall: '#123f33', decor: 'window', eggs: [as('The ACL Bouncer', 'The Guest List', 'The guard reads the list from the top and stops at the first line that fits you. Not on it? Then no. That is an access list.'), as('The AAA Checkpoint', 'The Three Questions', 'Who are you? What may you do? And what did you do? Every serious door asks all three. That is AAA.')], folk: [{ c: '#23306a', hat: 'guard', say: ['Name?', 'Not on the list', 'You may pass'] }, { c: '#ff8fcb', hat: 'hair', say: ['Hello!', 'Here is my badge'] }] },
+      { name: 'TELLERS', wall: '#1c4a5e', decor: 'window', eggs: [as('The Login Factors', 'The Double Check', 'Your card is something you have, your PIN is something you know. A thief needs both. That is two-step login.'), as('The Admin Door', 'The Staff Entrance', 'SSH is a door with a curtain, and nobody sees your password. Telnet is the same door made of glass.')], folk: [{ c: '#2ee59d', hat: '', say: ['Card and code, please', 'Thank you, all correct'] }] },
+      { name: 'SECURITY OFFICE', wall: '#3a2354', decor: 'screen', eggs: [as('Four Danger Words', 'The House Model', 'The security team explains it with a toy house: the weak window, the burglar, the crowbar and the new lock.'), as('The Wi-Fi Locks', 'The Lock Museum', 'Old locks in the first case, good ones at the end. Your Wi-Fi at home uses one of these.')], folk: [{ c: '#c58bff', hat: 'guard', say: ['All quiet', 'Who left that window open?'] }] },
+      { name: 'TUNNEL TO THE BRANCH', wall: '#26303f', decor: 'garage', eggs: [as('The VPN Tunnel', 'The Money Tunnel', 'A private tunnel under the public street connects two branches. People above know a tunnel is there, but not what passes through. That is a VPN.'), as('The Trust Ladder', 'Whom To Believe', 'Seen it myself? Trust it. Heard it from a friend? Maybe. Routers rank every source like that. It is called administrative distance.')], folk: [{ c: '#ff8a4a', hat: 'cap', say: ['Nobody can see us here', 'Off to the branch'] }] }
+    ] },
+    'The Container Harbor': { color: '#ff8a4a', roof: 'crane', about: 'Upstairs is Docker: packing one good box. Downstairs is Kubernetes: a whole harbor that runs itself.', rooms: [
+      { name: 'PACKING SHED / DOCKER', wall: '#14406b', decor: 'shelf', eggs: [as('The Dockerfile', 'The Packing List', 'It says exactly what goes in the box, step by step, so every box comes out the same. This is a Dockerfile.'), as('The Docker Image', 'The Sealed Box', 'Packed once, then sealed. Open it in any harbor in the world and the same things are inside. This is an image.')], folk: [{ c: '#38b6ff', hat: 'hard', say: ['Start with the base', 'Copy the app in', 'Sealed!'] }] },
+      { name: 'WAREHOUSE / REGISTRY', wall: '#4a2f1c', decor: 'garage', eggs: [as('The Registry', 'The Box Warehouse', 'Sealed boxes wait here until someone needs a copy. Check the label first, because anybody can drop off a box. This is a registry, such as Docker Hub.'), floats(as('The Docker Host', 'The Small Boat', 'One boat carries a few boxes. Simple and quick, but if the boat sinks, everything on it is gone. This is Docker on one computer.'), AFLOAT.one)], folk: [{ c: '#ff8a4a', hat: 'hard', say: ['Pull version 2', 'Who sent this one?'] }] },
+      { name: 'HARBOR MASTER / KUBERNETES', wall: '#3a2470', decor: 'screen', eggs: [as('The Control Plane', 'The Harbor Master', 'The board says "always keep 3 boxes at sea". The harbor master counts all day long, and sends a new one whenever one is missing. This is the control plane.'), as('The Service', 'The Ferry Desk', 'Visitors ask at one desk and get sent to whichever boat has room. They never need to know which boats exist. This is a Service.')], folk: [{ c: '#23306a', hat: 'sail', say: ['Want 3, have 3. Good', 'One is missing!', 'Send a new one'] }] },
+      { name: 'THE FLEET', wall: '#0f3f6b', decor: 'sea', eggs: [floats(as('The Worker Nodes', 'The Big Ships', 'More cargo? Add another ship. Each one reports back to the harbor master. These are the nodes.'), AFLOAT.fleet), floats(as('Self-Healing Pods', 'The Boxes At Sea', 'Watch them. Sooner or later one breaks, and a fresh copy takes its place. These are pods.'), AFLOAT.heal)], folk: [{ c: '#ffffff', hat: 'sail', say: ['Box 2 is broken', 'New one is aboard'] }] }
+    ] },
+    'The Packet Circus': { color: '#ff5fb4', roof: 'tent', about: 'Step right up! Every act shows how computers really behave.', rooms: [
+      { name: 'THE GATE', wall: '#5a1f3f', decor: 'bunting', eggs: CIRCUS.slice(0, 2), folk: [{ c: '#38b6ff', hat: 'hair', say: ['One wristband, please', 'So many clowns!'] }] },
+      { name: 'THE HIGH WIRE', wall: '#43206b', decor: 'spot', eggs: CIRCUS.slice(2, 4), folk: [{ c: '#ff3b4e', hat: 'top', say: ['Careful steps: TCP!', 'BOOM! That was UDP!'] }] },
+      { name: 'THE RING', wall: '#1f2f66', decor: 'spot', eggs: [CIRCUS[4], CIRCUS[6]], folk: [{ c: '#ff8a4a', hat: 'clown', say: ['He never drops one!', 'She remembers me!'] }] },
+      { name: 'BACKSTAGE', wall: '#14452f', decor: 'bunting', eggs: [CIRCUS[5], CIRCUS[7]], folk: [{ c: '#c58bff', hat: 'hair', say: ['He cannot get out, right?', 'Only one key opens it'] }] }
+    ] },
+    'The Unlocked House': { color: '#ff5c6c', roof: 'gable', about: 'Somebody left everything open, and strangers are strolling through. Tap each red light and fix it before they take it all.', rooms: [
+      { name: 'PORCH', wall: '#4a2f1c', decor: 'window', eggs: HOLES.slice(0, 2), folk: [{ c: '#5a6a9c', hat: 'mask', thief: 2, say: ['Not even locked!', 'Under the mat, as always'] }] },
+      { name: 'HOME OFFICE', wall: '#1d3a5e', decor: 'shelf', eggs: HOLES.slice(2, 4), folk: [{ c: '#6a5a9c', hat: 'mask', thief: 4, say: ['password1, how sweet', 'This hole is years old'] }] },
+      { name: 'LIVING ROOM', wall: '#4a2350', decor: 'window', eggs: HOLES.slice(4, 6), folk: [{ c: '#9c5a6a', hat: 'mask', thief: 6, say: ['admin, admin. I am in', 'Smile for the internet!'] }] },
+      { name: 'KITCHEN', wall: '#14452f', decor: 'window', eggs: HOLES.slice(6), folk: [{ c: '#5a9c8a', hat: 'mask', thief: 8, say: ['Thanks, fridge', 'No backup? Perfect'] }] }
+    ] }
+  };
+  const INDOORS = Object.values(PLACES).flatMap(p => p.rooms.flatMap(r => r.eggs));
+
+  let inside = null, props = [], outsideView = null;
+  function enter(name) {
+    const p = PLACES[name]; if (!p) return; const wide = W > 760 && W > H * .9, n = p.rooms.length, cols = wide ? n > 4 ? 3 : n === 4 ? 2 : n : 1, floors = Math.ceil(n / cols), side = wide ? Math.max(W * .07, 40) : 12 * fit, x0 = side, x1 = W - side, most = Math.max(...Array.from({ length: floors }, (_, f) => { const row = p.rooms.slice(f * cols, f * cols + cols); return Math.max(...row.map(r => r.eggs.length)) * row.length; }));
+    const k = Math.min((x1 - x0) / (most * 112 + 24), (wide ? 1.75 : 1.5) * fit, wide ? (H - 215 * fit) / (floors * 124 + 74) : 9), tall = 124 * k, cap = 74 * k, above = wide ? Math.max(64 * fit, (H - 74 * fit - floors * tall - cap - 44 * k) / 2 + 20 * fit) : 236, top = bottom + H * 2; if (!inside) outsideView = { ...view };
+    inside = { name, p, k, x0, x1, top, y0: top + above + cap, tall, floors, rooms: [], base: null, h: Math.max(H, above + cap + floors * tall + (wide ? 60 * k : 170 * fit)), at: clock, wide, stars: Array.from({ length: 90 }, () => [rand(0, W), rand(0, 1), rand(.6, 1.8), pick(STAR_COLORS)]) }; props = []; chase = null;
+    p.rooms.forEach((r, i) => { const f = Math.floor(i / cols), row = p.rooms.slice(f * cols, f * cols + cols), w = (x1 - x0) / row.length, a = x0 + (i % cols) * w, y = inside.y0 + (f + 1) * tall - 22 * k, room = { ...r, x0: a, x1: a + w, y, items: [] }; r.eggs.forEach((egg, q) => { const d = { u: 0, slope: 0, x: a + w * (q + .5) / r.eggs.length, y: y - 6 * k, k, egg, o: rand(0, TAU) }; props.push(d); room.items.push(d); }); room.crew = r.folk.map((q, j) => ({ ...q, o: rand(0, 5000) + j * 2600 })); inside.rooms.push(room); });
+    document.body.classList.toggle('indoors', wide);     detail = null; goal = keepIn({ s: 1, x: 0, y: -top }); view = { ...goal }; $('dive').textContent = 'Go outside'; canvas.setAttribute('aria-label', 'Inside ' + name); quiet = 0; tell(name, p.about + (name === 'The Unlocked House' ? '' : ' Tap anything.')); if (name === 'The Unlocked House') score();
+  }
+  function leaveInside() { if (!inside) return; const n = inside.name; document.body.classList.remove('indoors'); inside = null; props = []; detail = null; view = { ...outsideView }; goal = { ...outsideView }; zone = ''; quiet = clock + 1500; lookAround(); canvas.setAttribute('aria-label', 'A glowing city on a dark globe'); tell(n, 'Back on the street.'); }
+  function score() { const left = HOLES.length - mended.size, small0 = note.children[3]; small0.textContent = left ? `${mended.size} of ${HOLES.length} fixed` : 'All fixed. The burglars gave up!'; }
+  function mend(m) { mended.add(m.egg.name); inside.base = null; detail = null; visit(m); if (mended.size === HOLES.length) { note.children[0].textContent = 'House secured!'; note.children[1].textContent = 'Every light is green and the burglars are gone. Do these eight things at home and you are ahead of most people.'; } }
+
+  function decorate(g, r, k) {
+    const w = r.x1 - r.x0, top = r.y - inside.tall + 22 * k, h = r.y - top, X = q => r.x0 + w * q, pane = (x, y, a, b) => { rect(g, '#c9d5f5', x - a / 2 - 2 * k, y - 2 * k, a + 4 * k, b + 4 * k, 2 * k); rect(g, '#07102a', x - a / 2, y, a, b, 1 * k); for (let i = 0; i < 7; i++) dot(g, '#ffffffaa', x - a / 2 + (i * 37 % 29) / 29 * a, y + (i * 17 % 23) / 23 * b, .8 * k); wire(g, '#c9d5f5', 1.4 * k, [[x, y], [x, y + b]], [[x - a / 2, y + b / 2], [x + a / 2, y + b / 2]]); };
+    g.save(); g.globalAlpha = .5;
+    if (r.decor === 'window') for (const q of r.eggs.length > 2 ? [.333, .667] : [.5]) pane(X(q), top + 24 * k, 26 * k, 28 * k);
+    else if (r.decor === 'shelf') for (const q of r.eggs.length > 2 ? [.333, .667] : [.5]) for (const y of [34, 50]) { rect(g, '#8a5f45', X(q) - 20 * k, top + y * k, 40 * k, 2.4 * k); for (let i = 0; i < 6; i++) rect(g, ['#ff5fb4', '#38b6ff', '#2ee59d', '#ff8a4a', '#c58bff', '#c9d5f5'][(i + y) % 6], X(q) - 17 * k + i * 5.6 * k, top + (y - 9 - i % 3) * k, 4 * k, (9 + i % 3) * k); }
+    else if (r.decor === 'screen') for (const q of r.eggs.length > 2 ? [.333, .667] : [.5]) { rect(g, '#07102a', X(q) - 19 * k, top + 24 * k, 38 * k, 22 * k, 2 * k); wire(g, '#2ee59d', 1.4 * k, [[X(q) - 15 * k, top + 40 * k], [X(q) - 6 * k, top + 33 * k], [X(q) + 3 * k, top + 38 * k], [X(q) + 14 * k, top + 28 * k]]); }
+    else if (r.decor === 'garage') for (let i = 0; i < 6; i++) rect(g, '#00000033', X(0), top + (20 + i * 13) * k, w, 1.6 * k);
+    else if (r.decor === 'sea') { g.fillStyle = '#1f6fd8'; g.beginPath(); g.moveTo(X(0), r.y - 18 * k); for (let i = 0; i <= 24; i++) g.lineTo(X(i / 24), r.y - 18 * k + Math.sin(i * 1.4) * 3 * k); g.lineTo(X(1), r.y); g.lineTo(X(0), r.y); g.fill(); }
+    else if (r.decor === 'bunting' || r.decor === 'spot') { wire(g, '#ffffff', 1 * k, Array.from({ length: 13 }, (_, i) => [X(i / 12), top + (20 + Math.sin(i / 12 * Math.PI) * 9) * k])); for (let i = 0; i < 12; i++) { const x = X((i + .5) / 12), y = top + (20 + Math.sin((i + .5) / 12 * Math.PI) * 9) * k; poly(g, ['#ff5fb4', '#38b6ff', '#2ee59d', '#ffffff'][i % 4], [[x - 4 * k, y], [x + 4 * k, y], [x, y + 9 * k]]); } if (r.decor === 'spot') { g.globalAlpha = .12; for (const q of [.17, .5, .83]) poly(g, '#ffffff', [[X(q) - 6 * k, top], [X(q) + 6 * k, top], [X(q) + 46 * k, r.y], [X(q) - 46 * k, r.y]]); } }
+    else if (r.decor === 'sky') for (let i = 0; i < 26; i++) dot(g, '#ffffff', X((i * 41 % 97) / 97), top + (i * 29 % 61) / 61 * h * .8, (1 + i % 3 * .4) * k * .7);
+    g.restore();
+  }
+  function paintInside(g, seen) {
+    const { p, k, x0, x1, y0, tall, floors, top, h, name, wide } = inside, w = x1 - x0, mid = (x0 + x1) / 2, end = y0 + floors * tall; g.lineCap = g.lineJoin = 'round';
+    const air = g.createLinearGradient(0, top, 0, top + h); air.addColorStop(0, '#02030a'); air.addColorStop(1, '#0a1230'); g.fillStyle = air; g.fillRect(-5, top - 5, W + 10, h + 10); for (const [x, y, s, c] of inside.stars) { g.fillStyle = c; g.globalAlpha = .7; g.fillRect(x, top + y * (y0 - top), s, s); } g.globalAlpha = 1;
+    rect(g, '#0a2a1e', -5, end - 2 * k, W + 10, top + h - end + 12); rect(g, '#141a3a', -5, end + 14 * k, W + 10, 16 * k); for (let x = 8; x < W; x += 34 * k) rect(g, '#c9d5f5', x, end + 21 * k, 16 * k, 1.8 * k);
+    const wall = '#c9d5f5';
+    if (p.roof === 'tent') { const n = wide ? 14 : 8; for (let i = 0; i < n; i++) poly(g, i % 2 ? '#ffffff' : '#ff5fb4', [[lerp(x0 - 12 * k, x1 + 12 * k, i / n), y0], [lerp(x0 - 12 * k, x1 + 12 * k, (i + 1) / n), y0], [mid, y0 - 66 * k]]); for (let i = 0; i < n * 2; i++) { g.fillStyle = i % 2 ? '#ffffff' : '#ff5fb4'; g.beginPath(); g.arc(lerp(x0 - 12 * k, x1 + 12 * k, (i + .5) / n / 2), y0, (w + 24 * k) / n / 4, 0, Math.PI); g.fill(); } wire(g, '#ffffff', 2 * k, [[mid, y0 - 66 * k], [mid, y0 - 84 * k]]); poly(g, '#38b6ff', [[mid, y0 - 84 * k], [mid + 18 * k, y0 - 78 * k], [mid, y0 - 72 * k]]); }
+    else if (p.roof === 'dome') { rect(g, '#8fa5ea', mid - 62 * k, y0 - 18 * k, 124 * k, 18 * k, 2 * k); g.fillStyle = '#c58bff'; g.beginPath(); g.ellipse(mid, y0 - 18 * k, 48 * k, 42 * k, 0, Math.PI, 0); g.fill(); wire(g, '#ffffff', 2 * k, [[mid, y0 - 60 * k], [mid, y0 - 76 * k]]); poly(g, '#ff5fb4', [[mid, y0 - 76 * k], [mid + 16 * k, y0 - 71 * k], [mid, y0 - 66 * k]]); }
+    else if (p.roof === 'gable') poly(g, p.color, [[x0 - 14 * k, y0], [x1 + 14 * k, y0], [mid + w * .3, y0 - 46 * k], [mid - w * .3, y0 - 46 * k]]);
+    else if (p.roof === 'crane') { wire(g, '#ff8a4a', 4 * k, [[x0 + w * .2, y0], [x0 + w * .2, y0 - 66 * k]], [[x0 + w * .03, y0 - 58 * k], [x0 + w * .55, y0 - 58 * k]], [[x0 + w * .2, y0 - 70 * k], [x0 + w * .45, y0 - 58 * k]]); wire(g, '#c9d5f5', 1.6 * k, [[x0 + w * .48, y0 - 58 * k], [x0 + w * .48, y0 - 45 * k]]); rect(g, '#2ee59d', x0 + w * .48 - 18 * k, y0 - 45 * k, 36 * k, 17 * k, 2 * k); }
+    else { rect(g, p.color, x0 - 8 * k, y0 - 9 * k, w + 16 * k, 9 * k, 2 * k); for (const q of [.12, .86]) { wire(g, '#c9d5f5', 2 * k, [[x0 + w * q, y0 - 9 * k], [x0 + w * q, y0 - 40 * k]]); for (const r of [7, 13]) strokes(g, '#6df0ff', 1.6 * k, () => g.arc(x0 + w * q, y0 - 40 * k, r * k, -2.5, -.64)); } }
+    rect(g, wall, x0 - 6 * k, y0 - 5 * k, w + 12 * k, end - y0 + 8 * k, 3 * k);
+    for (const r of inside.rooms) {
+      const a = r.x0 + 2 * k, b = r.x1 - 2 * k, t = r.y - tall + 24 * k; if (r.y + 30 * k < seen.t || t > seen.b) continue; const paper = g.createLinearGradient(0, t, 0, r.y); paper.addColorStop(0, r.wall); paper.addColorStop(1, '#0a0f24'); g.fillStyle = paper; g.fillRect(a, t, b - a, r.y - t); decorate(g, r, k);
+      g.fillStyle = p.roof === 'tent' ? '#7a4a34' : '#3a2a4a'; g.fillRect(a, r.y - 3 * k, b - a, 22 * k); g.fillStyle = '#ffffff18'; g.fillRect(a, r.y - 3 * k, b - a, 1.4 * k);
+      let px = 7.6 * k; g.font = `800 ${px}px ${SANS}`; const long = g.measureText(r.name).width; rect(g, '#050a1ccc', a + 5 * k, t + 4 * k, long + 10 * k, 13 * k, 3 * k); say(g, r.name, a + 10 * k, t + 10.8 * k, px, p.color === '#ff5c6c' ? '#ff9aa4' : p.color, SANS, 'left');
+      for (const d of r.items) { oval(g, '#00000055', d.x, d.y + 6 * k, 44 * k, 4 * k); g.save(); place(g, d); d.egg.draw(g); g.restore(); let q = 7.6 * k; g.font = `800 ${q}px ${SANS}`; q *= Math.min(1, 104 * k / g.measureText(d.egg.name).width); say(g, d.egg.name, d.x, r.y + 11 * k, q, '#ffffff', SANS); }
+    }
+    let px = 17 * k; g.font = `800 ${px}px ${SANS}`; const text = name.toUpperCase(), long = g.measureText(text).width, y = y0 - (p.roof === 'tent' ? 24 : p.roof === 'flat' ? 26 : p.roof === 'crane' ? 14 : p.roof === 'dome' ? 10 : 20) * k, x = p.roof === 'crane' && wide ? x0 + w * .78 : mid; rect(g, '#050a1c', x - long / 2 - 10 * k, y - 14 * k, long + 20 * k, 28 * k, 5 * k); g.strokeStyle = p.color; g.lineWidth = 2 * k; g.stroke(); say(g, text, x, y + .6 * k, px, '#ffffff', SANS);
+  }
+  function drawInside(time, box) {
+    if (!inside.base) { const [c, g] = sheet(inside.top, inside.top + inside.h); g.translate(0, -inside.top); paintInside(g, { t: inside.top, b: inside.top + inside.h }); inside.base = c; }
+    const { k, top, h } = inside; ctx.globalAlpha = 1; ctx.drawImage(inside.base, 0, top, W, h); if (detail && detail.inn) ctx.drawImage(detail.inn, detail.l, detail.t, detail.w, detail.h); ctx.lineCap = ctx.lineJoin = 'round';
+    ctx.globalCompositeOperation = 'lighter'; for (const r of inside.rooms) for (const d of r.items) { ctx.globalAlpha = .1; glow('#ffe6d9', d.x, r.y - 60 * k, 130 * k); } ctx.globalCompositeOperation = 'source-over';
+    for (const d of props) { if (d.egg.live) { ctx.save(); ctx.globalAlpha = 1; place(ctx, d); d.egg.live(ctx, time); ctx.restore(); } const wink = Math.pow(Math.max(0, Math.sin(time * .0016 + d.o)), 14); if (wink > .03 && !found.has(d.egg.name)) { ctx.globalAlpha = wink; star(ctx, '#ffffff', d.x + 40 * d.k, d.y - 48 * d.k, 6 * k); } }
+    const words = [];
+    for (const r of inside.rooms) for (const f of r.crew) {        // walk to a spot, stop, do the job, say something, walk on
+      if (f.thief && mended.size >= f.thief) continue; const n = r.items.length, u = (time + f.o) / 5600, i = Math.floor(u), q = clamp((u - i) * 2.2), spot = j => r.items[(j % n + n) % n].x + 43 * k * ((j % (n * 2)) < n ? 1 : -1), a = spot(i), b = spot(i + 1), lo = r.x0 + 12 * k, hi = r.x1 - 12 * k, x = clamp(lerp(a, b, q * q * (3 - 2 * q)), lo, hi);
+      ctx.save(); ctx.globalAlpha = 1; ctx.translate(x, r.y + 1 * k); ctx.scale(k * (b < a ? -1 : 1), k); person(ctx, time, f, q < 1); ctx.restore(); if (q >= 1) words.push([f.say[(i % f.say.length + f.say.length) % f.say.length], x, r.y - 53 * k, r, Math.min(1, (u - i - .455) * 9, (1 - u + i) * 9)]);
+    }
+    for (const [text, x0, y0, r, a] of words) { ctx.font = `700 ${6.8 * k}px ${SANS}`; const w = ctx.measureText(text).width + 11 * k, x = clamp(x0, r.x0 + w / 2 + 4 * k, r.x1 - w / 2 - 4 * k), y = words.some(q => q[2] === y0 && q[1] < x0 && x0 - q[1] < 70 * k && q[3] === r) ? y0 - 15 * k : y0; ctx.globalAlpha = Math.max(0, a); rect(ctx, '#ffffff', x - w / 2, y - 7 * k, w, 14 * k, 5 * k); poly(ctx, '#ffffff', [[x0 - 4 * k, y + 6 * k], [x0 + 3 * k, y + 6 * k], [x0, y0 + 12 * k]]); say(ctx, text, x, y + .4 * k, 6.8 * k, '#0b1130', SANS); }
+    const fade = 1 - (time - inside.at) / 450; if (fade > 0) { ctx.globalAlpha = fade; ctx.fillStyle = '#000'; ctx.fillRect(0, top, W, h); } ctx.globalAlpha = 1;
+  }
+
   /* ---------- Painting the city ----------
      The ground and the buildings are separate pictures, so electricity can run between them.
      When you zoom in, the part you are looking at is painted again so it stays sharp. */
   function paint(cam, w, h, sharp) {
     const make = draw => { if (!draw) return null; const [c, g] = layer(w, h, sharp); g.translate(cam.x, cam.y); g.scale(cam.s, cam.s); draw(g); return c; };
     const seen = { l: -cam.x / cam.s, t: -cam.y / cam.s, r: (w - cam.x) / cam.s, b: (h - cam.y) / cam.s };
-    return { cam: { ...cam }, l: seen.l, t: seen.t, w: w / cam.s, h: h / cam.s, net: make(net && seen.b > world + 2 && seen.t < caveTop && (g => paintNet(g, seen))), cave: make(cave && seen.b > cave.top && seen.b > world + 2 && (g => paintCave(g, seen))), ground: make(seen.t < world && (g => paintGround(g))), city: make(seen.t < world && (g => {
+    if (inside) return { cam: { ...cam }, l: seen.l, t: seen.t, w: w / cam.s, h: h / cam.s, inn: make(g => paintInside(g, seen)) };
+    return { cam: { ...cam }, l: seen.l, t: seen.t, w: w / cam.s, h: h / cam.s, cave: make(cave && seen.b > cave.top && seen.b > world + 2 && (g => paintCave(g, seen))), ground: make(seen.t < world && (g => paintGround(g))), city: make(seen.t < world && (g => {
       g.lineJoin = g.lineCap = 'round'; g.fillStyle = '#0d1a3f'; g.fill(board.bridges); g.strokeStyle = '#4f7fd0'; g.lineWidth = 1.2 * fit; g.stroke(board.edges); g.setLineDash([3 * fit, 3 * fit]); g.strokeStyle = '#7fa6e6'; g.lineWidth = .8 * fit; g.stroke(board.dashes); g.setLineDash([]);
       for (const b of blocks) {
         const tall = b.k ? 75 * b.k : b.h * R * 1.4 + 20;
@@ -1839,7 +2108,8 @@
     ctx.fillStyle = '#000'; ctx.fillRect(0, 0, W, H);
     ctx.translate(view.x, view.y); ctx.scale(view.s, view.s);
     const frameBox = [-view.x / view.s, -view.y / view.s, (W - view.x) / view.s, (H - view.y) / view.s];
-    const below = thin => { if (frameBox[1] < caveTop && frameBox[3] > net.top) drawNet(time, frameBox, thin); if (frameBox[3] > cave.top) drawCave(time, dt, frameBox, thin); };
+    const below = thin => { if (frameBox[3] > cave.top) drawCave(time, dt, frameBox, thin); };
+    if (inside) return drawInside(time, frameBox);
     if (frameBox[1] > world) return below(1 / Math.sqrt(view.s));      // deep below: the city is out of sight
 
     for (const s of stars) {
@@ -1893,7 +2163,7 @@
     ctx.lineWidth = 1.3 * fit; ctx.strokeStyle = '#3f9be6'; ctx.globalAlpha = .75 * show;      // data flowing down the river's traces
     [...river.waves, ...river.south.waves].forEach((w, i) => { i %= 5; ctx.setLineDash([[16, 9, 22, 12, 14][i] * fit, [90, 130, 160, 110, 140][i] * fit]); ctx.lineDashOffset = -time / [38, 27, 45, 32, 35][i] * fit; trace(w, 0, 1); ctx.stroke(); });
     ctx.setLineDash([]);
-    stepLife(time, dt); drawLife(time, show, true, seen);
+    stepLife(time, dt); drawStreets(time, show, true); drawLife(time, show, true, seen);
     part('city');
     for (const m of eggs) {
       if (m.x < l - 70 || m.x > l + W / view.s + 70 || m.y < t0 - 20 || m.y > t0 + H / view.s + 80) continue;
@@ -1902,7 +2172,7 @@
       if (wink > .03 && !found.has(m.egg.name)) { ctx.globalAlpha = wink; star(ctx, '#ffffff', m.x, m.y - 52 * m.k, 7 * thin * fit); }   // a glint: something is hidden here
     }
 
-    drawLife(time, show, false, seen); scan();
+    drawLife(time, show, false, seen); drawStreets(time, show, false); scan();
 
     ctx.globalCompositeOperation = 'lighter'; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
     for (const l of links) {
@@ -1972,7 +2242,7 @@
       ctx.restore();
     }
 
-    if (frameBox[3] > net.top) below(thin);
+    if (frameBox[3] > cave.top) below(thin);
 
     if (z > 0 && calm < .98) {                                      // the chosen dot lights up
       ctx.globalAlpha = 1 - calm; glow('#ff4fb0', target.x, target.y, 30 + 44 * e);
@@ -2003,7 +2273,7 @@
   function leave(page) { document.body.classList.add('leaving'); setTimeout(() => { location.href = page; }, still ? 0 : 480); }
 
   const COMMANDS = {
-    help: () => play([['nmap       scan for open ports'], ['ssh        connect to the projects'], ['ls         list the projects'], ['open 1     open a project by number'], ['explore    look around the world'], ['net        go down to the network level'], ['docker     compare Docker and Kubernetes'], ['dive       go down to the dark web'], ['clear      clear the screen']]),
+    help: () => play([['nmap       scan for open ports'], ['ssh        connect to the projects'], ['ls         list the projects'], ['open 1     open a project by number'], ['explore    look around the world'], ['ride       ride along with a packet'], ['docker     visit the container harbor'], ['circus     see the packet circus'], ['house      lock up the unlocked house'], ['dive       go down to the dark web'], ['clear      clear the screen']]),
     nmap: () => { if (!still) sweep = { at: clock }; return play([
       ['Starting Nmap (simulated, nothing real is scanned)', 250, 'dim'], ['Scanning the world for open ports...', 350],
       ['10.11.11.11       down', 520, 'dim'], ['10.22.22.22       no open ports', 420, 'dim'], ['10.33.33.33       down', 330, 'dim'], ['10.44.44.44       no open ports', 380, 'dim'], ['10.222.222.222    filtered', 420, 'dim'],
@@ -2016,8 +2286,10 @@
     ls: () => play(PAGES.map((p, i) => [i + 1 + '  ' + p, 50])),
     open: which => { const p = PAGES[which - 1] || PAGES.find(q => q === which); if (p) leave('projects/' + p + '.html'); else print('Try a number from 1 to ' + PAGES.length + ', like: open 1'); },
     explore: () => setExplore(true),
-    net: () => { setExplore(true); travel('net'); },
-    docker: () => { setExplore(true); visit(eggs.find(m => m.egg.name === 'Docker vs Kubernetes') || dens.find(m => m.egg.name === 'The Docker Host')); },
+    ride: () => { setExplore(true); const c = pick(creatures.filter(c => c.kind === 'van' && c.type === 'mail' && !c.hidden)) || creatures.find(c => c.kind === 'van' && !c.hidden); if (c) ride(c); },
+    circus: () => { setExplore(true); enter('The Packet Circus'); },
+    house: () => { setExplore(true); enter('The Unlocked House'); },
+    docker: () => { setExplore(true); enter('The Container Harbor'); },
     dive: () => { setExplore(true); travel('dark'); },
     clear: () => { log.textContent = ''; }
   };
@@ -2059,9 +2331,9 @@
   const $ = id => document.getElementById(id);
   const explore = $('explore'), tools = $('tools'), note = $('note');
   const NEAR = 7;                                          // how far you can zoom in
-  const keepIn = c => { const s = clamp(c.s, 1, NEAR); return { s, x: clamp(c.x, W - W * s, 0), y: clamp(c.y, H - bottom * s, 0) }; };
+  const keepIn = c => { const s = clamp(c.s, 1, NEAR); return { s, x: clamp(c.x, W - W * s, 0), y: inside ? clamp(c.y, H - (inside.top + inside.h) * s, -inside.top * s) : clamp(c.y, H - bottom * s, 0) }; };
   const zoomAt = (px, py, by) => { const c = goal || view, s = clamp(c.s * by, 1, NEAR), k = s / c.s; goal = keepIn({ s, x: px - (px - c.x) * k, y: py - (py - c.y) * k }); };
-  const slide = (dx, dy) => { const c = goal || view; goal = keepIn({ s: c.s, x: c.x + dx, y: c.y + dy }); };
+  const slide = (dx, dy) => { endRide(); const c = goal || view; goal = keepIn({ s: c.s, x: c.x + dx, y: c.y + dy }); };
 
   function tell(title, text, it, car) {
     const [a, b, list, c] = note.children, load = it && it.load; a.textContent = title; b.textContent = text; list.textContent = ''; list.hidden = !load;
@@ -2069,40 +2341,42 @@
       const button = document.createElement('button'); button.type = 'button'; button.textContent = name; button.style.setProperty('--c', color); button.setAttribute('aria-pressed', n === car);
       button.addEventListener('click', () => { it.hold = clock + 12000; tell(title, text, it, n); note.children[2].children[n].focus({ preventScroll: true }); }); list.append(button); if (n === car) b.textContent = about;
     });
+    const door = $('enter'), act = it && it.act; door.hidden = !act; if (act) { door.textContent = act[0]; door.onclick = act[1]; }
     if (load && car === undefined) b.textContent = text + (it.kind === 'train' ? ' Tap a car to see what it carries.' : ' Tap a part to learn more.');
-    c.textContent = found.size + ' of ' + (eggs.length + dens.length + Object.keys(LIFE).length + clouds.length + new Set(creatures.filter(q => q.load).map(q => q.load.title)).size) + ' found'; note.hidden = false;
+    c.textContent = found.size + ' of ' + (eggs.length + dens.length + Object.keys(LIFE).length + clouds.length + INDOORS.length + new Set(creatures.filter(q => q.load).map(q => q.load.title)).size) + ' found'; note.hidden = false;
   }
-  const kinds = () => creatures.map(c => ({ it: c, kind: c.kind })).concat(dwellers.map(c => ({ it: c, kind: c.kind })), homes.map(b => ({ it: b, kind: b.state })));
+  const kinds = () => creatures.filter(c => !c.hidden).map(c => ({ it: c, kind: c.kind })).concat(dwellers.map(c => ({ it: c, kind: c.kind })), homes.map(b => ({ it: b, kind: b.state })));
   /* Say where you are when you travel between the city, the deep web and the dark web. */
   let zone = 'city', quiet = 0;
   function lookAround() {
-    if (!exploring || !cave) return; const y = (H * .55 - view.y) / view.s, now = y > cave.dark ? 'dark' : y > cave.show ? 'show' : y > cave.deep ? 'deep' : y > world ? 'net' : 'city'; if (now === zone) return; zone = now;
+    if (chase) keepUp(); if (!exploring || !cave || inside) return; const y = (H * .55 - view.y) / view.s, now = y > cave.dark ? 'dark' : y > cave.show ? 'show' : y > cave.deep ? 'deep' : 'city'; if (now === zone) return; zone = now;
     const dive = $('dive'); dive.dataset.at = now; dive.textContent = ROAD[now === 'show' ? 'deep' : now][1]; canvas.setAttribute('aria-label', now === 'city' ? 'A glowing city on a dark globe' : ZONES[now][0] + ', below the city');
-    if (clock > quiet) tell(...(ZONES[now] || ['Back in the city', 'Fresh air. Tap the places, trains, helicopters and clouds, or scroll down to go below again.']));
+    if (clock > quiet) tell(...(ZONES[now] || ['Back in the city', 'Fresh air. Ride along with a van, go inside a building, or scroll down to go below again.']));
   }
-  const ROAD = { city: ['net', 'Network'], net: ['dark', 'Dark web'], deep: ['dark', 'Dark web'], dark: ['city', 'Back to the city'] };       // where the travel button goes next
-  const travel = to => { quiet = 0; goal = keepIn({ s: 1, x: 0, y: to === 'city' ? 0 : H * (H > W ? .3 : .1) - (to === 'net' ? world : cave.dark) }); };
-  function meet({ it, kind, car }) { quiet = clock + 2500;                            // creatures hold still for a moment so you can look
+  const ROAD = { city: ['dark', 'Dark web'], deep: ['dark', 'Dark web'], dark: ['city', 'Back to the city'] };       // where the travel button goes next
+  const travel = to => { endRide(); if (inside) leaveInside(); quiet = 0; goal = keepIn({ s: 1, x: 0, y: to === 'city' ? 0 : H * (H > W ? .3 : .1) - cave.dark }); };
+  function meet({ it, kind, car }) { if (kind === 'van') return ride(it); quiet = clock + 2500;                            // creatures hold still for a moment so you can look
     const load = it.load, [title, text] = load ? [load.title, load.text] : LIFE[kind], s = Math.max(view.s, 4.5), [x, y] = it.top || [it.x, it.y];
     found.add(title); if (!it.top) it.hold = clock + (it.load ? 14000 : 7000);
-    goal = keepIn({ s, x: W / 2 - x * s, y: H * (it.load ? .62 : .5) - y * s }); tell(title, text, it, car);
+    goal = keepIn({ s, x: W / 2 - x * s, y: H * (it.load ? .62 : .5) - y * s }); tell(title, it.ip ? `${text} It lives at ${it.ip}, and its router is 10.0.${it.hood.n}.1.` : text, it, car);
   }
   function visit(m) {
-    if (m.kind) return meet(m); quiet = clock + 2500;
+    endRide(); if (m.kind) return meet(m); quiet = clock + 2500;
     if (m.art) { found.add(m.title); const s = 2.6; goal = keepIn({ s, x: W / 2 - m.x * s, y: H * .5 - m.y * s }); return tell(m.title, m.text); }
     found.add(m.egg.name);
-    const s = clamp(Math.min(W / (150 * m.k), H / (190 * m.k)), 2.4, NEAR);
-    goal = keepIn({ s, x: W / 2 - m.x * s, y: H * .56 - (m.y - 18 * m.k) * s });
-    tell(m.egg.name, m.egg.note, m.egg.parts && { load: { cars: m.egg.parts } });
+    const name = m.egg.name, done0 = mended.has(name), load = m.egg.parts && { cars: m.egg.parts }, act = PLACES[name] ? ['Go inside', () => enter(name)] : m.egg.fix && !done0 ? [m.egg.fix, () => mend(m)] : null;
+    if (inside) { const s = clamp(Math.min(W / (200 * m.k), H / (240 * m.k)), 1, NEAR); goal = keepIn({ s, x: W / 2 - m.x * s, y: H * (inside.wide ? .42 : .6) - (m.y - 20 * m.k) * s }); }
+    else { const s = clamp(Math.min(W / (150 * m.k), H / (190 * m.k)), 2.4, NEAR); goal = keepIn({ s, x: W / 2 - m.x * s, y: H * .56 - (m.y - 18 * m.k) * s }); }
+    tell(name, done0 ? m.egg.fixed : m.egg.note, { load, act }); if (m.ip) note.children[3].textContent = m.ip + ' · ' + note.children[3].textContent; if (inside && inside.name === 'The Unlocked House') score();
   }
   function setExplore(on) {
-    exploring = on; zone = 'city'; $('dive').dataset.at = zone; $('dive').textContent = 'Network'; explore.hidden = on; tools.hidden = !on; canvas.classList.toggle('explore', on);
+    endRide(); if (inside) leaveInside(); exploring = on; zone = 'city'; $('dive').dataset.at = zone; $('dive').textContent = 'Dark web'; explore.hidden = on; tools.hidden = !on; canvas.classList.toggle('explore', on);
     terminal.classList.toggle('open', !on);
     if (on) {
       takeOver();
       canvas.tabIndex = 0; canvas.focus({ preventScroll: true });
       goal = keepIn({ s: 1.35, x: W / 2 - W / 2 * 1.35, y: H * .3 - H * .63 * 1.35 });
-      tell('Explore the world', 'Scroll or drag to look around, and tap anything to see what it means. Scroll down for the network level, and keep going to reach the dark web.');
+      tell('Explore the world', 'Scroll or drag to look around, and tap anything to see what it means. The city works like a real network: ride along with a van, or go inside a building. Scroll down to reach the dark web.');
     } else { canvas.removeAttribute('tabindex'); note.hidden = true; goal = { ...rest }; offer(false); cmd.focus({ preventScroll: true }); }
   }
   explore.addEventListener('click', () => setExplore(true));
@@ -2110,12 +2384,13 @@
   $('in').addEventListener('click', () => zoomAt(W / 2, H / 2, 1.6));
   $('out').addEventListener('click', () => zoomAt(W / 2, H / 2, 1 / 1.6));
   $('next').addEventListener('click', () => {
-    const below = ($('dive').dataset.at || 'city') !== 'city', spots = below ? dens.filter(d => (zone === 'net') === (d.area === 'net')) : eggs, left = spots.filter(m => !found.has(m.egg.name)).concat(below ? [] : clouds.filter(c => !found.has(c.title)), below ? [] : kinds().filter(q => q.it.load && !found.has(q.it.load.title) && q.it.x > 30 && q.it.x < W - 30 && q.it.y < world - 30), Object.keys(LIFE).filter(k => !found.has(LIFE[k][0])).map(k => pick(kinds().filter(q => q.kind === k && zone !== 'net' && !below === !q.it.cave && q.it.x > 20 && q.it.x < W - 20 && (q.it.cave || q.it.y < world - 20)))).filter(Boolean));
+    const below = ($('dive').dataset.at || 'city') !== 'city', spots = inside ? props : below ? dens : eggs, left = spots.filter(m => !found.has(m.egg.name)).concat(inside ? [] : below ? [] : clouds.filter(c => !found.has(c.title)), inside || below ? [] : kinds().filter(q => q.it.load && !found.has(q.it.load.title) && q.it.x > 30 && q.it.x < W - 30 && q.it.y < world - 30), (inside ? [] : Object.keys(LIFE)).filter(k => !found.has(LIFE[k][0])).map(k => pick(kinds().filter(q => q.kind === k && !below === !q.it.cave && q.it.x > 20 && q.it.x < W - 20 && (q.it.cave || q.it.y < world - 20)))).filter(Boolean));
     visit(pick(left) || pick(spots));
   });
 
   const under = e => {
     const x = (e.clientX - view.x) / view.s, y = (e.clientY - view.y) / view.s;
+    if (inside) return props.find(m => Math.abs(x - m.x) < 50 * m.k && y > m.y - 66 * m.k && y < m.y + 28 * m.k);
     const reach = Math.max(8 * fit, 13 / view.s), close = kinds().map(q => { const [a, b] = q.it.top || [q.it.x, q.it.y]; return [Math.hypot(a - x, b - (q.it.top ? 3 * fit : 0) - y), q]; }).filter(q => q[0] < reach).sort((a, b) => a[0] - b[0])[0];
     for (const c of creatures) if (c.load) for (const [a, b, n] of c.cars || []) if (Math.hypot(a - x, b - y) < 12 * fit * plan.size) return { it: c, kind: 'train', car: view.s > 1.9 ? n : undefined };
     if (close) return close[1];
@@ -2150,7 +2425,7 @@
   window.addEventListener('wheel', e => {                  // scrolling down from the terminal steps out into the world
     if (exploring || !done || e.deltaY < 8 || e.ctrlKey || (terminal.contains(e.target) && terminal.scrollTop + terminal.clientHeight < terminal.scrollHeight - 3)) return; setExplore(true);
   }, { passive: true });
-  $('dive').addEventListener('click', () => travel(ROAD[zone === 'show' ? 'deep' : zone][0]));
+  $('dive').addEventListener('click', () => inside ? leaveInside() : travel(ROAD[zone === 'show' ? 'deep' : zone][0]));
   canvas.addEventListener('keydown', e => {
     const step = { ArrowLeft: [90, 0], ArrowRight: [-90, 0], ArrowUp: [0, 90], ArrowDown: [0, -90] }[e.key];
     if (step) { e.preventDefault(); slide(...step); } else if (e.key === '+' || e.key === '=') zoomAt(W / 2, H / 2, 1.4); else if (e.key === '-') zoomAt(W / 2, H / 2, 1 / 1.4);
@@ -2200,11 +2475,12 @@
     clearTimeout(resizeTimer);
     resizeTimer = setTimeout(() => {
       if (done && !exploring && window.innerWidth === builtW) return;   // phone keyboard opening
-      build(); builtW = W;
+      const room = inside && inside.name; endRide(); if (room) { inside = null; view = goal = { s: 1, x: 0, y: 0 }; }
+      build(); builtW = W; if (room) enter(room);
     }, 150);
   });
   skip.addEventListener('click', finish);
-  window.addEventListener('keydown', e => { if (e.key === 'Escape') { if (exploring) setExplore(false); else finish(); } });
+  window.addEventListener('keydown', e => { if (e.key === 'Escape') { if (inside) leaveInside(); else if (exploring) setExplore(false); else finish(); } });
 
   build(); builtW = W;
   const returning = location.hash === '#terminal' || (performance.getEntriesByType('navigation')[0] || {}).type === 'back_forward';
