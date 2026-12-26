@@ -34,7 +34,7 @@
   #terminal {
     position: fixed; left: 50%; top: 50%;
     width: min(880px, 92vw); height: min(540px, 72vh); height: min(540px, 72svh);
-    padding: 22px 24px; overflow-y: auto;
+    padding: 22px 24px; overflow-y: auto; scrollbar-width: thin; scrollbar-color: #7a2f57 #000;
     background: #000; color: #ff5fb4; caret-color: #ff5fb4;
     border: 1px solid #ff5fb4; border-radius: 8px;
     box-shadow: 0 0 50px rgba(255, 60, 160, .28);
@@ -247,7 +247,7 @@
   /* ---------- Globe ----------
      A spot on the globe is u (left-right), v (0 = horizon, bigger = toward you)
      and r (1 = ground). project() turns it into a place on the screen. */
-  let W, H, dpr, R, cx, cy, stars, sparkles, nodes, roofs, links, shots, hits, signs, waiting, target, blocks, eggs, circuits, river, homes, creatures, ripples, board, edgeR, maxV, world, base, detail, fit, shotCount, nextShot;
+  let W, H, dpr, R, cx, cy, stars, sparkles, nodes, roofs, links, shots, hits, signs, waiting, target, blocks, eggs, circuits, river, homes, creatures, ripples, board, pools, sweep = null, edgeR, maxV, world, base, detail, fit, shotCount, nextShot;
   let clock = 0, done = false, exploring = false, calm = 0, view = { s: 1, x: 0, y: 0 }, rest, goal = null;
   const found = new Set(), still = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const EYE = 3.2, RIM = Math.asin(1 / EYE);   // how far away we are, and where that puts the horizon
@@ -838,15 +838,22 @@
     waiting = deck.slice(signs.length);                // small screens: names still to be shown
 
     /* the data stream: a river that winds across the land */
-    river = { pts: [], total: 0 }; const swap = Math.random() < .5, bank = rand(0, TAU);
-    for (let i = 0; i <= 120; i++) {
-      const t = i / 120, x = lerp(-30, W + 30, t), q = swap ? 1 - t : t, rim = cy - Math.sqrt(edgeR * edgeR - (x - cx) * (x - cx));
-      const y = rim + H * (lerp(.15, .5, q) + .045 * Math.sin(t * 13 + bank)), n = river.pts.length;
+    river = { pts: [], total: 0, N: 300 }; const swap = Math.random() < .5, bank = rand(0, TAU), bends = Math.max(4, Math.round(W / (150 * fit)));
+    const depth = Array.from({ length: bends + 1 }, (_, i) => { const t = i / bends; return H * (lerp(.15, .5, swap ? 1 - t : t) + .06 * Math.sin(t * 13 + bank)); });
+    for (let i = 0; i <= river.N; i++) {
+      const t = i / river.N, x = lerp(-30, W + 30, t), rim = cy - Math.sqrt(edgeR * edgeR - (x - cx) * (x - cx)), n = river.pts.length;
+      const k = Math.min(bends - 1, Math.floor(t * bends)), step = depth[k + 1] - depth[k], wide1 = (W + 60) / bends, ramp = Math.min(.8, Math.max(.12, Math.abs(step) / wide1));
+      const y = rim + depth[k] + step * clamp((t * bends - k - (1 - ramp) / 2) / ramp);
       if (n) river.total += Math.hypot(x - river.pts[n - 2], y - river.pts[n - 1]);
       river.pts.push(x, y);
     }
-    river.N = 120;
-    river.waves = [-3.6, 0, 3.6].map((off, j) => { const pts = []; for (let i = 0; i <= 900; i++) { const [x, y] = linePoint(river, i / 900); pts.push(x, y + (off + Math.sin(i * W / 900 / fit * .95 + j * 2) * .9) * fit); } return { pts, N: 900 }; });
+    const beside = off => ({ N: river.N, pts: river.pts.map((q, i) => i % 2 ? q + off * fit : q) });
+    river.lanes = [-7.5, -4.5, -1.5, 1.5, 4.5, 7.5].map(beside); river.waves = [-3, 0, 3, 6].map(beside);
+    river.twigs = Array.from({ length: Math.round(W / (34 * fit)) }, () => {           // little traces that branch off and end in a ring
+      const [x, y] = linePoint(river, Math.random()), up = Math.random() < .5 ? -1 : 1, side = Math.random() < .5 ? -1 : 1, a = rand(7, 20) * fit, b = rand(6, 34) * fit;
+      return [[x, y + up * 7.5 * fit], [x + side * a, y + up * (7.5 * fit + a * .8)], [x + side * (a + b), y + up * (7.5 * fit + a * .8)]];
+    });
+    pools = Array.from({ length: 11 }, (_, i) => [rand(0, W), lerp(H * .62, world, (i + Math.random()) / 11), rand(.1, .24) * Math.max(W, 700)]);   // dark blue water under the board
 
     /* landmarks: each gets a free plot, away from company signs and from each other */
     const taken = signs.map(s => { const w = Math.max(s.def.art.inner, wide ? 0 : W * .25) / 2 + 3; return [s.x - w, s.y - 15 * fit, s.x + w, at(s.u, s.v)[1] + 3]; });
@@ -960,18 +967,25 @@
     g.fillStyle = air; g.fillRect(0, 0, W, world);
     g.beginPath(); g.arc(cx, cy, edgeR, 0, TAU);
     const ground = g.createLinearGradient(0, cy - edgeR, 0, world);
-    ground.addColorStop(0, '#0a3320'); ground.addColorStop(.15, '#062114'); ground.addColorStop(.5, '#04180e'); ground.addColorStop(1, '#03120a');
+    ground.addColorStop(0, '#052015'); ground.addColorStop(.15, '#03140d'); ground.addColorStop(.5, '#020e09'); ground.addColorStop(1, '#020a07');
     g.fillStyle = ground; g.fill();
     g.strokeStyle = 'rgba(90,210,150,.55)'; g.lineWidth = 1.4; g.stroke();
     g.save(); g.clip();
     g.lineJoin = g.lineCap = 'round';                                                // copper, chips and pads
-    const copper = '#1a5c36', chip = '#134a2b';
+    const copper = '#12472a', chip = '#0c3520';
+    const water = (alpha, color) => { for (const [x, y, size] of pools) { const w = g.createRadialGradient(0, 0, 0, 0, 0, size); w.addColorStop(0, color); w.addColorStop(.55, color); w.addColorStop(1, 'rgba(5,22,58,0)'); g.save(); g.globalAlpha = alpha; g.translate(x, y); g.scale(1, .42); g.fillStyle = w; g.beginPath(); g.arc(0, 0, size, 0, TAU); g.fill(); g.restore(); } };
+    water(.8, '#05163a');
     g.strokeStyle = copper; g.lineWidth = 1.15 * fit; g.stroke(board.thin); g.lineWidth = 3 * fit; g.stroke(board.thick);
     g.fillStyle = chip; g.fill(board.solid);
-    g.fillStyle = '#04160d'; g.fill(board.rings); g.fill(board.holes); g.lineWidth = 1.1 * fit; g.stroke(board.rings);
+    g.fillStyle = '#020e09'; g.fill(board.rings); g.fill(board.holes); g.lineWidth = 1.1 * fit; g.stroke(board.rings);
     g.lineWidth = 1.5 * fit; g.stroke(board.legs);
-    const flow = () => { g.beginPath(); for (let i = 0; i < river.pts.length; i += 2) g.lineTo(river.pts[i], river.pts[i + 1]); };
-    for (const [c, w] of [['#0a3f5e', 19], ['#1c86d8', 16.5], ['#0c4fa6', 14.5], ['#0f63c4', 8]]) { flow(); g.strokeStyle = c; g.lineWidth = w * fit; g.stroke(); }
+    water(.42, '#0a2c6e');                                                           // tints the copper that runs through the water
+    const run = l => { g.beginPath(); for (let i = 0; i < l.pts.length; i += 2) g.lineTo(l.pts[i], l.pts[i + 1]); };
+    run(river); for (const [w, a] of [[62, .22], [46, .3], [33, .45], [22, 1]]) { g.globalAlpha = a; g.strokeStyle = '#041230'; g.lineWidth = w * fit; g.stroke(); }
+    g.globalAlpha = 1; g.strokeStyle = '#174f8f'; g.lineWidth = 1.15 * fit;
+    for (const l of river.lanes) { run(l); g.stroke(); }
+    g.fillStyle = '#041230';
+    for (const [a, b, c] of river.twigs) { g.beginPath(); g.moveTo(...a); g.lineTo(...b); g.lineTo(...c); g.stroke(); g.beginPath(); g.ellipse(c[0], c[1], 2.4 * fit, 1.6 * fit, 0, 0, TAU); g.fill(); g.stroke(); }
     g.restore();
   }
 
@@ -1027,6 +1041,18 @@
       ctx.fill(); glow(s.c, s.x, s.y, r * 2.2);
     }
 
+    const scan = () => {
+      if (!sweep) return; const age = time - sweep.at, [x0, y0] = [target.x, target.y];
+      if (age > 9000) { sweep = null; return; }
+      ctx.globalCompositeOperation = 'lighter';
+      for (let k = 0; k < 4; k++) {
+        const p = (age - k * 1100) / 3400; if (p <= 0 || p >= 1) continue; const far = p * W * .75;
+        ctx.globalAlpha = (1 - p) * .7 * show; ctx.strokeStyle = '#ff5fb4'; ctx.lineWidth = 1.6 * thin; ctx.beginPath(); ctx.ellipse(x0, y0, far, far * .42, 0, 0, TAU); ctx.stroke();
+        for (const b of homes) { const gap = far - Math.hypot(b.x - x0, (b.y - y0) / .42); if (gap > 0 && gap < 70) { ctx.globalAlpha = (1 - gap / 70) * .9 * show; glow('#ff5fb4', b.top[0], b.top[1], 26 * fit); } }
+      }
+      ctx.globalCompositeOperation = 'source-over';
+    };
+
     /* ground, then electricity, then the buildings on top of it */
     const l = -view.x / view.s, t0 = -view.y / view.s, covers = detail && l >= detail.l - .5 && t0 >= detail.t - .5 && l + W / view.s <= detail.l + detail.w + .5 && t0 + H / view.s <= detail.t + detail.h + .5;
     const show = ease(clamp((time - 500) / 3500)) * dim, part = key => {
@@ -1045,8 +1071,8 @@
     }
     ctx.globalCompositeOperation = 'source-over';
     const seen = [l, t0, l + W / view.s, t0 + H / view.s];
-    ctx.lineWidth = .8 * fit; ctx.strokeStyle = '#8fd8ff'; ctx.globalAlpha = .5 * show;      // ripples drifting down the river
-    river.waves.forEach((w, i) => { ctx.setLineDash([[8, 13, 7][i] * fit, [27, 41, 33][i] * fit]); ctx.lineDashOffset = -time / [70, 48, 85][i] * fit; trace(w, 0, 1); ctx.stroke(); });
+    ctx.lineWidth = 1.3 * fit; ctx.strokeStyle = '#3f9be6'; ctx.globalAlpha = .75 * show;      // data flowing down the river's traces
+    river.waves.forEach((w, i) => { ctx.setLineDash([[16, 9, 22, 12][i] * fit, [90, 130, 160, 110][i] * fit]); ctx.lineDashOffset = -time / [38, 27, 45, 32][i] * fit; trace(w, 0, 1); ctx.stroke(); });
     ctx.setLineDash([]);
     stepLife(time, dt); drawLife(time, show, true, seen);
     part('city');
@@ -1057,7 +1083,7 @@
       if (wink > .03 && !found.has(m.egg.name)) { ctx.globalAlpha = wink; star(ctx, '#ffffff', m.x, m.y - 52 * m.k, 7 * thin * fit); }   // a glint: something is hidden here
     }
 
-    drawLife(time, show, false, seen);
+    drawLife(time, show, false, seen); scan();
 
     ctx.globalCompositeOperation = 'lighter'; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
     for (const l of links) {
@@ -1136,7 +1162,7 @@
   const prompt = form.querySelector('label').textContent;
 
   const connect = document.getElementById('connect');
-  const HOST = 'projects.andreea', PAGES = ['stranger-things-retro-game', 'index-replication', 'mips-decoder', 'race-condition', 'password-cracker', 'rewards-store', 'algorithm-race', 'pascal-analyzer', 'grocery-go'];
+  const RANGE = '10.0.0.0/8', HOST = '10.111.111.111', PAGES = ['stranger-things-retro-game', 'index-replication', 'mips-decoder', 'race-condition', 'password-cracker', 'rewards-store', 'algorithm-race', 'pascal-analyzer', 'grocery-go'];
   let script = 0, linked = false, auto;                    // script: goes up when a visitor takes over, which stops the autopilot
 
   const nap = ms => new Promise(go => setTimeout(go, still ? 0 : ms));
@@ -1149,12 +1175,14 @@
 
   const COMMANDS = {
     help: () => play([['nmap       scan for open ports'], ['ssh        connect to the projects'], ['ls         list the projects'], ['open 1     open a project by number'], ['explore    look around the world'], ['clear      clear the screen']]),
-    nmap: () => play([
-      ['Starting Nmap (simulated, nothing real is scanned)', 250, 'dim'], ['Scanning ' + HOST + ' [1000 ports]', 350], ['Host is up (0.0042s latency).', 750], ['', 100],
-      ['PORT      STATE     SERVICE', 250], ['21/tcp    closed    ftp', 260, 'dim'], ['22/tcp    open      ssh', 420, 'open'], ['23/tcp    closed    telnet', 260, 'dim'], ['80/tcp    filtered  http', 260, 'dim'], ['443/tcp   filtered  https', 220, 'dim'], ['', 100],
-      ['Scan done. 1 open port found: 22 (ssh)', 450]]),
+    nmap: () => { if (!still) sweep = { at: clock }; return play([
+      ['Starting Nmap (simulated, nothing real is scanned)', 250, 'dim'], ['Scanning the world for open ports...', 350],
+      ['10.11.11.11       down', 520, 'dim'], ['10.22.22.22       no open ports', 420, 'dim'], ['10.33.33.33       down', 330, 'dim'], ['10.44.44.44       no open ports', 380, 'dim'], ['10.222.222.222    filtered', 420, 'dim'],
+      [HOST + '    HOST FOUND', 800, 'open'], ['', 250],
+      ['Report for andreea (' + HOST + ')', 350], ['PORT      STATE     SERVICE', 250], ['21/tcp    closed    ftp', 200, 'dim'], ['22/tcp    open      ssh', 420, 'open'], ['80/tcp    filtered  http', 220, 'dim'], ['443/tcp   filtered  https', 200, 'dim'], ['', 100],
+      ['Done: 1 host with an open port, 22 (ssh)', 450]]); },
     ssh: async () => {
-      if (await play([['Connecting to ' + HOST + ' port 22...', 200], ['Host key accepted (ED25519).', 650, 'dim'], ['Logged in as guest.', 550, 'open'], ['Welcome! ' + PAGES.length + ' projects found. Opening...', 450]])) { linked = true; await nap(700); leave('projects/'); }
+      if (await play([['Connecting to ' + HOST + ' port 22...', 200], ['Connection established.', 600], ['Host key accepted (ED25519).', 650, 'dim'], ['Logged in as guest.', 550, 'open'], ['Welcome! ' + PAGES.length + ' projects found. Opening...', 450]])) { linked = true; await nap(700); leave('projects/'); }
     },
     ls: () => play(PAGES.map((p, i) => [i + 1 + '  ' + p, 50])),
     open: which => { const p = PAGES[which - 1] || PAGES.find(q => q === which); if (p) leave('projects/' + p + '.html'); else print('Try a number from 1 to ' + PAGES.length + ', like: open 1'); },
@@ -1177,8 +1205,8 @@
   /* The opening scene: scan, find the open port, offer the connection. It connects by itself after a few seconds. */
   async function autopilot() {
     const mine = script;
-    if (!await type('nmap ' + HOST)) return;
-    await run('nmap ' + HOST); await nap(500); if (mine !== script) return;
+    if (!await type('nmap --open ' + RANGE)) return;
+    await run('nmap --open ' + RANGE); await nap(500); if (mine !== script) return;
     if (await type('ssh guest@' + HOST)) offer(true);
   }
   function offer(soon) {
