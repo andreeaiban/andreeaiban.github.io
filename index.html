@@ -956,19 +956,19 @@
 
   function paintGround(g) {
     const air = g.createRadialGradient(cx, cy, R * .97, cx, cy, R * 1.2);
-    air.addColorStop(0, 'rgba(40,230,170,.45)'); air.addColorStop(.25, 'rgba(20,130,170,.2)'); air.addColorStop(1, 'rgba(10,40,120,0)');
+    air.addColorStop(0, 'rgba(40,150,190,.4)'); air.addColorStop(.25, 'rgba(24,90,190,.18)'); air.addColorStop(1, 'rgba(10,40,120,0)');
     g.fillStyle = air; g.fillRect(0, 0, W, world);
     g.beginPath(); g.arc(cx, cy, edgeR, 0, TAU);
     const ground = g.createLinearGradient(0, cy - edgeR, 0, world);
-    ground.addColorStop(0, '#14663c'); ground.addColorStop(.15, '#0f4429'); ground.addColorStop(.5, '#0b3320'); ground.addColorStop(1, '#08271a');
+    ground.addColorStop(0, '#0a3320'); ground.addColorStop(.15, '#062114'); ground.addColorStop(.5, '#04180e'); ground.addColorStop(1, '#03120a');
     g.fillStyle = ground; g.fill();
-    g.strokeStyle = 'rgba(120,255,185,.9)'; g.lineWidth = 1.6; g.stroke();
+    g.strokeStyle = 'rgba(90,210,150,.55)'; g.lineWidth = 1.4; g.stroke();
     g.save(); g.clip();
     g.lineJoin = g.lineCap = 'round';                                                // copper, chips and pads
-    const copper = '#37b463';
+    const copper = '#1a5c36', chip = '#134a2b';
     g.strokeStyle = copper; g.lineWidth = 1.15 * fit; g.stroke(board.thin); g.lineWidth = 3 * fit; g.stroke(board.thick);
-    g.fillStyle = copper; g.fill(board.solid);
-    g.fillStyle = '#0a2c1b'; g.fill(board.rings); g.fill(board.holes); g.lineWidth = 1.1 * fit; g.stroke(board.rings);
+    g.fillStyle = chip; g.fill(board.solid);
+    g.fillStyle = '#04160d'; g.fill(board.rings); g.fill(board.holes); g.lineWidth = 1.1 * fit; g.stroke(board.rings);
     g.lineWidth = 1.5 * fit; g.stroke(board.legs);
     const flow = () => { g.beginPath(); for (let i = 0; i < river.pts.length; i += 2) g.lineTo(river.pts[i], river.pts[i + 1]); };
     for (const [c, w] of [['#0a3f5e', 19], ['#1c86d8', 16.5], ['#0c4fa6', 14.5], ['#0f63c4', 8]]) { flow(); g.strokeStyle = c; g.lineWidth = w * fit; g.stroke(); }
@@ -1136,7 +1136,7 @@
   const prompt = form.querySelector('label').textContent;
 
   const connect = document.getElementById('connect');
-  const HOST = 'projects.andreea', PAGES = ['index-replication', 'mips-decoder', 'race-condition', 'password-cracker', 'rewards-store', 'algorithm-race', 'pascal-analyzer', 'grocery-go'];
+  const HOST = 'projects.andreea', PAGES = ['stranger-things-retro-game', 'index-replication', 'mips-decoder', 'race-condition', 'password-cracker', 'rewards-store', 'algorithm-race', 'pascal-analyzer', 'grocery-go'];
   let script = 0, linked = false, auto;                    // script: goes up when a visitor takes over, which stops the autopilot
 
   const nap = ms => new Promise(go => setTimeout(go, still ? 0 : ms));
