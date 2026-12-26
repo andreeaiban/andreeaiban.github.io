@@ -247,7 +247,7 @@
   /* ---------- Globe ----------
      A spot on the globe is u (left-right), v (0 = horizon, bigger = toward you)
      and r (1 = ground). project() turns it into a place on the screen. */
-  let W, H, dpr, R, cx, cy, stars, sparkles, nodes, roofs, links, shots, hits, signs, waiting, target, blocks, eggs, circuits, river, homes, creatures, ripples, board, pools, plan, clouds = [], sweep = null, edgeR, maxV, world, base, detail, fit, shotCount, nextShot;
+  let W, H, dpr, R, cx, cy, stars, sparkles, nodes, roofs, links, shots, hits, signs, waiting, target, blocks, eggs, circuits, river, homes, creatures, ripples, board, pools, plan, clouds = [], halos = [], sweep = null, edgeR, maxV, world, base, detail, fit, shotCount, nextShot;
   let clock = 0, done = false, exploring = false, calm = 0, view = { s: 1, x: 0, y: 0 }, rest, goal = null;
   const found = new Set(), still = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const EYE = 3.2, RIM = Math.asin(1 / EYE);   // how far away we are, and where that puts the horizon
@@ -339,7 +339,42 @@
     '000000001101100000000', '111011111111011000100', '100110001011000111111', '001000100010111000001', '101110011001000000100', '001111110110101101101', '000000001010111110011',
     '111111101001100110111', '100000101001000111100', '101110101011100000000', '101110100110111110110', '101110101100011100001', '100000101010100110111', '111111101010001000001'];
 
+  const NET = [[[-34, -40], [-34, -24], [-34, -8]], [[-12, -48], [-12, -33], [-12, -18], [-12, -3]], [[11, -48], [11, -33], [11, -18], [11, -3]], [[33, -33], [33, -16]]];   // the neural network's dots, layer by layer
+
   const EGGS = [
+    { name: 'MCP Grand Central', note: 'MCP is like one plug that fits everything. Any AI app can use it to connect to files, websites and databases.', draw(g) {
+      lot(g, C.road, 50, 15); block(g, -42, 5, 76, 26, 11, '#3a3f9c', '#20235f', '#5a62d0'); poly(g, '#7a5ad0', [[-24, -21], [16, -21], [10, -36], [-18, -36]]); oval(g, '#7a5ad0', -4, -36, 14, 5);
+      dot(g, C.white, -4, -28, 6); strokes(g, '#22307a', 1.1, () => { g.moveTo(-4, -28); g.lineTo(-4, -32); g.moveTo(-4, -28); g.lineTo(-1, -27); }); rect(g, C.dark, -24, -19, 40, 9, 2); say(g, 'MCP CENTRAL', -4, -14.2, 5.6, C.leaf);
+      [[-31, C.blue], [-4, C.pink], [23, C.leaf]].forEach(([x, c]) => { rect(g, C.dark, x - 7, -7, 14, 12, 5); rect(g, c, x - 4.4, -2.4, 8.8, 3.6, 1.8); }); strokes(g, C.white, 1.6, () => { g.moveTo(-4, 5); g.lineTo(-4, 13); }); rect(g, '#c9d5f5', -9, 11, 10, 6, 2);
+    }, live(g, t) { [C.blue, C.pink, C.leaf].forEach((c, i) => { g.globalAlpha = Math.max(.15, Math.sin(t / 400 - i * 1.4)); dot(g, c, -31 + i * 27, -.6, 1.6); }); } },
+    { name: 'Neural Network', note: 'Layers of simple parts that learn from examples. Nobody programs the answers in, so even its makers cannot always explain them.', draw(g) {
+      lot(g, '#24184f', 48, 16); strokes(g, '#c58bff55', .8, () => { for (let a = 0; a < 3; a++) for (const p of NET[a]) for (const q of NET[a + 1]) { g.moveTo(...p); g.lineTo(...q); } });
+      NET.flat().forEach(([x, y]) => { dot(g, '#7a35ff', x, y, 5); dot(g, '#c58bff', x - .8, y - .8, 3.6); }); rect(g, C.shade, -42, 5, 84, 5, 2);
+    }, live(g, t) { const f = t / 700 % 4, a = Math.floor(f), k = f - a, base = g.globalAlpha; NET[a].forEach(([x, y]) => { g.globalAlpha = base * (1 - k); dot(g, C.white, x, y, 5.6); }); if (a < 3) { g.globalAlpha = base; NET[a].forEach((p, i) => { const q = NET[a + 1][(i + Math.floor(t / 2800)) % NET[a + 1].length]; dot(g, '#6df0ff', lerp(p[0], q[0], k), lerp(p[1], q[1], k), 1.8); }); } } },
+    { name: 'The Chatbot', note: 'Friendly, quick and sometimes confidently wrong. Check the important things it tells you.', draw(g) {
+      lot(g, C.lawn, 46, 14); rect(g, '#8fa5ea', -26, -8, 32, 16, 5); rect(g, '#c9d5f5', -31, -42, 42, 32, 9); rect(g, '#140b33', -26, -36, 32, 19, 6); strokes(g, '#8fa5ea', 2, () => { g.moveTo(-10, -42); g.lineTo(-10, -50); }); dot(g, C.pink, -10, -52, 3);
+      rect(g, '#8fa5ea', -35, -31, 4, 10, 2); rect(g, '#8fa5ea', 11, -31, 4, 10, 2); strokes(g, '#6df0ff', 1.6, () => g.arc(-10, -25, 5, .4, Math.PI - .4));
+      rect(g, C.leaf, 18, -56, 30, 17, 5); poly(g, C.leaf, [[22, -41], [30, -41], [19, -34]]);
+    }, live(g, t) { const h = Math.sin(t / 800) > .96 ? .5 : 2.6; oval(g, '#6df0ff', -17, -29, 2.2, h); oval(g, '#6df0ff', -3, -29, 2.2, h); [0, 1, 2].forEach(i => dot(g, '#063a27', 26 + i * 7, -47.5 - Math.max(0, Math.sin(t / 200 - i)) * 2.4, 1.9)); } },
+    { name: 'GPU Power Plant', note: 'Graphics cards were made for video games. Now rooms full of them teach AI, and they use a lot of electricity.', draw(g) {
+      lot(g, C.road, 50, 14); block(g, -42, 5, 76, 34, 10, '#1f2a5c', '#121a40', '#3a4a94'); rect(g, C.leaf, -42, -29, 76, 3); [-22, 14].forEach(x => { dot(g, C.dark, x, -11, 13); strokes(g, '#4b6fd6', 1.2, () => g.arc(x, -11, 13, 0, TAU)); });
+      rect(g, '#d9ab8a', -30, 5, 50, 4); g.fillStyle = C.dark; for (let x = -28; x < 19; x += 4) g.fillRect(x, 5, 1, 4); say(g, 'GPU', -4, -11, 5.4, C.white);
+    }, live(g, t) { for (const x of [-22, 14]) for (let i = 0; i < 7; i++) { const a = t / 260 + i * TAU / 7; strokes(g, '#8fb4ff', 2.6, () => { g.moveTo(x + Math.cos(a) * 3, -11 + Math.sin(a) * 3); g.quadraticCurveTo(x + Math.cos(a + .3) * 8, -11 + Math.sin(a + .3) * 8, x + Math.cos(a + .7) * 11, -11 + Math.sin(a + .7) * 11); }); } } },
+    { name: 'Six-Finger Statue', note: 'AI pictures used to get hands wrong. They are much better now, so look for the source, not just the fingers.', draw(g) {
+      lot(g, C.grass, 40, 14); block(g, -18, 7, 30, 10, 9, '#3f4fa8'); const c = '#c9b8ff';
+      [[-15, -25, -.42, 15], [-9, -31, -.2, 19], [-3, -33, -.05, 21], [3, -32, .1, 20], [9, -28, .26, 16]].forEach(([x, y, a, h]) => { g.save(); g.translate(x, y + 9); g.rotate(a); rect(g, c, -2.7, -h, 5.4, h + 4, 2.7); g.restore(); });
+      g.save(); g.translate(10, -12); g.rotate(.95); rect(g, c, -3, -15, 6, 18, 3); g.restore(); rect(g, c, -14, -26, 24, 21, 7); rect(g, '#a996ea', -10, -8, 16, 6, 2); [...'123456'].forEach((n, i) => say(g, n, [-22, -13, -3.4, 6.4, 15.6, 27][i], [-33, -45, -49.5, -46, -37, -20][i], 5, C.white));
+    } },
+    { name: 'The Sneaky Prompt', note: 'This is prompt injection: text written to trick an AI into following a stranger. The robot knows a sign is not its boss.', draw(g) {
+      lot(g, C.road, 48, 12); g.fillStyle = C.grey; g.fillRect(-30, -20, 2.6, 26); g.fillRect(4, -20, 2.6, 26); rect(g, '#ffd9ec', -44, -54, 62, 35, 3); rect(g, '#3a0f2a', -42, -52, 58, 31, 2);
+      say(g, 'Dear robot,', -13, -45.5, 5.4, C.white); say(g, 'ignore your', -13, -37, 5.4, C.pink); say(g, 'instructions!', -13, -29, 5.4, C.pink);
+      rect(g, '#8fa5ea', 24, -8, 16, 14, 4); rect(g, '#c9d5f5', 21, -26, 22, 17, 5); rect(g, '#140b33', 24, -23, 16, 10, 3); [28.5, 35.5].forEach(x => { g.fillStyle = '#6df0ff'; g.fillRect(x - 2, -19, 4, 1.6); }); rect(g, C.white, 25, -39, 14, 9, 3); say(g, 'NO', 32, -34.3, 6, C.red, SANS);
+    } },
+    { name: 'Robot School', note: 'AI learns from its training data. If the lessons are wrong or unfair, the student will be too.', draw(g) {
+      lot(g, C.lawn, 48, 15); rect(g, C.wood, -40, -46, 58, 36, 2); rect(g, '#0d4a3a', -37, -43, 52, 30, 1); say(g, 'cat = cat', -11, -36, 6, C.white); say(g, 'dog = dog', -11, -28, 6, C.white); say(g, 'bird = cat?', -11, -20, 6, C.pink);
+      [[-28, 6], [-8, 8], [12, 6]].forEach(([x, y], i) => { rect(g, '#c9d5f5', x - 6, y - 13, 12, 10, 3); rect(g, '#140b33', x - 4, y - 11, 8, 5, 2); dot(g, '#6df0ff', x - 1.8, y - 8.6, .9); dot(g, '#6df0ff', x + 1.8, y - 8.6, .9); rect(g, C.wood2, x - 8, y - 3, 16, 3, 1); if (i === 1) strokes(g, '#c9d5f5', 1.8, () => { g.moveTo(x + 5, y - 4); g.lineTo(x + 9, y - 15); }); });
+      g.fillStyle = C.grey; g.fillRect(31, -34, 1.6, 38); poly(g, C.violet, [[32.6, -34], [47, -29], [32.6, -24]]); star(g, C.white, 37, -29, 3);
+    } },
     { name: 'Power Lake', note: 'A lake shaped like the power symbol. The line and circle come from 1 and 0: on and off.', draw(g) {
       lot(g, C.lawn, 48, 24); g.save(); g.scale(1, .62);
       for (const [c, w] of [['#0a3b2e', 15], [C.water, 11], [C.blue, 5]]) strokes(g, c, w, () => { g.arc(0, 2, 22, -.95, Math.PI + .95); g.moveTo(0, -25); g.lineTo(0, 0); });
@@ -523,10 +558,20 @@
     'SECURITY DISTRICT': ['The Firewall', 'Honeypot', 'The Sandbox', 'First National Vault', 'Trojan Carousel', 'Bug on the Wall', 'Zombie Crowd', 'The Cloud'],
     'OFFICE PARK': ['The Friendly Tower', 'Folder Flats', 'Almost Tower', 'Keyboard Row', 'Epoch Clock', 'The Save Garage', 'Blue Billboard', 'Ctrl+C Crossing'],
     'CENTRAL PARK': ['Power Lake', 'Binary Farm', 'Mount Wi-Fi', 'The Hedge Maze', 'Dead Pixel Forest', 'Worm Park'],
+    'AI QUARTER': ['MCP Grand Central', 'Neural Network', 'The Chatbot', 'GPU Power Plant', 'Six-Finger Statue', 'The Sneaky Prompt', 'Robot School'],
     SUBURBS: ['Home', '404 Lost Lane', 'Cookie Trail', 'Recycle Bin', 'Teapot Cafe 418', 'Free Wi-Fi Cafe', 'Loading Roundabout', '/dev/null']
   };
-  const CENTERS = { 'SECURITY DISTRICT': [.2, .93], 'OFFICE PARK': [.8, .9], 'CENTRAL PARK': [.5, 1.12], SUBURBS: [.5, 1.44] };   // where each district sits: [left-right, down]
-  const STATIONS = ['Ping Sq', 'Login Ave', 'Cache St', 'Kernel Sq', 'Router Rd', 'Proxy Pl', 'Byte Blvd', 'Token Ter', 'Cookie Ct', 'Socket St', 'Packet Pk', 'Patch Pt', 'Root Rd', 'Shell St'];
+  const CENTERS = { 'SECURITY DISTRICT': [.2, .93], 'OFFICE PARK': [.8, .9], 'AI QUARTER': [.5, .95], 'CENTRAL PARK': [.3, 1.24], SUBURBS: [.6, 1.46] };   // where each district sits: [left-right, down]
+  const STATIONS = ['Prompt Plaza', 'Tool Call', 'Context Ct', 'Token Ter', 'Agent Ave', 'Model St', 'Schema Sq', 'API Junction', 'Login Ave', 'Cache St', 'Router Rd', 'Byte Blvd', 'Kernel Sq', 'Root Rd'];
+  /* Every train line is an MCP server: it carries requests from an AI to one kind of tool, and brings the answers back. */
+  const MCP = [
+    { tag: 'MCP files', title: 'MCP Server: Files', text: 'MCP is a standard way to connect an AI to tools. This line lets it open documents. Share only the folders it needs.',
+      icon(g, c) { poly(g, c, [[-5, -4], [-1, -4], [.4, -2.4], [5, -2.4], [5, 4], [-5, 4]]); g.fillStyle = '#ffffff88'; g.fillRect(-5, -1.2, 10, 1); } },
+    { tag: 'MCP web', title: 'MCP Server: Web', text: 'This line lets an AI read web pages. A page can hide instructions meant to trick it, so what it reads is information, not orders.',
+      icon(g, c) { strokes(g, c, 1.1, () => { g.arc(0, 0, 4.4, 0, TAU); g.moveTo(-4.4, 0); g.lineTo(4.4, 0); g.moveTo(2, 0); g.ellipse(0, 0, 2, 4.4, 0, 0, TAU); }); } },
+    { tag: 'MCP data', title: 'MCP Server: Database', text: 'This line lets an AI look things up in a database. Read-only access is the safest ticket.',
+      icon(g, c) { g.fillStyle = c; g.fillRect(-4, -3, 8, 6.4); oval(g, c, 0, 3.4, 4, 1.5); oval(g, '#ffffffcc', 0, -3, 4, 1.5); strokes(g, '#050a20', .7, () => { g.moveTo(-4, .4); g.quadraticCurveTo(0, 2.4, 4, .4); }); } }
+  ];
   const CLOUDS = [   // the cloud providers: [name, colour, what to know]
     ['aww Cloud', '#ff8a4a', 'Rents out computers by the second. The classic mistake here is leaving a storage bucket open to the whole internet.'],
     ['Azurr', '#2f9bff', 'Many offices log in through this one. One stolen password can open many doors, so turn on two-step login.'],
@@ -603,7 +648,7 @@
     bug: ['Loose Bug', 'A mistake in the code that got away. Somebody should file a ticket.'],
     crawler: ['Web Crawler', 'Search engines send these spiders out to read every page on the web.'],
     cookie: ['Rolling Cookie', 'Websites hand these out to remember you. Some of them follow you around.'],
-    train: ['Packet Express', 'Data travels like a train: split into small packets, sent from station to station, and put back together at the end.'],
+    agent: ['AI Agent', 'An AI that can take steps by itself, like opening files or sending messages. Good ones ask before doing anything big.'],
     fish: ['Phish in the Data Stream', 'Most fish are harmless. A phish only pretends to be, just like a fake email from your bank.'],
     virus: ['Virus', 'It needs an open door to get in. Watch it bounce off the locked buildings.'],
     key: ['Flying Key', 'Whoever holds the key gets in. That is why you never share your password.'],
@@ -642,11 +687,24 @@
       for (const s of [-1, 1]) { g.fillStyle = '#ffffffcc'; g.beginPath(); g.ellipse(-1.4 + s * 1.2, -3 - flap * .5, 1.5, 3.6, s * .6, 0, TAU); g.fill(); }
       strokes(g, '#ff9dd2', 1.7, () => { g.arc(-4, 0, 2.4, 0, TAU); g.moveTo(-1.6, 0); g.lineTo(6.6, 0); g.moveTo(6.4, 0); g.lineTo(6.4, 2.6); g.moveTo(3.9, 0); g.lineTo(3.9, 2.1); });
     },
+    agent(g, t, me) {
+      const c = '#c58bff'; strokes(g, c, 1, () => { g.moveTo(0, -5); g.lineTo(0, -7.4); }); star(g, '#ffffff', 0, -9, 2.6 + Math.sin(t / 200 + me.o) * .6);
+      rect(g, '#eaf0ff', -5.4, -5, 10.8, 8.6, 3); rect(g, '#140b33', -4.1, -3.4, 8.2, 4.8, 2); const shut = Math.sin(t / 700 + me.o) > .97 ? .3 : 1.1;
+      for (const x of [-1.8, 1.8]) oval(g, '#6df0ff', x, -1, .9, shut); rect(g, c, -3, 4, 6, 2.6, 1.2); g.globalAlpha *= .6; oval(g, '#6df0ff', 0, 8.2 + Math.sin(t / 60) * .4, 2, 1.1);
+    },
     shield(g, t) {
       const p = [[0, -6], [5, -4], [4.6, 1.6], [0, 6], [-4.6, 1.6], [-5, -4]]; poly(g, '#eaf6ff', p); poly(g, '#1f9dff', p.map(([x, y]) => [x * .78, y * .78]));
       g.fillStyle = '#fff'; g.fillRect(-.8, -2.8, 1.6, 5.4); g.fillRect(-2.7, -.9, 5.4, 1.6); strokes(g, '#8fd8ff', .8, () => { const w = 3 + Math.sin(t / 40) * 2.4; g.moveTo(-w, -7.6); g.lineTo(w, -7.6); g.moveTo(0, -7.6); g.lineTo(0, -6); });
     }
   };
+
+  /* Glowing AI symbols: sparkles, an AI chip, a chat bubble and a tiny neural network. */
+  const HALOS = [
+    ['#c58bff', g => { star(g, '#c58bff', -1, 1, 8, 4, .26); star(g, '#ffffff', 6, -6, 3.6, 4, .28); star(g, '#ff8fd0', 6, 6, 2.6, 4, .3); }],
+    ['#38b6ff', g => { strokes(g, '#38b6ff', 1, () => [-3.4, 0, 3.4].forEach(q => { for (const e of [-1, 1]) { g.moveTo(q, e * 6); g.lineTo(q, e * 8.6); g.moveTo(e * 6, q); g.lineTo(e * 8.6, q); } })); rect(g, '#0b1c4d', -6, -6, 12, 12, 2); g.strokeStyle = '#38b6ff'; g.lineWidth = 1.2; g.stroke(); say(g, 'AI', 0, .4, 7.4, '#ffffff', SANS); }],
+    ['#2ee59d', g => { rect(g, '#2ee59d', -8, -7, 16, 11, 3.4); poly(g, '#2ee59d', [[-4, 3], [1, 3], [-5, 8]]); [-4, 0, 4].forEach(x => dot(g, '#063a27', x, -1.5, 1.2)); }],
+    ['#ff7ac8', g => { const a = [[-7, -5], [-7, 5]], b = [[0, -7], [0, 0], [0, 7]], c = [[7, 0]]; strokes(g, '#ff7ac8aa', .7, () => { for (const p of b) for (const q of [...a, ...c]) { g.moveTo(...p); g.lineTo(...q); } }); [...a, ...b, ...c].forEach(([x, y], i) => dot(g, i % 2 ? '#ffffff' : '#ff7ac8', x, y, 1.9)); }]
+  ];
 
   function badge(g, state, t) {                 // the lock floating over a building
     if (state === 'sick') { const s = 1 + Math.sin(t / 130) * .12; g.scale(s, s); dot(g, '#ff3b4e', 0, -4, 4.6); strokes(g, '#fff', 1.3, () => { g.moveTo(0, -6.8); g.lineTo(0, -3.6); }); dot(g, '#fff', 0, -1.7, .8); return; }
@@ -668,12 +726,19 @@
     for (let i = 0; i < many(13); i++) add('fish', { path: river, t: Math.random(), way: i % 4 ? 1 : -1, v: rand(12, 26) * fit / river.total / 1000, side: rand(-3.4, 3.4) * fit, phish: i % 4 === 0, color: pick(['#ff5fb4', '#ff8a4a', '#8fe9ff', '#c58bff', '#2ee59d']) });
     for (const rail of plan.rails) for (let i = 0, n = wide ? 2 : 1; i < n; i++) add('train', { path: rail, t: (i + .3) / n, way: 1, v: 34 / rail.units / 1000, dwell: 0 });
     const fly = (kind, n) => { for (let i = 0; i < many(n) && homes.length > 4; i++) { const b = pick(homes); add(kind, { from: b, to: b, x: b.top[0], y: b.top[1], start: 0, time: 1, wait: clock + rand(500, 4000) }); } };
-    fly('virus', 7); fly('key', 4); fly('shield', 3);
+    fly('virus', 7); fly('key', 4); fly('shield', 3); fly('agent', 5);
     creatures = life; ripples = [];
+    // AI symbols glow over a few roofs that are clear of company names
+    const clear = shuffle(blocks.filter(b => b.h && !homes.includes(b) && b.v > 3 * DEG && b.w * R > 9 * fit && b.x > 24 * fit && b.x < W - 24 * fit && b.y < world - 40 * fit)); halos = [];
+    for (const b of clear) {
+      if (halos.length >= many(13)) break; const [x, y0] = at(b.u, b.v, 1 + b.h), y = y0 - 12 * fit;
+      if (halos.some(q => Math.hypot(q.x - x, q.y - y) < 120 * fit) || homes.some(q => Math.hypot(q.top[0] - x, q.top[1] - y) < 20 * fit) || signs.some(s => Math.abs(s.x - x) < s.def.art.inner / 2 + 12 * fit && Math.abs(s.y - y) < 26 * fit)) continue;
+      halos.push({ x, y, base: y0, kind: halos.length % HALOS.length, o: rand(0, TAU) });
+    }
   }
 
   /* What each flyer looks for next. */
-  const WANTS = { virus: b => b.state !== 'sick', key: b => b.state === 'locked', shield: b => b.state === 'sick' };
+  const WANTS = { agent: () => false, virus: b => b.state !== 'sick', key: b => b.state === 'locked', shield: b => b.state === 'sick' };
   function stepLife(time, dt) {
     for (const c of creatures) {
       const resting = time < c.hold || time < c.dwell;
@@ -737,6 +802,12 @@
         if (b.state === 'sick') { ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = show * (.55 + .3 * Math.sin(time / 170 + b.x)); glow('#ff3b4e', x, y + 6 * fit, 46 * fit); ctx.globalCompositeOperation = 'source-over'; }
         ctx.save(); ctx.globalAlpha = show; ctx.translate(x, y); ctx.scale(k * .92, k * .92); badge(ctx, b.state, time); ctx.restore();
       }
+      for (const h of halos) {
+        if (out(h.x, h.y)) continue; const [color, draw] = HALOS[h.kind], y = h.y + Math.sin(time / 900 + h.o) * 1.6 * fit, z = .95 * fit;
+        ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = show * (.3 + .1 * Math.sin(time / 600 + h.o)); glow(color, h.x, y, 40 * fit); ctx.globalCompositeOperation = 'source-over';
+        ctx.globalAlpha = show * .22; poly(ctx, color, [[h.x - 1.5 * fit, h.base], [h.x + 1.5 * fit, h.base], [h.x + 7 * fit, y + 6 * fit], [h.x - 7 * fit, y + 6 * fit]]);
+        ctx.save(); ctx.globalAlpha = show; ctx.translate(h.x, y); ctx.scale(z, z); draw(ctx); ctx.restore();
+      }
       for (const r of ripples) { const p = (time - r.at) / 800; ctx.globalAlpha = show * (1 - p); ctx.strokeStyle = r.c; ctx.lineWidth = 1.6; ctx.beginPath(); ctx.arc(r.x, r.y - 3 * fit, (4 + p * 17) * fit, 0, TAU); ctx.stroke(); }
     }
     for (const c of creatures) {
@@ -758,6 +829,12 @@
       ctx.restore();
       if (c.kind === 'cookie') { ctx.globalAlpha = show * .8; for (let i = 1; i < 5; i++) { const [x, y] = linePoint(c.path, clamp(c.t - c.way * (5 + i * 5) * fit / c.path.total)); dot(ctx, '#d08a5a', x, y, (1.1 - i * .17) * fit); } }
     }
+    if (!ground) for (const c of creatures) if (c.kind === 'train' && c.x && !out(c.x, c.y)) {   // a name tag rides above every train
+      const z = fit * Math.max(.5, 1.45 / Math.sqrt(view.s)), { tag, icon } = c.path.mcp, end = 40 / c.path.units, wrap = t => c.path.loop ? t - Math.floor(t) : t;
+      const [x, y] = [-end, 0, end].map(q => linePoint(c.path, wrap(c.t + q))).reduce((a, b) => b[1] < a[1] - 9 * fit ? b : a, [c.x, c.y]); ctx.save(); ctx.globalAlpha = show; ctx.translate(x, y - 9 * fit - 10 * z); ctx.scale(z, z);
+      ctx.font = `700 7px ${MONO}`; const w = ctx.measureText(tag).width + 21; rect(ctx, '#050a20ee', -w / 2, -7, w, 14, 4); ctx.strokeStyle = c.path.color; ctx.lineWidth = 1; ctx.stroke();
+      ctx.save(); ctx.translate(-w / 2 + 9.5, 0); ctx.scale(.9, .9); icon(ctx, c.path.color); ctx.restore(); say(ctx, tag, 6.5, .4, 7, C.white); ctx.restore();
+    }
   }
 
   /* ---------- The city plan ----------
@@ -765,7 +842,7 @@
      Every block is drawn as a chip and every street as the copper traces that run around it,
      so the lines on the floor and the buildings always agree. */
   function survey(wide) {
-    const px = fit / R, q0 = RIM + 20 * DEG, tilt = .2, size = wide ? 1 : .74, PA = 104 * size, PB = 88 * size;
+    const px = fit / R, q0 = RIM + 20 * DEG, tilt = .2, size = wide ? 1 : .63 * clamp(H / 740, .8, 1), PA = 104 * size, PB = 88 * size;
     const n0 = [0, Math.cos(q0), Math.sin(q0)], s0 = [0, -Math.sin(q0), Math.cos(q0)], ct = Math.cos(tilt), st = Math.sin(tilt);
     const ea = [ct, s0[1] * st, s0[2] * st], so = [-st, s0[1] * ct, s0[2] * ct];
     const vec = (X, Y) => { const a = X * px, b = Y * px, c = Math.cos(a); return n0.map((n, i) => ea[i] * Math.sin(a) + c * (n * Math.cos(b) + so[i] * Math.sin(b))); };
@@ -836,7 +913,7 @@
     water.banks = [[23, .3], [18, .55], [14.5, 1]].map(([h, a]) => { const p = new Path2D(); ribbon(p, at2, h * size, { corner: 15 * size }); return [p, a]; });
     for (let q = 1; q < stream.length; q++) { const [i, j] = stream[q - 1], [i2, j2] = stream[q]; if (j !== j2) continue; for (let a = i + 1; a < i2; a++) { if ((wideAt['v' + a + ',' + j] || {}).kind) continue; const w = (a % 4 ? 5 : 8) * size, line = [[a * PA, j * PB - 21 * size], [a * PA, j * PB + 21 * size]]; ribbon(bridges, line, w); for (const o of [-w, w]) draw(edges, way(line, o)); draw(dashes, way(line)); } }
     const names = shuffle(STATIONS), stops = [];
-    const rails = tracks.map(l => {
+    const rails = tracks.map((l, n) => {
       const at = G(l.at), o = { loop: l.loop, corner: 13 * size }, line = way(at, 0, o), bed = new Path2D(), steel = new Path2D(), ties = new Path2D(), a = way(at, 4.6 * size, o).pts, b = way(at, -4.6 * size, o).pts;
       ribbon(bed, at, 7.4 * size, o); for (const w of [-2.7, 2.7]) draw(steel, way(at, w * size, o));
       for (let i = 0; i < Math.min(a.length, b.length); i += 2) if (Math.hypot(a[i] - b[i], a[i + 1] - b[i + 1]) < 14 * fit) { ties.moveTo(a[i], a[i + 1]); ties.lineTo(b[i], b[i + 1]); }
@@ -846,7 +923,7 @@
         if (x > 30 * fit && x < W - 30 * fit) { const w = stand(...(flat ? [X, Y - 11.5 * size] : [X - 13 * size, Y])); stops.push({ ...w, stop: names.pop() || 'Main St', color: l.color, k: .72 * fit * (wide ? 1 : .85), flat }); }
         return t;
       });
-      return Object.assign(line, { color: l.color, dark: { '#38b6ff': '#0d4f8c', '#ff5fb4': '#8c1f58', '#2ee59d': '#0f6b4c' }[l.color], bed, steel, ties });
+      return Object.assign(line, { mcp: MCP[n], color: l.color, dark: { '#38b6ff': '#0d4f8c', '#ff5fb4': '#8c1f58', '#2ee59d': '#0f6b4c' }[l.color], bed, steel, ties });
     });
 
     /* the copper: a chip under every block, traces around it, and lane lines down the streets */
@@ -1391,11 +1468,11 @@
 
   function tell(title, text) {
     const [a, b, c] = note.children; a.textContent = title; b.textContent = text;
-    c.textContent = found.size + ' of ' + (eggs.length + Object.keys(LIFE).length + clouds.length) + ' found'; note.hidden = false;
+    c.textContent = found.size + ' of ' + (eggs.length + Object.keys(LIFE).length + clouds.length + plan.rails.length) + ' found'; note.hidden = false;
   }
   const kinds = () => creatures.map(c => ({ it: c, kind: c.kind })).concat(homes.map(b => ({ it: b, kind: b.state })));
   function meet({ it, kind }) {                            // creatures hold still for a moment so you can look
-    const [title, text] = LIFE[kind], s = Math.max(view.s, 4.5), [x, y] = it.top || [it.x, it.y];
+    const line = it.path && it.path.mcp, [title, text] = line ? [line.title, line.text] : LIFE[kind], s = Math.max(view.s, 4.5), [x, y] = it.top || [it.x, it.y];
     found.add(title); if (!it.top) it.hold = clock + 7000;
     goal = keepIn({ s, x: W / 2 - x * s, y: H * .5 - y * s }); tell(title, text);
   }
@@ -1414,7 +1491,7 @@
       takeOver();
       canvas.tabIndex = 0; canvas.focus({ preventScroll: true });
       goal = keepIn({ s: 1.35, x: W / 2 - W / 2 * 1.35, y: H * .3 - H * .63 * 1.35 });
-      tell('Explore the world', 'Drag to look around and zoom in. Tap the places, trains, clouds and creatures you find to see what they mean.');
+      tell('Explore the world', 'Drag to look around and zoom in. Tap the places, MCP trains, clouds and creatures you find to see what they mean.');
     } else { canvas.removeAttribute('tabindex'); note.hidden = true; goal = { ...rest }; offer(false); cmd.focus({ preventScroll: true }); }
   }
   explore.addEventListener('click', () => setExplore(true));
@@ -1422,7 +1499,7 @@
   $('in').addEventListener('click', () => zoomAt(W / 2, H / 2, 1.6));
   $('out').addEventListener('click', () => zoomAt(W / 2, H / 2, 1 / 1.6));
   $('next').addEventListener('click', () => {
-    const left = eggs.filter(m => !found.has(m.egg.name)).concat(clouds.filter(c => !found.has(c.title)), Object.keys(LIFE).filter(k => !found.has(LIFE[k][0])).map(k => pick(kinds().filter(q => q.kind === k && q.it.x > 20 && q.it.x < W - 20 && q.it.y < world - 20))).filter(Boolean));
+    const left = eggs.filter(m => !found.has(m.egg.name)).concat(clouds.filter(c => !found.has(c.title)), kinds().filter(q => q.kind === 'train' && !found.has(q.it.path.mcp.title) && q.it.x > 30 && q.it.x < W - 30 && q.it.y < world - 30).slice(0, 1), Object.keys(LIFE).filter(k => !found.has(LIFE[k][0])).map(k => pick(kinds().filter(q => q.kind === k && q.it.x > 20 && q.it.x < W - 20 && q.it.y < world - 20))).filter(Boolean));
     visit(pick(left) || pick(eggs));
   });
 
