@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Stranger Things Retro Game | Andreea Iban</title>
+<meta name="description" content="Andreea Iban's first programming project, playable on an arcade machine.">
+<meta name="theme-color" content="#000000">
+<link rel="stylesheet" href="style.css">
+<style>
+  html, body { background: #000; }
+  .arcade { min-height: 100svh; display: flex; flex-direction: column; align-items: center; justify-content: center; overflow: hidden; position: relative; }
+  .arcade nav { position: absolute; z-index: 2; inset: 18px 24px auto; display: flex; justify-content: space-between; font-size: 15px; }
+  .arcade nav a { padding: 6px 0; }
+  .arcade h1 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  #machine { --h: min(100svh - 62px, 112vw * 1.1556); position: relative; height: var(--h); width: calc(var(--h) / 1.1556); flex: none; transform: scale(.5) translateY(6%); opacity: 0; transition: transform 1.7s cubic-bezier(.2, .8, .2, 1), opacity .7s; }
+  #machine.on { transform: none; opacity: 1; }
+  #machine svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+  #marquee { opacity: .12; } .on #marquee { animation: tube 1.5s .5s steps(1) forwards; }
+  @keyframes tube { 0% { opacity: .12 } 12% { opacity: .9 } 18% { opacity: .2 } 34% { opacity: .2 } 40% { opacity: 1 } 47% { opacity: .35 } 60% { opacity: 1 } 66% { opacity: .6 } 72%, 100% { opacity: 1 } }
+  .cap { transition: transform .06s; } .cap.down { transform: translateY(11px); }
+  .crt { position: absolute; left: 14.444%; width: 71.111%; top: 19.231%; height: 46.154%; border-radius: 3.5% / 4.5%; overflow: hidden; background: #050507; }
+  #screen { width: 100%; height: 100%; cursor: pointer; }
+  .crt::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(115deg, rgba(255,255,255,.09), transparent 32%), repeating-linear-gradient(rgba(0,0,0,.2) 0 1px, transparent 1px 3px), radial-gradient(ellipse at center, transparent 62%, rgba(0,0,0,.55)); }
+  .hot { position: absolute; min-height: 0; padding: 0; background: none; border: 0; border-radius: 12px; touch-action: none; }
+  .hot:hover, button.hot[aria-pressed=true] { background: none; }
+  #stick { left: 12%; width: 35%; top: 65.5%; height: 20%; cursor: grab; } #stick:active { cursor: grabbing; }
+  #b-start { left: 50%; } #b-pause { left: 63%; } #b-sound { left: 76%; } #b-start, #b-pause, #b-sound { width: 13%; top: 70%; height: 15.500%; }
+  #keys { min-height: 52px; margin: 0; padding: 0 16px 10px; max-width: none; text-align: center; font: 15px/1.5 var(--mono); color: #c9b9bd; }
+  #keys b { color: #ff6a6a; font-weight: 400; } #keys .touch { display: none; }
+  @media (hover: none) { #keys .touch { display: inline; } #keys .mouse { display: none; } }
+  .words, .panel { background: #0b0a0d; border: 0; } main h2 { color: #ff5a5a; } pre { background: #0b0a0d; border-color: #3a1c20; color: #f1dfe0; } .btn { border-color: #ff5a5a; color: #ff9a9a; background: #000; } .btn:hover { background: #ff5a5a; color: #000; }
+  a { color: #ff9a9a; } ol.steps li::marker { color: #ff5a5a; } .from, .facts dt { color: #b7a6aa; }
+  @media (prefers-reduced-motion: reduce) { #machine, .cap { transition: none; } .on #marquee { animation: none; opacity: 1; } }
+</style>
+</head>
+<body>
+<div class="arcade">
+<nav aria-label="Site"><a href="./">&larr; All projects</a><a href="../#terminal">Back to the world</a></nav>
+<h1>Stranger Things Retro Game</h1>
+<div id="machine">
+<svg viewBox="0 0 900 1040" aria-hidden="true" font-family="ui-monospace, Menlo, Consolas, monospace">
+  <defs>
+    <linearGradient id="side" x1="0" x2="1"><stop offset="0" stop-color="#090a16"/><stop offset=".5" stop-color="#1d2242"/><stop offset="1" stop-color="#0b0c1a"/></linearGradient>
+    <linearGradient id="panel" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#15172b"/><stop offset="1" stop-color="#2c3157"/></linearGradient>
+    <linearGradient id="body" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#14162a"/><stop offset="1" stop-color="#000"/></linearGradient>
+    <linearGradient id="fade" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000"/></linearGradient>
+    <radialGradient id="red" cx=".36" cy=".3" r=".8"><stop offset="0" stop-color="#ffb0a8"/><stop offset=".25" stop-color="#ff3b3b"/><stop offset="1" stop-color="#7c0710"/></radialGradient>
+    <radialGradient id="spill"><stop offset="0" stop-color="#ff2b2b" stop-opacity=".34"/><stop offset="1" stop-color="#ff2b2b" stop-opacity="0"/></radialGradient>
+    <clipPath id="top"><path d="M112 20h676l-10 146H122z"/></clipPath>
+    <filter id="neon" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="5"/></filter>
+  </defs>
+  <path d="M96 8h708l14 170 6 520 38 176v40H38v-40l38-176 6-520z" fill="url(#side)"/>
+  <path d="M92 912h716v128H92z" fill="url(#body)"/>
+  <g fill="none" stroke="#ff2b2b" stroke-width="5" stroke-linejoin="round"><path id="edge" d="M96 8h708l14 170 6 520 38 176v40H38v-40l38-176 6-520z"/><path d="M96 8h708l14 170 6 520 38 176v40H38v-40l38-176 6-520z" filter="url(#neon)" opacity=".55"/></g>
+  <g id="marquee"><path d="M112 20h676l-10 146H122z" fill="#000"/>
+    <g clip-path="url(#top)"><image href="arcade/title.jpg" x="243" y="-1" width="396" height="266"/></g><ellipse cx="450" cy="92" rx="420" ry="120" fill="url(#spill)" clip-path="url(#top)"/>
+    <text x="198" y="105" text-anchor="middle" font-size="34" font-weight="700" fill="#ffd9d6">RETRO</text><text x="702" y="105" text-anchor="middle" font-size="34" font-weight="700" fill="#ffd9d6">GAME</text>
+    <path d="M112 20h676l-10 146H122z" fill="none" stroke="#ff6a5e" stroke-width="3"/></g>
+  <path d="M112 176h676l14 520H98z" fill="#05060c"/><g fill="#2b2f4a"><rect x="330" y="177" width="240" height="4" rx="2"/><rect x="330" y="186" width="240" height="4" rx="2"/></g>
+  <rect x="120" y="190" width="660" height="500" rx="26" fill="#0d0e18" stroke="#2b2f4a" stroke-width="3"/>
+  <path d="M98 706h704l46 164H52z" fill="url(#panel)" stroke="#474e80" stroke-width="2"/><path d="M52 870h796v36H52z" fill="#0c0d1a"/><path d="M52 870h796" stroke="#ff2b2b" stroke-width="4"/>
+  <ellipse cx="450" cy="712" rx="330" ry="44" fill="#7fb6ff" opacity=".09"/>
+  <g stroke="#ff2b2b" stroke-width="3" fill="none" opacity=".75"><path d="M84 842h100M716 726h70"/><path d="M120 726h60"/></g>
+  <ellipse cx="262" cy="824" rx="72" ry="33" fill="#05060c" stroke="#5c648f" stroke-width="3"/><ellipse cx="262" cy="821" rx="35" ry="16" fill="#23273f"/>
+  <path id="shaft" d="M262 822L262 760" stroke="#b4bad2" stroke-width="16" stroke-linecap="round"/>
+  <g id="ball" transform="translate(262 742)"><circle r="40" fill="url(#red)"/><ellipse cx="-13" cy="-16" rx="11" ry="7" fill="#fff" opacity=".65" transform="rotate(-32 -13 -16)"/></g>
+  <g font-size="25" font-weight="700" fill="#fff" text-anchor="middle"><text x="508" y="858">START</text><text x="625" y="858">PAUSE</text><text x="742" y="858">SOUND</text></g>
+  <g stroke="#05060c" stroke-width="3">
+    <g><ellipse cx="508" cy="800" rx="51" ry="29" fill="#05060c"/><g class="cap" id="cap-start"><path d="M465 778v16a43 23 0 0 0 86 0v-16z" fill="#8c0f18"/><ellipse cx="508" cy="778" rx="43" ry="23" fill="#ff3b3b"/><ellipse cx="497" cy="771" rx="17" ry="6" fill="#fff" opacity=".4" stroke="none"/></g></g>
+    <g><ellipse cx="625" cy="800" rx="51" ry="29" fill="#05060c"/><g class="cap" id="cap-pause"><path d="M582 778v16a43 23 0 0 0 86 0v-16z" fill="#164a94"/><ellipse cx="625" cy="778" rx="43" ry="23" fill="#3d9bff"/><ellipse cx="614" cy="771" rx="17" ry="6" fill="#fff" opacity=".4" stroke="none"/></g></g>
+    <g><ellipse cx="742" cy="800" rx="51" ry="29" fill="#05060c"/><g class="cap" id="cap-sound"><path d="M699 778v16a43 23 0 0 0 86 0v-16z" fill="#5a2a9c"/><ellipse cx="742" cy="778" rx="43" ry="23" fill="#a765ff"/><ellipse cx="731" cy="771" rx="17" ry="6" fill="#fff" opacity=".4" stroke="none"/></g></g>
+  </g><circle id="lamp" cx="742" cy="733" r="7" fill="#6ff0a4"/>
+  <g><rect x="352" y="930" width="196" height="110" rx="8" fill="#1a1d33" stroke="#3a4068" stroke-width="3"/><g fill="#ff2b2b"><rect x="386" y="948" width="50" height="58" rx="5"/><rect x="464" y="948" width="50" height="58" rx="5"/></g><g fill="#1a0204"><rect x="408" y="958" width="6" height="30" rx="2"/><rect x="486" y="958" width="6" height="30" rx="2"/></g></g>
+  <path d="M30 912h840v130H30z" fill="url(#fade)"/>
+</svg>
+<div class="crt"><canvas id="screen" width="1200" height="900" role="img" aria-label="The game screen"></canvas></div>
+<div id="stick" class="hot"></div>
+<button id="b-start" class="hot" type="button" aria-label="Start"></button><button id="b-pause" class="hot" type="button" aria-label="Pause"></button><button id="b-sound" class="hot" type="button" aria-label="Sound" aria-pressed="true"></button>
+</div>
+<p id="keys"><span class="mouse"><b>Arrow keys</b> move, <b>Enter</b> starts, <b>P</b> pauses, <b>M</b> sound. Or use the machine with your mouse.</span><span class="touch"><b>Drag the joystick</b> to move. <b>Tap START</b> to begin.</span></p>
+<div id="status" role="status" style="position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)"></div>
+</div>
+<div class="wrap">
+<main>
+<h2 style="font-size:28px">My first programming project</h2>
+<p class="lead">Will is lost in the forest. Pick Mike, Dustin, Lucas or Eleven, collect hearts, dodge the monsters and find him.</p>
+<dl class="facts"><div><dt>Made with</dt><dd>Java</dd></div><div><dt>Year</dt><dd>2017</dd></div></dl>
+<div class="links"><a class="btn" href="https://github.com/andreeaiban/FirstJavaGame">See the code on GitHub</a></div>
+<section class="cols words"><div><h2>How to win</h2><ol class="steps"><li>Each heart adds 5 health.</li><li>After 10 hearts, small monsters appear. Each one takes 15 health.</li><li>After 30 hearts, tall monsters join in. Each one takes 60 health.</li><li>After 40 hearts, Will can appear. Reach him and you win.</li></ol></div>
+<div><h2>How it works</h2><p>The forest is a grid with 5 rows and 10 columns. The game checks for a key press every tenth of a second, and moves everything one square left about three times a second.</p><p>The original runs as a Java program. On this page, its rules are translated line by line into JavaScript so they run in your browser, with the original art and sounds.</p></div></section>
+<section><h2>A piece of the original code</h2><pre tabindex="0"><code>if (grid.getImage(loc) == &quot;get.gif&quot;)
+{
+   grid.setImage(loc, null);
+  timesGet += 5;
+  this.gets++;
+  getSound.play();
+}
+else if(grid.getImage(loc)==&quot;avoid2.gif&quot;)
+{
+   timesAvoid += 20;
+   grid.setImage(loc, null);
+   avoidSound2.play();
+}
+else if (grid.getImage(loc) == &quot;avoid.gif&quot;)
+{
+   timesAvoid += 5;
+   grid.setImage(loc, null);
+   avoidSound.play();
+}</code></pre><p class="from">Game.java: handleCollision()</p></section>
+<p class="from" style="margin-top:36px">A student fan project. Stranger Things and its characters belong to their owners, who are not involved with this page.</p>
+</main>
+<nav class="more" aria-label="More projects"><a href="grocery-go.html">&larr; GroceryGO</a><a href="index-replication.html">Index Replication &rarr;</a></nav>
+</div>
+<script src="arcade/game.js"></script>
+</body>
+</html>
