@@ -103,7 +103,7 @@
       });
       if (blink()) text('PRESS START', W / 2, 810, 62);
     },
-    intro() { cover(pics.intro, 800, .018); if (blink()) text('PRESS START', W / 2, 872, 62); },
+    intro() { cover(pics.intro, 800); if (blink()) text('PRESS START', W / 2, 872, 62); },
     play() {
       cover(pics.forest, H); const rows = game.grid.getNumRows(), cols = game.grid.getNumCols(), size = W / cols, top = 225;
       for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) { const n = game.grid.getImage([r, c]); if (n) sprite(n, c * size, top + r * size, size); }
