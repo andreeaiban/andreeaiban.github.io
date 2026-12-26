@@ -22,7 +22,7 @@
   button:hover { border-color: #ff5fb4; }
   button:focus-visible { outline: 2px solid #ff5fb4; outline-offset: 3px; }
   #skip, #explore, #tools { position: fixed; right: 20px; bottom: 20px; }
-  #tools { display: flex; gap: 8px; }
+  #tools { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; max-width: calc(100vw - 40px); }
   #note {
     position: fixed; left: 20px; top: 20px; width: min(380px, calc(100vw - 40px)); margin: 0; padding: 14px 16px;
     font: 15px/1.5 ui-monospace, Menlo, Consolas, monospace; color: #ffd3ea;
@@ -75,6 +75,7 @@
 <div id="tools" hidden>
   <button id="out" type="button" aria-label="Zoom out">&minus;</button>
   <button id="in" type="button" aria-label="Zoom in">+</button>
+  <button id="dive" type="button">Dark web</button>
   <button id="next" type="button">Take me to one</button>
   <button id="back" type="button">Terminal</button>
 </div>
@@ -252,7 +253,7 @@
   /* ---------- Globe ----------
      A spot on the globe is u (left-right), v (0 = horizon, bigger = toward you)
      and r (1 = ground). project() turns it into a place on the screen. */
-  let W, H, dpr, R, cx, cy, stars, sparkles, nodes, roofs, links, shots, hits, signs, waiting, target, blocks, eggs, circuits, river, homes, creatures, ripples, board, pools, plan, clouds = [], halos = [], sweep = null, edgeR, maxV, world, base, detail, fit, shotCount, nextShot;
+  let W, H, dpr, R, cx, cy, stars, sparkles, nodes, roofs, links, shots, hits, signs, waiting, target, blocks, eggs, circuits, river, homes, creatures, ripples, board, pools, plan, clouds = [], halos = [], sweep = null, edgeR, maxV, couriers = [], world, bottom, base, detail, fit, shotCount, nextShot;
   let clock = 0, done = false, exploring = false, calm = 0, view = { s: 1, x: 0, y: 0 }, rest, goal = null;
   const found = new Set(), still = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const EYE = 3.2, RIM = Math.asin(1 / EYE);   // how far away we are, and where that puts the horizon
@@ -362,6 +363,9 @@
       strokes(g, '#c58bff', 1, () => { [[4, 19.5, -8, 12.4], [-8, 12.4, -20, 8.6], [-20, 8.6, -32, 5.4], [-32, 5.4, -46, 3]].forEach(([y, a, z, b]) => { g.moveTo(-a, y); g.lineTo(b, z); g.moveTo(a, y); g.lineTo(-b, z); }); });
       rect(g, '#c58bff', -15, -10, 30, 3.4, 1); rect(g, '#c58bff', -9, -27, 18, 3, 1); strokes(g, c, 2, () => { g.moveTo(10, 5); g.arc(0, 5, 10, 0, Math.PI, true); }); dot(g, C.pink, 0, -61, 2.4);
     }, live(g, t) { for (let i = 0; i < 3; i++) { const k = (t / 1800 + i / 3) % 1; g.save(); g.globalAlpha *= 1 - k; strokes(g, C.pink, 1.4, () => { g.arc(0, -61, 4 + k * 17, -.7, .7); g.moveTo(-(4 + k * 17) * Math.cos(.7), -61 + (4 + k * 17) * Math.sin(.7)); g.arc(0, -61, 4 + k * 17, Math.PI - .7, Math.PI + .7); }); g.restore(); } } },
+    { name: 'The API Gateway', note: 'Every request stops here first. It checks your API key, counts how often you ask, and says 429 if you ask too much.', draw(g) {
+      lot(g, C.road, 50, 15); g.fillStyle = '#0a1026'; g.fillRect(-46, -4, 92, 12); block(g, -38, 7, 18, 40, 7, '#2a6fd0', '#123a78', '#5aa0f0'); block(g, 18, 7, 18, 40, 7, '#2a6fd0', '#123a78', '#5aa0f0'); rect(g, '#141a3a', -38, -50, 78, 15, 3); g.strokeStyle = C.leaf; g.lineWidth = 1.2; g.stroke(); say(g, 'API GATEWAY', 1, -42, 8.6, C.leaf, SANS); rect(g, '#8fe9ff', -34, -24, 10, 9, 1); rect(g, '#8fe9ff', 22, -24, 10, 9, 1); strokes(g, C.pink, 1.6, () => { g.arc(-29, -7, 2.4, 0, TAU); g.moveTo(-26.6, -7); g.lineTo(-22, -7); g.lineTo(-22, -5); }); say(g, '429', 27, -6, 6.4, C.white);
+    }, live(g, t) { const up = clamp(Math.sin(t / 900) * 2, 0, 1) * 1.1; g.save(); g.translate(-18, -8); g.rotate(-up); rect(g, C.white, 0, -1.6, 35, 3.2, 1.4); for (let i = 0; i < 4; i++) rect(g, C.red, 3 + i * 9, -1.6, 4.4, 3.2); g.restore(); dot(g, up > .6 ? C.leaf : C.red, 0, -30, 2.6); } },
     { name: 'Neural Network', note: 'Layers of simple parts that learn from examples. Nobody programs the answers in, so even its makers cannot always explain them.', draw(g) {
       lot(g, '#24184f', 48, 16); strokes(g, '#c58bff55', .8, () => { for (let a = 0; a < 3; a++) for (const p of NET[a]) for (const q of NET[a + 1]) { g.moveTo(...p); g.lineTo(...q); } });
       NET.flat().forEach(([x, y]) => { dot(g, '#7a35ff', x, y, 5); dot(g, '#c58bff', x - .8, y - .8, 3.6); }); rect(g, C.shade, -42, 5, 84, 5, 2);
@@ -573,11 +577,34 @@
     'SECURITY DISTRICT': ['The Firewall', 'Honeypot', 'The Sandbox', 'First National Vault', 'Trojan Carousel', 'Bug on the Wall', 'Zombie Crowd', 'The Cloud'],
     'OFFICE PARK': ['The Friendly Tower', 'Folder Flats', 'Almost Tower', 'Keyboard Row', 'Epoch Clock', 'The Save Garage', 'Blue Billboard', 'Ctrl+C Crossing'],
     'CENTRAL PARK': ['Power Lake', 'Binary Farm', 'Mount Wi-Fi', 'The Hedge Maze', 'Dead Pixel Forest', 'Worm Park'],
-    'AI QUARTER': ['The MCP Plug', 'Neural Network', 'The Chatbot', 'GPU Power Plant', 'Six-Finger Statue', 'The Sneaky Prompt', 'Robot School'],
+    'AI QUARTER': ['The MCP Plug', 'The API Gateway', 'Neural Network', 'The Chatbot', 'GPU Power Plant', 'Six-Finger Statue', 'The Sneaky Prompt', 'Robot School'],
     SUBURBS: ['Home', '404 Lost Lane', 'Cookie Trail', 'Recycle Bin', 'Teapot Cafe 418', 'Free Wi-Fi Cafe', 'Loading Roundabout', '/dev/null']
   };
   const CENTERS = { 'SECURITY DISTRICT': [.2, .93], 'OFFICE PARK': [.8, .9], 'AI QUARTER': [.5, .95], 'CENTRAL PARK': [.3, 1.24], SUBURBS: [.6, 1.46] };   // where each district sits: [left-right, down]
   const STATIONS = ['Gare du Node', 'Rue du Router', 'Place du Ping', 'Pont du Proxy', 'Port Royal 443', 'Quai du Cache', 'Login Ave', 'Byte Blvd', 'Socket St', 'Packet Pk', 'Shell St', 'Kernel Sq', 'Patch Pl', 'Root Rd'];
+  /* The ways programs talk to each other. Couriers fly the request over and bring the answer back;
+     "line" kinds keep a connection open instead. say: [on the way there, on the way back] */
+  const APIS = [
+    { title: 'REST API', short: 'REST', color: '#38b6ff', speed: 1, text: 'The most common kind of web API. Every thing has an address, and a verb says what to do with it.', say: [['GET /cats', '200 OK'], ['POST /cats', '201 Created'], ['PUT /cats/7', '200 OK'], ['PATCH /cats/7', '200 OK'], ['DELETE /cats/7', '204 No Content']], cars: [
+      ['GET', '#2ee59d', 'Read something. It changes nothing.'], ['POST', '#38b6ff', 'Create something new.'], ['PUT', '#ff8a4a', 'Replace the whole thing.'], ['PATCH', '#c58bff', 'Change just one part.'], ['DELETE', '#ff5fb4', 'Remove it. The server must check that you are allowed to.']] },
+    { title: 'GraphQL', short: 'GraphQL', color: '#ff5fb4', speed: 1, text: 'One address for everything. You ask for exactly the fields you want and get only those back.', say: [['{ cat { name } }', '{ "Miso" }'], ['mutation', 'data: saved']], cars: [
+      ['Query', '#2ee59d', 'Read data, choosing every field yourself.'], ['Mutation', '#ff8a4a', 'Change data.'], ['Subscription', '#c58bff', 'Get told whenever the data changes.'], ['Schema', '#38b6ff', 'The menu of everything you may ask for. Hide it from strangers and limit how deep a query can go.']] },
+    { title: 'SOAP', short: 'SOAP', color: '#8fe9ff', speed: .6, text: 'An older, very strict style that banks and governments still use. Every message is a formal XML letter.', say: [['<Envelope>', '<Response>']], cars: [
+      ['Envelope', '#8fe9ff', 'Wraps the whole message.'], ['Header', '#c58bff', 'Extra details, such as security.'], ['Body', '#ff5fb4', 'The actual request or answer.'], ['Fault', '#ff8a4a', 'What comes back when something went wrong.'], ['WSDL', '#2ee59d', 'The rule book that lists what the service can do.']] },
+    { title: 'gRPC', short: 'gRPC', color: '#2ee59d', speed: 1.9, text: 'Very fast. It packs messages into tiny binary bundles, so it is popular between servers.', say: [['0110 1001', '1100 0101']], cars: [
+      ['Proto', '#38b6ff', 'A file that describes every message and function.'], ['Unary', '#2ee59d', 'One question, one answer.'], ['Stream', '#c58bff', 'Many messages in a row, one way or both ways.'], ['HTTP/2', '#ff8a4a', 'The fast road it travels on.']] },
+    { title: 'JSON-RPC', short: 'JSON-RPC', color: '#c58bff', speed: 1.1, text: 'Calls a function on another computer by its name. MCP, the plug for AI tools, speaks this.', say: [['method: add', 'result: 5']], cars: [
+      ['method', '#ff5fb4', 'The name of the function to run.'], ['params', '#38b6ff', 'What to give it.'], ['id', '#c58bff', 'Matches the answer to the question.'], ['result', '#2ee59d', 'What came back, or an error.']] },
+    { title: 'Webhook', short: 'Webhook', color: '#ff8a4a', speed: 1.3, text: 'The reverse of a normal request. You do not keep asking: the other side calls you when something happens.', say: [['event: paid!', '200 Got it']], cars: [
+      ['Event', '#ff8a4a', 'What just happened, such as a payment.'], ['URL', '#38b6ff', 'Your address, where the call should go.'], ['Payload', '#ff5fb4', 'The details.'], ['Signature', '#2ee59d', 'Proves who sent it. Always check it, because anyone can knock on your door.']] },
+    { title: 'WebSocket', short: 'WebSocket', color: '#6df0ff', line: 'both', text: 'A line that stays open so both sides can talk at any time. Great for chat and games.', say: [['hi!  <->  hello!']], cars: [
+      ['Handshake', '#38b6ff', 'Starts as a normal request, then upgrades.'], ['Open', '#2ee59d', 'The line stays connected.'], ['Message', '#ff5fb4', 'Either side can speak first.'], ['Close', '#ff8a4a', 'Both sides hang up politely.']] },
+    { title: 'Server-Sent Events', short: 'SSE', color: '#b8f5dc', line: 'one', text: 'The server keeps sending updates down one open line, and you just listen. AI chatbots type their answers this way.', say: [['data: next word']], cars: [
+      ['Connect', '#38b6ff', 'You ask once and leave the line open.'], ['Event', '#2ee59d', 'Each new piece, sent as soon as it is ready.'], ['Retry', '#ff8a4a', 'If the line drops, it reconnects by itself.']] },
+    { title: 'MQTT', short: 'MQTT', color: '#ff8fcb', line: 'many', text: 'Tiny messages for smart devices. A sensor tells one helper, and the helper tells everyone who signed up.', say: [['home/temp: 21']], cars: [
+      ['Publish', '#38b6ff', 'A sensor sends a reading.'], ['Broker', '#ff5fb4', 'The helper in the middle. Give it a password, because many are left wide open.'], ['Topic', '#c58bff', 'The channel name, like home/temp.'], ['Subscribe', '#2ee59d', 'Sign up to hear a topic.']] }
+  ];
+
   /* Every train is one message on its way across the network, and every car is one part of it, in the order it is sent. */
   const PACKETS = [
     { title: 'HTTP Request', text: 'Your browser asking a website for a page.', cars: [
@@ -754,6 +781,7 @@
     for (const rail of plan.rails) for (let i = 0, n = 2; i < n; i++) add('train', { path: rail, t: (i + .3) / n, way: 1, v: 30 / rail.units / 1000, dwell: 0, load: loads[loaded++ % loads.length] });
     const fly = (kind, n) => { for (let i = 0; i < many(n) && homes.length > 4; i++) { const b = pick(homes); add(kind, { from: b, to: b, x: b.top[0], y: b.top[1], start: 0, time: 1, wait: clock + rand(500, 4000) }); } };
     fly('virus', 7); fly('key', 4); fly('shield', 3); fly('agent', 5);
+    couriers = []; if (homes.length > 8) for (const load of shuffle(APIS)) { const c = { kind: 'api', load, o: rand(0, TAU), hold: 0, n: 0, p: rand(0, .8), phase: 0, until: 0 }; plot(c); life.push(c); couriers.push(c); }
     creatures = life; ripples = [];
     // AI symbols glow over a few roofs that are clear of company names
     const clear = shuffle(blocks.filter(b => b.h && !homes.includes(b) && b.v > 3 * DEG && b.w * R > 9 * fit && b.x > 24 * fit && b.x < W - 24 * fit && b.y < world - 40 * fit)); halos = [];
@@ -764,11 +792,38 @@
     }
   }
 
+  /* An API courier picks two buildings: one asks, the other answers. */
+  const arc = (c, b, p) => { const [x0, y0] = c.a.top, [x1, y1] = b.top, up = clamp(Math.hypot(x1 - x0, y1 - y0) * .3, 24 * fit, 80 * fit); return [lerp(x0, x1, p), lerp(y0, y1, p) - 6 * fit - up * 4 * p * (1 - p)]; };
+  function plot(c) {
+    const spots = homes.filter(b => b.top[0] > 46 * fit && b.top[0] < W - 46 * fit && b.top[1] > H * .58 && b.top[1] < world - 40 * fit), list = spots.length > 5 ? spots : homes; let best, top = 1e9;
+    for (let i = 0; i < 70; i++) { const a = pick(list), b = pick(list), d = Math.hypot(a.top[0] - b.top[0], a.top[1] - b.top[1]) / fit, m = [(a.top[0] + b.top[0]) / 2, (a.top[1] + b.top[1]) / 2], crowd = couriers.reduce((n, q) => n + (q !== c && Math.hypot((q.a.top[0] + q.b.top[0]) / 2 - m[0], (q.a.top[1] + q.b.top[1]) / 2 - m[1]) < 120 * fit), 0) + signs.filter(q => q.def && Math.abs(q.x - m[0]) < q.def.art.inner / 2 + 34 * fit && Math.abs(q.y - m[1] + clamp(d * .3 * fit, 24 * fit, 80 * fit)) < 26 * fit).length * 2, cost = (d < 90 ? 900 : Math.abs(d - 190)) + crowd * 150; if (cost < top) { top = cost; best = [a, b]; } }
+    [c.a, c.b] = best; c.others = c.load.line === 'many' ? shuffle(list.filter(b => b !== c.a && b !== c.b)).sort((p, q) => Math.hypot(p.top[0] - c.a.top[0], p.top[1] - c.a.top[1]) - Math.hypot(q.top[0] - c.a.top[0], q.top[1] - c.a.top[1])).slice(2, 5) : []; c.p = 0; c.phase = 0; c.span = Math.max(60, Math.hypot(c.a.top[0] - c.b.top[0], c.a.top[1] - c.b.top[1])) / fit;
+    [c.x, c.y] = arc(c, c.b, c.load.line ? .5 : 0);
+  }
+  function deliver(c, time, dt, resting) {
+    if (resting) return; const { line, speed, say } = c.load;
+    if (line) { c.p += dt / 16000; [c.x, c.y] = line === 'many' ? [c.a.top[0], c.a.top[1] - 20 * fit] : arc(c, c.b, .5); if (c.p > 1) plot(c); return; }
+    if (time < c.until) return; c.p += dt * .045 * speed / c.span;
+    if (c.p >= 1) { c.p = 0; c.until = time + 900; c.phase++; const b = c.phase === 1 ? c.b : c.a; ripples.push({ at: time, x: b.top[0], y: b.top[1], c: c.load.color }); if (c.phase > 1) { c.n = (c.n + 1) % say.length; plot(c); } }
+    [c.x, c.y] = arc(c, c.b, c.phase ? 1 - c.p : c.p);
+  }
+  function courier(c, time, show) {
+    const { color, line, short, say: words } = c.load, close = view.s > 1.9, k = fit * (close ? .8 : 1.18), ends = line === 'many' ? [c.b, ...c.others] : [c.b]; ctx.strokeStyle = color; ctx.lineWidth = (line ? 1.3 : 1) * fit;
+    for (const b of ends) { ctx.globalAlpha = show * (line ? .6 : .4); if (!line) ctx.setLineDash([2.5 * fit, 4 * fit]); ctx.beginPath(); for (let i = 0; i <= 16; i++) ctx.lineTo(...arc(c, b, i / 16)); ctx.stroke(); ctx.setLineDash([]); }
+    if (line) for (const [n, b] of ends.entries()) for (let i = 0; i < 3; i++) { const t = (time / 2300 + i / 3 + n * .13) % 1, back = line === 'both' && i % 2; ctx.globalAlpha = show * Math.sin(t * Math.PI); dot(ctx, back ? '#ffffff' : color, ...arc(c, b, back ? 1 - t : t), 2.3 * fit); }
+    ctx.globalAlpha = show; ctx.translate(c.x, c.y); ctx.scale(k, k); ctx.font = `800 6.6px ${SANS}`; const w = ctx.measureText(short).width + 9, spin = Math.abs(Math.sin(time / 45)) * 4 + 1;
+    if (!line) for (const e of [-1, 1]) { strokes(ctx, '#c9d5f5', .9, () => { ctx.moveTo(e * w * .4, -5); ctx.lineTo(e * w * .4, -8.4); }); strokes(ctx, '#ffffffbb', 1, () => { ctx.moveTo(e * w * .4 - spin, -8.6); ctx.lineTo(e * w * .4 + spin, -8.6); }); }
+    rect(ctx, '#050a20', -w / 2 - 1, -6, w + 2, 12, 4); rect(ctx, color, -w / 2, -5, w, 10, 3.2); say(ctx, short, 0, .4, 6.6, '#04081c', SANS);
+    if (!line) { const back = c.phase > 0; rect(ctx, '#ffffff', -4, 6, 8, 5.4, .8); strokes(ctx, back ? '#0f9d63' : '#5b6fb8', .8, () => { if (back) { ctx.moveTo(-2, 8.8); ctx.lineTo(-.5, 10.2); ctx.lineTo(2.2, 7.4); } else { ctx.moveTo(-4, 6); ctx.lineTo(0, 9); ctx.lineTo(4, 6); } }); }
+    if (close) { const text = (words[c.n] || words[0])[c.phase ? 1 : 0] || words[0][0]; ctx.font = `700 5.6px ${MONO}`; const q = ctx.measureText(text).width + 8; rect(ctx, '#050a20ee', -q / 2, -22, q, 10.5, 3); ctx.strokeStyle = color; ctx.lineWidth = .8; ctx.stroke(); say(ctx, text, 0, -16.6, 5.6, c.phase ? '#8ff5cb' : '#ffffff'); }
+  }
+
   /* What each flyer looks for next. */
   const WANTS = { agent: () => false, virus: b => b.state !== 'sick', key: b => b.state === 'locked', shield: b => b.state === 'sick' };
   function stepLife(time, dt) {
     for (const c of creatures) {
       const resting = time < c.hold || time < c.dwell;
+      if (c.kind === 'api') { deliver(c, time, dt, resting); continue; }
       if (c.path) {
         if (!resting && c.kind === 'train') { const next = c.t + c.v * dt; if (c.path.stops.some(q => q > c.t && q <= next)) c.dwell = time + 1900; }   // stop at the station
         if (!resting) { c.t += c.v * c.way * dt; if (c.kind === 'cookie') c.roll += c.v * c.way * dt * c.path.total / (5 * fit); }
@@ -845,7 +900,7 @@
       const front = !c.path || time < c.hold;                 // a creature you tapped steps out in front of the buildings
       if (front === ground || out(c.x, c.y)) continue;
       ctx.save(); ctx.globalAlpha = show;
-      if (c.kind === 'train') train(c, time, show); else if (c.kind === 'worm') {     // the body follows the same bends as its head
+      if (c.kind === 'train') train(c, time, show); else if (c.kind === 'api') courier(c, time, show); else if (c.kind === 'worm') {     // the body follows the same bends as its head
         const len = 15 * fit * (1 + .22 * Math.sin(time / 260 + c.o)), n = 9;
         for (let i = n; i >= 0; i--) { const [x, y] = linePoint(c.path, clamp(c.t - c.way * len * i / n / c.path.total)); dot(ctx, i % 3 === 1 ? '#d95f8e' : '#ff8fb8', x, y - Math.max(0, Math.sin(i * 1.1 - time / 160 + c.o)) * 1.5 * fit, (i ? 2.3 : 2.7) * fit); }
         dot(ctx, '#fff', c.x, c.y - 1.2 * fit, .95 * fit); dot(ctx, '#200511', c.x + Math.cos(c.face) * .4 * fit, c.y - 1.2 * fit, .5 * fit);
@@ -1092,7 +1147,8 @@
     R = Math.max(W * .82, H * .62); cx = W / 2; 
     edgeR = R * EYE / Math.sqrt(EYE * EYE - 1);     // outline of the globe as we see it
     cy = H * (wide ? .63 : .58) + edgeR;
-    world = H * 1.6;                                      // the ground carries on below the screen, ready to explore
+    world = Math.min(H * 1.6, at(0, 1.32)[1] - 22);                                      // the ground carries on below the screen, ready to explore
+    bottom = world + H * (wide ? 1.75 : 1.95);              // and the underworld lies beneath it
     maxV = 0; while (maxV < 1.2 && at(0, maxV)[1] < world + 30) maxV += .02;
 
     // stars fill the whole sky; the globe is drawn on top of them
@@ -1215,7 +1271,7 @@
     signs.forEach(s => { const w = rand(s.cell ? 20 : 12, s.cell ? 27 : 20) * px * z, [x, y] = at(s.u, s.v); blocks.push({ u: s.u, v: s.v, x, y, w, d: w, h: s.h, paint: pick(PAINT), kind: pick([0, 0, 1]), turn: s.turn || 0, seed: Math.floor(Math.random() * 1e9) }); });
     blocks.push(...eggs, ...plan.stops);
     blocks.sort((a, b) => a.v - b.v);
-    populate(wide);
+    populate(wide); dig(wide);
 
     base = paint({ s: 1, x: 0, y: 0 }, W, world, Math.min(dpr * 1.25, 3800 / W, 3800 / world)); detail = null;
 
@@ -1292,20 +1348,188 @@
     g.font = `700 6px ${MONO}`; const w = g.measureText(b.stop).width + 7; rect(g, C.dark, -w / 2 - 1, -29, w, 9, 2); g.strokeStyle = b.color; g.lineWidth = .9; g.stroke(); say(g, b.stop, -1, -24.3, 6, C.white);
   }
 
+  /* ---------- The underworld ----------
+     Below the street lies the rest of the web: first the deep web (ordinary pages behind a login), then the dark web.
+     Everything down here is a drawing with a safety lesson. Nothing is real and nothing links out. */
+  const DENS = [
+    { deep: true, name: 'Locked Mailboxes', note: 'Your email is in the deep web. That only means search engines cannot see it, because it sits behind your login.', draw(g) {
+      for (let j = 0; j < 3; j++) for (let i = 0; i < 5; i++) { const x = -40 + i * 16, y = -46 + j * 17; rect(g, '#2b4a9c', x, y, 15, 16, 2); rect(g, '#16285c', x + 2, y + 3, 11, 4, 1); if ((i + j) % 4 === 1) rect(g, C.white, x + 3, y + 1, 9, 5, 1); rect(g, C.leaf, x + 5.4, y + 10, 4.2, 3.4, .8); strokes(g, C.leaf, .8, () => g.arc(x + 7.5, y + 10, 1.5, Math.PI, 0)); } rect(g, '#16285c', -42, 5, 83, 3);
+    } },
+    { deep: true, name: 'The Login Door', note: 'Bank pages, school portals, health records: most of the internet is behind doors like this one. Private, not evil.', draw(g) {
+      block(g, -26, 7, 46, 54, 9, '#33427c', '#1b2550', '#4a5da6'); rect(g, C.dark, -15, -36, 24, 43, 2); rect(g, '#2a6fd0', -13, -34, 20, 41, 1); dot(g, C.white, 3.5, -12, 1.6); rect(g, C.white, -11, -30, 16, 5, 1); say(g, '****', -3, -26.4, 5, C.dark); rect(g, C.leaf, -11, -23, 16, 4.4, 1); say(g, 'LOG IN', -3, -20.8, 3.4, C.dark, SANS);
+      dot(g, '#c9d5f5', 33, -14, 4.4); rect(g, '#8fa5ea', 28.6, -9, 9, 16, 3);
+    } },
+    { deep: true, name: 'The Forgotten Archive', note: 'Old pages that nothing links to anymore. They are still online, and sometimes still hold secrets somebody forgot to delete.', draw(g) {
+      [-38, -14, 10].forEach((x, i) => { block(g, x, 7, 20, 48 - i * 7, 6, '#4a5a94', '#26315f', '#6b7cc0'); for (let k = 0; k < 4 - (i > 1); k++) { rect(g, '#2b3a78', x + 2, -36 + i * 7 + k * 11, 16, 9, 1); rect(g, C.white, x + 7, -33 + i * 7 + k * 11, 6, 2.4, .6); } }); rect(g, C.white, 14, -20, 12, 9, 1); g.strokeStyle = '#ffffff55'; g.lineWidth = .7; for (let i = 1; i < 5; i++) { g.beginPath(); g.arc(-38, -41, i * 5, 0, 1.5); g.stroke(); }
+    } },
+    { name: 'The Onion', note: 'Dark web messages are wrapped in layers of encryption, like an onion. Each relay peels one layer, so no single relay knows both who sent it and where it is going.', draw(g) {
+      strokes(g, C.leaf, 3, () => { g.moveTo(0, -48); g.quadraticCurveTo(-2, -58, -8, -63); g.moveTo(0, -48); g.quadraticCurveTo(1, -60, 6, -66); g.moveTo(0, -48); g.lineTo(-1, -62); });
+      ['#5b2a86', '#8a45c4', '#c58bff', '#ecd6ff'].forEach((c, i) => { const k = 1 - i * .23; g.fillStyle = c; g.beginPath(); g.moveTo(0, 7 - 54 * k - i * 2); g.bezierCurveTo(8 * k, 7 - 44 * k, 36 * k, 7 - 40 * k, 34 * k, 7 - 18 * k - i * 3); g.bezierCurveTo(32 * k, 7 - i * 4, -32 * k, 7 - i * 4, -34 * k, 7 - 18 * k - i * 3); g.bezierCurveTo(-36 * k, 7 - 40 * k, -8 * k, 7 - 44 * k, 0, 7 - 54 * k - i * 2); g.fill(); });
+      rect(g, '#1a0b30', -5, -11, 10, 8, 1.4); strokes(g, '#1a0b30', 1.6, () => g.arc(0, -11, 3, Math.PI, 0));
+    } },
+    { name: 'The Mask Market', note: 'Shops here sell stolen cards and accounts. Many are scams, some are police traps, and buying is a crime.', draw(g) {
+      rect(g, '#3a1f5c', -42, -28, 80, 35, 2); rect(g, '#120820', -38, -24, 72, 18, 1); for (let i = 0; i < 8; i++) rect(g, i % 2 ? '#ff5fb4' : '#5b2a86', -44 + i * 10.5, -38, 10.5, 12, 2);
+      [['#ecd6ff', -26], ['#ff5fb4', -2], ['#6df0ff', 22]].forEach(([c, x]) => { g.fillStyle = c; g.beginPath(); g.moveTo(x - 9, -20); g.quadraticCurveTo(x, -24, x + 9, -20); g.quadraticCurveTo(x + 9, -10, x + 3, -10); g.quadraticCurveTo(x, -14, x - 3, -10); g.quadraticCurveTo(x - 9, -10, x - 9, -20); g.fill(); oval(g, '#120820', x - 4, -17, 2.3, 1.6); oval(g, '#120820', x + 4, -17, 2.3, 1.6); }); rect(g, '#5b3a2a', -44, -5, 84, 5, 1); say(g, 'NO REFUNDS', -2, 3.4, 5, '#ff8fcb');
+    } },
+    { name: 'The Password Dump', note: 'Billions of leaked passwords pile up here. Thieves try them everywhere, so use a different one for every account.', draw(g) {
+      poly(g, '#2a1746', [[-46, 8], [-20, -26], [2, -40], [22, -24], [46, 8]]); [['123456', -14, 1, -.1, C.pink], ['password', 14, 2, .08, C.white], ['qwerty', -2, -11, .12, '#6df0ff'], ['letmein', -27, -7, -.3, C.white], ['iloveyou', 22, -10, .3, '#ff8a4a'], ['admin', 2, -25, -.12, C.leaf], ['dragon', -12, -21, -.35, '#c58bff']].forEach(([t, x, y, a, c]) => { g.save(); g.translate(x, y); g.rotate(a); const w = t.length * 3.4 + 6; rect(g, c, -w / 2, -5, w, 10, 1.4); say(g, t, 0, .4, 5.4, '#120820'); g.restore(); });
+    } },
+    { name: 'The Ransom Vault', note: 'Ransomware locks your files and demands money. Paying does not always bring them back. Backups do.', draw(g) {
+      poly(g, '#2a6fd0', [[-32, -36], [-14, -36], [-9, -30], [26, -30], [26, 7], [-32, 7]]); rect(g, '#38b6ff', -32, -25, 58, 32, 2); strokes(g, '#8f86a8', 3.4, () => { g.moveTo(-33, -22); g.lineTo(27, 5); g.moveTo(27, -22); g.lineTo(-33, 5); }); g.setLineDash([3, 3]); strokes(g, '#d9d3ea', 1.4, () => { g.moveTo(-33, -22); g.lineTo(27, 5); g.moveTo(27, -22); g.lineTo(-33, 5); }); g.setLineDash([]);
+      strokes(g, '#d9d3ea', 3, () => g.arc(-3, -14, 6, Math.PI, 0)); rect(g, C.red, -13, -14, 20, 16, 3); dot(g, '#120820', -3, -7, 2.4); g.fillStyle = '#120820'; g.fillRect(-4, -7, 2, 6); rect(g, '#120820', -22, -55, 38, 14, 3); g.strokeStyle = C.red; g.lineWidth = 1; g.stroke();
+    }, live(g, t) { const s = 5999 - Math.floor(t / 1000) % 6000; say(g, String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0'), -3, -47.6, 8, '#ff5c6c'); } },
+    { name: 'Botnet For Rent', note: 'Hacked cameras and computers get rented out by the hour to flood websites until they fall over. That is a DDoS attack. Updates keep yours out of it.', draw(g) {
+      block(g, -26, 7, 46, 60, 9, '#7a2f8f', '#3d1450', '#a24fbd'); rect(g, '#120820', -22, -49, 28, 42, 2); for (let j = 0; j < 3; j++) for (let i = 0; i < 2; i++) { const x = -20 + i * 13, y = -47 + j * 13.4; rect(g, '#c9d5f5', x, y, 11, 8.4, 1.2); rect(g, '#0d5a3a', x + 1.2, y + 1.2, 8.6, 6, .6); say(g, 'x_x', x + 5.5, y + 4.3, 3.7, C.leaf); } rect(g, C.leaf, 9, -44, 8, 5, 1); [0, 1, 2].forEach(i => dot(g, '#ff8fcb', 13, -33 + i * 6, 1.8)); rect(g, '#120820', -20, -4, 24, 7, 1);
+    }, live(g, t) { if (Math.sin(t / 260) > 0) rect(g, '#ff5fb4', 9, -14, 8, 3, 1); } },
+    { name: 'The Zero-Day Egg', note: 'A flaw the makers do not know about yet, so they have had zero days to fix it. When it hatches, everyone races to update.', draw(g) {
+      oval(g, '#5b3a2a', 0, 4, 32, 7); strokes(g, '#8a5a3c', 2, () => { for (let i = 0; i < 9; i++) { const x = -28 + i * 7; g.moveTo(x, 6 - i % 2 * 3); g.lineTo(x + 10, 1 + i % 3 * 3); } }); g.fillStyle = '#b8f5dc'; g.beginPath(); g.moveTo(0, -50); g.bezierCurveTo(18, -48, 26, -8, 18, -1); g.bezierCurveTo(12, 5, -12, 5, -18, -1); g.bezierCurveTo(-26, -8, -18, -48, 0, -50); g.fill();
+      [[-9, -32, 4], [8, -38, 3], [12, -14, 4.4], [-13, -11, 3.4]].forEach(([x, y, r]) => dot(g, '#2ee59d', x, y, r)); strokes(g, '#0a3a2a', 1.6, () => { g.moveTo(-16, -24); g.lineTo(-9, -20); g.lineTo(-4, -26); g.lineTo(2, -19); g.lineTo(8, -25); g.lineTo(16, -21); }); say(g, '0', 0, -9, 15, '#0a3a2a', SANS);
+    }, live(g, t) { if (Math.sin(t / 900) > .7) { oval(g, '#120820', 0, -23, 8, 3.4); dot(g, '#ff5c6c', -3.4, -23, 1.5); dot(g, '#ff5c6c', 3.4, -23, 1.5); } } },
+    { name: 'The Coin Washer', note: 'Criminals tumble digital coins together to hide where they came from. Every move stays on record, so investigators often untangle it.', draw(g) {
+      block(g, -28, 7, 50, 50, 9, '#c9d5f5', '#6f7db8', '#eaf0ff'); rect(g, '#8fa5ea', -28, -43, 50, 9); dot(g, '#ff5fb4', 14, -38.5, 2.6); rect(g, '#120820', -24, -41, 18, 5, 1); dot(g, '#8fa5ea', -3, -15, 17); dot(g, '#0b2d66', -3, -15, 13.6);
+    }, live(g, t) { for (let i = 0; i < 6; i++) { const a = t / 420 + i * TAU / 6, r = 6 + i % 2 * 3.4; dot(g, i % 2 ? '#ff8a4a' : '#c58bff', -3 + Math.cos(a) * r, -15 + Math.sin(a) * r, 2.7); } g.globalAlpha *= .5; dot(g, '#8fd8ff', 4 + Math.sin(t / 300) * 3, -28 - t / 90 % 14, 2); } },
+    { name: 'The Undercover Cafe', note: 'Police and researchers sit here too, dressed like everybody else. Being hidden is not the same as being safe.', draw(g) {
+      rect(g, '#5b3a2a', -14, -10, 28, 4, 1); g.fillStyle = '#3d261b'; g.fillRect(-1.6, -7, 3.2, 14); for (const e of [-1, 1]) { const x = e * 26; poly(g, e < 0 ? '#4b3a78' : '#33427c', [[x - 11, 7], [x - 8, -20], [x + 8, -20], [x + 11, 7]]); dot(g, '#d9b7a0', x, -25, 6.4); rect(g, '#120820', x - 11, -31, 22, 3, 1); rect(g, '#120820', x - 7, -39, 14, 9, 2); rect(g, '#120820', x - 6, -27, 5, 3, 1); rect(g, '#120820', x + 1, -27, 5, 3, 1); } rect(g, C.white, -8, -15, 5, 5, 1); rect(g, C.white, 4, -15, 5, 5, 1);
+    }, live(g, t) { g.globalAlpha *= Math.max(0, Math.sin(t / 700)); star(g, '#6df0ff', 26, -11, 5, 5, .5); } },
+    { name: 'The Tip Box', note: 'Not everything here is bad. Reporters run hidden mailboxes so people can share the truth safely, and some people use it to get around censorship.', draw(g) {
+      g.fillStyle = 'rgba(143,216,255,.16)'; g.beginPath(); g.moveTo(-7, -66); g.lineTo(7, -66); g.lineTo(36, 7); g.lineTo(-36, 7); g.fill(); block(g, -20, 7, 34, 30, 8, '#2a6fd0', '#123a78', '#5aa0f0'); rect(g, '#061a3a', -13, -16, 20, 3, 1); g.save(); g.translate(-3, -25); g.rotate(-.12); rect(g, C.white, -8, -7, 16, 12, 1); strokes(g, '#8fa5ea', .8, () => { g.moveTo(-8, -7); g.lineTo(0, 0); g.lineTo(8, -7); }); g.restore(); say(g, 'TIPS', -3, -4, 7, C.white, SANS);
+    } },
+    { name: 'The Seized Shop', note: 'Police around the world work together to close dark web markets. This banner is how many of these stories end.', draw(g) {
+      block(g, -32, 7, 58, 40, 9, '#3a2a5a', '#1d1233', '#5a4488'); for (let i = 0; i < 6; i++) { g.fillStyle = i % 2 ? '#241640' : '#2d1c50'; g.fillRect(-27, -22 + i * 4.8, 48, 4.8); } g.save(); g.translate(-3, -10); g.rotate(-.14); rect(g, '#1f5fd0', -37, -9, 74, 18, 1); rect(g, C.white, -37, -9, 74, 1.6); rect(g, C.white, -37, 7.4, 74, 1.6); say(g, 'SITE SEIZED', 0, .4, 9.6, C.white, SANS); g.restore();
+    }, live(g, t) { const f = Math.floor(t / 280) % 2; dot(g, f ? '#ff3b4e' : '#5a1420', -14, -48, 3.4); dot(g, f ? '#14305a' : '#38b6ff', 6, -48, 3.4); } },
+    { name: 'The Watchtower', note: 'Security teams keep watch down here for leaked data, so they can warn people before it gets used.', draw(g) {
+      strokes(g, '#6f7db8', 3, () => { g.moveTo(-15, 7); g.lineTo(-8, -34); g.moveTo(15, 7); g.lineTo(8, -34); }); strokes(g, '#6f7db8', 1.2, () => { g.moveTo(-13, -4); g.lineTo(10, -20); g.moveTo(13, -4); g.lineTo(-10, -20); }); rect(g, '#33427c', -16, -52, 32, 19, 2); rect(g, '#6df0ff', -12, -48, 24, 8, 1); poly(g, '#4a5da6', [[-20, -52], [20, -52], [0, -64]]); poly(g, '#eaf6ff', [[0, -34], [6, -32], [5, -25], [0, -21], [-5, -25], [-6, -32]]); poly(g, '#1f9dff', [[0, -32.4], [4.4, -31], [3.6, -26], [0, -23], [-3.6, -26], [-4.4, -31]]);
+    }, live(g, t) { const a = Math.sin(t / 1500) * .5; g.globalAlpha *= .2; for (const e of [-1, 1]) poly(g, '#8fe9ff', [[e * 12, -44], [e * 78, -56 + a * 40], [e * 78, -28 + a * 40]]); } }
+  ];
+  const ZONES = {
+    deep: ['The Deep Web', 'Everything search engines cannot see: your email, bank pages, school portals. It is most of the internet, and mostly boring. Keep scrolling down.'],
+    dark: ['The Dark Web', 'A small hidden corner that needs special software to reach. Nothing here is real, it is all drawings. Tap around to learn how people stay safe from it.']
+  };
+
+  let cave, dens = [], dwellers = [];
+  function dig(wide) {
+    const deep = bottom - world, Y = q => world + q * deep, edge = 34 * fit, k = (wide ? 1.3 : 1.05) * fit;
+    const rows = wide ? [.235, .475, .7, .91] : [.215, .42, .58, .74, .9], pipes = wide ? [.355, .59, .81] : [.345, .5, .66], roof = [Y(.085), Y(.315)], floor = [Y(rows[0]) + 14 * k, Y(.952)];
+    const craggy = (y, rough, step, from = -20, to = W + 20) => { const out = []; for (let x = from; x <= to; x += step * rand(.6, 1.3)) out.push([x, y + rand(-rough, rough)]); out.push([to, y]); return out; };
+    const path = pts => { const p = new Path2D(); pts.forEach(([x, y], i) => p[i ? 'lineTo' : 'moveTo'](x, y)); p.closePath(); return p; };
+    cave = { top: world - edge, rows: rows.map(Y), deep: Y(.03), dark: Y(.29), river: Y(.955), edge: path([...craggy(world - edge * .45, edge * .3, 26 * fit), [W + 20, bottom + 5], [-20, bottom + 5]]) };
+    const fangs = (y, n, big) => Array.from({ length: n }, () => { const x = rand(0, W), w = rand(5, 13) * fit, h = rand(12, big) * fit; return [[x - w, y - 9 * fit], [x + w, y - 9 * fit], [x + rand(-2, 2) * fit, y + h]]; });
+    cave.rooms = [0, 1].map(i => path([...craggy(roof[i], 9 * fit, 30 * fit), ...craggy(i ? bottom + 10 : floor[0] + 10 * k, 4 * fit, 40 * fit).reverse()]));
+    cave.fangs = [...fangs(roof[0], wide ? 26 : 12, 30), ...fangs(roof[1], wide ? 40 : 18, 62)].map(path);
+    cave.floor = path([...craggy(floor[0], 2.5 * fit, 34 * fit), [W + 20, floor[0] + 24 * k], [-20, floor[0] + 24 * k]]);
+
+    /* one ledge for every place, joined by plank bridges */
+    dens = []; cave.ledges = []; cave.planks = []; cave.huts = []; cave.shrooms = [];
+    const dark = shuffle(DENS.filter(d => !d.deep)).sort((a, b) => (b.name === 'The Onion') - (a.name === 'The Onion')), left = [...dark]; let next = 0;
+    rows.forEach((q, row) => {
+      const n = row ? Math.ceil(left.length / (rows.length - row)) : 3, list = row ? left.splice(0, n) : shuffle(DENS.filter(d => d.deep)), y = Y(q); if (row === 1) list.splice(Math.floor(n / 2), 0, list.shift());
+      let before = -30; list.forEach((egg, i) => {
+        const x = W * (i + .5) / n + (wide ? rand(-.025, .025) * W : 0), half = (wide ? 64 : 53) * k; dens.push({ u: 0, slope: 0, x, y, k, egg, deep: !row, o: rand(0, TAU) }); if (!row) return;
+        const under0 = Array.from({ length: 7 }, (_, e) => [x + half * (1 - (e + .5) / 3.5), y + 9 * k + Math.sin((e + .5) / 7 * Math.PI) * rand(20, 40) * k]);
+        cave.ledges.push({ shape: path([[x - half, y + 3 * k], [x - half + 5 * k, y - 2 * k], [x + half - 5 * k, y - 2 * k], [x + half, y + 3 * k], ...under0]), top: [x - half, x + half, y] });
+        cave.planks.push([before, x - half, y]); if (wide && x - half - before > 120 * fit) { const m = (before + x - half) / 2; if (before > 0) { cave.ledges.push({ shape: path([[m - 40 * fit, y + 3 * k], [m - 36 * fit, y - 2 * k], [m + 36 * fit, y - 2 * k], [m + 40 * fit, y + 3 * k], [m + 18 * fit, y + 22 * k], [m - 12 * fit, y + 27 * k]]), top: [m - 40 * fit, m + 40 * fit, y] }); for (const o of [-21, 1, 20]) cave.huts.push({ x: m + o * fit, y, w: rand(14, 19) * fit, h: rand(18, 44) * fit, lean: rand(-.07, .07), c: pick(['#ff5fb4', '#2ee59d', '#8a5cff', '#38b6ff']), seed: Math.floor(rand(1, 1e9)) }); } }
+        for (const e of [-1, 1]) if (Math.random() < .8) cave.shrooms.push([x + e * half * .86, y, rand(.7, 1.2), pick(['#ff5fb4', '#6df0ff', '#c58bff', '#2ee59d'])]); before = x + half;
+      }); if (row) cave.planks.push([before, W + 30, y]);
+    });
+    cave.far = [.5, .78, .955].flatMap((q, r) => Array.from({ length: wide ? 30 : 12 }, (_, i) => ({ x: W * (i + rand(.1, .9)) / (wide ? 30 : 12), y: Y(q) + (r < 2 ? 40 * fit : 0), w: rand(16, 34) * fit, h: rand(30, 105) * fit, seed: Math.floor(rand(1, 1e9)), fade: r < 2 })));
+    cave.traces = Array.from({ length: wide ? 70 : 34 }, () => { let x = Math.round(rand(0, W) / 12) * 12, y = pick([rand(world + 4, roof[0] - 16 * fit), rand(floor[0] + 30 * k, roof[1] - 14 * fit), rand(floor[0] + 30 * k, roof[1] - 14 * fit)]); const l = [[x, y]], way0 = Math.random() < .5 ? 1 : -1; for (let i = 0; i < 3; i++) { const d = rand(12, 60) * fit; if (i % 2) { x += way0 * 9 * fit; y += pick([-9, 9]) * fit; } else x += way0 * d; l.push([x, y]); } return l; });
+    cave.eyes = Array.from({ length: wide ? 14 : 7 }, () => ({ x: rand(.03, .97) * W, y: Y(rand(.36, .93)), o: rand(0, 9000), c: pick(['#ff5c6c', '#6df0ff', '#c58bff', '#2ee59d']) }));
+    cave.fog = Array.from({ length: 7 }, (_, i) => ({ y: Y(lerp(.36, .96, i / 6)), w: rand(.4, .8) * Math.max(W, 700), h: rand(26, 60) * fit, v: rand(8000, 17000), o: rand(0, TAU) }));
+
+    /* the onion route: down from the street, through three relays, to a hidden site */
+    const a = .035, b = .965, turns = [[a, -.01], [a, pipes[0]], [b, pipes[0]], [b, pipes[1]], [a, pipes[1]], [a, pipes[2]], [b, pipes[2]]].map(([x, y]) => [clamp(x * W, 17 * fit, W - 17 * fit), Y(y)]), pts = [], bend = 16 * fit;
+    turns.forEach((p, i) => { if (!i || i === turns.length - 1) return pts.push(p); const to = q => { const d = Math.hypot(q[0] - p[0], q[1] - p[1]), t = Math.min(.5, bend / d); return [lerp(p[0], q[0], t), lerp(p[1], q[1], t)]; }, s = to(turns[i - 1]), e = to(turns[i + 1]); for (let t = 0; t <= 1; t += .25) pts.push([0, 1].map(c => (1 - t) * (1 - t) * s[c] + 2 * t * (1 - t) * p[c] + t * t * e[c])); });
+    let total = 0; const at0 = pts.map((p, i) => i ? total += Math.hypot(p[0] - pts[i - 1][0], p[1] - pts[i - 1][1]) : 0), N = Math.round(total / 6), flat = [];
+    for (let i = 0, j = 0; i <= N; i++) { const d = total * i / N; while (j < pts.length - 2 && at0[j + 1] < d) j++; const t = clamp((d - at0[j]) / (at0[j + 1] - at0[j])); flat.push(lerp(pts[j][0], pts[j + 1][0], t), lerp(pts[j][1], pts[j + 1][1], t)); }
+    cave.route = { pts: flat, N, total }; cave.relays = [.5, .5, .5].map((x, i) => { const y = Y(pipes[i]); let best = 1e9, t = 0; for (let q = 0; q <= N; q++) { const e = Math.hypot(flat[q * 2] - x * W, flat[q * 2 + 1] - y); if (e < best) { best = e; t = q / N; } } return { x: x * W, y, t }; }); cave.exit = [flat[flat.length - 2] - (wide ? 0 : 14 * fit), Y(pipes[2])];
+
+    dwellers = []; const add = (kind, n, more) => { for (let i = 0; i < n; i++) dwellers.push({ kind, cave: true, p: rand(0, 60000), o: rand(0, TAU), x: -99, y: 0, hold: 0, ...more(i) }); };
+    add('ghost', 3, i => ({ base: Y(rows[i % (rows.length - 1) + 1]) - 78 * k, v: rand(9000, 14000) })); add('rat', wide ? 4 : 3, i => ({ base: Y(rows[i % (rows.length - 1) + 1]), v: rand(.03, .05) * fit }));
+    add('bat', wide ? 6 : 4, () => ({ base: Y(rand(.35, .72)), v: rand(3600, 6000) })); add('angler', 2, i => ({ base: Y(.978), v: rand(.012, .02) * fit * (i ? -1 : 1) })); add('onion', 3, i => ({ t: (i + rand(0, .5)) / 3 }));
+  }
+
+  Object.assign(LIFE, {
+    api: 0, onion: ['Onion Packet', 'It starts with three layers of encryption and loses one at every relay. No single relay ever sees the whole trip.'],
+    ghost: ['Anonymous Visitor', 'People hide here for good reasons and bad ones. Hidden is never invisible: one small mistake gives a person away.'],
+    rat: ['RAT', 'Short for Remote Access Trojan: hidden software that lets a stranger control your computer. It often rides in with "free" downloads.'],
+    bat: ['Blind Bat', 'Search engines cannot see down here. Dark web addresses look like random letters, and they move or vanish all the time.'],
+    angler: ['Anglerfish Scam', 'A shiny offer that is too good to be true, with teeth right behind it. If it glows, do not click.']
+  }); delete LIFE.api;
+  Object.assign(SHAPES, {
+    ghost(g, t, c) { g.globalAlpha *= .82; g.fillStyle = '#e6dcff'; g.beginPath(); g.arc(0, -3, 6.4, Math.PI, 0); g.lineTo(6.4, 7); for (let i = 0; i < 4; i++) g.quadraticCurveTo(4.8 - i * 3.2, 4 + Math.sin(t / 200 + i) * 1.4, 3.2 - i * 3.2, 7); g.fill(); rect(g, '#2a1746', -5, -6, 10, 4.6, 2); dot(g, '#6df0ff', -2.2, -3.7, 1); dot(g, '#6df0ff', 2.2, -3.7, 1); say(g, '?', 0, 2.4, 5.4, '#5b2a86', SANS); },
+    rat(g, t) { const s = Math.sin(t / 55) * 1.5; strokes(g, '#ff8fb8', .9, () => { g.moveTo(-6, -2); g.quadraticCurveTo(-11, -7 + s, -14, -3); }); strokes(g, '#5a4f78', 1.2, () => { g.moveTo(-3, 0); g.lineTo(-3 + s, 2.4); g.moveTo(3, 0); g.lineTo(3 - s, 2.4); }); oval(g, '#8a7fb0', -1, -2.4, 6, 3.6); poly(g, '#8a7fb0', [[3, -5.4], [9.4, -1.6], [3, .6]]); dot(g, '#ff8fb8', 2.6, -5.6, 1.9); dot(g, '#ff5c6c', 5.6, -2.8, .8); dot(g, '#ff8fb8', 9.3, -1.6, .8); },
+    bat(g, t, c) { const f = Math.sin(t / 70 + c.o) * 4; for (const e of [-1, 1]) poly(g, '#7a4fc0', [[0, -1], [e * 5, -4 - f], [e * 11, -1 - f], [e * 8, 1 - f * .4], [e * 5, .6], [e * 3, 2.4]]); oval(g, '#4b2f86', 0, 0, 2.6, 3.6); poly(g, '#4b2f86', [[-2.4, -2], [-2, -5.6], [0, -3.2], [2, -5.6], [2.4, -2]]); rect(g, '#120820', -2.6, -2.2, 5.2, 1.7, .6); },
+    angler(g, t) { const w = Math.sin(t / 160) * 1.6; poly(g, '#5b3f9c', [[-7, 0], [-13, -5 + w], [-11, w * .5], [-13, 5 + w]]); oval(g, '#6f4fb8', 0, 0, 8.4, 6); poly(g, '#120820', [[8.6, -1], [1.6, 1.4], [7.4, 4.4]]); for (let i = 0; i < 3; i++) poly(g, '#ffffff', [[3 + i * 1.9, .9 - i * .7], [4.4 + i * 1.9, .5 - i * .7], [3.9 + i * 1.6, 2.6 - i * .5]]); dot(g, '#ffffff', 3.4, -2.8, 1.7); dot(g, '#120820', 3.9, -2.7, .9); strokes(g, '#8a6cd0', .9, () => { g.moveTo(1, -5.6); g.quadraticCurveTo(5, -14, 11, -10); }); dot(g, 'rgba(109,240,255,.25)', 11.6, -9.4, 5 + Math.sin(t / 300)); dot(g, '#b8fbff', 11.6, -9.4, 2); },
+    onion(g, t, c) { ['#5b2a86', '#9a55d4', '#d0a0ff'].slice(3 - c.layers).forEach((q, i, all) => dot(g, q, 0, 0, 3.4 + (all.length - i) * 1.9)); rect(g, '#ffffff', -2.8, -2, 5.6, 4, .6); strokes(g, '#5b2a86', .6, () => { g.moveTo(-2.8, -2); g.lineTo(0, .4); g.lineTo(2.8, -2); }); }
+  });
+
+  /* The still parts of the underworld: rock, caves, ledges, huts and places */
+  function paintCave(g, seen) {
+    const k = dens[0].k, near = (x, y, r) => x > seen.l - r && x < seen.r + r && y > seen.t - r && y < seen.b + r; g.lineCap = g.lineJoin = 'round';
+    const rock = g.createLinearGradient(0, world - 30 * fit, 0, bottom); rock.addColorStop(0, '#07160f'); rock.addColorStop(.1, '#080a18'); rock.addColorStop(.3, '#0a0614'); rock.addColorStop(1, '#050209'); g.fillStyle = rock; g.fill(cave.edge); g.strokeStyle = '#1a5c3c'; g.lineWidth = 1.6 * fit; g.stroke(cave.edge);
+    g.save(); g.clip(cave.edge); g.lineWidth = 1.2 * fit;
+    for (const l of cave.traces) { g.strokeStyle = l[0][1] < cave.rows[0] - 90 * k ? '#15402e' : '#2b1a4a'; g.beginPath(); l.forEach(p => g.lineTo(...p)); g.stroke(); g.fillStyle = '#050209'; for (const p of [l[0], l[3]]) { g.beginPath(); g.arc(...p, 2 * fit, 0, TAU); g.fill(); g.stroke(); } }
+    const air = (y0, y1, ...c) => { const q = g.createLinearGradient(0, y0, 0, y1); c.forEach((x, i) => q.addColorStop(i / (c.length - 1), x)); return q; };
+    g.fillStyle = air(cave.rows[0] - 130 * k, cave.rows[0], '#071430', '#0d2450'); g.fill(cave.rooms[0]); g.strokeStyle = '#1d4a8a'; g.stroke(cave.rooms[0]);
+    g.fillStyle = air(cave.dark, bottom, '#0d0620', '#1a0c36', '#170a30', '#0a0518'); g.fill(cave.rooms[1]); g.strokeStyle = '#43246e'; g.stroke(cave.rooms[1]);
+    for (const b of cave.far) {                                                       // a crooked skyline in the gloom
+      if (!near(b.x, b.y - b.h / 2, b.h)) continue; roll = seeded(b.seed); g.globalAlpha = .8; g.fillStyle = b.fade ? air(b.y - b.h, b.y, '#26134a', 'rgba(38,19,74,0)') : '#26134a'; g.beginPath(); g.moveTo(b.x - b.w / 2, b.y); g.lineTo(b.x - b.w / 2 + 2, b.y - b.h); g.lineTo(b.x + (roll() - .5) * b.w, b.y - b.h - 9 * fit); g.lineTo(b.x + b.w / 2 - 2, b.y - b.h * .96); g.lineTo(b.x + b.w / 2, b.y); g.fill();
+      for (let i = 0; i < 6; i++) { const x = b.x + (roll() - .5) * b.w * .7, y = b.y - b.h * (.3 + roll() * .6); g.globalAlpha = .5; g.fillStyle = roll() < .5 ? '#7a45b8' : '#a83a7c'; g.fillRect(x, y, 2.4 * fit, 3 * fit); } g.globalAlpha = 1;
+    }
+    g.fillStyle = '#0a0614'; g.strokeStyle = '#38205c'; for (const f of cave.fangs) { g.fill(f); g.stroke(f); }
+    g.fillStyle = '#0b1a3c'; g.fill(cave.floor); g.strokeStyle = '#2a62a8'; g.stroke(cave.floor);
+    const run = l => { g.beginPath(); for (let i = 0; i < l.pts.length; i += 2) g.lineTo(l.pts[i], l.pts[i + 1]); g.stroke(); };
+    g.strokeStyle = '#040208'; g.lineWidth = 15 * fit; run(cave.route); g.strokeStyle = '#4b2f7a'; g.lineWidth = 12 * fit; run(cave.route); g.strokeStyle = '#150a28'; g.lineWidth = 9 * fit; run(cave.route);   // the onion route's pipe
+    for (const [a, b, y] of cave.planks) { if (y < seen.t - 40 || y > seen.b + 40) continue; g.strokeStyle = '#6b4530'; g.lineWidth = 3.4 * fit; g.beginPath(); g.moveTo(a, y + 3 * k); g.lineTo(b, y + 3 * k); g.stroke(); g.strokeStyle = '#2a1746'; g.lineWidth = 1 * fit; g.beginPath(); for (let x = a; x < b; x += 6 * fit) { g.moveTo(x, y + 1 * k); g.lineTo(x, y + 5 * k); } g.stroke(); g.strokeStyle = '#8a5f45'; g.beginPath(); g.moveTo(a, y - 9 * k); g.quadraticCurveTo((a + b) / 2, y - 4 * k, b, y - 9 * k); g.stroke(); }
+    for (const { shape, top: [a, b, y] } of cave.ledges) { if (y < seen.t - 60 * k || y > seen.b + 20 * k) continue; g.fillStyle = air(y, y + 50 * k, '#35205a', '#120822'); g.fill(shape); g.strokeStyle = '#6a45a8'; g.lineWidth = 1.2 * fit; g.stroke(shape); g.strokeStyle = '#2ee59d66'; g.lineWidth = 2 * fit; g.beginPath(); g.moveTo(a + 7 * k, y - 2 * k); g.lineTo(b - 7 * k, y - 2 * k); g.stroke(); }
+    for (const h of cave.huts) { if (!near(h.x, h.y, 60 * fit)) continue; roll = seeded(h.seed); g.save(); g.translate(h.x, h.y); g.rotate(h.lean); rect(g, '#3a2560', -h.w / 2, -h.h, h.w, h.h); poly(g, '#5a3a8c', [[-h.w * .68, -h.h], [h.w * .68, -h.h], [h.w * .2, -h.h - 9 * fit]]); for (let y = 5 * fit; y < h.h - 7 * fit; y += 9 * fit) for (const x of [-.27, .13]) { g.globalAlpha = roll() < .65 ? .95 : .15; g.fillStyle = h.c; g.fillRect(x * h.w, -h.h + y, 3 * fit, 4 * fit); } g.restore(); }
+    for (const [x, y, s, c] of cave.shrooms) { g.save(); g.translate(x, y); g.scale(s * fit, s * fit); g.fillStyle = '#d9c8f5'; g.fillRect(-1.4, -9, 2.8, 9); g.fillStyle = c; g.beginPath(); g.arc(0, -8, 6.4, Math.PI, 0); g.fill(); dot(g, '#ffffffaa', -2.4, -11, 1.1); dot(g, '#ffffffaa', 2, -10, .8); g.restore(); }
+    g.fillStyle = '#07102e'; g.fillRect(-20, cave.river, W + 40, bottom - cave.river + 9);
+    for (const d of dens) if (near(d.x, d.y, 80 * d.k)) { g.save(); place(g, d); d.egg.draw(g); g.restore(); }
+    g.restore();
+  }
+
+  /* The moving parts: signs, relays, fog, eyes and everyone who lives here */
+  function drawCave(time, dt, seen, thin) {
+    const k = dens[0].k, still0 = c => time < c.hold, inView = (x, y, r) => x > seen[0] - r && x < seen[2] + r && y > seen[1] - r && y < seen[3] + r;
+    if (!cave.base) { const [c, g] = layer(W, bottom - cave.top, Math.min(dpr, 3600 / W, 3600 / (bottom - cave.top))); g.translate(0, -cave.top); paintCave(g, { l: 0, t: cave.top, r: W, b: bottom }); cave.base = c; }
+    ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over'; ctx.drawImage(cave.base, 0, cave.top, W, bottom - cave.top); if (detail && detail.cave) ctx.drawImage(detail.cave, detail.l, detail.t, detail.w, detail.h);
+    ctx.lineCap = ctx.lineJoin = 'round';
+    ctx.globalCompositeOperation = 'lighter'; for (const [x, y, s, c] of cave.shrooms) if (inView(x, y, 40)) { ctx.globalAlpha = .3 + .12 * Math.sin(time / 800 + x); glow(c, x, y - 8 * fit, 46 * s * fit); }
+    ctx.setLineDash([10 * fit, 22 * fit]); ctx.lineDashOffset = -time / 45 * fit; ctx.strokeStyle = '#a56cf0'; ctx.lineWidth = 1.4 * fit; ctx.globalAlpha = .8; trace(cave.route, 0, 1); ctx.stroke(); ctx.setLineDash([]); ctx.globalCompositeOperation = 'source-over';
+    ctx.strokeStyle = '#3a5fb0'; ctx.lineWidth = 1.2 * fit; for (let i = 0; i < 4; i++) { ctx.globalAlpha = .5; ctx.beginPath(); for (let x = -10; x <= W + 10; x += 12) ctx.lineTo(x, cave.river + (3 + i * 11) * fit + Math.sin(x / 34 + time / 900 + i * 2) * 2.4 * fit); ctx.stroke(); }
+    const sign = (text, sub, x, y, size, color, flick) => { ctx.save(); ctx.translate(x, y); ctx.globalAlpha = .55; ctx.strokeStyle = '#7a6a9c'; ctx.lineWidth = 1.2 * fit; ctx.font = `800 ${size}px ${SANS}`; const w = ctx.measureText(text).width; ctx.beginPath(); for (const e of [-1, 1]) { ctx.moveTo(e * w * .4, -size * 1.6); ctx.lineTo(e * w * .4, -size * .7); } ctx.stroke(); ctx.globalAlpha = .93; rect(ctx, '#07040f', -w / 2 - size * .5, -size * .8, w + size, size * 2.05, size * .25); ctx.strokeStyle = color; ctx.lineWidth = 1.6 * fit; ctx.globalAlpha = flick; ctx.stroke(); say(ctx, text, 0, size * .05, size, color, SANS); ctx.globalAlpha = .95; say(ctx, sub, 0, size * .84, size * .4, '#e6dcff'); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = flick * .22; ctx.scale(1, .42); glow(color, 0, 0, w * 1.7); ctx.restore(); };
+    const big = Math.min(34 * fit, W * .075), buzz = Math.sin(time / 90) * Math.sin(time / 1300) > .72 ? .35 : 1; sign('DEEP WEB', 'behind a login', W / 2, cave.rows[0] - (H > W ? 100 : 116) * k, big * .72, '#6df0ff', 1); sign('DARK WEB', 'hidden on purpose', W / 2, cave.dark + (H > W ? .012 : .028) * (bottom - world), big, '#ff5fb4', buzz);
+    cave.relays.forEach((r, i) => { if (!inView(r.x, r.y, 60)) return; ctx.save(); ctx.translate(r.x, r.y); ctx.scale(fit, fit); ctx.globalAlpha = 1; rect(ctx, '#1a0c36', -31, -11, 62, 22, 6); ctx.strokeStyle = '#c58bff'; ctx.lineWidth = 1.5; ctx.stroke(); dot(ctx, '#2ee59d', -23, 0, 2.6 + Math.sin(time / 300 + i) * .6); say(ctx, ['Entry relay', 'Middle relay', 'Exit relay'][i], 4, .4, 6.2, '#ffffff'); ctx.restore(); });
+    { const [x, y] = cave.exit; ctx.save(); ctx.translate(x, y); ctx.scale(fit, fit); ctx.globalAlpha = 1; rect(ctx, '#0d2450', -21, -11, 42, 22, 6); ctx.strokeStyle = '#6df0ff'; ctx.lineWidth = 1.5; ctx.stroke(); say(ctx, 'Website', 0, .4, 6.2, '#ffffff'); ctx.restore(); }
+    for (const e of cave.eyes) { const t = (time + e.o) % 9000; if (t > 3600 || !inView(e.x, e.y, 20)) continue; ctx.globalAlpha = Math.min(1, t / 400, (3600 - t) / 400) * .85; const h = Math.abs(t - 1800) < 90 ? .3 : 1.7; for (const q of [-3.4, 3.4]) oval(ctx, e.c, e.x + q * fit, e.y, 1.9 * fit, h * fit); }
+    for (const d of dens) if (inView(d.x, d.y, 90 * d.k)) { if (d.egg.live) { ctx.save(); ctx.globalAlpha = 1; place(ctx, d); d.egg.live(ctx, time); ctx.restore(); } const wink = Math.pow(Math.max(0, Math.sin(time * .0016 + d.o)), 14); if (wink > .03 && !found.has(d.egg.name)) { ctx.globalAlpha = wink; star(ctx, '#ffffff', d.x + 34 * d.k, d.y - 56 * d.k, 7 * thin * fit); } }
+    for (const c of dwellers) {
+      if (!still0(c)) c.p += dt; const s = 1.25 * fit; let flip = 1;
+      if (c.kind === 'ghost') { c.x = W * (.5 + .44 * Math.sin(c.p / c.v + c.o)); c.y = c.base + Math.sin(c.p / 900 + c.o) * 9 * fit; }
+      else if (c.kind === 'rat' || c.kind === 'angler') { const span = W + 80 * fit, d = c.kind === 'rat' && Math.floor(c.p * c.v / span) % 2 ? -1 : 1, x = ((c.p * c.v + c.o * 200) % span + span) % span; flip = c.v < 0 ? -1 : d; c.x = (d < 0 ? span - x : x) - 40 * fit; c.y = c.base + (c.kind === 'rat' ? -1 * fit : Math.sin(c.p / 700) * 3 * fit); }
+      else if (c.kind === 'bat') { c.x = W * (.5 + .46 * Math.sin(c.p / c.v + c.o)); c.y = c.base + Math.sin(c.p / c.v * 2.7 + c.o) * 46 * fit; flip = 1; }
+      else { if (!still0(c)) c.t = (c.t + dt * .05 * fit / cave.route.total) % 1; [c.x, c.y] = linePoint(cave.route, c.t); c.layers = 3 - cave.relays.filter(r => c.t > r.t).length; }
+      if (!inView(c.x, c.y, 30)) continue; ctx.save(); ctx.globalAlpha = 1; ctx.translate(c.x, c.y); ctx.scale(s * flip, s); SHAPES[c.kind](ctx, time, c); ctx.restore();
+    }
+    ctx.fillStyle = '#6a3fa8'; for (const f of cave.fog) { ctx.globalAlpha = .07; ctx.beginPath(); ctx.ellipse(W * (.5 + .4 * Math.sin(time / f.v + f.o)), f.y, f.w / 2, f.h, 0, 0, TAU); ctx.fill(); ctx.beginPath(); ctx.ellipse(W * (.5 + .4 * Math.sin(time / f.v + f.o)), f.y, f.w / 3, f.h * .6, 0, 0, TAU); ctx.fill(); }
+    ctx.globalAlpha = 1;
+  }
+
   /* ---------- Painting the city ----------
      The ground and the buildings are separate pictures, so electricity can run between them.
      When you zoom in, the part you are looking at is painted again so it stays sharp. */
   function paint(cam, w, h, sharp) {
-    const make = draw => { const [c, g] = layer(w, h, sharp); g.translate(cam.x, cam.y); g.scale(cam.s, cam.s); draw(g); return c; };
+    const make = draw => { if (!draw) return null; const [c, g] = layer(w, h, sharp); g.translate(cam.x, cam.y); g.scale(cam.s, cam.s); draw(g); return c; };
     const seen = { l: -cam.x / cam.s, t: -cam.y / cam.s, r: (w - cam.x) / cam.s, b: (h - cam.y) / cam.s };
-    return { cam: { ...cam }, l: seen.l, t: seen.t, w: w / cam.s, h: h / cam.s, ground: make(g => paintGround(g)), city: make(g => {
+    return { cam: { ...cam }, l: seen.l, t: seen.t, w: w / cam.s, h: h / cam.s, cave: make(cave && seen.b > cave.top && (g => paintCave(g, seen))), ground: make(seen.t < world && (g => paintGround(g))), city: make(seen.t < world && (g => {
       g.lineJoin = g.lineCap = 'round'; g.fillStyle = '#0d1a3f'; g.fill(board.bridges); g.strokeStyle = '#4f7fd0'; g.lineWidth = 1.2 * fit; g.stroke(board.edges); g.setLineDash([3 * fit, 3 * fit]); g.strokeStyle = '#7fa6e6'; g.lineWidth = .8 * fit; g.stroke(board.dashes); g.setLineDash([]);
       for (const b of blocks) {
         const tall = b.k ? 75 * b.k : b.h * R * 1.4 + 20;
         if (b.x < seen.l - 60 * fit - tall * .6 || b.x > seen.r + 60 * fit + tall * .6 || b.y < seen.t - 40 * fit || b.y - tall > seen.b) continue;
         if (b.k) { g.save(); place(g, b); if (b.egg) b.egg.draw(g); else if (b.stop) station(g, b); else tree(g, 0, 0, 1.25, b.x % 2 > 1 ? C.leaf : '#22c78a'); g.restore(); } else building(g, b);
       }
-    }) };
+    })) };
   }
   // stand a drawing on its block: its floor follows the street and it leans the way the buildings do
   const place = (g, e) => {
@@ -1385,6 +1609,8 @@
     ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';
     ctx.fillStyle = '#000'; ctx.fillRect(0, 0, W, H);
     ctx.translate(view.x, view.y); ctx.scale(view.s, view.s);
+    const frameBox = [-view.x / view.s, -view.y / view.s, (W - view.x) / view.s, (H - view.y) / view.s];
+    if (frameBox[1] > world) return drawCave(time, dt, frameBox, 1 / Math.sqrt(view.s));      // deep below: the city is out of sight
 
     for (const s of stars) {
       const a = clamp((time - s.at) / 1200) * s.a * (.55 + .45 * Math.sin(time * s.f + s.o)) * dim;
@@ -1417,7 +1643,7 @@
     const show = ease(clamp((time - 500) / 3500)) * dim, part = key => {
       ctx.globalAlpha = show;
       if (!covers) ctx.drawImage(base[key], 0, 0, W, world);
-      if (detail) ctx.drawImage(detail[key], detail.l, detail.t, detail.w, detail.h);
+      if (detail && detail[key]) ctx.drawImage(detail[key], detail.l, detail.t, detail.w, detail.h);
     };
     part('ground');
     ctx.globalCompositeOperation = 'source-over'; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
@@ -1516,6 +1742,8 @@
       ctx.restore();
     }
 
+    if (frameBox[3] > cave.top) drawCave(time, dt, frameBox, thin);
+
     if (z > 0 && calm < .98) {                                      // the chosen dot lights up
       ctx.globalAlpha = 1 - calm; glow('#ff4fb0', target.x, target.y, 30 + 44 * e);
       ctx.strokeStyle = '#ff7ac8'; ctx.lineWidth = 1.5;
@@ -1545,7 +1773,7 @@
   function leave(page) { document.body.classList.add('leaving'); setTimeout(() => { location.href = page; }, still ? 0 : 480); }
 
   const COMMANDS = {
-    help: () => play([['nmap       scan for open ports'], ['ssh        connect to the projects'], ['ls         list the projects'], ['open 1     open a project by number'], ['explore    look around the world'], ['clear      clear the screen']]),
+    help: () => play([['nmap       scan for open ports'], ['ssh        connect to the projects'], ['ls         list the projects'], ['open 1     open a project by number'], ['explore    look around the world'], ['dive       go down to the dark web'], ['clear      clear the screen']]),
     nmap: () => { if (!still) sweep = { at: clock }; return play([
       ['Starting Nmap (simulated, nothing real is scanned)', 250, 'dim'], ['Scanning the world for open ports...', 350],
       ['10.11.11.11       down', 520, 'dim'], ['10.22.22.22       no open ports', 420, 'dim'], ['10.33.33.33       down', 330, 'dim'], ['10.44.44.44       no open ports', 380, 'dim'], ['10.222.222.222    filtered', 420, 'dim'],
@@ -1558,6 +1786,7 @@
     ls: () => play(PAGES.map((p, i) => [i + 1 + '  ' + p, 50])),
     open: which => { const p = PAGES[which - 1] || PAGES.find(q => q === which); if (p) leave('projects/' + p + '.html'); else print('Try a number from 1 to ' + PAGES.length + ', like: open 1'); },
     explore: () => setExplore(true),
+    dive: () => { setExplore(true); travel(true); },
     clear: () => { log.textContent = ''; }
   };
   async function run(text) {
@@ -1598,7 +1827,7 @@
   const $ = id => document.getElementById(id);
   const explore = $('explore'), tools = $('tools'), note = $('note');
   const NEAR = 7;                                          // how far you can zoom in
-  const keepIn = c => { const s = clamp(c.s, 1, NEAR); return { s, x: clamp(c.x, W - W * s, 0), y: clamp(c.y, H - world * s, 0) }; };
+  const keepIn = c => { const s = clamp(c.s, 1, NEAR); return { s, x: clamp(c.x, W - W * s, 0), y: clamp(c.y, H - bottom * s, 0) }; };
   const zoomAt = (px, py, by) => { const c = goal || view, s = clamp(c.s * by, 1, NEAR), k = s / c.s; goal = keepIn({ s, x: px - (px - c.x) * k, y: py - (py - c.y) * k }); };
   const slide = (dx, dy) => { const c = goal || view; goal = keepIn({ s: c.s, x: c.x + dx, y: c.y + dy }); };
 
@@ -1608,17 +1837,25 @@
       const button = document.createElement('button'); button.type = 'button'; button.textContent = name; button.style.setProperty('--c', color); button.setAttribute('aria-pressed', n === car);
       button.addEventListener('click', () => { it.hold = clock + 12000; tell(title, text, it, n); note.children[2].children[n].focus({ preventScroll: true }); }); list.append(button); if (n === car) b.textContent = about;
     });
-    if (load && car === undefined) b.textContent = text + ' Tap a car to see what it carries.';
-    c.textContent = found.size + ' of ' + (eggs.length + Object.keys(LIFE).length + clouds.length + new Set(creatures.filter(q => q.load).map(q => q.load.title)).size) + ' found'; note.hidden = false;
+    if (load && car === undefined) b.textContent = text + (it.kind === 'api' ? ' Tap a part to learn more.' : ' Tap a car to see what it carries.');
+    c.textContent = found.size + ' of ' + (eggs.length + dens.length + Object.keys(LIFE).length + clouds.length + new Set(creatures.filter(q => q.load).map(q => q.load.title)).size) + ' found'; note.hidden = false;
   }
-  const kinds = () => creatures.map(c => ({ it: c, kind: c.kind })).concat(homes.map(b => ({ it: b, kind: b.state })));
-  function meet({ it, kind, car }) {                            // creatures hold still for a moment so you can look
+  const kinds = () => creatures.map(c => ({ it: c, kind: c.kind })).concat(dwellers.map(c => ({ it: c, kind: c.kind })), homes.map(b => ({ it: b, kind: b.state })));
+  /* Say where you are when you travel between the city, the deep web and the dark web. */
+  let zone = 'city', quiet = 0;
+  function lookAround() {
+    if (!exploring || !cave) return; const y = (H * .55 - view.y) / view.s, now = y > cave.dark ? 'dark' : y > cave.deep ? 'deep' : 'city'; if (now === zone) return; zone = now;
+    const dive = $('dive'); dive.dataset.at = now; dive.textContent = now === 'city' ? 'Dark web' : 'Back to the city'; canvas.setAttribute('aria-label', now === 'city' ? 'A glowing city on a dark globe' : ZONES[now][0] + ', a cave below the city');
+    if (clock > quiet) tell(...(ZONES[now] || ['Back in the city', 'Fresh air. Tap the places, trains, couriers and clouds, or scroll down to go below again.']));
+  }
+  const travel = down => { quiet = 0; const s = 1; goal = keepIn({ s, x: 0, y: down ? H * (H > W ? .3 : .1) - cave.dark : 0 }); };
+  function meet({ it, kind, car }) { quiet = clock + 2500;                            // creatures hold still for a moment so you can look
     const load = it.load, [title, text] = load ? [load.title, load.text] : LIFE[kind], s = Math.max(view.s, 4.5), [x, y] = it.top || [it.x, it.y];
     found.add(title); if (!it.top) it.hold = clock + (it.load ? 14000 : 7000);
     goal = keepIn({ s, x: W / 2 - x * s, y: H * (it.load ? .62 : .5) - y * s }); tell(title, text, it, car);
   }
   function visit(m) {
-    if (m.kind) return meet(m);
+    if (m.kind) return meet(m); quiet = clock + 2500;
     if (m.art) { found.add(m.title); const s = 2.6; goal = keepIn({ s, x: W / 2 - m.x * s, y: H * .5 - m.y * s }); return tell(m.title, m.text); }
     found.add(m.egg.name);
     const s = clamp(Math.min(W / (150 * m.k), H / (190 * m.k)), 2.4, NEAR);
@@ -1626,13 +1863,13 @@
     tell(m.egg.name, m.egg.note);
   }
   function setExplore(on) {
-    exploring = on; explore.hidden = on; tools.hidden = !on; canvas.classList.toggle('explore', on);
+    exploring = on; zone = 'city'; $('dive').dataset.at = zone; $('dive').textContent = 'Dark web'; explore.hidden = on; tools.hidden = !on; canvas.classList.toggle('explore', on);
     terminal.classList.toggle('open', !on);
     if (on) {
       takeOver();
       canvas.tabIndex = 0; canvas.focus({ preventScroll: true });
       goal = keepIn({ s: 1.35, x: W / 2 - W / 2 * 1.35, y: H * .3 - H * .63 * 1.35 });
-      tell('Explore the world', 'Drag to look around and zoom in. Tap the places, packet trains, clouds and creatures you find to see what they mean.');
+      tell('Explore the world', 'Scroll or drag to look around, and tap anything to see what it means. Scroll all the way down to find the dark web.');
     } else { canvas.removeAttribute('tabindex'); note.hidden = true; goal = { ...rest }; offer(false); cmd.focus({ preventScroll: true }); }
   }
   explore.addEventListener('click', () => setExplore(true));
@@ -1640,8 +1877,8 @@
   $('in').addEventListener('click', () => zoomAt(W / 2, H / 2, 1.6));
   $('out').addEventListener('click', () => zoomAt(W / 2, H / 2, 1 / 1.6));
   $('next').addEventListener('click', () => {
-    const left = eggs.filter(m => !found.has(m.egg.name)).concat(clouds.filter(c => !found.has(c.title)), kinds().filter(q => q.kind === 'train' && !found.has(q.it.load.title) && q.it.x > 30 && q.it.x < W - 30 && q.it.y < world - 30).slice(0, 1), Object.keys(LIFE).filter(k => !found.has(LIFE[k][0])).map(k => pick(kinds().filter(q => q.kind === k && q.it.x > 20 && q.it.x < W - 20 && q.it.y < world - 20))).filter(Boolean));
-    visit(pick(left) || pick(eggs));
+    const below = ($('dive').dataset.at || 'city') !== 'city', left = (below ? dens : eggs.concat(dens)).filter(m => !found.has(m.egg.name)).concat(below ? [] : clouds.filter(c => !found.has(c.title)), below ? [] : kinds().filter(q => q.it.load && !found.has(q.it.load.title) && q.it.x > 30 && q.it.x < W - 30 && q.it.y < world - 30), Object.keys(LIFE).filter(k => !found.has(LIFE[k][0])).map(k => pick(kinds().filter(q => q.kind === k && !below === !q.it.cave && q.it.x > 20 && q.it.x < W - 20 && (q.it.cave || q.it.y < world - 20)))).filter(Boolean));
+    visit(pick(left) || pick(below ? dens : eggs));
   });
 
   const under = e => {
@@ -1650,7 +1887,7 @@
     for (const c of creatures) if (c.load) for (const [a, b, n] of c.cars || []) if (Math.hypot(a - x, b - y) < 12 * fit * plan.size) return { it: c, kind: 'train', car: view.s > 1.9 ? n : undefined };
     if (close) return close[1];
     const sky = clouds.find(c => { const [a, b] = drift(c, clock); return Math.abs(x - a) < c.w / 2 && Math.abs(y - b) < c.h / 2; }); if (sky) return sky;
-    return eggs.find(m => Math.abs(x - m.x) < 50 * m.k && y > m.y - 62 * m.k && y < m.y + 24 * m.k);
+    return eggs.concat(dens).find(m => Math.abs(x - m.x) < 50 * m.k && y > m.y - 62 * m.k && y < m.y + 24 * m.k);
   };
   const fingers = new Map(); let moved = 0;
   canvas.addEventListener('pointerdown', e => {
@@ -1676,7 +1913,11 @@
     if (e.type === 'pointerup' && moved <= 6 && !fingers.size) { const m = under(e); if (m) visit(m); }
   };
   canvas.addEventListener('pointerup', lift); canvas.addEventListener('pointercancel', lift);
-  canvas.addEventListener('wheel', e => { if (exploring) { e.preventDefault(); zoomAt(e.clientX, e.clientY, Math.exp(-clamp(e.deltaY, -60, 60) * (e.ctrlKey ? .012 : .005))); } }, { passive: false });
+  canvas.addEventListener('wheel', e => { if (exploring) { e.preventDefault(); const step = e.deltaMode === 1 ? 30 : e.deltaMode === 2 ? H : 1; if (e.ctrlKey || e.metaKey) zoomAt(e.clientX, e.clientY, Math.exp(-clamp(e.deltaY, -60, 60) * .012)); else slide(-e.deltaX * step, -e.deltaY * step); } }, { passive: false });
+  window.addEventListener('wheel', e => {                  // scrolling down from the terminal steps out into the world
+    if (exploring || !done || e.deltaY < 8 || e.ctrlKey || (terminal.contains(e.target) && terminal.scrollTop + terminal.clientHeight < terminal.scrollHeight - 3)) return; setExplore(true);
+  }, { passive: true });
+  $('dive').addEventListener('click', () => travel(zone === 'city'));
   canvas.addEventListener('keydown', e => {
     const step = { ArrowLeft: [90, 0], ArrowRight: [-90, 0], ArrowUp: [0, 90], ArrowDown: [0, -90] }[e.key];
     if (step) { e.preventDefault(); slide(...step); } else if (e.key === '+' || e.key === '=') zoomAt(W / 2, H / 2, 1.4); else if (e.key === '-') zoomAt(W / 2, H / 2, 1 / 1.4);
@@ -1715,7 +1956,7 @@
   function frame(now) {
     const dt = last ? Math.min(now - last, 60) : 0;
     last = now; if (!still) clock += dt;  // with reduced motion on, nothing moves by itself
-    moveCamera(dt);
+    moveCamera(dt); lookAround();
     draw(clock, still ? 0 : dt);
     if (clock >= END) finish();
     requestAnimationFrame(frame);
