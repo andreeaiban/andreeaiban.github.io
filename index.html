@@ -64,6 +64,9 @@
   body.crashing #note { animation: drop 1s .1s cubic-bezier(.5, 0, .9, .5) forwards; } body.crashing #tools, body.crashing #terminal { animation: drop 1s .3s cubic-bezier(.5, 0, .9, .5) forwards; }
   @keyframes topple { 20% { transform: rotate(-1.5deg); } 40% { transform: rotate(2deg); } to { transform: translateY(110vh) rotate(16deg); } }
   @keyframes drop { 30% { rotate: -4deg; } to { translate: 0 120vh; rotate: 24deg; } }
+  @media (max-width: 600px) { #note .cars.row { flex-wrap: nowrap; overflow-x: auto; margin-right: -16px; padding-right: 16px; scrollbar-width: none; } #note .cars.row button { flex: none; } }
+  @media (max-width: 600px) and (max-height: 700px) { body:not(.indoors) #note { font-size: 14px; line-height: 1.4; } body:not(.indoors) #note .cars { flex-wrap: nowrap; overflow-x: auto; margin-right: -16px; padding-right: 16px; scrollbar-width: none; } body:not(.indoors) #note .cars button { flex: none; } }
+  @media (max-height: 560px) and (min-width: 601px) { body:not(.indoors) #note { left: 10px; top: 10px; width: 300px; padding: 10px 12px; font-size: 13px; line-height: 1.35; } body:not(.indoors) #note .cars { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; } body:not(.indoors) #note .cars button { flex: none; } }
   #terminal {
     position: fixed; left: 50%; top: 50%;
     width: min(880px, 92vw); height: min(540px, 72vh); height: min(540px, 72svh);
@@ -127,7 +130,7 @@
 <button id="explore" type="button" hidden>Explore the world</button>
 <div id="tools" hidden>
   <button id="out" type="button" aria-label="Zoom out">&minus;</button>
-  <span id="view">1/3 Sky</span>
+  <span id="view">1/4 Sky</span>
   <button id="in" type="button" aria-label="Zoom in">+</button>
   <button id="follow" type="button">Follow a request</button>
   <button id="dive" type="button">Dark web</button>
@@ -780,6 +783,66 @@
       ['Publish', '#38b6ff', 'A sensor sends a reading.'], ['Broker', '#ff5fb4', 'The helper in the middle. Give it a password, because many are left wide open.'], ['Topic', '#c58bff', 'The channel name, like home/temp.'], ['Subscribe', '#2ee59d', 'Sign up to hear a topic.']] }
   ];
 
+  /* ---------- Everything else that travels: Layer 7 ----------
+     One entry per protocol. say: [on the way there, on the way back]. place: the landmark it visits.
+     line: a connection that stays open instead of a trip. stand: what waits at the far end. */
+  const FLOWS = {   // the groups you can pick in view 2: [name, colour, what to know, landmark to look at]
+    api: ['APIs', '#38b6ff', 'Helicopters are API calls: one program asking another for something. Most fly a trip for each question. Some keep a line open instead.'],
+    web: ['Web', '#2ee59d', 'Web pages travel as packages. HTTP packages are open, so everyone on the way can read them. HTTPS packages are locked.'],
+    names: ['Names', '#c58bff', 'You type a name, but networks need a number. Somebody has to run to the Post Office and look it up.', 'The Post Office'],
+    remote: ['Remote access', '#2ee59d', 'Three ways to use a computer from far away. Look at the walls of each tunnel: can you see what is inside?'],
+    mail: ['Email', '#ff8fcb', 'One protocol sends mail, and two others fetch it. That is why mail apps ask for two servers.', 'The Post Office'],
+    files: ['Files', '#ff8a4a', 'Boxes on the move, and a filing cabinet that a whole office shares. Check which boxes have a lock.', 'Folder Flats'],
+    calls: ['Calls', '#6df0ff', 'A call needs two helpers: SIP makes the phone ring, and RTP carries the voices.', 'The Signal Tower'],
+    login: ['Logins', '#ff5fb4', 'Before a door opens, somebody checks who you are. Big companies use these three every day.', 'First National Vault'],
+    service: ['Services', '#8fa5ff', 'Quiet jobs that keep a network alive. When one of them stops, everything else gets strange.', 'City Hall'],
+    ai: ['AI tools', '#c58bff', 'These cables are MCP: an AI app asks a tool to do something, and the answer comes back.', 'The MCP Hub']
+  };
+  const APPS = [
+    { group: 'web', title: 'HTTP', color: '#ff8a4a', icon: 'open', port: '80', rides: 'TCP', text: 'The language of web pages, in an open package. Anyone along the road can read it or change it.', safe: 'Never type a password on a page without HTTPS.', say: [['GET /home', '200 OK']] },
+    { group: 'web', title: 'HTTPS', color: '#2ee59d', icon: 'locked', port: '443', rides: 'TLS on top of TCP. The newest version, HTTP/3, rides on QUIC.', text: 'The same language in a locked package. People on the road can see where it goes, but not what is inside.', safe: 'The lock proves the package is private, not that the shop is honest. Fake shops use HTTPS too.', say: [['%k9#x!2', 'q7$@w^z']] },
+    { group: 'names', title: 'DNS', color: '#c58bff', icon: 'card', place: 'The Post Office', port: '53', rides: 'Mostly UDP. Big answers use TCP.', text: 'Turns a name into an address, like asking the Post Office where somebody lives.', safe: 'A SOC watches DNS closely: malware has to look up its boss too, and stolen data can be hidden in the questions.', say: [['cats.example?', 'It is at 203.0.113.5']] },
+    { group: 'remote', title: 'SSH', color: '#2ee59d', line: 'tube', port: '22', rides: 'TCP', text: 'A solid green tunnel to another computer. You type commands, and nobody outside can read them.', safe: 'Use keys instead of passwords, and do not open it to the whole internet.', say: [['x7#k!9z@q4']] },
+    { group: 'remote', title: 'RDP', color: '#38b6ff', line: 'tube', port: '3389', rides: 'TCP, and UDP to feel faster', text: 'Shows you the whole screen of a far away Windows computer, and your mouse moves over there.', safe: 'Ransomware gangs love an open RDP port. Put it behind a VPN with two-step login.', say: [['click']] },
+    { group: 'remote', title: 'Telnet', color: '#ff5c6c', line: 'tube', port: '23', rides: 'TCP', text: 'Does the same job as SSH through a see-through tunnel. Everybody can read along, even your password.', safe: 'Turn it off and use SSH.', say: [['password: cat123']] },
+    { group: 'mail', title: 'SMTP', color: '#ff8fcb', icon: 'mail', place: 'The Post Office', port: '25 between mail servers, 587 from your mail app', rides: 'TCP', text: 'Mail going out. It carries your letter to the mail server, and from there to the next one.', safe: 'SMTP believes any sender name. SPF, DKIM and DMARC are the checks that catch fakes.', say: [['Mail out!', '250 OK']] },
+    { group: 'mail', title: 'IMAP', color: '#6df0ff', icon: 'read', stand: 'mailbox', port: '143, or 993 with encryption', rides: 'TCP', text: 'Mail being read. The letters stay on the server, so your phone and laptop see the same inbox.', safe: 'Use port 993, so nobody can read along.', say: [['Any new mail?', '2 new. Copies only']] },
+    { group: 'mail', title: 'POP3', color: '#ff8a4a', icon: 'bag', stand: 'mailbox', port: '110, or 995 with encryption', rides: 'TCP', text: 'Mail being picked up. It is taken home to one computer and usually removed from the server.', safe: 'Old mail apps often skip two-step login on POP3. Many companies switch it off.', say: [['I am here for my mail', 'Took it all home']] },
+    { group: 'files', title: 'SFTP', color: '#2ee59d', icon: 'locked', port: '22', rides: 'SSH, on top of TCP', text: 'File boxes sent through an SSH tunnel, so every box is locked.', safe: 'This is the one to use. It needs the same care as SSH.', say: [['put report.pdf', 'Saved']] },
+    { group: 'files', title: 'FTP', color: '#ff8a4a', icon: 'open', port: '21 for commands, 20 for data', rides: 'TCP', text: 'The old way to send files. The boxes are open, and so is the password.', safe: 'Use SFTP instead.', say: [['STOR photo.png', '226 Done']] },
+    { group: 'files', title: 'SMB', color: '#38b6ff', icon: 'folder', place: 'Folder Flats', port: '445', rides: 'TCP', text: 'The shared filing cabinet of an office. Everybody opens the same drawers over the network.', safe: 'Never let port 445 face the internet. The WannaCry worm got in through SMB.', say: [['Open the budget folder', 'Here you go']] },
+    { group: 'files', title: 'TFTP', color: '#ff8fcb', icon: 'tiny', stand: 'router', port: '69', rides: 'UDP', text: 'A tiny box with no lock and no password. Routers and phones use it to fetch their settings when they start.', safe: 'Keep it on a closed network for devices only.', say: [['get config', 'Block 1, block 2...']] },
+    { group: 'calls', title: 'SIP', color: '#c58bff', icon: 'bell', stand: 'phone', port: '5060, or 5061 with encryption', rides: 'UDP or TCP', text: 'Rings the phone, and hangs up when you are done. It never carries the voice itself.', safe: 'Strangers scan for open phone systems to make expensive calls on your bill.', say: [['INVITE: ring ring!', '200 OK, picked up']] },
+    { group: 'calls', title: 'RTP', color: '#6df0ff', line: 'voice', port: 'No fixed number. SIP agrees on one for each call.', rides: 'UDP, because a late word is a useless word', text: 'Carries the voices and the video, in many small pieces both ways.', safe: 'Use SRTP, the encrypted version, or others on the network can listen in.', say: [['Hi mom!']] },
+    { group: 'login', title: 'Kerberos', color: '#ff5fb4', icon: 'ticket', stand: 'booth', port: '88', rides: 'UDP or TCP', text: 'A ticket booth. You prove who you are once, and then show tickets instead of your password all day.', safe: 'Tickets can be stolen or cracked. Long passwords on service accounts help.', say: [['One ticket, please', 'Valid for 10 hours']] },
+    { group: 'login', title: 'LDAP', color: '#38b6ff', icon: 'list', stand: 'board', port: '389, or 636 with encryption', rides: 'TCP', text: 'The staff list. Programs ask it who works here and which team they are in.', safe: 'Use LDAPS on port 636, so names and passwords are not readable.', say: [['Is Mia in Finance?', 'Yes, since May']] },
+    { group: 'login', title: 'RADIUS', color: '#2ee59d', icon: 'badge', stand: 'gate', port: '1812 to log in, 1813 to keep records', rides: 'UDP', text: 'The badge check at the door. Office Wi-Fi and VPNs ask it before they let you in.', safe: 'It only hides the password, not the rest. Keep it on a trusted network or wrap it in TLS.', say: [['Badge, please', 'Access-Accept']] },
+    { group: 'service', title: 'DHCP', color: '#ff8fcb', icon: 'plate', place: 'City Hall', port: '67 on the server, 68 at home', rides: 'UDP', text: 'City Hall lends an address to everyone who moves in.', safe: 'A fake DHCP server can send your traffic to a thief. DHCP snooping on the switch stops it.', say: [['I need an address', 'Take 10.0.30.44']] },
+    { group: 'service', title: 'NTP', color: '#8fe9ff', icon: 'clock', stand: 'tower', port: '123', rides: 'UDP', text: 'The clock tower. Every machine in the city copies its time.', safe: 'With wrong clocks, logs do not line up and Kerberos logins fail.', say: [['What time is it?', '12:00 exactly']] },
+    { group: 'service', title: 'SNMP', color: '#2ee59d', icon: 'heart', stand: 'router', port: '161 for questions, 162 for alarms', rides: 'UDP', text: 'A health check for machines: how hot, how busy, how full?', safe: 'Use version 3. Older versions send their password in plain sight, and it is often still "public".', say: [['How do you feel?', 'CPU 12%, all good']] },
+    { group: 'service', title: 'Syslog', color: '#c58bff', icon: 'diary', stand: 'shelf', port: '514, or 6514 with encryption', rides: 'UDP, or TCP with TLS', text: 'The diary. Every machine sends its notes to one place, and that is where a SOC starts reading.', safe: 'Send logs away from the machine at once, so a burglar cannot erase them.', say: [['3 failed logins', '']] }
+  ].map(a => ({ speed: 1, short: a.title, ...a, cars: [['Port', '#38b6ff', a.port + (/[.a-z]$/.test(a.port) ? '' : '')], ['Rides on', '#c58bff', a.rides], ['Stay safe', '#2ee59d', a.safe]] }));
+  /* What each API rides on, and what hangs under the slow and careful ones. */
+  const RIDES = { REST: 'HTTPS. One trip for every request.', GraphQL: 'HTTPS, usually as one POST with your list inside.', SOAP: 'Usually HTTPS, as a sealed XML letter.', 'JSON-RPC': 'HTTPS, or a plain pipe between two programs on one computer.', Webhook: 'HTTPS. The trip starts at the company, not at your house.', WebSocket: 'Starts as HTTP and then keeps the TCP line open, both ways.', SSE: 'HTTPS, left open in one direction.', MQTT: 'TCP port 1883, or 8883 with encryption.' };
+  APIS.forEach(a => { a.group = 'api'; if (RIDES[a.short]) a.cars.push(['Rides on', '#dfe6ff', RIDES[a.short]]); });
+
+  /* Views 3 and 4: how it is delivered, and what happens up close. cars: [name, colour, what to know] */
+  const ROADS = {
+    tcp: { view: 3, van: 'mail', title: 'TCP', color: '#38b6ff', text: 'A truck that needs a signature. It says hello first, numbers every box, and sends a box again if nobody signed for it.', cars: [['Hello first', '#38b6ff', 'SYN, SYN-ACK, ACK. Three short messages before the first box.'], ['Signature', '#2ee59d', 'An ACK for what arrived. No ACK means: send it again.'], ['Used for', '#c58bff', 'Web pages, mail, files and SSH, where nothing may go missing.'], ['Attack', '#ff5c6c', 'A SYN flood: thousands of hellos, and never a box.']] },
+    udp: { view: 3, van: 'bike', title: 'UDP', color: '#ff8a4a', text: 'A motorbike that drops the box and leaves. No hello and no signature, so it is quick, and now and then a box gets lost.', cars: [['Used for', '#c58bff', 'DNS, calls, games and live video, where late is worse than lost.'], ['No signature', '#ff8a4a', 'If it matters, the app itself has to notice that something is missing.'], ['Attack', '#ff5c6c', 'The sender address is easy to fake, so attackers use it to flood somebody else.']] },
+    quic: { view: 3, van: 'quic', title: 'QUIC', color: '#2ee59d', text: 'A motorbike with a locked box that writes its own receipts. HTTP/3 uses it, so your browser probably does too.', cars: [['Rides on', '#c58bff', 'UDP port 443.'], ['Locked box', '#2ee59d', 'Encryption is built in, not added later.'], ['Own receipts', '#38b6ff', 'It keeps track of lost boxes itself, and one lost box does not hold up the others.'], ['For defenders', '#ff8a4a', 'Firewalls see less of it. Some companies block it, and browsers go back to TCP.']] },
+    ip: { view: 3, title: 'IP', color: '#6df0ff', text: 'The address signs. Every house has one, and every truck and motorbike follows them.', cars: [['IPv4', '#38b6ff', 'Four numbers, like 10.0.20.14. The world ran out of new ones.'], ['IPv6', '#2ee59d', 'Much longer, like 2001:db8::14. Enough for everything.'], ['Private', '#c58bff', '10.x, 172.16 to 172.31 and 192.168.x only work inside. NAT swaps them at the gate.'], ['TTL', '#ff8a4a', 'Goes down by one at every router. At zero the packet is thrown away.']] },
+    icmp: { view: 3, title: 'ICMP', color: '#ff8fcb', text: 'A quick knock: are you there? The ping command does this, and the answer shows how far away somebody is.', cars: [['Ping', '#ff8fcb', 'Echo request, echo reply.'], ['Traceroute', '#38b6ff', 'Knocks with a small TTL, so every router on the way gives itself away.'], ['No ports', '#c58bff', 'It sits right on IP, so it has no port number.'], ['No answer', '#ff8a4a', 'Does not mean nobody is home. Many firewalls ignore knocks.']] },
+    ospf: { view: 3, title: 'OSPF', color: '#c58bff', text: 'Routers inside one city share their maps, and each one works out the cheapest way. When a road closes, they all hear about it.', cars: [['Hello', '#ff8fcb', 'A greeting every few seconds. A silent neighbor counts as gone.'], ['Cost', '#38b6ff', 'Faster roads cost less. The cheapest total wins.'], ['Area 0', '#2ee59d', 'The center that all other areas connect to.'], ['Keep it safe', '#ff5c6c', 'Turn on authentication, so a stranger cannot hand out a fake map.']] },
+    bgp: { view: 3, title: 'BGP', color: '#ff8a4a', text: 'The city gate, where this network tells other cities which addresses live here. The whole internet is held together by it.', cars: [['AS number', '#38b6ff', 'Every big network has one. This city is AS 64500.'], ['Path', '#c58bff', 'The list of cities you pass through. A shorter list usually wins.'], ['Port', '#2ee59d', 'TCP port 179.'], ['Attack', '#ff5c6c', 'A city can claim addresses that are not its own. That is a BGP hijack, and signed routes (RPKI) help against it.']] },
+    vpn: { view: 3, title: 'VPN', color: '#a98bff', text: 'A covered road. You can see that something drives in and comes out again, but not what it is.', cars: [['IPsec', '#38b6ff', 'The classic, often between two offices. Uses UDP 500 and 4500, and a protocol called ESP.'], ['WireGuard', '#2ee59d', 'Newer, small and fast. Uses one UDP port, normally 51820.'], ['Not magic', '#ff8a4a', 'It hides the road, not what you do at the other end.'], ['For defenders', '#ff5c6c', 'Keep the VPN box updated. It faces the internet, so it is attacked first.']] },
+    eth: { view: 4, title: 'Ethernet', color: '#38b6ff', text: 'Trains on fixed rails: fast, steady and hard to listen in on.' },
+    wifi: { view: 4, title: 'Wi-Fi', color: '#6df0ff', text: 'Radio waves from the roof. No cable needed, but they go through walls, so the neighbors receive them too.', cars: [['WPA3', '#2ee59d', 'The newest lock. WPA2 with a long password is fine too.'], ['Channel', '#38b6ff', 'Neighbors on the same channel talk over each other.'], ['Attack', '#ff5c6c', 'An evil twin: a fake network with the same name as the real one.']] },
+    arp: { view: 4, title: 'ARP', color: '#ff8a4a', text: 'A neighbor shouts: who has this address? Only the right house shouts back, with its MAC address.', cars: [['Question', '#ff8a4a', 'Goes to everybody on the street. That is a broadcast.'], ['Answer', '#2ee59d', 'Comes from one house, with its hardware address.'], ['Attack', '#ff5c6c', 'Anyone can shout a false answer. That is ARP spoofing, and dynamic ARP inspection stops it.']] },
+    vlan: { view: 4, title: 'VLANs', color: '#ff5fb4', text: 'Painted lanes on one road. Staff, guests and phones share the same street but never meet.', cars: [['VLAN 10', '#38b6ff', 'Staff.'], ['VLAN 20', '#ff5fb4', 'Guests. They can reach the internet and nothing else.'], ['VLAN 30', '#2ee59d', 'Phones.'], ['Changing lanes', '#c58bff', 'Only a router or a firewall can take you from one lane to another.']] },
+    stp: { view: 4, title: 'STP', color: '#ff5c6c', text: 'This spare road is closed on purpose. With it open, shouts would drive in circles forever and the whole network would stop.', cars: [['Why', '#ff5c6c', 'Ethernet has no TTL, so a loop never ends by itself.'], ['Spare road', '#2ee59d', 'If another road breaks, this one opens by itself.'], ['Root bridge', '#38b6ff', 'The switch that all roads are measured from.'], ['Keep it safe', '#c58bff', 'BPDU guard shuts a port when somebody plugs in their own switch.']] }
+  };
+
   /* Every train is one message on its way across the network, and every car is one part of it, in the order it is sent. */
   const PACKETS = [
     { title: 'HTTP Request', text: 'Your browser asking a website for a page.', cars: [
@@ -910,7 +973,7 @@
     bug: ['Loose Bug', 'A mistake in the code that got away. Somebody should file a ticket.'],
     crawler: ['Web Crawler', 'Search engines send these spiders out to read every page on the web.'],
     cookie: ['Rolling Cookie', 'Websites hand these out to remember you. Some of them follow you around.'],
-    van: ['Packet Van', 'Every van is a packet. Tap one and ride along to see how it finds its way.'],
+    van: ['Packet Van', 'Every truck and motorbike is a packet. Tap one and ride along to see how it finds its way.'],
     agent: ['AI Agent', 'An AI that can take steps by itself, like opening files or sending messages. Good ones ask before doing anything big.'],
     fish: ['Phish in the Data Stream', 'Most fish are harmless. A phish only pretends to be, just like a fake email from your bank.'],
     key: ['Flying Key', 'Whoever holds the key gets in. That is why you never share your password.'],
@@ -981,8 +1044,8 @@
     for (const rail of plan.rails) for (let i = 0, n = 2; i < n; i++) add('train', { path: rail, t: (i + .3) / n, way: 1, v: 30 / rail.units / 1000, dwell: 0, load: loads[loaded++ % loads.length] });
     const fly = (kind, n) => { for (let i = 0; i < many(n) && homes.length > 4; i++) { const b = pick(homes); add(kind, { from: b, to: b, x: b.top[0], y: b.top[1], start: 0, time: 1, wait: clock + rand(500, 4000) }); } };
     fly('key', 4); fly('shield', 4); fly('agent', 5);
-    couriers = []; if (homes.length > 8) for (const load of shuffle(APIS)) { const c = { kind: 'api', load, o: rand(0, TAU), hold: 0, n: 0, p: rand(0, .8), phase: 0, until: 0 }; plot(c); life.push(c); couriers.push(c); }
-    ripples = []; plugIn(); wireUp(wide, life); creatures = life;
+    couriers = []; if (homes.length > 3) for (const load of [...APIS, ...APPS]) { const c = { kind: load.group === 'api' ? 'api' : 'app', load, o: rand(0, TAU), hold: 0, n: 0, p: 0, phase: 0, until: 0, x: 0, y: 0, hidden: true }; life.push(c); couriers.push(c); }
+    ripples = []; plugIn(); wireUp(wide, life); creatures = life; layRoads(wide); setStage(null);
     // AI symbols glow over a few roofs that are clear of company names
     const clear = shuffle(blocks.filter(b => b.h && b.kind !== 'home' && !homes.includes(b) && b.v > 3 * DEG && b.w * R > 9 * fit && b.x > 24 * fit && b.x < W - 24 * fit && b.y < world - 40 * fit)); halos = [];
     for (const b of clear) {
@@ -993,22 +1056,24 @@
   }
 
   /* An API courier picks two buildings: one asks, the other answers. */
-  const arc = (c, b, p) => { const [x0, y0] = c.a.top, [x1, y1] = b.top, up = clamp(Math.hypot(x1 - x0, y1 - y0) * .3, 24 * fit, 80 * fit); return [lerp(x0, x1, p), lerp(y0, y1, p) - 6 * fit - up * 4 * p * (1 - p)]; };
+  const arc = (c, b, p) => { const [x0, y0] = c.a.top, [x1, y1] = b.top, up = c.load.line === 'tube' ? 7 * fit : Math.min(c.slot && c.slot.room || 1e9, clamp(Math.hypot(x1 - x0, y1 - y0) * .3, 24 * fit, 80 * fit)); return [lerp(x0, x1, p), lerp(y0, y1, p) - 6 * fit - up * 4 * p * (1 - p)]; };
   function plot(c) {
-    const spots = homes.filter(b => b.top[0] > 46 * fit && b.top[0] < W - 46 * fit && b.top[1] > H * .58 && b.top[1] < world - 40 * fit), list = spots.length > 5 ? spots : homes; let best, top = 1e9;
-    for (let i = 0; i < 70; i++) { const a = pick(list), b = pick(list), d = Math.hypot(a.top[0] - b.top[0], a.top[1] - b.top[1]) / fit, m = [(a.top[0] + b.top[0]) / 2, (a.top[1] + b.top[1]) / 2], crowd = couriers.reduce((n, q) => n + (q !== c && Math.hypot((q.a.top[0] + q.b.top[0]) / 2 - m[0], (q.a.top[1] + q.b.top[1]) / 2 - m[1]) < 120 * fit), 0) + signs.filter(q => q.def && Math.abs(q.x - m[0]) < q.def.art.inner / 2 + 58 * fit && Math.abs(q.y - m[1] + clamp(d * .3 * fit, 24 * fit, 80 * fit)) < 26 * fit).length * 2, cost = (d < 90 ? 900 : Math.abs(d - 190)) + crowd * 150; if (cost < top) { top = cost; best = [a, b]; } }
+    const goal0 = landmark(c.load.place), size0 = () => { c.p = 0; c.phase = 0; c.span = Math.max(60, Math.hypot(c.a.top[0] - c.b.top[0], c.a.top[1] - c.b.top[1])) / fit; [c.x, c.y] = arc(c, c.b, c.load.line ? .5 : 0); };
+    if (c.slot && c.slot.a) { c.a = c.slot.a; c.b = goal0 || c.slot.b; c.others = c.load.line === 'many' ? [{ top: [c.b.top[0], c.b.top[1] + 26 * fit] }] : []; if (goal0 && Math.hypot(c.a.top[0] - goal0.top[0], c.a.top[1] - goal0.top[1]) < 60 * fit) c.a = c.slot.b; return size0(); }
+    const spots = homes.filter(b => b.top[0] > 46 * fit && b.top[0] < W - 46 * fit && b.top[1] > H * .58 && b.top[1] < world - 40 * fit), list = spots.length > 5 ? spots : homes, office = list.filter(b => b.kind !== 'home'), work = c.load.short === 'Webhook' || c.load.short === 'gRPC'; let best, top = 1e9;
+    for (let i = 0; i < 70; i++) { const a = pick(work && office.length > 3 ? office : list), b = goal0 || pick(c.load.short === 'gRPC' && office.length > 3 ? office : list), d = Math.hypot(a.top[0] - b.top[0], a.top[1] - b.top[1]) / fit, m = [(a.top[0] + b.top[0]) / 2, (a.top[1] + b.top[1]) / 2], crowd = couriers.reduce((n, q) => n + (q !== c && !q.hidden && q.a && Math.hypot((q.a.top[0] + q.b.top[0]) / 2 - m[0], (q.a.top[1] + q.b.top[1]) / 2 - m[1]) < 120 * fit), 0) + signs.filter(q => q.def && Math.abs(q.x - m[0]) < q.def.art.inner / 2 + 58 * fit && Math.abs(q.y - m[1] + clamp(d * .3 * fit, 24 * fit, 80 * fit)) < 26 * fit).length * 2, cost = (c.load.line === 'tube' || c.load.line === 'voice' ? Math.abs(a.top[1] - b.top[1]) / fit * 4 : 0) + (d < 90 ? 900 : Math.abs(d - (c.load.line === 'tube' ? 130 : 190))) + crowd * 150; if (cost < top) { top = cost; best = [a, b]; } }
     [c.a, c.b] = best; c.others = c.load.line === 'many' ? shuffle(list.filter(b => b !== c.a && b !== c.b)).sort((p, q) => Math.hypot(p.top[0] - c.a.top[0], p.top[1] - c.a.top[1]) - Math.hypot(q.top[0] - c.a.top[0], q.top[1] - c.a.top[1])).slice(2, 5) : []; c.p = 0; c.phase = 0; c.span = Math.max(60, Math.hypot(c.a.top[0] - c.b.top[0], c.a.top[1] - c.b.top[1])) / fit;
     [c.x, c.y] = arc(c, c.b, c.load.line ? .5 : 0);
   }
   function deliver(c, time, dt, resting) {
     if (resting) return; const { line, speed, say } = c.load;
-    if (line) { c.p += dt / 16000; [c.x, c.y] = line === 'many' ? [c.a.top[0], c.a.top[1] - 20 * fit] : arc(c, c.b, .5); if (c.p > 1) plot(c); return; }
+    if (line) { c.p += dt / 16000; [c.x, c.y] = line === 'many' ? [c.a.top[0], c.a.top[1] - 20 * fit] : arc(c, c.b, .5); if (c.p > 1) turn(c); return; }
     if (time < c.until) return; c.p += dt * .045 * speed / c.span;
-    if (c.p >= 1) { c.p = 0; c.until = time + 900; c.phase++; const b = c.phase === 1 ? c.b : c.a; ripples.push({ at: time, x: b.top[0], y: b.top[1], c: c.load.color }); if (c.phase > 1) { c.n = (c.n + 1) % say.length; plot(c); } }
-    [c.x, c.y] = arc(c, c.b, c.phase ? 1 - c.p : c.p);
+    if (c.p >= 1) { c.p = 0; c.until = time + 900; c.phase++; const b = c.phase === 1 ? c.b : c.a; ripples.push({ at: time, x: b.top[0], y: b.top[1], c: c.load.color }); if (c.phase > 1) { const n = (c.n + 1) % say.length; turn(c); if (!c.hidden) c.n = n; } }
+    if (!c.hidden) [c.x, c.y] = arc(c, c.b, c.phase ? 1 - c.p : c.p);
   }
   function courier(c, time, show) {
-    const { color, line, short, say: words } = c.load, close = view.s > 1.9, k = fit * (close ? .8 : 1.1), ends = line === 'many' ? [c.b, ...c.others] : [c.b]; ctx.strokeStyle = color; ctx.lineWidth = (line ? 1.3 : 1) * fit;
+    const { color, line, short, say: words } = c.load, close = view.s > 1.86, k = fit * (close ? .8 : 1.1) * (short === 'gRPC' ? .78 : 1), ends = line === 'many' ? [c.b, ...c.others] : [c.b]; ctx.strokeStyle = color; ctx.lineWidth = (line ? 1.3 : 1) * fit;
     for (const b of ends) { ctx.globalAlpha = show * (line ? .6 : .4); if (!line) ctx.setLineDash([2.5 * fit, 4 * fit]); ctx.beginPath(); for (let i = 0; i <= 16; i++) ctx.lineTo(...arc(c, b, i / 16)); ctx.stroke(); ctx.setLineDash([]); }
     if (line) for (const [n, b] of ends.entries()) for (let i = 0; i < 3; i++) { const t = (time / 2300 + i / 3 + n * .13) % 1, back = line === 'both' && i % 2; ctx.globalAlpha = show * Math.sin(t * Math.PI); dot(ctx, back ? '#ffffff' : color, ...arc(c, b, back ? 1 - t : t), 2.3 * fit); }
     ctx.globalAlpha = show; ctx.translate(c.x, c.y); ctx.scale(k, k); const to = c.phase ? c.a : c.b, from = c.phase ? c.b : c.a, d = to.top[0] < from.top[0] ? -1 : 1, tilt = line ? 0 : .1;
@@ -1019,6 +1084,7 @@
     ctx.save(); ctx.scale(d, 1); ctx.rotate(tilt); const spin = Math.cos(time / 38) * 14;
     strokes(ctx, '#050a20', 4.6, () => { ctx.moveTo(-3, -1); ctx.lineTo(-15, -3.4); }); strokes(ctx, color, 2.6, () => { ctx.moveTo(-3, -1); ctx.lineTo(-15, -3.4); ctx.lineTo(-17, -7); }); oval(ctx, '#050a20', 1.4, 0, 9.2, 6.8); oval(ctx, color, 1.4, 0, 8, 5.6); ctx.fillStyle = '#eaf6ff'; ctx.beginPath(); ctx.ellipse(4, -.8, 5, 3.9, 0, -1.7, 1.2); ctx.lineTo(3.4, -.6); ctx.fill();
     strokes(ctx, '#c9d5f5', 1.1, () => { ctx.moveTo(-5, 8); ctx.lineTo(8, 8); ctx.moveTo(-2, 5); ctx.lineTo(-2.6, 8); ctx.moveTo(4.6, 5); ctx.lineTo(5, 8); ctx.moveTo(1, -5); ctx.lineTo(1, -8); }); strokes(ctx, '#ffffff', 1.4, () => { ctx.moveTo(1 - spin, -8.2); ctx.lineTo(1 + spin, -8.2); }); strokes(ctx, '#ffffffcc', .8, () => { const a = time / 30; ctx.moveTo(-17 + Math.cos(a) * 3, -6 + Math.sin(a) * 3); ctx.lineTo(-17 - Math.cos(a) * 3, -6 - Math.sin(a) * 3); }); ctx.restore();
+    if (short === 'GraphQL') { ctx.save(); ctx.translate(0, 19); wire(ctx, '#c9d5f5', .8, [[0, -11], [0, -7]]); ctx.scale(.75, .75); page(ctx, color); ctx.restore(); } if (short === 'SOAP') { ctx.save(); ctx.translate(0, 18); wire(ctx, '#c9d5f5', .8, [[0, -10], [0, -5]]); ctx.scale(.8, .8); letter(ctx); dot(ctx, '#ff3b4e', 0, 1, 2.6); ctx.restore(); }
     if (c.phase) { dot(ctx, '#0f9d63', 0, 12.6, 3.8); strokes(ctx, '#ffffff', 1.1, () => { ctx.moveTo(-1.8, 12.6); ctx.lineTo(-.4, 14); ctx.lineTo(2, 11.2); }); }
     if (close) { const text = (words[c.n] || words[0])[c.phase ? 1 : 0] || words[0][0]; ctx.font = `700 5.6px ${MONO}`; const q = ctx.measureText(text).width + 8; rect(ctx, '#050a20ee', -q / 2, -24, q, 10.5, 3); ctx.strokeStyle = color; ctx.lineWidth = .8; ctx.stroke(); say(ctx, text, 0, -18.6, 5.6, c.phase ? '#8ff5cb' : '#ffffff'); }
   }
@@ -1030,7 +1096,7 @@
     for (const c of creatures) {
       const resting = time < c.hold || time < c.dwell;
       if (c.kind === 'van') { driveVan(c, time, dt); continue; }
-      if (c.kind === 'api') { deliver(c, time, dt, resting); continue; }
+      if (c.kind === 'api' || c.kind === 'app') { if (!c.hidden) deliver(c, time, dt, resting); continue; }
       if (c.path) {
         if (!resting && c.kind === 'train') { const next = c.t + c.v * dt; if (c.path.stops.some(q => q > c.t && q <= next)) c.dwell = time + 1900; }   // stop at the station
         if (!resting) { c.t += c.v * c.way * dt; if (c.kind === 'cookie') c.roll += c.v * c.way * dt * c.path.total / (5 * fit); }
@@ -1085,7 +1151,7 @@
   }
 
   function drawLife(time, all, ground, seen) {
-    const show = all * shown.small, loud = all * shown.big; if (show < .02 && loud < .02) return;
+    const show = all * shown.small, loud = all * shown.big, road = all * Math.max(shown.mid, shown.small), lit = kind => kind === 'van' ? road : BIG[kind] ? loud : show; if (show < .02 && loud < .02 && road < .02) return;
     const k = 1.05 * fit, out = (x, y) => x < seen[0] - 30 || x > seen[2] + 30 || y < seen[1] - 30 || y > seen[3] + 30;
     if (!ground && show >= .02) {
       for (const b of homes) {
@@ -1103,9 +1169,9 @@
     }
     for (const c of creatures) {
       const front = !c.path || time < c.hold;                 // a creature you tapped steps out in front of the buildings
-      if (front === ground || out(c.x, c.y) || (BIG[c.kind] ? loud : show) < .02) continue;
-      ctx.save(); ctx.globalAlpha = BIG[c.kind] ? loud : show;
-      if (c.kind === 'van') drawVan(c, time); else if (c.kind === 'train') train(c, time, loud); else if (c.kind === 'api') courier(c, time, loud); else if (c.kind === 'worm') {     // the body follows the same bends as its head
+      if (front === ground || (BIG[c.kind] && c.hidden) || out(c.x, c.y) || lit(c.kind) < .02) continue;
+      ctx.save(); ctx.globalAlpha = lit(c.kind);
+      if (c.kind === 'van') drawVan(c, time); else if (c.kind === 'train') train(c, time, show); else if (c.kind === 'app') carrier(c, time, loud); else if (c.kind === 'api') courier(c, time, loud); else if (c.kind === 'worm') {     // the body follows the same bends as its head
         const len = 15 * fit * (1 + .22 * Math.sin(time / 260 + c.o)), n = 9;
         for (let i = n; i >= 0; i--) { const [x, y] = linePoint(c.path, clamp(c.t - c.way * len * i / n / c.path.total)); dot(ctx, i % 3 === 1 ? '#d95f8e' : '#ff8fb8', x, y - Math.max(0, Math.sin(i * 1.1 - time / 160 + c.o)) * 1.5 * fit, (i ? 2.3 : 2.7) * fit); }
         dot(ctx, '#fff', c.x, c.y - 1.2 * fit, .95 * fit); dot(ctx, '#200511', c.x + Math.cos(c.face) * .4 * fit, c.y - 1.2 * fit, .5 * fit);
@@ -1118,12 +1184,12 @@
         SHAPES[c.kind](ctx, time, c);
       }
       ctx.restore();
-      if (c.kind === 'agent' && level === 3) { ctx.globalAlpha = show; tag(AGENT[Math.floor((time + c.o * 9000) / 2600) % AGENT.length], c.x, c.y - 17 * fit, 5 * fit, '#c58bff'); }
+      if (c.kind === 'agent' && level === 4) { ctx.globalAlpha = show; tag(AGENT[Math.floor((time + c.o * 9000) / 2600) % AGENT.length], c.x, c.y - 17 * fit, 5 * fit, '#c58bff'); }
       if (c.kind === 'cookie') { ctx.globalAlpha = show * .8; for (let i = 1; i < 5; i++) { const [x, y] = linePoint(c.path, clamp(c.t - c.way * (5 + i * 5) * fit / c.path.total)); dot(ctx, '#d08a5a', x, y, (1.1 - i * .17) * fit); } }
     }
-    const tags = []; if (!ground && loud >= .02) for (const c of creatures) if (c.kind === 'train' && c.x && !out(c.x, c.y)) {   // a name tag rides above every train
+    const tags = []; if (!ground && show >= .02) for (const c of creatures) if (c.kind === 'train' && c.x && !out(c.x, c.y)) {   // a name tag rides above every train
       const z = fit * Math.max(.5, 1.45 / Math.sqrt(view.s)), tag = c.load.title, color = c.load.cars[0][1], [x0, y] = (c.cars || []).reduce((a, b) => b[1] < a[1] - 9 * fit ? b : a, [c.x, c.y]); ctx.font = `700 7px ${MONO}`; const w = ctx.measureText(tag).width + 25, x = view.s < 1.9 ? clamp(x0, w * z / 2 + 4, W - w * z / 2 - 4) : x0;
-      if (tags.some(q => Math.abs(q[0] - x) < 100 * z && Math.abs(q[1] - y) < 16 * z)) continue; tags.push([x, y]); if (shown.sky > .3 && signs.some(q => Math.abs(q.x - x) < q.def.art.inner / 2 + 48 * z && Math.abs(q.y - y + 17 * fit) < 20 * fit)) continue; ctx.save(); ctx.globalAlpha = loud; ctx.translate(x, y - 7 * fit - 10 * z); ctx.scale(z, z);
+      if (tags.some(q => Math.abs(q[0] - x) < 100 * z && Math.abs(q[1] - y) < 16 * z)) continue; tags.push([x, y]); if (shown.sky > .3 && signs.some(q => Math.abs(q.x - x) < q.def.art.inner / 2 + 48 * z && Math.abs(q.y - y + 17 * fit) < 20 * fit)) continue; ctx.save(); ctx.globalAlpha = show; ctx.translate(x, y - 7 * fit - 10 * z); ctx.scale(z, z);
       ctx.font = `700 7px ${MONO}`; rect(ctx, '#050a20ee', -w / 2, -7, w, 14, 4); ctx.strokeStyle = color; ctx.lineWidth = 1; ctx.stroke();
       [0, 1, 2].forEach(i => rect(ctx, c.load.cars[2 - i][1], -w / 2 + 4 + i * 4.6, -2.6, 3.8, 5.2, 1)); say(ctx, tag, 8, .4, 7, C.white); ctx.restore();
     }
@@ -1136,10 +1202,12 @@
   let hoods = [], links2 = [], works = null, shouts = [], chase = null;
   const nice = s => s.toLowerCase().replace(/(^|\s)\w/g, c => c.toUpperCase()).replace('Ai ', 'AI ');
   const VANS = {
-    mail: { title: 'Mail Van', color: '#38b6ff', speed: 30, text: 'An everyday packet, using TCP: it waits for a signature, so nothing gets lost.' },
+    mail: { title: 'TCP Truck', color: '#38b6ff', speed: 30, text: 'An everyday packet, using TCP: it waits for a signature, so nothing gets lost.' },
+    bike: { title: 'UDP Motorbike', color: '#ff8a4a', speed: 46, text: 'UDP is quick: drop the box and leave. Nobody signs, so a lost box stays lost.' },
+    quic: { title: 'QUIC Motorbike', color: '#2ee59d', speed: 44, text: 'As quick as UDP, but the box is locked and it writes its own receipts. Your browser uses it for HTTP/3.' },
     voice: { title: 'Voice Ambulance', color: '#ff5c6c', speed: 58, text: 'A phone call. It goes first and everyone else waits, because a late word is a useless word. That is QoS.' },
     file: { title: 'Download Truck', color: '#2ee59d', speed: 19, text: 'A big file. It is in no hurry, so it lets the phone calls pass.' },
-    guest: { title: 'Visitor From Outside', color: '#ff8a4a', speed: 28, text: 'Traffic from the internet. It has to stop at the Firewall before it may enter.' },
+    guest: { title: 'Visitor From Outside', color: '#c58bff', speed: 28, text: 'Traffic from the internet. It has to stop at the Firewall before it may enter.' },
     mover: { title: 'Moving Van', color: '#ff8fcb', speed: 26, text: 'A new neighbor who needs an address. City Hall hands them out. That is DHCP.' }
   };
   function shortest(a, b) {                                  // the shortest drive between two crossings
@@ -1151,7 +1219,7 @@
   const crossing = (x, y) => { let best, top = 1e9; for (const n of plan.graph.values()) { const d = Math.hypot(n.x - x, n.y - y); if (d < top) { top = d; best = n.i; } } return best; };
   const driveTo = (a, b) => { if (a === b) return null; const r = shortest(a, b); return r && plan.drive(r.list); };
   function wireUp(wide, life) {
-    hoods = []; links2 = []; works = null; shouts = []; chase = null; if (plan.graph.size < 30) return;
+    hoods = []; links2 = []; works = null; shouts = []; chase = null; spare = null; if (plan.graph.size < 30) return; closeSpare();
     Object.entries(DISTRICTS).forEach(([name, members], i) => { const own = eggs.filter(e => members.includes(e.egg.name)); if (own.length) hoods.push({ own, name: nice(name), n: (i + 1) * 10, color: ['#c58bff', '#38b6ff', '#ff8a4a', '#2ee59d', '#ff5fb4', '#6df0ff'][i % 6], cx: own.reduce((t, e) => t + e.x, 0) / own.length, cy: own.reduce((t, e) => t + e.y, 0) / own.length, size: 0, last: 10, links: [] }); });
     const hoodOf = (x, y) => hoods.reduce((a, b) => Math.hypot(a.cx - x, (a.cy - y) * 1.3) < Math.hypot(b.cx - x, (b.cy - y) * 1.3) ? a : b);
     for (const b of homes) { b.hood = hoodOf(b.x, b.y); b.ip = `10.0.${b.hood.n}.${++b.hood.last}`; b.at = crossing(b.x, b.y); b.hood.size = Math.max(b.hood.size, Math.min(150 * fit, Math.hypot(b.x - b.hood.cx, b.y - b.hood.cy))); }
@@ -1162,7 +1230,7 @@
     const team = new Map(hoods.map(h => [h, h])), boss = h => { while (team.get(h) !== h) h = team.get(h); return h; };
     for (const p of pairs) { const joins = boss(p.a) !== boss(p.b); if (joins) team.set(boss(p.a), boss(p.b)); if (joins || (p.a.links.length < 3 && p.b.links.length < 3)) { p.there = plan.drive(p.list); p.back = plan.drive([...p.list].reverse()); if (!p.there || !p.back) continue; links2.push(p); p.a.links.push(p); p.b.links.push(p); } }
     if (hoods.length < 2 || homes.length < 8) return;
-    const fleet = wide ? ['mail', 'mail', 'mail', 'mail', 'mail', 'voice', 'voice', 'file', 'file', 'guest', 'guest', 'mover'] : ['mail', 'mail', 'mail', 'voice', 'file', 'guest', 'mover'];
+    const fleet = wide ? ['mail', 'mail', 'mail', 'mail', 'bike', 'bike', 'bike', 'quic', 'quic', 'voice', 'file', 'guest', 'guest', 'mover'] : ['mail', 'mail', 'bike', 'bike', 'quic', 'voice', 'file', 'guest', 'mover'];
     for (const type of fleet) { const b = pick(homes); life.push({ kind: 'van', type, o: rand(0, TAU), hold: 0, until: clock + rand(0, 3000), x: b.top[0], y: b.top[1], hidden: true, face: 0, tale: '', bubble: '' }); }
   }
   /* What a router does: pick the next hop on the cheapest path that is open (that is OSPF). */
@@ -1195,6 +1263,7 @@
     } else yield say2(1500, 'Same neighborhood', 'The address is on the same network, so no router is needed. The van drives straight there.');
     shout(to.hood, c, to); yield say2(2300, 'Who is ' + to.ip + '?', 'The driver knows the address but not the door, so he shouts it to the whole neighborhood. Only the right house answers. That is ARP.');
     yield go(to.at); ripples.push({ at: clock, x: to.top[0], y: to.top[1], c: v.color });
+    if (type === 'bike' || type === 'quic') { yield type === 'bike' ? say2(2000, 'Dropped it. Bye!', 'No signature needed. If the box got lost on the way, UDP would never know.') : say2(2300, 'Box 12: received', 'The box opens with a key that only this house has, and QUIC sends its own receipt back.'); c.home = to; return; }
     yield say2(2300, type === 'mail' || type === 'guest' ? 'ACK: got it!' : type === 'voice' ? 'Hello? Loud and clear!' : 'Part 7 of 900 delivered', type === 'voice' ? 'The call arrives with no waiting. Calls use UDP, so there is no signature.' : 'Delivered. The house signs for it, which is called an ACK. Without one, the sender would send it again.'); c.home = to;
     if (type === 'guest') { c.hidden = true; yield say2(2500, '', ''); }
   }
@@ -1206,25 +1275,26 @@
     if (value.ms) { c.until = time + value.ms * (chase === c ? 2.6 : 1); c.bubble = value.bubble; c.tale = value.tale; } else if (value.path) { c.path = value.path; c.t = 0; c.bubble = ''; }
   }
   function runStreets(time) {                                // roadworks come and go; routers find a way around
-    shouts = shouts.filter(s => time - s.at < 2600); if (!links2.length || (works && time < works.until)) return;
+    runRoads(time); shouts = shouts.filter(s => time - s.at < (s.last || 2600)); if (!links2.length || (works && time < works.until)) return;
     if (!works || works.link) { works = { until: time + 9000 }; return; }
-    const ok = links2.filter(l => { works = { link: l }; return nextHop(l.a, l.b); }), l = ok.length && pick(ok); if (!l) { works = { until: time + 60000 }; return; }
+    const ok = links2.filter(l => { if (l.vpn) return false; works = { link: l }; return nextHop(l.a, l.b); }), l = ok.length && pick(ok); if (!l) { works = { until: time + 60000 }; return; }
     const [x, y] = linePoint(l.there, .5); works = { link: l, x, y, until: time + 26000 };
   }
   const tag = (text, x, y, px, color, back = '#050a20ee') => { px = Math.min(px, 15 / view.s); ctx.font = `700 ${px}px ${MONO}`; const w = ctx.measureText(text).width + px * 1.5; rect(ctx, back, x - w / 2, y - px * .95, w, px * 1.9, px * .5); ctx.strokeStyle = color; ctx.lineWidth = px * .13; ctx.stroke(); say(ctx, text, x, y + px * .06, px, '#ffffff'); };
   function drawStreets(time, show, ground) {
-    const tiny = show * shown.small, near = !ground && level > 1; show *= Math.max(shown.big, shown.small); if (show < .02) return; if (!ground) { for (const c of creatures) if (c.kind === 'van' && !c.hidden && c.bubble && time < c.until && level === 3) { ctx.globalAlpha = tiny; tag(c.bubble, c.x, c.y - 22 * fit * plan.size, 6 * fit, VANS[c.type].color); } }
-    if (!ground) for (const s of shouts) { const f = (time - s.at) / 1700; if (f < 1) { ctx.globalAlpha = tiny * (1 - f) * .8; ctx.strokeStyle = s.color; ctx.lineWidth = 2 * fit; ctx.beginPath(); ctx.ellipse(s.x, s.y, s.r * f, s.r * f * .62, 0, 0, TAU); ctx.stroke(); } if (time - s.at > 1100 && near && s.asker.type !== 'mover') { ctx.globalAlpha = tiny; tag('That is me!', s.door.top[0], s.door.top[1] - 15 * fit, 5.6 * fit, '#2ee59d'); } }
+    show *= Math.max(shown.mid, shown.small); const tiny = show, near = !ground && level > 2; if (show < .02) return; if (!ground) { for (const c of creatures) if (c.kind === 'van' && !c.hidden && c.bubble && time < c.until && level > 2) { ctx.globalAlpha = tiny; tag(c.bubble, c.x, c.y - 22 * fit * plan.size, 6 * fit, VANS[c.type].color); } }
+    if (!ground) for (const s of shouts) { const f = (time - s.at) / 1700; if (f < 1) { ctx.globalAlpha = tiny * (1 - f) * .8; ctx.strokeStyle = s.color; ctx.lineWidth = 2 * fit; ctx.beginPath(); ctx.ellipse(s.x, s.y, s.r * f, s.r * f * .62, 0, 0, TAU); ctx.stroke(); } if (time - s.at > 1100 && near && s.asker.type !== 'mover') { ctx.globalAlpha = tiny; tag(s.ask ? 'Me! 02:1a:4f:00:00:' + s.door.ip.split('.')[3].padStart(2, '0').slice(-2) : 'That is me!', s.door.top[0], s.door.top[1] - 15 * fit, (s.ask ? 4.4 : 5.6) * fit, '#2ee59d'); } }
     for (const h of hoods) {                                 // the router roundabouts
       const k = fit * plan.size; if (near) { ctx.globalAlpha = show; tag(`10.0.${h.n}.1`, h.x, h.y + 17 * k, 5.4 * fit, h.color); } if (!ground) continue; ctx.save(); ctx.globalAlpha = show; ctx.translate(h.x, h.y); const f = ((time + h.hello) % 10000) / 1500; if (f < 1) { ctx.globalAlpha = show * (1 - f) * .7; ctx.strokeStyle = h.color; ctx.lineWidth = 1.4 * fit; ctx.beginPath(); ctx.ellipse(0, 0, 14 * k + 34 * fit * f, 9 * k + 21 * fit * f, 0, 0, TAU); ctx.stroke(); ctx.globalAlpha = show; }
       oval(ctx, '#050a20', 0, 1.6 * k, 16 * k, 10.6 * k); oval(ctx, h.color, 0, 0, 14.6 * k, 9.4 * k); oval(ctx, '#0b1c4d', 0, 0, 12 * k, 7.6 * k); strokes(ctx, '#ffffff', 1.5 * k, () => { for (const e of [-1, 1]) { ctx.moveTo(e * 9 * k, 0); ctx.lineTo(e * 3.4 * k, 0); ctx.moveTo(e * 5.6 * k, -1.7 * k); ctx.lineTo(e * 3.4 * k, 0); ctx.lineTo(e * 5.6 * k, 1.7 * k); ctx.moveTo(0, e * 1.8 * k); ctx.lineTo(0, e * 5.8 * k); ctx.moveTo(-2 * k, e * 4.3 * k); ctx.lineTo(0, e * 5.8 * k); ctx.lineTo(2 * k, e * 4.3 * k); } }); ctx.restore();
     }
     if (!ground && works && works.link) { const k = fit * plan.size * 1.2; ctx.save(); ctx.globalAlpha = show; ctx.translate(works.x, works.y); rect(ctx, '#c9d5f5', -9 * k, -3 * k, 2 * k, 8 * k); rect(ctx, '#c9d5f5', 7 * k, -3 * k, 2 * k, 8 * k); rect(ctx, '#ffffff', -12 * k, -7 * k, 24 * k, 6 * k, 1 * k); for (let i = 0; i < 4; i++) poly(ctx, '#ff5c2e', [[(-11 + i * 6) * k, -1 * k], [(-8 + i * 6) * k, -1 * k], [(-5 + i * 6) * k, -7 * k], [(-8 + i * 6) * k, -7 * k]]); for (const e of [-8, 8]) dot(ctx, Math.sin(time / 180 + e) > 0 ? '#ff3b4e' : '#5a1420', e * k, -9 * k, 2 * k); ctx.restore(); if (near) { ctx.globalAlpha = show; tag('ROAD CLOSED', works.x, works.y - 17 * k, 5.4 * fit, '#ff8a4a'); } }
-    if (level === 3 && !ground) for (const e of eggs) if (PLACES[e.egg.name]) { ctx.globalAlpha = show * (.75 + .25 * Math.sin(time / 400)); tag('COME IN', e.x, e.y - 72 * e.k, 5.6 * fit, '#2ee59d', '#0a3d29'); }
-    if (near) for (const b of homes) if (b.ip) { ctx.globalAlpha = tiny * .95; const [x, y] = b.top; say(ctx, b.kind === 'home' ? b.ip : 'OFFICE ' + b.ip, x, y + 7 * fit, Math.min(3.5 * fit, 12 / view.s), '#dfe9ff'); }
+    if (level > 2 && !ground) for (const e of eggs) if (PLACES[e.egg.name]) { ctx.globalAlpha = show * (.75 + .25 * Math.sin(time / 400)); tag('COME IN', e.x, e.y - 72 * e.k, 5.6 * fit, '#2ee59d', '#0a3d29'); }
+    if (near) for (const b of homes) if (b.ip) { const [x, y] = b.top, px = Math.min(3.5 * fit, 12 / view.s), text = b.kind === 'home' ? b.ip : 'OFFICE ' + b.ip; ctx.font = `700 ${px}px ${MONO}`; const w = ctx.measureText(text).width + px; ctx.globalAlpha = tiny; rect(ctx, '#ffffff', x - w / 2 - px * .16, y + 7 * fit - px * .86, w + px * .32, px * 1.72, px * .4); rect(ctx, '#0f4fb0', x - w / 2, y + 7 * fit - px * .7, w, px * 1.4, px * .3); say(ctx, text, x, y + 7 * fit, px, '#ffffff'); }
   }
   function drawVan(c, time) {                                // seen from above and a little behind
     if (c.hidden) return; const v = VANS[c.type], k = fit * plan.size * 1.35, dx = Math.cos(c.face), dy = Math.sin(c.face), long = c.type === 'file' ? 9 : 7, at0 = (f, s, up) => [c.x + (dx * f * k - dy * s * k), c.y + (dy * f * k + dx * s * k) * .8 - up * k], body = (f0, f1, w, lo, hi, side, top) => { const base = [[f0, -w], [f1, -w], [f1, w], [f0, w]], hull = u => base.map(([f, s]) => at0(f, s, u)); for (let i = 0; i < 4; i++) { const j = (i + 1) % 4, a = hull(lo), b = hull(hi); poly(ctx, side, [a[i], a[j], b[j], b[i]]); } poly(ctx, top, hull(hi)); };
+    if (c.type === 'bike' || c.type === 'quic') { oval(ctx, '#00000088', c.x, c.y + 1 * k, 6 * k, 3 * k); body(-5.4, 5.4, .8, .2, 2.6, '#04081c', '#c9d5f5'); body(-3, 3.4, 1.3, 2.4, 4, v.color, v.color); body(-6, -1.6, 2.5, 3.4, 7.4, c.type === 'quic' ? '#0f7a52' : '#a14a20', v.color); const [hx, hy] = at0(1, 0, 8.4), [bx, by] = at0(-3.8, 0, 7.4); dot(ctx, '#04081c', hx, hy, 2.3 * k); dot(ctx, '#ffffff', hx, hy, 1.8 * k); if (c.type === 'quic') { ctx.save(); ctx.translate(bx, by - .4 * k); ctx.scale(k * .17, k * .17); padlock(ctx, 0, 0, 1, '#ffffff'); ctx.restore(); } return; }
     oval(ctx, '#00000088', c.x, c.y + 1 * k, long * 1.15 * k, 4.6 * k); body(-long, long, 3.3, .6, 2.2, '#04081c', '#04081c'); body(-long, long * .45, 3.2, 1.4, 6.6, c.type === 'voice' ? '#c9d5f5' : '#0b1c4d', c.type === 'voice' ? '#ffffff' : v.color); body(long * .45, long, 3, 1.4, 5, v.color, '#8fe9ff');
     const [x, y] = at0(-long * .3, 0, 6.8); if (c.type === 'voice') { rect(ctx, '#ff3b4e', x - 2.6 * k, y - .9 * k, 5.2 * k, 1.8 * k); rect(ctx, '#ff3b4e', x - .9 * k, y - 2.2 * k, 1.8 * k, 4.4 * k); const [a, b] = at0(long * .35, 0, 8); dot(ctx, Math.sin(time / 90) > 0 ? '#38b6ff' : '#ff3b4e', a, b, 1.7 * k); } else { rect(ctx, '#ffffff', x - 2.6 * k, y - 1.7 * k, 5.2 * k, 3.4 * k, .4 * k); strokes(ctx, '#0b1c4d', .7 * k, () => { ctx.moveTo(x - 2.6 * k, y - 1.7 * k); ctx.lineTo(x, y + .3 * k); ctx.lineTo(x + 2.6 * k, y - 1.7 * k); }); }
   }
@@ -1238,26 +1308,180 @@
      Far away you see who runs the internet, closer you see the traffic, and on the street the small things that live there.
      Everything fades, so there is never too much moving at once. */
   const VIEWS = [null,
-    ['Sky', 'View 1 of 3: Who runs the internet', 'From up here you only see the clouds and the companies. Tap a sign, or pick a group to see why it is different.'],
-    ['Traffic', 'View 2 of 3: The traffic', 'Now you see data on the move. Trains are packets, helicopters are API calls, and the cables are AI apps using MCP servers. Firewalls and network monitors keep watch at this level.'],
-    ['Street', 'View 3 of 3: The street', 'Down here live the small things: AI agents, crawlers, keys, cookies, phish and mail vans. Many attacks start here, with one person and one device, so this is what endpoint protection guards.']];
-  const stops = () => [1, 1.9, W < 700 ? 2.9 : 3.6, 5.2, 7], viewAt = s => s < 1.5 ? 1 : s < 2.6 ? 2 : 3;
-  const shown = { sky: 1, lines: 1, big: 0, small: 0 }; let level = 1, group = null, plugs = [];
-  const BIG = { train: 1, api: 1, mcp: 1 }, viewOf = kind => BIG[kind] ? 2 : 3;
+    ['Sky', 'View 1 of 4: Who runs the internet', 'From up here you only see the clouds and the companies. Tap a sign, or pick a group to see why it is different.'],
+    ['Traffic', 'View 2 of 4: The traffic', 'This is what programs say to each other. Helicopters are API calls, and everything else has its own way to travel. Pick a group.'],
+    ['Transport', 'View 3 of 4: The delivery', 'Trucks, motorbikes, signs and routers: this is how things get there. Pick one, or tap a truck to ride along.'],
+    ['Street', 'View 4 of 4: The street', 'Up close: trains on cables, Wi-Fi in the air, neighbors shouting. AI agents, crawlers, cookies and phish live here too. Many attacks start on this level.']];
+  const stops = () => [1, 1.9, W < 700 ? 2.9 : 3.3, 5.2, 7], viewAt = s => s < 1.5 ? 1 : s < 2.6 ? 2 : s < 4.3 ? 3 : 4;
+  const shown = { sky: 1, lines: 1, big: 0, mid: 0, small: 0 }; let level = 1, group = null, plugs = [];
+  const BIG = { api: 1, app: 1, mcp: 1 }, viewOf = (kind, it) => BIG[kind] ? 2 : kind === 'mark' ? it.load.view : kind === 'van' ? 3 : 4, seenAt = (kind, it, v) => viewOf(kind, it) === v || (kind === 'van' && v === 4);
   function fadeViews(dt) {
-    level = exploring ? viewAt(view.s) : 1; const want = { sky: level === 1, lines: !exploring || level === 2, big: exploring && level === 2, small: level === 3 }, k = still ? 1 : Math.min(1, dt / 260);
+    level = exploring ? viewAt(view.s) : 1; const want = { sky: level === 1, lines: exploring ? level === 2 ? .3 : 0 : 1, big: exploring && level === 2, mid: level === 3, small: level === 4 }, k = still ? 1 : Math.min(1, dt / 260);
     for (const q in shown) { shown[q] += (want[q] - shown[q]) * k; if (Math.abs(want[q] - shown[q]) < .01) shown[q] = +want[q]; }
   }
   function stepZoom(way) {
     const v = goal || view, to = way > 0 ? stops().find(q => q > v.s * 1.05) : [...stops()].reverse().find(q => q < v.s / 1.05); if (!to) return;
     const now = viewAt(to); if (inside || zone !== 'city' || way < 0 || now === viewAt(v.s)) return zoomAt(W / 2, H / 2, to / v.s);
     /* a new view opens where the most is going on, close to where you were looking */
-    const x0 = (W / 2 - v.x) / v.s, y0 = (H / 2 - v.y) / v.s, w = W / to / 2, h = H / to / 2 * .8, list = creatures.filter(c => !c.hidden && viewOf(c.kind) === now && c.y < world); let best = null, most = -9;
+    const x0 = (W / 2 - v.x) / v.s, y0 = (H / 2 - v.y) / v.s, w = W / to / 2, h = H / to / 2 * .8, list = creatures.filter(c => !c.hidden && seenAt(c.kind, c, now) && c.y < world - 20 * fit && c.y > H * (now === 2 ? .6 : .74)); let best = null, most = -9;
     for (const c of list) { const seen = {}; let n = 0; for (const q of list) if (Math.abs(q.x - c.x) < w && Math.abs(q.y - c.y) < h) { n += seen[q.kind] ? .4 : 1.4; seen[q.kind] = 1; } n -= Math.hypot(c.x - x0, c.y - y0) / Math.max(W, H) * 5; if (n > most) { most = n; best = c; } }
-    if (!best) return zoomAt(W / 2, H / 2, to / v.s); endRide(); goal = keepIn({ s: to, x: W / 2 - best.x * to, y: H * (H > W ? .62 : .5) - best.y * to });
+    if (!best) return zoomAt(W / 2, H / 2, to / v.s); endRide(); goal = keepIn({ s: to, x: (W < 700 ? W / 2 : W / 2 + 190) - best.x * to, y: H * (H > W ? .62 : .5) - best.y * to });
   }
   const groups = () => Object.entries(TYPES).map(([key, [name, color]]) => [name, color, '', () => showGroup(key)]);
-  function tellView() { group = null; const [, title, text] = VIEWS[level]; tell(title, text, level === 1 ? { load: { cars: groups() }, plain: true } : null); }
+  function tellView() { group = null; road = null; const [, title, text] = VIEWS[level]; tell(title, text, level === 1 ? { load: { cars: groups() }, plain: true } : level === 2 ? flowChips() : roadChips(level)); }
+  /* ---------- Who is on stage in view 2 ----------
+     Thirty kinds of traffic at once would be a mess, so there are only a few places on stage and the kinds take turns.
+     Nothing picked: a calm mix. A group picked: that group only, lined up next to the note. */
+  let flow = null, stage = [];
+  const landmark = title => { const e = title && eggs.find(q => q.egg.name === title); return e && { top: [e.x, e.y - 44 * e.k] }; };
+  function start(c, slot) { c.slot = slot; c.hidden = false; c.born = clock; c.until = clock + rand(0, 900); c.hold = 0; c.n = 0; plot(c); if (still) { c.p = .45; [c.x, c.y] = arc(c, c.b, c.load.line ? .5 : .45); } }
+  function setStage(key, box, first) {
+    couriers.forEach(c => { c.hidden = true; c.slot = null; }); stage = []; flow = key; const wide = W >= 700, of = g => shuffle(couriers.filter(c => c.load.group === g));
+    if (!key) { const apis = of('api'), n = wide ? 4 : 3; for (let i = 0; i < n; i++) stage.push({ list: apis.filter((_, k) => k % n === i) }); for (const g in FLOWS) if (g !== 'api' && g !== 'ai') stage.push({ list: of(g) }); if (!wide) stage = shuffle(stage).slice(0, 8); }
+    else if (box) {
+      const all = couriers.filter(c => c.load.group === key).sort((a, b) => (b === first) - (a === first)), w = box[2] - box[0], h = box[3] - box[1], cols = w > 330 * fit && all.length > 3 ? 2 : 1, n = clamp(Math.floor(h / (56 * fit)), 1, Math.ceil(all.length / cols)) * cols, roofs0 = blocks.filter(b => b.h && b.u !== undefined).map(b => ({ top: at(b.u, b.v, 1 + b.h) })), used = new Set();
+      /* the kind that visits a landmark gets the place next to it */
+      const home1 = landmark(FLOWS[key][3]), guests = n < 2 ? [] : all.filter(c => home1 && c.load.place === FLOWS[key][3]), rest1 = guests.length ? all.filter(c => !guests.includes(c)) : all, total = Math.min(n, rest1.length + (guests.length ? 1 : 0)), rows1 = Math.ceil(total / cols), cell = i => [box[0] + w / cols * (i % cols + .5), box[1] + h / rows1 * (Math.floor(i / cols) + .68)];
+      let near = -1; if (guests.length) { let top = 1e9; for (let i = 0; i < total; i++) { const [x, y] = cell(i), d = Math.abs(y - home1.top[1]) * 2 + Math.abs(x - home1.top[0]); if (d < top) { top = d; near = i; } } }
+      for (let i = 0, k1 = 0; i < total; i++) {
+        const cw = w / cols, rh = h / rows1, [mx, my] = cell(i), open1 = total - (near < 0 ? 0 : 1), mine = i === near ? guests : rest1.filter((_, k) => k % open1 === k1), half = Math.min(cw * .36, 92 * fit);
+        const end = x => { let best = { top: [x, my] }, top = Math.min(24 * fit, rh * .24); for (const b of roofs0) { const d = Math.hypot(b.top[0] - x, b.top[1] - my); if (d < top && !used.has(b)) { top = d; best = b; } } used.add(best); return best; };
+        if (i !== near) k1++; stage.push({ list: mine, a: end(mx - half), b: end(mx + half), room: clamp(rh * .42, 12 * fit, 60 * fit) });
+      }
+    }
+    stage = stage.filter(s => s.list.length); for (const s of stage) { s.i = 0; start(s.list[0], s); }
+  }
+  /* a trip is over: the next kind in line gets this place */
+  function turn(c) { const s = c.slot; if (!s || s.list.length < 2 || c.hold > clock) return plot(c); c.hidden = true; s.i = (s.i + 1) % s.list.length; start(s.list[s.i], s); }
+  /* the free part of the screen, next to the note and above the buttons, measured in world steps */
+  function freeBox(g) {
+    const n = note.getBoundingClientRect(), t = tools.getBoundingClientRect(), beside = W >= 700, l = beside ? n.right + 24 : 14, up = beside ? 24 : Math.min(n.bottom + 14, H * .62), r = W - 20, d = Math.max(up + 90, t.top - 12);
+    return g ? [(l - g.x) / g.s, (up - g.y) / g.s, (r - g.x) / g.s, (d - g.y) / g.s] : [(l + r) / 2, (up + d) / 2];
+  }
+  const flowChips = () => ({ load: { cars: Object.entries(FLOWS).map(([key, [name, color]]) => [name, color, '', () => showFlow(key)]) }, plain: true, row: true });
+  function showFlow(key, first) {
+    if (inside) leaveInside(); endRide(); const [name, color, text, place0] = FLOWS[key], s = W < 700 ? 2.05 : 1.9, list = key === 'ai' ? plugs.map(p => ({ kind: 'mcp', it: p })) : couriers.filter(c => c.load.group === key).map(c => ({ kind: c.kind, it: c })); quiet = clock + 2500; level = 2;
+    tell(name, text, { load: { cars: list.map(q => [q.it.load.short || q.it.name, q.it.load.color || q.it.color, '', () => meet(q)]).concat([['All traffic', '#dfe6ff', '', () => { setStage(null); tellView(); }]]) }, plain: true, row: true });
+    const e = eggs.find(q => q.egg.name === place0), [mx, my] = freeBox(), v = goal || view, x = e ? e.x + 40 * fit : clamp((mx - v.x) / v.s, W * .25, W * .75), y = e ? e.y - 20 * fit : clamp((my - v.y) / v.s, Math.min(world - 170 * fit, H * 1.02), world - 160 * fit);
+    goal = keepIn({ s, x: mx - x * s, y: Math.max(my - y * s, H - (W < 700 ? 110 : 70) - world * s) }); const b = freeBox(goal); setStage(key, [Math.max(b[0], 6), Math.max(b[1], H * .58), Math.min(b[2], W - 6), Math.min(b[3], world - 10 * fit)], first);
+  }
+
+  /* Small drawings, about 20 units wide, centred on 0,0 */
+  const parcel = (g, c, open) => { rect(g, '#04081c', -9, -7, 18, 15, 2); rect(g, c, -8, -6, 16, 13, 1.5); rect(g, '#04081c33', -1.6, -6, 3.2, 13); if (open) { poly(g, c, [[-8, -6], [-13, -11], [-5, -9], [-1, -6]]); poly(g, c, [[8, -6], [13, -11], [5, -9], [1, -6]]); rect(g, '#ffffff', -4.4, -13, 8.8, 8, .6); rect(g, '#33427c', -3, -11, 6, 1); rect(g, '#33427c', -3, -9, 4, 1); } else padlock(g, 0, 1, .55, '#ffffff'); };
+  const letter = (g, c = '#ffffff') => { rect(g, '#04081c', -9, -6.6, 18, 13.2, 1.6); rect(g, c, -8, -5.6, 16, 11.2, 1); strokes(g, '#04081c', 1.1, () => { g.moveTo(-8, -5); g.lineTo(0, 1); g.lineTo(8, -5); }); };
+  const page = (g, c, x = -6, y = -8, w = 12, h = 16) => { rect(g, '#04081c', x - 1, y - 1, w + 2, h + 2, 1.6); rect(g, '#ffffff', x, y, w, h, 1); for (let i = 0; i < 4; i++) rect(g, i ? '#7d90c9' : c, x + 2, y + 2.4 + i * 3.2, w - (i % 2 ? 6 : 4), 1.5, .5); };
+  const ICONS = {
+    open: (g, c) => parcel(g, c, true), locked: (g, c) => parcel(g, c), tiny: (g, c) => { g.scale(.62, .62); parcel(g, c, true); },
+    card(g, c, t, back) { rect(g, '#04081c', -10, -7, 20, 14, 2); rect(g, '#ffffff', -9, -6, 18, 12, 1.2); rect(g, c, 3.6, -4.4, 4, 4.4, .6); say(g, back ? '#' : '?', -3.4, .6, 9, '#33206b', SANS); },
+    mail: (g, c) => { letter(g, c); poly(g, '#2ee59d', [[4, -13], [12, -8], [4, -3]]); }, read: (g, c, t) => { letter(g); oval(g, c, 0, -9, 6.6, 3.8); dot(g, '#04081c', Math.sin(t / 400) * 2, -9, 2); }, bag: (g, c) => { rect(g, '#04081c', -9, -7, 18, 16, 4); rect(g, c, -8, -6, 16, 14, 3); strokes(g, c, 2, () => g.arc(0, -6, 5, Math.PI, 0)); rect(g, '#ffffff', -5, -2, 10, 7, 1); },
+    folder: (g, c) => { rect(g, '#04081c', -10, -8, 20, 16, 2); rect(g, c, -9, -7, 8, 4, 1); rect(g, c, -9, -5, 18, 12, 1.4); rect(g, '#ffffff66', -9, -2, 18, 1.4); },
+    bell: (g, c, t) => { g.rotate(Math.sin(t / 60) * .22); poly(g, c, [[-9, 5], [-6, 1], [-5, -6], [0, -10], [5, -6], [6, 1], [9, 5]]); dot(g, '#ffffff', 0, 7, 2.6); },
+    ticket: (g, c) => { rect(g, '#04081c', -11, -6.6, 22, 13.2, 2); rect(g, c, -10, -5.6, 20, 11.2, 1.4); dot(g, '#04081c', -10, 0, 2.4); dot(g, '#04081c', 10, 0, 2.4); star(g, '#ffffff', 0, 0, 4.4, 5, .45); },
+    list: (g, c) => page(g, c), diary: (g, c) => { page(g, c); rect(g, c, -8, -9, 3, 18, 1); }, badge: (g, c) => { wire(g, '#c9d5f5', 1.4, [[-4, -13], [0, -7], [4, -13]]); rect(g, '#04081c', -7, -8, 14, 17, 2.4); rect(g, c, -6, -7, 12, 15, 1.8); dot(g, '#ffffff', 0, -2, 2.8); rect(g, '#ffffff', -4, 2.4, 8, 3.4, 1.6); },
+    plate: (g, c) => { rect(g, '#04081c', -13, -6, 26, 12, 2.4); rect(g, c, -12, -5, 24, 10, 1.8); say(g, '10.0.?', 0, .4, 6, '#04081c', SANS); }, clock: (g, c, t) => { dot(g, '#04081c', 0, 0, 9); dot(g, '#ffffff', 0, 0, 8); wire(g, '#04081c', 1.6, [[0, 0], [0, -5]], [[0, 0], [Math.cos(t / 500) * 5.6, Math.sin(t / 500) * 5.6]]); dot(g, c, 0, 0, 1.6); },
+    heart: (g, c, t) => { const k = 1 + .14 * Math.max(0, Math.sin(t / 170)); g.scale(k, k); g.fillStyle = c; g.beginPath(); g.moveTo(0, 8); g.bezierCurveTo(-16, -3, -7, -13, 0, -5); g.bezierCurveTo(7, -13, 16, -3, 0, 8); g.fill(); wire(g, '#04081c', 1.4, [[-8, 0], [-3, 0], [-1, -4], [2, 4], [4, 0], [8, 0]]); }
+  };
+  const STANDS = {   // what waits on the roof at the far end; 0 is the floor
+    mailbox: (g, c) => { rect(g, '#c9d5f5', -1.4, -9, 2.8, 9); rect(g, c, -9, -19, 18, 11, 5); rect(g, '#04081c', -6, -15, 9, 1.8); rect(g, '#ff3b4e', 8, -23, 2, 8); rect(g, '#ff3b4e', 8, -23, 5, 3); },
+    router: (g, c, t) => { rect(g, '#0b1c4d', -12, -9, 24, 9, 2); rect(g, c, -12, -9, 24, 2, 1); for (let i = 0; i < 4; i++) dot(g, (t / 260 | 0) % 4 === i ? '#ffffff' : c, -7 + i * 4.6, -3.6, 1.3); wire(g, '#c9d5f5', 1.4, [[-8, -9], [-10, -18]], [[8, -9], [10, -18]]); },
+    phone: (g, c, t) => { g.save(); g.rotate(Math.sin(t / 45) * .1); rect(g, '#04081c', -7, -24, 14, 24, 3); rect(g, c, -5.6, -21.6, 11.2, 17.6, 1.4); dot(g, '#2ee59d', 0, -13, 3.4); g.restore(); strokes(g, '#ffffff', 1.2, () => { for (const e of [-1, 1]) { g.moveTo(e * 11, -20); g.lineTo(e * 14, -23); g.moveTo(e * 12, -14); g.lineTo(e * 16, -14); } }); },
+    booth: (g, c) => { rect(g, '#33206b', -13, -18, 26, 18, 1); rect(g, '#04081c', -8, -14, 16, 8, 1); dot(g, '#d9b7a0', 0, -10, 3); for (let i = 0; i < 6; i++) rect(g, i % 2 ? '#ffffff' : c, -15 + i * 5, -23, 5, 6, 1); chip(g, 'TICKETS', 0, -28, c, 5.4); },
+    board: (g, c) => { rect(g, '#c9d5f5', -11, -6, 2, 6); rect(g, '#c9d5f5', 9, -6, 2, 6); rect(g, '#0b1c4d', -15, -26, 30, 21, 2); for (let i = 0; i < 3; i++) { dot(g, '#d9b7a0', -10, -21 + i * 6, 1.8); rect(g, i === 1 ? c : '#c9d5f5', -6, -22 + i * 6, 16 - i * 3, 2, 1); } chip(g, 'STAFF', 0, -31, c, 5.4); },
+    gate: (g, c, t) => { rect(g, '#c9d5f5', -13, -20, 4, 20, 1); rect(g, '#c9d5f5', 9, -20, 4, 20, 1); g.save(); g.translate(-11, -12); g.rotate(-.55 * (.5 + .5 * Math.sin(t / 900))); rect(g, '#ff5c6c', 0, -1.4, 20, 2.8, 1); rect(g, '#ffffff', 5, -1.4, 4, 2.8); rect(g, '#ffffff', 13, -1.4, 4, 2.8); g.restore(); chip(g, 'BADGE?', 0, -25, c, 5.4); },
+    tower: (g, c, t) => { rect(g, '#33427c', -7, -30, 14, 30); poly(g, c, [[-10, -30], [10, -30], [0, -42]]); dot(g, '#ffffff', 0, -22, 5.4); wire(g, '#04081c', 1.3, [[0, -22], [0, -26]], [[0, -22], [Math.cos(t / 900) * 3.6, -22 + Math.sin(t / 900) * 3.6]]); },
+    shelf: (g, c) => { rect(g, '#5b3a2a', -14, -24, 28, 24, 1); for (let r = 0; r < 2; r++) { rect(g, '#2b1a12', -12, -22 + r * 11, 24, 9); for (let i = 0; i < 6; i++) rect(g, [c, '#38b6ff', '#ff8fcb'][(i + r) % 3], -11 + i * 3.8, -20 + r * 11, 2.8, 7); } }
+  };
+  function carrier(c, time, show) {
+    const { color, line, short, icon, stand, say: words, title } = c.load, k = fit * .95, [x0, y0] = c.a.top, [x1, y1] = c.b.top, back = c.phase === 1, focus = flow || time < c.hold; show *= clamp((time - c.born) / 450); if (still) show = 1;
+    const path = () => { ctx.beginPath(); for (let i = 0; i <= 20; i++) ctx.lineTo(...arc(c, c.b, i / 20)); }; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+    if (line === 'tube') {
+      const clear = title === 'Telnet', mid = 11 * fit; path(); ctx.globalAlpha = show; ctx.strokeStyle = '#04081c'; ctx.lineWidth = mid + 4 * fit; ctx.stroke(); ctx.strokeStyle = color; ctx.lineWidth = mid + 2 * fit; ctx.stroke(); ctx.strokeStyle = clear ? '#3a1626' : title === 'SSH' ? '#127a55' : '#123a78'; ctx.lineWidth = mid; ctx.stroke();
+      if (!clear) { ctx.globalAlpha = show * .8; ctx.strokeStyle = color; ctx.lineWidth = 2 * fit; ctx.setLineDash([2 * fit, 9 * fit]); ctx.lineDashOffset = -time / 40; ctx.stroke(); ctx.setLineDash([]); }
+      ctx.globalAlpha = show; const t = still ? .5 : (time / 5200 + c.o) % 1, text = words[0][0];
+      if (title === 'RDP') for (const [x, y, z] of [[x0, y0, 1], [x1, y1, 1]]) { ctx.save(); ctx.translate(x, y - 8 * fit); ctx.scale(k * z, k * z); rect(ctx, '#c9d5f5', -14, -11, 28, 20, 2); rect(ctx, '#1f6fd8', -12, -9, 24, 16, 1); rect(ctx, '#ffffff', -10, -7, 11, 8, .8); rect(ctx, '#04081c', -12, 4.6, 24, 2.4); rect(ctx, '#c9d5f5', -3, 9, 6, 4); arrow(ctx, -2 + Math.sin(time / 900) * 7, -4 + Math.cos(time / 700) * 4, .28); ctx.restore(); }
+      else [...text].forEach((ch, i) => { const q = t * 1.3 - .15 + (x1 > x0 ? 1 : -1) * (i - text.length / 2) * 4.6 / c.span; if (q > .03 && q < .97) say(ctx, title === 'SSH' && !still ? '#x7%k9@z!q'[(i * 3 + (time / 160 | 0)) % 10] : ch, ...arc(c, c.b, q), 7 * fit, '#ffffff'); });
+    } else if (line === 'voice') {
+      for (const s of [-1, 1]) { ctx.globalAlpha = show * .9; ctx.strokeStyle = s > 0 ? color : '#ff8fcb'; ctx.lineWidth = 1.6 * fit; ctx.beginPath(); for (let i = 0; i <= 60; i++) { const t = i / 60, [x, y] = arc(c, c.b, t); ctx.lineTo(x, y + s * 2 * fit + Math.sin(i * .9 - s * time / 130) * 5 * fit * Math.sin(t * Math.PI) * (.5 + .5 * Math.sin(time / 420 + i * .15 + s))); } ctx.stroke(); }
+      ctx.globalAlpha = show; for (const [x, y] of [c.a.top, c.b.top]) { ctx.save(); ctx.translate(x, y); ctx.scale(k * .8, k * .8); rect(ctx, '#04081c', -7, -24, 14, 24, 3); rect(ctx, '#0f4a6b', -5.6, -21.6, 11.2, 17.6, 1.4); dot(ctx, '#d9b7a0', 0, -14, 3); rect(ctx, color, -4, -10, 8, 5, 2); ctx.restore(); }
+    } else { path(); ctx.globalAlpha = show * .45; ctx.strokeStyle = color; ctx.lineWidth = fit; ctx.setLineDash([2.5 * fit, 4 * fit]); ctx.stroke(); ctx.setLineDash([]); }
+    ctx.globalAlpha = show; if (stand) { ctx.save(); ctx.translate(x1 + (x1 > x0 ? 14 : -14) * fit, y1 + 4 * fit); ctx.scale(k * .9, k * .9); STANDS[stand](ctx, color, time); ctx.restore(); }
+    if (icon) { ctx.save(); ctx.translate(c.x, c.y); ctx.scale(k, k); ICONS[icon](ctx, color, time, back); ctx.restore(); }
+    ctx.globalAlpha = show; tag(short, c.x, c.y + 15 * fit, 6 * fit, color); if (line !== 'tube' && focus) { const w = (words[c.n] || words[0])[back ? 1 : 0]; if (w) tag(w, c.x, c.y - (icon === 'open' || icon === 'badge' || icon === 'read' ? 20 : 16) * fit, 5.4 * fit, back ? '#2ee59d' : '#dfe6ff'); }
+  }
+
+  /* ---------- Views 3 and 4: roads and streets ---------- */
+  let marks = {}, tunnel = null, gates = [], spare = null, lanes4 = null, wifi = [], ping = null, nextPing = 0, nextAsk = 0, road = null, askers = [];   // road: the one you are reading about, so the others keep quiet
+  const middle = () => [(W / 2 - view.x) / view.s, (H * .6 - view.y) / view.s], closest = (list, x = middle()[0], y = middle()[1]) => list.reduce((a, b) => !a || Math.hypot(b.x - x, b.y - y) < Math.hypot(a.x - x, a.y - y) ? b : a, null);
+  const clearOf = (x, y, r = 34) => x > 40 * fit && x < W - 40 * fit && y > H * .64 && y < world - 40 * fit && !eggs.some(e => Math.abs(e.x - x) < r * fit + 34 * e.k && y > e.y - 62 * e.k - 8 * fit && y < e.y + 22 * e.k + 10 * fit);
+  /* STP: find a road that is only a spare, and close it before anyone plans a trip */
+  function closeSpare() {
+    spare = null; const G = plan.graph, list = shuffle([...G.values()].filter(n => n.out.length > 2 && clearOf(n.x, n.y, 20)));
+    for (const n of list.slice(0, 90)) for (const [m, l] of n.out) {
+      const q = G.get(m), mx = (n.x + q.x) / 2, my = (n.y + q.y) / 2, far = Math.hypot(n.x - q.x, n.y - q.y); if (q.out.length < 3 || far < 22 * fit || far > 90 * fit || !clearOf(mx, my, 26)) continue; const way = plan.drive([n.i, m]), was = [n.out, q.out]; if (!way) continue;
+      n.out = n.out.filter(o => o[0] !== m); q.out = q.out.filter(o => o[0] !== n.i); const round = shortest(n.i, m); if (round && round.cost < l * 7) { const loop = plan.drive(round.list); const [x, y] = linePoint(way, .5); spare = { x, y, way, loop }; return; } [n.out, q.out] = was;
+    }
+  }
+  function layRoads(wide) {
+    marks = {}; tunnel = null; gates = []; lanes4 = null; ping = null; nextPing = nextAsk = 0; wifi = shuffle(homes).sort((a, b) => (b.kind === 'home') - (a.kind === 'home')).slice(0, wide ? 12 : 6); askers = []; road = null; if (!hoods.length) return;
+    for (const far of [60, 110, 1e9]) if (!askers.length) askers = homes.filter(b => b.y > H * .66 && b.y < world - 40 * fit && homes.some(q => q !== b && q.hood === b.hood && Math.hypot(q.top[0] - b.top[0], q.top[1] - b.top[1]) < far * fit));
+    const mark = (key, x, y) => { marks[key] = { kind: 'mark', key, x, y, load: ROADS[key] }; };
+    const long = links2.filter(l => l.there.total > 90 * fit).sort((p, q) => !clearOf(...linePoint(p.there, .5)) - !clearOf(...linePoint(q.there, .5)) || p.there.total - q.there.total)[0] || links2[0]; if (long) { long.vpn = true; tunnel = long; mark('vpn', ...linePoint(long.there, .5)); }
+    const edge = [...plan.graph.values()].filter(n => n.x > 26 * fit && n.x < W - 26 * fit && n.y > H * .66 && n.y < world - 50 * fit && !eggs.some(e => Math.abs(e.x - n.x) < 60 * e.k && Math.abs(e.y - 20 * e.k - n.y) < 56 * e.k)); if (edge.length) { gates = [edge.reduce((a, b) => b.x < a.x ? b : a), edge.reduce((a, b) => b.x > a.x ? b : a)].map((n, i) => ({ x: n.x, y: n.y, way: i ? 1 : -1 })); mark('bgp', gates[1].x, gates[1].y); }
+    if (spare) mark('stp', spare.x, spare.y);
+    let top = -1e9; for (const h of hoods) for (const b of shuffle(homes.filter(q => q.hood === h)).slice(0, 14)) { const l = driveTo(h.at, b.at); if (!l || l.total < 70 * fit) continue; const cost = -Math.abs(l.total - 150 * fit) - [.2, .5, .8].filter(t => !clearOf(...linePoint(l, t), 14)).length * 120 * fit; if (cost > top) { top = cost; lanes4 = l; } }
+    if (lanes4) { const n = lanes4.N, side = o => { const out = []; for (let i = 0; i <= 60; i++) { const t = i / 60, [x, y] = linePoint(lanes4, t), [a, b] = linePoint(lanes4, Math.max(0, t - .02)), [p, q] = linePoint(lanes4, Math.min(1, t + .02)), d = Math.hypot(p - a, q - b) || 1; out.push(x - (q - b) / d * o, y + (p - a) / d * o * .8); } return { pts: out, N: 60 }; }; lanes4.sides = [-1, 0, 1].map(i => side(i * 4.4 * fit)); mark('vlan', ...linePoint(lanes4, .5)); }
+    if (wifi.length) mark('wifi', ...wifi[0].top); mark('ospf', hoods[0].x, hoods[0].y); mark('icmp', hoods[0].x, hoods[0].y); mark('arp', homes[0].top[0], homes[0].top[1]); mark('ip', ...homes[0].top); for (const key of ['tcp', 'udp', 'quic', 'eth']) mark(key, 0, 0);
+  }
+  /* The buttons in views 3 and 4: go to the nearest one of its kind */
+  const roadChips = v => ({ load: { cars: Object.entries(ROADS).filter(([, r]) => r.view === v).map(([key, r]) => [r.title, r.color, '', () => showRoad(key)]) }, plain: true });
+  function showRoad(key) {
+    const m = marks[key], r = ROADS[key], go = (x, y) => { m.x = x; m.y = y; }; if (inside) leaveInside(); if (!m) return; m.act = null; road = key;
+    if (key === 'eth') { const here = (x, y) => x > 60 * fit && x < W - 60 * fit && y > H * .68 && y < world - 40 * fit, all = creatures.filter(c => c.kind === 'train' && c.x), t = all.filter(c => here(c.x, c.y)); if (!t.length) for (const c of all) { for (let i = 0; i < 60 && !t.length; i++) if (here(...linePoint(c.path, i / 60))) { c.t = i / 60; [c.x, c.y] = linePoint(c.path, c.t); t.push(c); } } const c = closest(t.filter(q => q.load.title === 'Ethernet Frame')) || closest(t); if (c) { const other = all.find(q => q.load.title === 'Ethernet Frame'); if (other && other !== c) [c.load, other.load] = [other.load, c.load]; found.add(r.title); return meet({ it: c, kind: 'train' }); } return; }
+    if (r.van) { const list = creatures.filter(c => c.kind === 'van' && c.type === r.van), c = closest(list.filter(q => !q.hidden)); if (c) { go(c.x, c.y); c.hold = clock + 9000; m.act = ['Ride along', () => { c.hold = 0; if (!c.hidden) ride(c); }]; } }
+    else if (key === 'wifi' && wifi.length) go(...closest(wifi).top); else if (key === 'ip') go(...closest(homes).top); else if (key === 'ospf') { const h = closest(hoods); go(h.x, h.y); }
+    else if (key === 'icmp') { const h = closest(hoods); go(h.x, h.y); knock(h); } else if (key === 'arp') { const b = closest(askers.map(q => ({ x: q.top[0], y: q.top[1], q }))); if (b) { go(b.x, b.y); ask(b.q); } } else if (key === 'bgp' && gates.length) { const n = closest(gates); go(n.x, n.y); }
+    meet({ it: m, kind: 'mark' });
+  }
+  function knock(h) { const list = homes.filter(b => b.hood === h && Math.hypot(b.top[0] - h.x, b.top[1] - h.y) > 30 * fit), b = list.length && list.reduce((p, q) => Math.abs(Math.hypot(q.top[0] - h.x, q.top[1] - h.y) - 75 * fit) < Math.abs(Math.hypot(p.top[0] - h.x, p.top[1] - h.y) - 75 * fit) ? q : p); if (!b) return; ping = { h, b: Math.random() < .5 ? b : pick(list), at: clock, ok: Math.random() < .8, ms: Math.round(rand(3, 28)) }; if (Math.hypot(ping.b.top[0] - h.x, ping.b.top[1] - h.y) > 130 * fit) ping.b = b; nextPing = clock + 6500; Object.assign(marks.icmp, { x: h.x, y: h.y }); }
+  function ask(a) { const near = homes.filter(b => b !== a && b.hood === a.hood).sort((p, q) => Math.hypot(p.top[0] - a.top[0], p.top[1] - a.top[1]) - Math.hypot(q.top[0] - a.top[0], q.top[1] - a.top[1])), b = near[0]; if (!b) return; shouts.push({ at: clock, x: a.top[0], y: a.top[1], r: Math.hypot(b.top[0] - a.top[0], b.top[1] - a.top[1]) + 30 * fit, color: '#ff8a4a', door: b, asker: { type: 'arp' }, ask: 'Who has ' + b.ip + '?', last: 4200 }); nextAsk = clock + 7000; Object.assign(marks.arp, { x: a.top[0], y: a.top[1] }); }
+  function runRoads(time) { if (!hoods.length || !homes.length) return; if (level === 3 && time > nextPing && (!road || road === 'icmp')) knock(closest(hoods)); if (level === 4 && time > nextAsk && askers.length && (!road || road === 'arp')) ask(closest(askers.map(b => ({ x: b.top[0], y: b.top[1], b }))).b); }
+  const trail = (l, a = 0, b = 1) => { ctx.beginPath(); for (let i = 0; i <= 40; i++) ctx.lineTo(...linePoint(l, lerp(a, b, i / 40))); };
+  /* ground: true draws what lies on the road, false what floats above the roofs */
+  function drawRoads(time, all, ground) {
+    const mid = all * shown.mid, low = all * shown.small, k = fit * Math.max(.7, plan.size), big = 1 / Math.max(.8, view.s / 3.6);
+    if (mid > .02) {
+      if (ground && tunnel) {                                // the VPN: a covered road
+        trail(tunnel.there, .16, .84); ctx.lineCap = 'butt'; ctx.globalAlpha = mid; for (const [c, w] of [['#04081c', 17], ['#a98bff', 15], ['#33206b', 12.4]]) { ctx.strokeStyle = c; ctx.lineWidth = w * k; ctx.stroke(); } ctx.globalAlpha = mid * .7; ctx.strokeStyle = '#a98bff'; ctx.lineWidth = 12.4 * k; ctx.setLineDash([1.6 * k, 9 * k]); ctx.stroke(); ctx.setLineDash([]); ctx.lineCap = 'round'; ctx.globalAlpha = mid;
+        for (const t of [.16, .84]) { const [x, y] = linePoint(tunnel.there, t); dot(ctx, '#a98bff', x, y, 9.4 * k); dot(ctx, '#04081c', x, y, 6.6 * k); }
+      }
+      if (ground) links2.forEach((l, i) => { const t = (time / 5200 + i * .41) % 1.6, shut = works && works.link === l; if (t > 1 || shut || i > 6) return; const [x, y] = linePoint(i % 2 ? l.there : l.back, t); ctx.save(); ctx.globalAlpha = mid * Math.sin(t * Math.PI); ctx.translate(x, y - 5 * k); ctx.scale(k * .62, k * .62); rect(ctx, '#04081c', -9, -8, 18, 16, 2); rect(ctx, '#ffffff', -8, -7, 16, 14, 1); wire(ctx, '#8a5cff', 1.8, [[-5, 4], [-1, -2], [2, 1], [5, -4]]); dot(ctx, '#ff5fb4', 5, -4, 2); ctx.restore(); });   // OSPF: maps passed from router to router
+      if (!ground) {
+        if (tunnel) { const [x, y] = linePoint(tunnel.there, .5); ctx.globalAlpha = mid; tag('VPN TUNNEL', x, y - 14 * k, 5.6 * fit * big, '#a98bff'); }
+        const h = closest(hoods); if (h && (!road || road === 'ospf')) { ctx.globalAlpha = mid; const says = works && works.link ? ['Road closed: ' + works.link.a.name, 'New map, please pass it on'] : ['OSPF: hello, still here?', `My roads cost ${h.links.map(l => Math.max(1, Math.round(l.there.total / 40 / fit))).slice(0, 3).join(', ')}`]; tag(says[(time / 3200 | 0) % 2], h.x, h.y - 19 * k, 5.4 * fit * big, h.color); }
+        for (const n of gates) {                             // BGP: the city gate
+          ctx.globalAlpha = mid; ctx.save(); ctx.translate(n.x, n.y); ctx.scale(k * .95, k * .95); oval(ctx, '#00000077', 0, 2, 20, 6); for (const e of [-15, 9]) { rect(ctx, '#ff8a4a', e, -30, 6, 32, 1); rect(ctx, '#a14a20', e + 4, -30, 2, 32); } rect(ctx, '#ff8a4a', -18, -38, 36, 10, 2); say(ctx, 'AS 64500', 0, -32.6, 6.4, '#04081c', SANS); ctx.restore();
+          const f = (time / 4200 + (n.way > 0 ? 0 : .5)) % 1, out = f < .5, t = out ? f * 2 : 2 - f * 2; ctx.globalAlpha = mid * Math.sin(f * 2 % 1 * Math.PI); letterAt(n.x + n.way * t * 46 * fit, n.y - 14 * k, k * .7); ctx.globalAlpha = mid; tag(out ? 'BGP: 203.0.113.0/24 lives here' : 'BGP: go through me to AS 64501', clamp(n.x, 62 * fit * big, W - 62 * fit * big), n.y - 47 * k, 5.2 * fit * big, '#ff8a4a');
+        }
+        if (ping && (!road || road === 'icmp')) { const { h: a, b, at: t0, ok, ms } = ping, f = time - t0, [x1, y1] = b.top, p = f < 1100 ? f / 1100 : ok ? 1 - clamp((f - 1700) / 1100) : 1; if (f < 5200) { ctx.globalAlpha = mid * clamp((5200 - f) / 500); if (f < 1100 || (ok && f > 1700 && f < 2800)) dot(ctx, '#ff8fcb', lerp(a.x, x1, p), lerp(a.y, y1, p) - Math.sin(p * Math.PI) * 16 * fit, 3.2 * fit); if (f > 1100 && f < 1700) { ctx.strokeStyle = '#ff8fcb'; ctx.lineWidth = 1.4 * fit; for (let i = 0; i < 2; i++) { ctx.beginPath(); ctx.arc(x1, y1, ((f / 20 + i * 8) % 18) * fit * .7, 0, TAU); ctx.stroke(); } } if (f < 2600) tag('Ping! Are you there?', a.x, a.y + 27 * k, 5.4 * fit * big, '#ff8fcb'); if (f > 1700) tag(ok ? `Yes! ${ms} ms` : 'No answer', x1, y1 - 12 * fit, 5.4 * fit * big, ok ? '#2ee59d' : '#ff5c6c'); } }
+      }
+    }
+    if (low > .02) {
+      if (ground && lanes4) {                                // VLANs: painted lanes that never touch
+        ctx.lineCap = 'butt'; trail(lanes4); ctx.globalAlpha = low; ctx.strokeStyle = '#04081c'; ctx.lineWidth = 15.5 * fit; ctx.stroke();
+        lanes4.sides.forEach((l, i) => { const c = ['#38b6ff', '#ff5fb4', '#2ee59d'][i]; trail(l); ctx.globalAlpha = low * .5; ctx.strokeStyle = c; ctx.lineWidth = 3.7 * fit; ctx.stroke(); ctx.globalAlpha = low; for (let q = 0; q < 3; q++) { const [x, y] = linePoint(l, (time / (9000 + i * 1700) + q / 3) % 1); dot(ctx, '#ffffff', x, y, 1.9 * fit); dot(ctx, c, x, y, 1.2 * fit); } }); ctx.lineCap = 'round';
+      }
+      if (ground && spare) { trail(spare.way); ctx.globalAlpha = low * .75; ctx.strokeStyle = '#ff5c6c'; ctx.lineWidth = 5 * fit; ctx.setLineDash([4 * fit, 4 * fit]); ctx.stroke(); ctx.setLineDash([]); if (spare.loop) { trail(spare.loop); ctx.globalAlpha = low * .5; ctx.strokeStyle = '#2ee59d'; ctx.lineWidth = 2.4 * fit; ctx.setLineDash([5 * fit, 6 * fit]); ctx.lineDashOffset = -time / 60; ctx.stroke(); ctx.setLineDash([]); } }
+      if (!ground) {
+        if (lanes4) lanes4.sides.forEach((l, i) => { ctx.globalAlpha = low; tag(['VLAN 10 Staff', 'VLAN 20 Guests', 'VLAN 30 Phones'][i], linePoint(lanes4, .5)[0], linePoint(lanes4, .5)[1] - (34 - i * 9) * fit, 4.2 * fit, ['#38b6ff', '#ff5fb4', '#2ee59d'][i]); });
+        if (spare) { ctx.globalAlpha = low; ctx.save(); ctx.translate(spare.x, spare.y); ctx.scale(fit * .72, fit * .72); rect(ctx, '#c9d5f5', -9, -3, 2, 8); rect(ctx, '#c9d5f5', 7, -3, 2, 8); rect(ctx, '#ff3b4e', -13, -9, 26, 8, 1.6); rect(ctx, '#ffffff', -9, -6.6, 18, 3, .6); ctx.restore(); tag('STP: closed, so nothing drives in circles', spare.x, spare.y - 13 * fit, 4 * fit, '#ff5c6c'); }
+        for (const b of wifi) { const [x, y0] = b.top, y = y0 - 7 * fit; dot(ctx, '#6df0ff', x, y, 1 * fit); for (let i = 0; i < 3; i++) { const f = (time / 2200 + i / 3) % 1; ctx.globalAlpha = low * (1 - f) * .9; ctx.strokeStyle = '#6df0ff'; ctx.lineWidth = 1.5 * fit; ctx.beginPath(); ctx.arc(x, y, (3 + f * 21) * fit, -Math.PI * .85, -Math.PI * .15); ctx.stroke(); } ctx.globalAlpha = low; }
+        for (const s of shouts) if (s.ask) { ctx.globalAlpha = low * clamp((s.last - time + s.at) / 400); tag(s.ask, s.x, s.y - 15 * fit, 4.4 * fit, '#ff8a4a'); }
+      }
+    }
+    ctx.globalAlpha = 1;
+  }
+  const letterAt = (x, y, k) => { ctx.save(); ctx.translate(x, y); ctx.scale(k, k); letter(ctx, '#ffd9c4'); ctx.restore(); };
+
   /* Not every company fits on a small screen, so the one you ask for moves in. */
   function moveIn(d, keep) { if (signs.some(s => s.def === d) || !waiting.includes(d)) return; const s = signs.find(q => q.on && (!keep || q.def.type !== keep)); if (!s) return; waiting.splice(waiting.indexOf(d), 1); waiting.push(s.def); name(s, d); s.lit = clock; }
   /* One kind of company at a time: the others step back. */
@@ -2695,7 +2919,7 @@
     ctx.lineWidth = 1.3 * fit; ctx.strokeStyle = '#3f9be6'; ctx.globalAlpha = .75 * show * Math.max(shown.lines, shown.small);      // data flowing down the river's traces
     [...river.waves, ...river.south.waves].forEach((w, i) => { i %= 5; ctx.setLineDash([[16, 9, 22, 12, 14][i] * fit, [90, 130, 160, 110, 140][i] * fit]); ctx.lineDashOffset = -time / [38, 27, 45, 32, 35][i] * fit; trace(w, 0, 1); ctx.stroke(); });
     ctx.setLineDash([]);
-    stepLife(time, dt); drawStreets(time, show, true); drawLife(time, show, true, seen);
+    stepLife(time, dt); drawStreets(time, show, true); drawLife(time, show, true, seen); drawRoads(time, show, true);
     part('city');
     for (const m of eggs) {
       if (m.x < l - 70 || m.x > l + W / view.s + 70 || m.y < t0 - 20 || m.y > t0 + H / view.s + 80) continue;
@@ -2704,7 +2928,7 @@
       if (wink > .03 && !found.has(m.egg.name)) { ctx.globalAlpha = wink; star(ctx, '#ffffff', m.x, m.y - 52 * m.k, 7 * thin * fit); }   // a glint: something is hidden here
     }
 
-    drawLife(time, show, false, seen); drawStreets(time, show, false); drawPlugs(time, show * shown.big); if (!exploring) scan();
+    drawLife(time, show, false, seen); drawStreets(time, show, false); drawRoads(time, show, false); drawPlugs(time, show * shown.big * (flow === 'ai' || (!flow && W >= 700) ? 1 : 0)); if (!exploring) scan();
 
     ctx.globalCompositeOperation = 'lighter'; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
     for (const l of links) {
@@ -2807,7 +3031,7 @@
   function leave(page) { document.body.classList.add('leaving'); setTimeout(() => { location.href = page; }, still ? 0 : 480); }
 
   const COMMANDS = {
-    help: () => play([['nmap       scan for open ports'], ['ssh        connect to the projects'], ['ls         list the projects'], ['open 1     open a project by number'], ['explore    look around the world'], ['trip       follow a weather app across the world'], ['ride       ride along with a packet'], ['docker     visit the container harbor'], ['circus     see the malware circus'], ['zoo        visit the operating systems'], ['ship       push code through CI/CD'], ['mcp        see how AI uses its tools'], ['osi        ride through the seven layers'], ['cloud      look inside the cloud'], ['office     walk into an office, any office'], ['wand       build things with a magic prompt'], ['house      lock up the unlocked house'], ['dive       go down to the dark web'], ['clear      clear the screen']]),
+    help: () => play([['nmap       scan for open ports'], ['ssh        connect to the projects'], ['ls         list the projects'], ['open 1     open a project by number'], ['explore    look around the world'], ['trip       follow a weather app across the world'], ['traffic    see every kind of traffic, or try: traffic dns'], ['ride       ride along with a packet'], ['docker     visit the container harbor'], ['circus     see the malware circus'], ['zoo        visit the operating systems'], ['ship       push code through CI/CD'], ['mcp        see how AI uses its tools'], ['osi        ride through the seven layers'], ['cloud      look inside the cloud'], ['office     walk into an office, any office'], ['wand       build things with a magic prompt'], ['house      lock up the unlocked house'], ['dive       go down to the dark web'], ['clear      clear the screen']]),
     nmap: () => { if (!still) sweep = { at: clock }; return play([
       ['Starting Nmap (simulated, nothing real is scanned)', 250, 'dim'], ['Scanning the world for open ports...', 350],
       ['10.11.11.11       down', 520, 'dim'], ['10.22.22.22       no open ports', 420, 'dim'], ['10.33.33.33       down', 330, 'dim'], ['10.44.44.44       no open ports', 380, 'dim'], ['10.222.222.222    filtered', 420, 'dim'],
@@ -2828,6 +3052,7 @@
     mcp: () => { setExplore(true); enter('The MCP Hub'); },
     osi: () => { setExplore(true); enter('The OSI Tower'); },
     cloud: () => { setExplore(true); enter('The Cloud'); },
+    traffic: which => { const q = (which || '').toLowerCase(), c = q && couriers.find(k => k.load.short.toLowerCase() === q), road = q && Object.keys(ROADS).find(k => k === q || ROADS[k].title.toLowerCase() === q), g = q && Object.keys(FLOWS).find(k => k === q || FLOWS[k][0].toLowerCase() === q); if (q && !c && !road && !g) return print('I do not know that one. Try: traffic dns, traffic email or traffic vpn'); setExplore(true); if (c) meet({ it: c, kind: c.kind }); else if (road) showRoad(road); else showFlow(g || 'web'); },
     wand: () => { setExplore(true); enter(STUDIO); },
     cursor: () => COMMANDS.wand(),
     clanker: () => { crash(); },
@@ -2880,20 +3105,20 @@
   const slide = (dx, dy) => { endRide(); const c = goal || view; goal = keepIn({ s: c.s, x: c.x + dx, y: c.y + dy }); };
 
   function tell(title, text, it, car) {
-    const [a, b, list, c] = note.children, load = it && it.load; if (a.textContent !== title) group = null; a.textContent = title; b.textContent = text; list.textContent = ''; list.hidden = !load;
+    const [a, b, list, c] = note.children, load = it && it.load; if (a.textContent !== title) group = null; a.textContent = title; b.textContent = text; list.textContent = ''; list.hidden = !load; list.classList.toggle('row', !!(it && it.row));
     if (load) load.cars.forEach(([name, color, about, go], n) => {     // one button for every car, front of the train first
       const button = document.createElement('button'); button.type = 'button'; button.textContent = name; button.style.setProperty('--c', color); button.setAttribute('aria-pressed', n === car);
       button.addEventListener('click', () => { if (go) return go(); it.hold = clock + 12000; tell(title, text, it, n); note.children[2].children[n].focus({ preventScroll: true }); }); list.append(button); if (n === car) b.textContent = about;
     });
     const door = $('enter'), act = it && it.act; door.hidden = !act; if (act) { door.textContent = act[0]; door.onclick = act[1]; }
     if (load && car === undefined && !it.plain) b.textContent = text + (it.kind === 'train' ? ' Tap a car to see what it carries.' : ' Tap a part to learn more.');
-    c.textContent = found.size + ' of ' + (eggs.length + dens.length + Object.keys(LIFE).length + clouds.length + SIGNS.length + plugs.length + INDOORS.length + new Set(creatures.filter(q => q.load).map(q => q.load.title)).size) + ' found'; note.hidden = false;
+    c.textContent = found.size + ' of ' + (eggs.length + dens.length + Object.keys(LIFE).length + clouds.length + SIGNS.length + plugs.length + INDOORS.length + Object.keys(ROADS).length + new Set(creatures.filter(q => q.load).map(q => q.load.title)).size) + ' found'; note.hidden = false;
   }
-  const kinds = () => creatures.filter(c => !c.hidden).map(c => ({ it: c, kind: c.kind })).concat(plugs.map(p => ({ it: p, kind: 'mcp' })), dwellers.map(c => ({ it: c, kind: c.kind })), homes.map(b => ({ it: b, kind: b.state })));
+  const kinds = () => creatures.filter(c => !c.hidden).map(c => ({ it: c, kind: c.kind })).concat(flow === 'ai' || (!flow && W >= 700) ? plugs.map(p => ({ it: p, kind: 'mcp' })) : [], Object.values(marks).filter(m => m.x && !m.load.van).map(m => ({ it: m, kind: 'mark' })), dwellers.map(c => ({ it: c, kind: c.kind })), homes.map(b => ({ it: b, kind: b.state })));
   /* Say where you are when you travel between the city, the deep web and the dark web. */
   let zone = 'city', quiet = 0, lastLevel = 1;
   function lookAround() {
-    if (chase) keepUp(); const sign = $('view'); sign.hidden = !!inside || zone !== 'city'; if (!exploring || !cave || inside) return; if (level !== lastLevel) { lastLevel = level; sign.textContent = level + '/3 ' + VIEWS[level][0]; if (zone === 'city' && clock > quiet && !chase) tellView(); } const y = (H * .55 - view.y) / view.s, now = y > cave.dark ? 'dark' : y > cave.show ? 'show' : y > cave.deep ? 'deep' : 'city'; if (now === zone) return; zone = now;
+    if (chase) keepUp(); const sign = $('view'); sign.hidden = !!inside || zone !== 'city'; if (!exploring || !cave || inside) return; if (level !== lastLevel) { lastLevel = level; if (level !== 2 && flow) setStage(null); sign.textContent = level + '/4 ' + VIEWS[level][0]; if (zone === 'city' && clock > quiet && !chase) tellView(); } const y = (H * .55 - view.y) / view.s, now = y > cave.dark ? 'dark' : y > cave.show ? 'show' : y > cave.deep ? 'deep' : 'city'; if (now === zone) return; zone = now;
     const dive = $('dive'); dive.dataset.at = now; dive.textContent = ROAD[now === 'show' ? 'deep' : now][1]; canvas.setAttribute('aria-label', now === 'city' ? 'A glowing city on a dark globe' : ZONES[now][0] + ', below the city');
     if (clock > quiet) if (now === 'city') tellView(); else tell(...(ZONES[now] || ['Back in the city', 'Fresh air. Ride along with a van, go inside a building, or scroll down to go below again.']));
   }
@@ -2904,10 +3129,11 @@
     locked: [['Locked Home', 'A family lives here. The router has a new password, the phones update by themselves, and the smart TV sits on the guest Wi-Fi. Attackers move on to an easier house.'], ['Locked Office', 'A company works here. Everyone has their own badge and two-step login, and a team watches for strange logins day and night.']],
     open: [['Unlocked Home', 'A family lives here. The router still has the password from the box, so a stranger could reach the cameras and the laptop. The patrol will help, and you can fix yours in five minutes.'], ['Unlocked Office', 'A company works here. One old computer never got its updates, and one open door is enough to reach all the others. That is why companies pay a security team.']]
   };
-  function meet({ it, kind, car }) { if (kind === 'van') return ride(it); quiet = clock + 2500;                            // creatures hold still for a moment so you can look
-    const load = it.load, [title, text] = load ? [load.title, load.text] : LIVES[kind] ? LIVES[kind][it.kind === 'home' ? 0 : 1] : LIFE[kind], s = viewOf(kind) === 2 ? 2.35 : Math.max(view.s, 4.5), [x, y] = it.top || [it.x, it.y];
+  function meet({ it, kind, car }) {
+    if (kind === 'van') return ride(it); if (kind === 'mark' && it !== marks.x && !it.load.cars) return; if (it.hidden && it.load) showFlow(it.load.group, it); if (kind === 'mcp' && flow !== 'ai') { flow = 'ai'; couriers.forEach(c => { c.hidden = true; }); } endRide(); quiet = clock + 2500;                            // creatures hold still for a moment so you can look
+    const load = it.load, [title, text] = load ? [load.title, load.text] : LIVES[kind] ? LIVES[kind][it.kind === 'home' ? 0 : 1] : LIFE[kind], v0 = viewOf(kind, it), s = v0 === 2 ? 2.35 : v0 === 3 ? 3.3 : Math.max(view.s, 4.5), [x, y] = it.top || [it.x, it.y];
     found.add(LIVES[kind] ? LIFE[kind][0] : title); if (!it.top) it.hold = clock + (it.load ? 14000 : 7000);
-    goal = keepIn({ s, x: W / 2 - x * s, y: H * (it.load ? .62 : .5) - y * s }); tell(title, it.ip ? `${text} It lives at ${it.ip}, and its router is 10.0.${it.hood.n}.1.` : text, LIVES[kind] && it.kind !== 'home' ? { act: ['Go inside', () => enter(kind === 'locked' ? 'The Careful Office' : it.seed % 2 ? NIGHT : 'The Leaky Office')] } : it, car);
+    goal = keepIn({ s, x: W / 2 - x * s, y: H * (it.load ? .62 : .5) - y * s }); tell(title, kind === 'train' ? text + ' On the rails, everything rides inside an Ethernet frame.' : it.ip ? `${text} It lives at ${it.ip}, and its router is 10.0.${it.hood.n}.1.` : text, LIVES[kind] && it.kind !== 'home' ? { act: ['Go inside', () => enter(kind === 'locked' ? 'The Careful Office' : it.seed % 2 ? NIGHT : 'The Leaky Office')] } : it.load && (it.load.group || it.load.view) ? { load: { cars: [...it.load.cars, it.load.group ? ['More: ' + FLOWS[it.load.group][0], '#dfe6ff', '', () => showFlow(it.load.group)] : ['More like this', '#dfe6ff', '', () => { const v = viewOf(kind, it); if (level !== v) { goal = keepIn({ s: stops()[v - 1], x: W / 2 - it.x * stops()[v - 1], y: H * .6 - it.y * stops()[v - 1] }); level = v; } tellView(); }]] }, act: it.act, set hold(t) { it.hold = t; } } : it, car);
   }
   function visit(m) {
     if (m.stage) return tapStage(m); endRide(); if (m.kind) return meet(m); quiet = clock + 2500;
@@ -2926,7 +3152,7 @@
       takeOver();
       canvas.tabIndex = 0; canvas.focus({ preventScroll: true });
       goal = keepIn({ s: 1, x: 0, y: H });
-      tell('Explore the world', 'There are three views. From up here you see the clouds and companies. Zoom in once for the traffic, and again for the street. Tap a company, or pick a group.', { load: { cars: groups() }, plain: true });
+      tell('Explore the world', 'There are four views. From up here you see the clouds and companies. Zoom in for the traffic, then the delivery trucks, then the street. Tap a company, or pick a group.', { load: { cars: groups() }, plain: true });
     } else { canvas.removeAttribute('tabindex'); note.hidden = true; goal = { ...rest }; offer(false); cmd.focus({ preventScroll: true }); }
   }
   explore.addEventListener('click', () => setExplore(true));
@@ -2934,8 +3160,8 @@
   $('in').addEventListener('click', () => stepZoom(1));
   $('out').addEventListener('click', () => stepZoom(-1));
   $('next').addEventListener('click', () => {
-    const below = ($('dive').dataset.at || 'city') !== 'city', spots = inside ? props : below ? dens : eggs, left = spots.filter(m => !found.has(m.egg.name)).concat(inside || below ? [] : SIGNS.filter(d => !found.has(d.title)), inside ? [] : below ? [] : clouds.filter(c => !found.has(c.title)), inside || below ? [] : kinds().filter(q => q.it.load && !found.has(q.it.load.title) && q.it.x > 30 && q.it.x < W - 30 && q.it.y < world - 30), (inside ? [] : Object.keys(LIFE)).filter(k => !found.has(LIFE[k][0])).map(k => pick(kinds().filter(q => q.kind === k && !below === !q.it.cave && q.it.x > 20 && q.it.x < W - 20 && (q.it.cave || q.it.y < world - 20)))).filter(Boolean));
-    visit(pick(left) || pick(spots));
+    const below = ($('dive').dataset.at || 'city') !== 'city', spots = inside ? props : below ? dens : eggs, left = spots.filter(m => !found.has(m.egg.name)).concat(inside || below ? [] : SIGNS.filter(d => !found.has(d.title)), inside ? [] : below ? [] : clouds.filter(c => !found.has(c.title)), inside || below ? [] : kinds().filter(q => q.it.load && !found.has(q.it.load.title) && q.it.x > 30 && q.it.x < W - 30 && q.it.y < world - 30), inside || below ? [] : couriers.filter(c => c.hidden && !found.has(c.load.title)).map(c => ({ it: c, kind: c.kind })), (inside ? [] : Object.keys(LIFE)).filter(k => !found.has(LIFE[k][0])).map(k => pick(kinds().filter(q => q.kind === k && !below === !q.it.cave && q.it.x > 20 && q.it.x < W - 20 && (q.it.cave || q.it.y < world - 20)))).filter(Boolean));
+    const m = pick(left) || pick(spots); if (m.kind === 'mark') return showRoad(m.it.key); visit(m);
   });
 
   /* ---------- The Cursor Office ----------
@@ -3070,8 +3296,8 @@
     const x = (e.clientX - view.x) / view.s, y = (e.clientY - view.y) / view.s;
     if (inside) return onStage(x, y) || props.find(m => Math.abs(x - m.x) < 50 * m.k && y > m.y - 66 * m.k && y < m.y + 28 * m.k);
     if (level === 1) { const on = signs.find(s => s.on && Math.abs(x - s.x) < s.def.art.inner / 2 + 4 && Math.abs(y - s.y) < 17 * fit); if (on) return on.def; }
-    const reach = Math.max(8 * fit, 13 / view.s), close = kinds().filter(q => q.it.cave || viewOf(q.kind) === level).map(q => { const [a, b] = q.it.top || [q.it.x, q.it.y]; return [Math.hypot(a - x, b - (q.it.top ? 3 * fit : 0) - y), q]; }).filter(q => q[0] < reach).sort((a, b) => a[0] - b[0])[0];
-    if (level === 2) for (const c of creatures) if (c.load) for (const [a, b, n] of c.cars || []) if (Math.hypot(a - x, b - y) < 12 * fit * plan.size) return { it: c, kind: 'train', car: view.s > 1.9 ? n : undefined };
+    const reach = Math.max(8 * fit, 13 / view.s), close = kinds().filter(q => q.it.cave || seenAt(q.kind, q.it, level)).map(q => { const [a, b] = q.it.top || [q.it.x, q.it.y]; return [Math.hypot(a - x, b - (q.it.top ? 3 * fit : 0) - y), q]; }).filter(q => q[0] < reach).sort((a, b) => a[0] - b[0])[0];
+    if (level === 4) for (const c of creatures) if (c.kind === 'train') for (const [a, b, n] of c.cars || []) if (Math.hypot(a - x, b - y) < 12 * fit * plan.size) return { it: c, kind: 'train', car: n };
     if (close) return close[1];
     const sky = level === 1 && clouds.find(c => { const [a, b] = drift(c, clock); return Math.abs(x - a) < c.w / 2 && Math.abs(y - b) < c.h / 2; }); if (sky) return sky;
     return eggs.concat(dens).find(m => Math.abs(x - m.x) < 50 * m.k && y > m.y - 62 * m.k && y < m.y + 24 * m.k);
