@@ -29,7 +29,14 @@
     font: 15px/1.5 ui-monospace, Menlo, Consolas, monospace; color: #ffd3ea;
     background: rgba(0, 0, 0, .88); border: 1px solid #6b2a50; border-radius: 8px;
   }
-  #note strong { display: block; color: #ff5fb4; font-size: 17px; }
+  #note strong { display: block; color: #ff5fb4; font-size: 17px; padding-right: 40px; }
+  #note #shut { position: absolute; top: 6px; right: 6px; min-width: 36px; min-height: 36px; padding: 0; font-size: 16px; line-height: 1; border-color: transparent; background: none; } #note #shut:hover { border-color: #ff5fb4; }
+  #note #all { display: block; margin-top: 10px; min-height: 36px; padding: 6px 10px; } #note #enter:not([hidden]) + form + #all { display: inline-block; margin-left: 6px; } #note #all[hidden] { display: none; }
+  body.casting #note #all, body.casting #note #shut { display: none; }
+  #note.pinned { width: min(320px, calc(100vw - 20px)); right: auto; bottom: auto; }
+  #note.pinned::after { content: ''; position: absolute; width: 12px; height: 12px; background: #000; border: solid #ff5fb4; border-width: 0 2px 2px 0; }
+  #note.pinned[data-side=right]::after { left: -8px; top: var(--tip); transform: rotate(135deg); } #note.pinned[data-side=left]::after { right: -8px; top: var(--tip); transform: rotate(-45deg); }
+  #note.pinned[data-side=up]::after { bottom: -8px; left: var(--tip); transform: rotate(45deg); } #note.pinned[data-side=down]::after { top: -8px; left: var(--tip); transform: rotate(-135deg); } #note.pinned { border-color: #ff5fb4; }
   #note .cars { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 8px; }
   #note .cars[hidden] { display: none; }
   #note .cars button { font: 700 13px/1 inherit; font-family: inherit; color: #04081c; background: var(--c); border: 2px solid var(--c); border-radius: 5px; padding: 6px 7px; cursor: pointer; pointer-events: auto; }
@@ -105,14 +112,15 @@
 <button id="explore" type="button" hidden>Explore the world</button>
 <div id="tools" hidden>
   <button id="out" type="button" aria-label="Zoom out">&minus;</button>
-  <span id="view">1/4 Sky</span>
+  <button id="view" type="button" title="Show the options for this view">1/4 Sky</button>
   <button id="in" type="button" aria-label="Zoom in">+</button>
   <button id="dive" type="button">Dark web</button>
   <button id="next" type="button">Take me to one</button>
   <button id="back" type="button">Terminal</button>
 </div>
 <div id="note" role="status" hidden><strong></strong><span></span><div class="cars" hidden></div><small></small><button id="enter" type="button" hidden>Go inside</button>
-  <form id="spell" autocomplete="off" hidden><input id="wish" type="text" maxlength="90" aria-label="Your prompt for the wand" placeholder="3 big blue castles" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="go"><button type="submit">Cast</button></form></div>
+  <form id="spell" autocomplete="off" hidden><input id="wish" type="text" maxlength="90" aria-label="Your prompt for the wand" placeholder="3 big blue castles" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="go"><button type="submit">Cast</button></form>
+  <button id="all" type="button" hidden>Back to all options</button><button id="shut" type="button" aria-label="Close this box">&#10005;</button></div>
 
 <main id="terminal" aria-label="Terminal">
   <div id="log" aria-live="polite"></div>
@@ -754,35 +762,35 @@
   const FLOWS = {   // the groups you can pick in view 2: [name, colour, what to know, landmark to look at]
     api: ['APIs', '#38b6ff', 'Helicopters are API calls: one program asking another for something. Most fly a trip for each question. Some keep a line open instead.'],
     web: ['Web', '#2ee59d', 'Web pages travel as packages. HTTP packages are open, so everyone on the way can read them. HTTPS packages are locked.'],
-    names: ['Names', '#c58bff', 'You type a name, but networks need a number. Somebody has to run to the Post Office and look it up.', 'The Post Office'],
+    names: ['Names', '#c58bff', 'You type a name, but networks need a number. Somebody has to look it up, like in a phone book.'],
     remote: ['Remote access', '#2ee59d', 'Three ways to use a computer from far away. Look at the walls of each tunnel: can you see what is inside?'],
-    mail: ['Email', '#ff8fcb', 'One protocol sends mail, and two others fetch it. That is why mail apps ask for two servers.', 'The Post Office'],
-    files: ['Files', '#ff8a4a', 'Boxes on the move, and a filing cabinet that a whole office shares. Check which boxes have a lock.', 'Folder Flats'],
-    calls: ['Calls', '#6df0ff', 'A call needs two helpers: SIP makes the phone ring, and RTP carries the voices.', 'The Signal Tower'],
-    login: ['Logins', '#ff5fb4', 'Before a door opens, somebody checks who you are. Big companies use these three every day.', 'First National Vault'],
-    service: ['Services', '#8fa5ff', 'Quiet jobs that keep a network alive. When one of them stops, everything else gets strange.', 'City Hall'],
+    mail: ['Email', '#ff8fcb', 'One protocol sends mail, and two others fetch it. That is why mail apps ask for two servers.'],
+    files: ['Files', '#ff8a4a', 'Boxes on the move, and a filing cabinet that a whole office shares. Check which boxes have a lock.'],
+    calls: ['Calls', '#6df0ff', 'A call needs two helpers: SIP makes the phone ring, and RTP carries the voices.'],
+    login: ['Logins', '#ff5fb4', 'Before a door opens, somebody checks who you are. Big companies use these three every day.'],
+    service: ['Services', '#8fa5ff', 'Quiet jobs that keep a network alive. When one of them stops, everything else gets strange.'],
     ai: ['AI tools', '#c58bff', 'These cables are MCP: an AI app asks a tool to do something, and the answer comes back.', 'The MCP Hub']
   };
   const APPS = [
     { group: 'web', title: 'HTTP', color: '#ff8a4a', icon: 'open', port: '80', rides: 'TCP', text: 'The language of web pages, in an open package. Anyone along the road can read it or change it.', safe: 'Never type a password on a page without HTTPS.', say: [['GET /home', '200 OK']] },
     { group: 'web', title: 'HTTPS', color: '#2ee59d', icon: 'locked', port: '443', rides: 'TLS on top of TCP. The newest version, HTTP/3, rides on QUIC.', text: 'The same language in a locked package. People on the road can see where it goes, but not what is inside.', safe: 'The lock proves the package is private, not that the shop is honest. Fake shops use HTTPS too.', say: [['%k9#x!2', 'q7$@w^z']] },
-    { group: 'names', title: 'DNS', color: '#c58bff', icon: 'card', place: 'The Post Office', port: '53', rides: 'Mostly UDP. Big answers use TCP.', text: 'Turns a name into an address, like asking the Post Office where somebody lives.', safe: 'A SOC watches DNS closely: malware has to look up its boss too, and stolen data can be hidden in the questions.', say: [['cats.example?', 'It is at 203.0.113.5']] },
+    { group: 'names', title: 'DNS', color: '#c58bff', icon: 'card', port: '53', rides: 'Mostly UDP. Big answers use TCP.', text: 'Turns a name into an address, like looking somebody up in a phone book.', safe: 'A SOC watches DNS closely: malware has to look up its boss too, and stolen data can be hidden in the questions.', say: [['cats.example?', 'It is at 203.0.113.5']] },
     { group: 'remote', title: 'SSH', color: '#2ee59d', line: 'tube', port: '22', rides: 'TCP', text: 'A solid green tunnel to another computer. You type commands, and nobody outside can read them.', safe: 'Use keys instead of passwords, and do not open it to the whole internet.', say: [['x7#k!9z@q4']] },
     { group: 'remote', title: 'RDP', color: '#38b6ff', line: 'tube', port: '3389', rides: 'TCP, and UDP to feel faster', text: 'Shows you the whole screen of a far away Windows computer, and your mouse moves over there.', safe: 'Ransomware gangs love an open RDP port. Put it behind a VPN with two-step login.', say: [['click']] },
     { group: 'remote', title: 'Telnet', color: '#ff5c6c', line: 'tube', port: '23', rides: 'TCP', text: 'Does the same job as SSH through a see-through tunnel. Everybody can read along, even your password.', safe: 'Turn it off and use SSH.', say: [['password: cat123']] },
-    { group: 'mail', title: 'SMTP', color: '#ff8fcb', icon: 'mail', place: 'The Post Office', port: '25 between mail servers, 587 from your mail app', rides: 'TCP', text: 'Mail going out. It carries your letter to the mail server, and from there to the next one.', safe: 'SMTP believes any sender name. SPF, DKIM and DMARC are the checks that catch fakes.', say: [['Mail out!', '250 OK']] },
+    { group: 'mail', title: 'SMTP', color: '#ff8fcb', icon: 'mail', port: '25 between mail servers, 587 from your mail app', rides: 'TCP', text: 'Mail going out. It carries your letter to the mail server, and from there to the next one.', safe: 'SMTP believes any sender name. SPF, DKIM and DMARC are the checks that catch fakes.', say: [['Mail out!', '250 OK']] },
     { group: 'mail', title: 'IMAP', color: '#6df0ff', icon: 'read', stand: 'mailbox', port: '143, or 993 with encryption', rides: 'TCP', text: 'Mail being read. The letters stay on the server, so your phone and laptop see the same inbox.', safe: 'Use port 993, so nobody can read along.', say: [['Any new mail?', '2 new. Copies only']] },
     { group: 'mail', title: 'POP3', color: '#ff8a4a', icon: 'bag', stand: 'mailbox', port: '110, or 995 with encryption', rides: 'TCP', text: 'Mail being picked up. It is taken home to one computer and usually removed from the server.', safe: 'Old mail apps often skip two-step login on POP3. Many companies switch it off.', say: [['I am here for my mail', 'Took it all home']] },
     { group: 'files', title: 'SFTP', color: '#2ee59d', icon: 'locked', port: '22', rides: 'SSH, on top of TCP', text: 'File boxes sent through an SSH tunnel, so every box is locked.', safe: 'This is the one to use. It needs the same care as SSH.', say: [['put report.pdf', 'Saved']] },
     { group: 'files', title: 'FTP', color: '#ff8a4a', icon: 'open', port: '21 for commands, 20 for data', rides: 'TCP', text: 'The old way to send files. The boxes are open, and so is the password.', safe: 'Use SFTP instead.', say: [['STOR photo.png', '226 Done']] },
-    { group: 'files', title: 'SMB', color: '#38b6ff', icon: 'folder', place: 'Folder Flats', port: '445', rides: 'TCP', text: 'The shared filing cabinet of an office. Everybody opens the same drawers over the network.', safe: 'Never let port 445 face the internet. The WannaCry worm got in through SMB.', say: [['Open the budget folder', 'Here you go']] },
+    { group: 'files', title: 'SMB', color: '#38b6ff', icon: 'folder', port: '445', rides: 'TCP', text: 'The shared filing cabinet of an office. Everybody opens the same drawers over the network.', safe: 'Never let port 445 face the internet. The WannaCry worm got in through SMB.', say: [['Open the budget folder', 'Here you go']] },
     { group: 'files', title: 'TFTP', color: '#ff8fcb', icon: 'tiny', stand: 'router', port: '69', rides: 'UDP', text: 'A tiny box with no lock and no password. Routers and phones use it to fetch their settings when they start.', safe: 'Keep it on a closed network for devices only.', say: [['get config', 'Block 1, block 2...']] },
     { group: 'calls', title: 'SIP', color: '#c58bff', icon: 'bell', stand: 'phone', port: '5060, or 5061 with encryption', rides: 'UDP or TCP', text: 'Rings the phone, and hangs up when you are done. It never carries the voice itself.', safe: 'Strangers scan for open phone systems to make expensive calls on your bill.', say: [['INVITE: ring ring!', '200 OK, picked up']] },
     { group: 'calls', title: 'RTP', color: '#6df0ff', line: 'voice', port: 'No fixed number. SIP agrees on one for each call.', rides: 'UDP, because a late word is a useless word', text: 'Carries the voices and the video, in many small pieces both ways.', safe: 'Use SRTP, the encrypted version, or others on the network can listen in.', say: [['Hi mom!']] },
     { group: 'login', title: 'Kerberos', color: '#ff5fb4', icon: 'ticket', stand: 'booth', port: '88', rides: 'UDP or TCP', text: 'A ticket booth. You prove who you are once, and then show tickets instead of your password all day.', safe: 'Tickets can be stolen or cracked. Long passwords on service accounts help.', say: [['One ticket, please', 'Valid for 10 hours']] },
     { group: 'login', title: 'LDAP', color: '#38b6ff', icon: 'list', stand: 'board', port: '389, or 636 with encryption', rides: 'TCP', text: 'The staff list. Programs ask it who works here and which team they are in.', safe: 'Use LDAPS on port 636, so names and passwords are not readable.', say: [['Is Mia in Finance?', 'Yes, since May']] },
     { group: 'login', title: 'RADIUS', color: '#2ee59d', icon: 'badge', stand: 'gate', port: '1812 to log in, 1813 to keep records', rides: 'UDP', text: 'The badge check at the door. Office Wi-Fi and VPNs ask it before they let you in.', safe: 'It only hides the password, not the rest. Keep it on a trusted network or wrap it in TLS.', say: [['Badge, please', 'Access-Accept']] },
-    { group: 'service', title: 'DHCP', color: '#ff8fcb', icon: 'plate', place: 'City Hall', port: '67 on the server, 68 at home', rides: 'UDP', text: 'City Hall lends an address to everyone who moves in.', safe: 'A fake DHCP server can send your traffic to a thief. DHCP snooping on the switch stops it.', say: [['I need an address', 'Take 10.0.30.44']] },
+    { group: 'service', title: 'DHCP', color: '#ff8fcb', icon: 'plate', port: '67 on the server, 68 at home', rides: 'UDP', text: 'One office lends an address to everyone who moves in.', safe: 'A fake DHCP server can send your traffic to a thief. DHCP snooping on the switch stops it.', say: [['I need an address', 'Take 10.0.30.44']] },
     { group: 'service', title: 'NTP', color: '#8fe9ff', icon: 'clock', stand: 'tower', port: '123', rides: 'UDP', text: 'The clock tower. Every machine in the city copies its time.', safe: 'With wrong clocks, logs do not line up and Kerberos logins fail.', say: [['What time is it?', '12:00 exactly']] },
     { group: 'service', title: 'SNMP', color: '#2ee59d', icon: 'heart', stand: 'router', port: '161 for questions, 162 for alarms', rides: 'UDP', text: 'A health check for machines: how hot, how busy, how full?', safe: 'Use version 3. Older versions send their password in plain sight, and it is often still "public".', say: [['How do you feel?', 'CPU 12%, all good']] },
     { group: 'service', title: 'Syslog', color: '#c58bff', icon: 'diary', stand: 'shelf', port: '514, or 6514 with encryption', rides: 'UDP, or TCP with TLS', text: 'The diary. Every machine sends its notes to one place, and that is where a SOC starts reading.', safe: 'Send logs away from the machine at once, so a burglar cannot erase them.', say: [['3 failed logins', '']] }
@@ -993,7 +1001,6 @@
       oval(g, '#0a3a2a', 0, 0, 7.4, 2.5); for (let i = 0; i < 7; i++) { const x = -5.4 + i * 1.8, y = (i * 37 + n) % 3 - 1.2, h = 3.6 + (i * 13 + n) % 3, c = BLOOM[(n + (i % 3 ? 0 : 2)) % BLOOM.length]; wire(g, '#2ee59d', .6, [[x, y], [x, y - h]]); for (let q = 0; q < 4; q++) dot(g, c, x + Math.cos(q * TAU / 4) * 1.05, y - h + Math.sin(q * TAU / 4) * 1.05, .95); dot(g, c === '#ffffff' ? '#ff5fb4' : '#ffffff', x, y - h, .65); }
     },
     hedge(g, n) { oval(g, '#00000055', 0, .6, 7, 1.6); rect(g, '#0f6b4a', -7, -4.6, 14, 5, 1.8); rect(g, '#1c9a6c', -7, -5.4, 14, 2.6, 1.3); if (n % 2) for (const x of [-4, 0, 4.4]) dot(g, BLOOM[n % 6], x, -4 + (x > 0 ? 1.4 : 0), .8); },
-    lamp(g) { oval(g, '#00000055', 0, 0, 2.6, .9); wire(g, '#6f80bf', 1, [[0, 0], [0, -14]]); g.globalAlpha *= .22; dot(g, '#7fe3ff', 0, -15, 5.4); g.globalAlpha /= .22; dot(g, '#d9f6ff', 0, -15, 2); rect(g, '#6f80bf', -1.8, -17.6, 3.6, 1.1, .5); },
     bench(g) { oval(g, '#00000055', 0, .4, 6.4, 1.6); rect(g, '#a8653f', -6, -6.4, 12, 1.6, .5); rect(g, '#a8653f', -6, -4.2, 12, 1.3, .5); rect(g, '#8a4f30', -6.4, -2.6, 12.8, 1.4, .5); for (const x of [-5, 4]) rect(g, '#6f80bf', x, -1.6, 1, 2); },
     fountain(g) {
       oval(g, STONE2, 0, 1, 13, 5); oval(g, STONE, 0, -.6, 13, 5); oval(g, C.water, 0, -.8, 11, 3.9); rect(g, STONE, -1.6, -9, 3.2, 8.4, 1); oval(g, STONE, 0, -9, 5.6, 1.9); oval(g, '#38b6ff', 0, -9.4, 4.4, 1.3);
@@ -1017,7 +1024,6 @@
     tree: ['File Tree', 'Folders really do grow like this. There is one root, branches are folders inside folders, and the leaves are your files.'],
     flower: ['Static IP Flowers', 'Most devices get a new address now and then. A static IP is planted once and never moves, so printers, cameras and servers are always easy to find.'],
     hedge: ['Subnet Hedge', 'A hedge splits one big garden into smaller ones. A subnet does the same to a network, so noise and trouble stay on one side.'],
-    lamp: ['Status Light', 'The little light on every router and switch. Steady means all is well, and dark means somebody should go and look.'],
     bench: ['Idle Bench', 'A place for programs with nothing to do. They sit quietly until somebody needs them, and use almost no power.'],
     fountain: ['Resource Pool', 'Everybody shares the same water: you take some, use it, and it flows back. Servers share their database connections like this.'],
     statue: ['Read-Only Statue', 'Carved once and never changed. Read-only memory works the same way: the very first code your computer runs was put there at the factory.'],
@@ -1045,7 +1051,7 @@
   /* Roads may cross a track only at a level crossing, and everything on them waits while a train is near. */
   function runCrossings() {
     const trains = creatures.filter(c => c.kind === 'train'), z = plan.size, u = 1;
-    for (const x of plan.crossings) x.shut = trains.some(c => { const n = c.load.cars.length, half = n * 27.6 * z / 2; return x.on.some(([rail, t]) => { if (rail !== c.path) return false; let d = t - c.t; if (rail.loop) d -= Math.round(d); d *= rail.units; return d > -half - 5 * z && d < half + 95 * z; }); });
+    for (const x of plan.crossings) x.shut = trains.some(c => { const n = c.load.cars.length, half = n * 27.6 * z / 2; return x.on.some(([rail, t]) => { if (rail !== c.path) return false; let d = t - c.t; if (rail.loop) d -= Math.round(d); d *= rail.units; return d > -half - 5 * z && d < half + 125 * z; }); });
   }
   const past = (g, x, c) => Math.hypot(x.x - c.x, x.y - c.y) < .9 * Math.min(Math.hypot(x.x - g.stop[0], x.y - g.stop[1]), Math.hypot(x.x - g.alt[0], x.y - g.alt[1]));   // over the line already: drive on
   const waits = c => plan.crossings.some(x => x.shut && Math.abs(x.x - c.x) < 30 * fit && Math.abs(x.y - c.y) < 30 * fit && x.gates.some(g => !past(g, x, c) && (g.stop[0] - x.x) * (c.x - x.x) + (g.stop[1] - x.y) * (c.y - x.y) > 0 && Math.min(Math.hypot(g.stop[0] - c.x, g.stop[1] - c.y), Math.hypot(g.alt[0] - c.x, g.alt[1] - c.y)) < Math.max(5.5 * plan.size, 4.5) * fit && (x.x - c.x) * Math.cos(c.face || 0) + (x.y - c.y) * Math.sin(c.face || 0) > 0));
@@ -1087,7 +1093,7 @@
     const lively = wide ? 1 : .6, many = n => Math.round(n * lively);
     homes = shuffle(blocks.filter(b => b.h && b.kind !== 2 && b.w * R > 6 * fit && b.h * R > (b.kind === 'home' ? 5 : 11) * fit && b.h * R < 60 * fit && b.v > 4 * DEG && b.x > 14 && b.x < W - 14 && b.y < world - 12))
       .filter((b, i, all) => !all.slice(0, i).some(q => q.pickd && Math.hypot(q.x - b.x, q.y - b.y) < 34 * fit) && (b.pickd = true)).slice(0, wide ? 90 : 34);
-    homes.forEach(b => { const [x, y] = at(b.u, b.v, 1 + b.h); Object.assign(b, { top: [x, y - 3 * fit], state: Math.random() < .6 ? 'locked' : 'open', claimed: null }); });
+    homes.forEach(b => { const [x, y] = at(b.u, b.v, 1 + b.h); Object.assign(b, { top: [x, y], state: Math.random() < .6 ? 'locked' : 'open', claimed: null }); });
     const roads = shuffle(circuits.filter(c => c.total > 130 * fit && c.pts[0] > 0 && c.pts[0] < W)), life = [];
     const add = (kind, more) => life.push({ kind, o: rand(0, TAU), x: 0, y: 0, hold: 0, ...more });
     let road = 0; const walk = (kind, n, slow, fast) => { for (let i = 0; i < many(n) && roads.length; i++) { const c = roads[road++ % roads.length]; add(kind, { path: c, t: Math.random(), way: Math.random() < .5 ? 1 : -1, v: rand(slow, fast) * fit / c.total / 1000, roll: 0 }); } };
@@ -1110,18 +1116,18 @@
   }
 
   /* An API courier picks two buildings: one asks, the other answers. */
-  const arc = (c, b, p) => { const [x0, y0] = c.a.top, [x1, y1] = b.top, up = c.load.line === 'tube' ? 7 * fit : Math.min(c.slot && c.slot.room || 1e9, clamp(Math.hypot(x1 - x0, y1 - y0) * .3, 24 * fit, 80 * fit)); return [lerp(x0, x1, p), lerp(y0, y1, p) - 6 * fit - up * 4 * p * (1 - p)]; };
+  const arc = (c, b, p) => { const [x0, y0] = c.a.top, [x1, y1] = b.top, up = c.load.line === 'tube' ? 7 * fit : Math.min(c.slot && c.slot.room || 1e9, clamp(Math.hypot(x1 - x0, y1 - y0) * .3, 24 * fit, 80 * fit)); return [lerp(x0, x1, p), lerp(y0, y1, p) - up * 4 * p * (1 - p)]; };
   function plot(c) {
-    const goal0 = landmark(c.load.place), size0 = () => { c.p = 0; c.phase = 0; c.span = Math.max(60, Math.hypot(c.a.top[0] - c.b.top[0], c.a.top[1] - c.b.top[1])) / fit; [c.x, c.y] = arc(c, c.b, c.load.line ? .5 : 0); };
-    if (c.slot && c.slot.a) { c.a = c.slot.a; c.b = goal0 || c.slot.b; c.others = c.load.line === 'many' ? [{ top: [c.b.top[0], c.b.top[1] + 26 * fit] }] : []; if (goal0 && Math.hypot(c.a.top[0] - goal0.top[0], c.a.top[1] - goal0.top[1]) < 60 * fit) c.a = c.slot.b; return size0(); }
+    const size0 = () => { c.p = 0; c.phase = 0; c.span = Math.max(60, Math.hypot(c.a.top[0] - c.b.top[0], c.a.top[1] - c.b.top[1])) / fit; [c.x, c.y] = arc(c, c.b, c.load.line ? .5 : 0); };
+    if (c.slot && c.slot.a) { c.a = c.slot.a; c.b = c.slot.b; c.others = c.load.line === 'many' ? c.slot.more : []; return size0(); }
     const spots = homes.filter(b => b.top[0] > 46 * fit && b.top[0] < W - 46 * fit && b.top[1] > H * .58 && b.top[1] < world - 40 * fit), list = spots.length > 5 ? spots : homes, office = list.filter(b => b.kind !== 'home'), work = c.load.short === 'Webhook' || c.load.short === 'gRPC'; let best, top = 1e9;
-    for (let i = 0; i < 70; i++) { const a = pick(work && office.length > 3 ? office : list), b = goal0 || pick(c.load.short === 'gRPC' && office.length > 3 ? office : list), d = Math.hypot(a.top[0] - b.top[0], a.top[1] - b.top[1]) / fit, m = [(a.top[0] + b.top[0]) / 2, (a.top[1] + b.top[1]) / 2], crowd = couriers.reduce((n, q) => n + (q !== c && !q.hidden && q.a && Math.hypot((q.a.top[0] + q.b.top[0]) / 2 - m[0], (q.a.top[1] + q.b.top[1]) / 2 - m[1]) < 120 * fit), 0) + signs.filter(q => q.def && Math.abs(q.x - m[0]) < q.def.art.inner / 2 + 58 * fit && Math.abs(q.y - m[1] + clamp(d * .3 * fit, 24 * fit, 80 * fit)) < 26 * fit).length * 2, cost = (c.load.line === 'tube' || c.load.line === 'voice' ? Math.abs(a.top[1] - b.top[1]) / fit * 4 : 0) + (d < 90 ? 900 : Math.abs(d - (c.load.line === 'tube' ? 130 : 190))) + crowd * 150; if (cost < top) { top = cost; best = [a, b]; } }
+    for (let i = 0; i < 70; i++) { const a = pick(work && office.length > 3 ? office : list), b = pick(c.load.short === 'gRPC' && office.length > 3 ? office : list), d = Math.hypot(a.top[0] - b.top[0], a.top[1] - b.top[1]) / fit, m = [(a.top[0] + b.top[0]) / 2, (a.top[1] + b.top[1]) / 2], crowd = couriers.reduce((n, q) => n + (q !== c && !q.hidden && q.a && Math.hypot((q.a.top[0] + q.b.top[0]) / 2 - m[0], (q.a.top[1] + q.b.top[1]) / 2 - m[1]) < 120 * fit), 0) + signs.filter(q => q.def && Math.abs(q.x - m[0]) < q.def.art.inner / 2 + 58 * fit && Math.abs(q.y - m[1] + clamp(d * .3 * fit, 24 * fit, 80 * fit)) < 26 * fit).length * 2, cost = (c.load.line === 'tube' || c.load.line === 'voice' ? Math.abs(a.top[1] - b.top[1]) / fit * 4 : 0) + (d < 90 ? 900 : Math.abs(d - (c.load.line === 'tube' ? 130 : 190))) + crowd * 150; if (cost < top) { top = cost; best = [a, b]; } }
     [c.a, c.b] = best; c.others = c.load.line === 'many' ? shuffle(list.filter(b => b !== c.a && b !== c.b)).sort((p, q) => Math.hypot(p.top[0] - c.a.top[0], p.top[1] - c.a.top[1]) - Math.hypot(q.top[0] - c.a.top[0], q.top[1] - c.a.top[1])).slice(2, 5) : []; c.p = 0; c.phase = 0; c.span = Math.max(60, Math.hypot(c.a.top[0] - c.b.top[0], c.a.top[1] - c.b.top[1])) / fit;
     [c.x, c.y] = arc(c, c.b, c.load.line ? .5 : 0);
   }
   function deliver(c, time, dt, resting) {
     if (resting) return; const { line, speed, say } = c.load;
-    if (line) { c.p += dt / 16000; [c.x, c.y] = line === 'many' ? [c.a.top[0], c.a.top[1] - 20 * fit] : arc(c, c.b, .5); if (c.p > 1) turn(c); return; }
+    if (line) { c.p += dt / 16000; [c.x, c.y] = line === 'many' ? [c.a.top[0], c.a.top[1] - 14 * fit] : arc(c, c.b, .5); if (c.p > 1) turn(c); return; }
     if (time < c.until) return; c.p += dt * .045 * speed / c.span;
     if (c.p >= 1) { c.p = 0; c.until = time + 900; c.phase++; const b = c.phase === 1 ? c.b : c.a; ripples.push({ at: time, x: b.top[0], y: b.top[1], c: c.load.color }); if (c.phase > 1) { const n = (c.n + 1) % say.length; turn(c); if (!c.hidden) c.n = n; } }
     if (!c.hidden) [c.x, c.y] = arc(c, c.b, c.phase ? 1 - c.p : c.p);
@@ -1263,7 +1269,7 @@
     voice: { title: 'Voice Ambulance', color: '#ff5c6c', speed: 58, text: 'A phone call. It goes first and everyone else waits, because a late word is a useless word. That is QoS.' },
     file: { title: 'Download Truck', color: '#2ee59d', speed: 19, text: 'A big file. It is in no hurry, so it lets the phone calls pass.' },
     guest: { title: 'Visitor From Outside', color: '#c58bff', speed: 28, text: 'Traffic from the internet. It has to stop at the Firewall before it may enter.' },
-    mover: { title: 'Moving Van', color: '#ff8fcb', speed: 26, text: 'A new neighbor who needs an address. City Hall hands them out. That is DHCP.' }
+    mover: { title: 'Moving Van', color: '#ff8fcb', speed: 26, text: 'A new neighbor who needs an address. An office in the neighborhood hands them out. That is DHCP.' }
   };
   function shortest(a, b) {                                  // the shortest drive between two crossings
     const G = plan.graph, cost = new Map([[a, 0]]), back = new Map(), heap = [[0, a]], done = new Set();
@@ -1272,18 +1278,18 @@
     if (!cost.has(b)) return null; const list = [b]; while (list[0] !== a) list.unshift(back.get(list[0])); return { list, cost: cost.get(b) };
   }
   const crossing = (x, y) => { let best, top = 1e9; for (const n of plan.graph.values()) { if (n.busy) continue; const d = Math.hypot(n.x - x, n.y - y); if (d < top) { top = d; best = n.i; } } return best; };
-  const driveTo = (a, b) => { if (a === b) return null; const r = shortest(a, b); return r && plan.drive(r.list); };
+  const driveTo = (a, b, mid, from) => { if (a === b) return null; const r = shortest(a, b); return r && plan.drive(r.list, mid, from); };
   function wireUp(wide, life) {
     hoods = []; links2 = []; works = null; shouts = []; chase = null; spare = null; if (plan.graph.size < 30) return; closeSpare();
     Object.entries(DISTRICTS).forEach(([name, members], i) => { const own = eggs.filter(e => members.includes(e.egg.name)); if (own.length) hoods.push({ own, name: nice(name), n: (i + 1) * 10, color: ['#c58bff', '#38b6ff', '#ff8a4a', '#2ee59d', '#ff5fb4', '#6df0ff'][i % 6], cx: own.reduce((t, e) => t + e.x, 0) / own.length, cy: own.reduce((t, e) => t + e.y, 0) / own.length, size: 0, last: 10, links: [] }); });
     const hoodOf = (x, y) => hoods.reduce((a, b) => Math.hypot(a.cx - x, (a.cy - y) * 1.3) < Math.hypot(b.cx - x, (b.cy - y) * 1.3) ? a : b);
     for (const b of homes) { b.hood = hoodOf(b.x, b.y); b.ip = `10.0.${b.hood.n}.${++b.hood.last}`; b.at = crossing(b.x, b.y); b.hood.size = Math.max(b.hood.size, Math.min(150 * fit, Math.hypot(b.x - b.hood.cx, b.y - b.hood.cy))); }
     for (const e of eggs) { e.hood = hoods.find(h => h.own.includes(e)) || hoodOf(e.x, e.y); e.ip = `10.0.${e.hood.n}.${200 + eggs.indexOf(e)}`; }
-    const used = []; for (const h of hoods) { let top = 1e9; for (const n of plan.graph.values()) { if (n.busy || used.some(q => q.at === n.i) || n.out.length < 3 || n.x < 34 * fit || n.x > W - 34 * fit || n.y < H * .62 || n.y > world - 26 * fit) continue; const d = Math.hypot(n.x - h.cx, n.y - h.cy) - n.out.length * 12 * fit + (eggs.some(e => Math.abs(e.x - n.x) < 46 * e.k + 12 * fit && n.y > e.y - 58 * e.k && n.y < e.y + 14 * e.k + 8 * fit) ? 400 * fit : 0) + (used.some(q => Math.hypot(q.x - n.x, q.y - n.y) < 60 * fit) ? 900 : 0); if (d < top) { top = d; h.at = n.i; h.x = n.x; h.y = n.y; } } used.push(h); h.hello = rand(0, 10000); }
+    const used = []; for (const h of hoods) { let top = 1e9; for (const n of plan.graph.values()) { if (!plan.circles.some(q => q.i === n.i) || n.busy || used.some(q => q.at === n.i)) continue; const d = Math.hypot(n.x - h.cx, n.y - h.cy) - n.out.length * 12 * fit + (eggs.some(e => Math.abs(e.x - n.x) < 46 * e.k + 12 * fit && n.y > e.y - 58 * e.k && n.y < e.y + 14 * e.k + 8 * fit) ? 400 * fit : 0) + (used.some(q => Math.hypot(q.x - n.x, q.y - n.y) < 60 * fit) ? 900 : 0); if (d < top) { top = d; h.at = n.i; h.x = n.x; h.y = n.y; h.isle = plan.circles.find(q => q.i === n.i); } } used.push(h); h.hello = rand(0, 10000); }
     hoods = hoods.filter(h => h.at !== undefined);
     const pairs = []; hoods.forEach((a, i) => hoods.slice(i + 1).forEach(b => { const r = shortest(a.at, b.at); if (r) pairs.push({ a, b, cost: r.cost, list: r.list }); })); pairs.sort((p, q) => p.cost - q.cost);
     const team = new Map(hoods.map(h => [h, h])), boss = h => { while (team.get(h) !== h) h = team.get(h); return h; };
-    for (const p of pairs) { const joins = boss(p.a) !== boss(p.b); if (joins) team.set(boss(p.a), boss(p.b)); if (joins || (p.a.links.length < 3 && p.b.links.length < 3)) { p.there = plan.drive(p.list); p.back = plan.drive([...p.list].reverse()); if (!p.there || !p.back) continue; links2.push(p); p.a.links.push(p); p.b.links.push(p); } }
+    for (const p of pairs) { const joins = boss(p.a) !== boss(p.b); if (joins) team.set(boss(p.a), boss(p.b)); if (joins || (p.a.links.length < 3 && p.b.links.length < 3)) { p.there = plan.drive(p.list); p.back = plan.drive([...p.list].reverse()); p.mid = plan.drive(p.list, true); if (!p.there || !p.back) continue; links2.push(p); p.a.links.push(p); p.b.links.push(p); } }
     if (hoods.length < 2 || homes.length < 8) return;
     const fleet = wide ? ['mail', 'mail', 'mail', 'mail', 'bike', 'bike', 'bike', 'quic', 'quic', 'voice', 'file', 'guest', 'guest', 'mover'] : ['mail', 'mail', 'bike', 'bike', 'quic', 'voice', 'file', 'guest', 'mover'];
     for (const type of fleet) { const b = pick(homes); life.push({ kind: 'van', type, o: rand(0, TAU), hold: 0, until: clock + rand(0, 3000), x: b.top[0], y: b.top[1], hidden: true, face: 0, tale: '', bubble: '' }); }
@@ -1294,21 +1300,22 @@
   }
   const say2 = (ms, bubble, tale) => ({ ms, bubble, tale });
   function* errand(c) {
-    const type = c.type, v = VANS[type], far = b => b && b.hood.at !== undefined; let from = far(c.home) ? c.home : pick(homes.filter(far)), here = from.at, hood = from.hood; const targets = homes.filter(b => b !== from && far(b)), to = Math.random() < .72 ? pick(targets.filter(b => b.hood !== from.hood)) || pick(targets) : pick(targets.filter(b => b.hood === from.hood)) || pick(targets);
-    c.ttl = 64; c.src = from.ip; c.dst = to.ip; c.hidden = false; const go = at => { const path = driveTo(here, at); here = at; return { path }; };
+    const type = c.type, v = VANS[type], far = b => b && b.hood.at !== undefined; let from = far(c.home) ? c.home : pick(homes.filter(far)); if (!from) { c.hidden = true; yield say2(9000, '', ''); return; } let here = from.at, hood = from.hood; const targets = homes.filter(b => b !== from && far(b)), to = Math.random() < .72 ? pick(targets.filter(b => b.hood !== from.hood)) || pick(targets) : pick(targets.filter(b => b.hood === from.hood)) || pick(targets);
+    if (!to) { c.hidden = true; yield say2(9000, '', ''); return; } const office = pick(targets.filter(b => b.hood === from.hood && b.kind !== 'home')) || pick(targets.filter(b => b.hood === from.hood));
+    c.ttl = 64; c.src = from.ip; c.dst = to.ip; c.hidden = false; let last1 = null; const go = at => { const path = driveTo(here, at, false, last1); if (path) last1 = path.end; here = at; return { path }; };
     if (type === 'mover') {
-      const hall = eggs.find(e => e.egg.name === 'City Hall'); c.src = '0.0.0.0'; c.dst = 'everyone'; [c.x, c.y] = [plan.graph.get(here).x, plan.graph.get(here).y];
+      const hall = office; c.src = '0.0.0.0'; c.dst = 'everyone'; [c.x, c.y] = [plan.graph.get(here).x, plan.graph.get(here).y];
       shout(hood, c, from); yield say2(2600, 'DISCOVER: any address free?', 'This family just moved in and has no address yet. They shout to everyone: is there a DHCP server here?');
-      if (hall) { yield go(crossing(hall.x, hall.y)); yield say2(2000, 'OFFER: ' + `10.0.${hood.n}.${hood.last + 1}`, 'City Hall answers with an offer: here is a free address.'); yield say2(1500, 'REQUEST: yes please', 'The family says: we will take that one.'); yield say2(1500, 'ACK: it is yours', 'Done. The address is on loan. Discover, Offer, Request, Acknowledge: remember it as DORA.'); yield go(from.at); }
+      if (hall) { yield go(hall.at); yield say2(2000, 'OFFER: ' + `10.0.${hood.n}.${hood.last + 1}`, 'An office in the neighborhood keeps the list and answers with an offer: here is a free address.'); yield say2(1500, 'REQUEST: yes please', 'The family says: we will take that one.'); yield say2(1500, 'ACK: it is yours', 'Done. The address is on loan. Discover, Offer, Request, Acknowledge: remember it as DORA.'); yield go(from.at); }
       from.ip = `10.0.${hood.n}.${++hood.last}`; if (hood.last > 180) hood.last = 60; c.src = from.ip; ripples.push({ at: clock, x: from.top[0], y: from.top[1], c: '#2ee59d' }); yield say2(2400, 'We live at ' + from.ip, 'Home at last. Now letters can find them at ' + from.ip + '.'); c.home = null; c.hidden = true; yield say2(3000, '', ''); return;
     }
     if (type === 'guest') {
-      const gate = eggs.find(e => e.egg.name === 'The Firewall'); if (gate) {
-        here = crossing(gate.x, gate.y); hood = gate.hood; [c.x, c.y] = [plan.graph.get(here).x, plan.graph.get(here).y]; c.src = '203.0.113.' + Math.floor(rand(5, 250)); c.dst = '198.51.100.7'; const port = pick([443, 443, 443, 23, 3389]); yield say2(1900, 'Port ' + port + ', please', 'A visitor from the internet stops at the Firewall. The guard looks at the rules, from top to bottom.');
-        if (port !== 443) { ripples.push({ at: clock, x: c.x, y: c.y, c: '#ff3b4e' }); yield say2(2300, 'DENIED', port === 23 ? 'Port 23 is Telnet, which sends passwords in plain sight. The rule says deny, so the visitor is sent away.' : 'Port 3389 is remote desktop. Nobody outside may use it, so the visitor is sent away.'); const out = pick([...plan.graph.values()].filter(n => !n.busy && (n.x < 60 * fit || n.x > W - 60 * fit))); if (out) yield go(out.i); c.hidden = true; yield say2(2500, '', ''); return; }
+      const edges = [...plan.graph.values()].filter(n => !n.busy && (n.x < 60 * fit || n.x > W - 60 * fit)).sort((a, b) => Math.hypot(a.x - from.top[0], a.y - from.top[1]) - Math.hypot(b.x - from.top[0], b.y - from.top[1])), door = edges[0]; if (door) {
+        here = door.i; [c.x, c.y] = [door.x, door.y]; c.src = '203.0.113.' + Math.floor(rand(5, 250)); c.dst = '198.51.100.7'; yield say2(1500, 'Hello from outside', 'A visitor from the internet drives into the city. The first stop is always the router of the neighborhood.'); yield go(hood.at); const port = pick([443, 443, 443, 23, 3389]); yield say2(1900, 'Port ' + port + ', please', 'The router has a firewall. It checks every visitor against its rules, from top to bottom.');
+        if (port !== 443) { ripples.push({ at: clock, x: c.x, y: c.y, c: '#ff3b4e' }); yield say2(2300, 'DENIED', port === 23 ? 'Port 23 is Telnet, which sends passwords in plain sight. The rule says deny, so the visitor is sent away.' : 'Port 3389 is remote desktop. Nobody outside may use it, so the visitor is sent away.'); const out = door; if (out) yield go(out.i); c.hidden = true; yield say2(2500, '', ''); return; }
         ripples.push({ at: clock, x: c.x, y: c.y, c: '#2ee59d' }); c.dst = to.ip; yield say2(2300, 'ALLOWED. New label: ' + to.ip, 'Port 443 is secure web traffic: allowed. The gate also swaps the public address for a private one. That is NAT.'); }
     } else { [c.x, c.y] = [plan.graph.get(here).x, plan.graph.get(here).y]; yield say2(1300, 'To ' + to.ip, v.text); }
-    if (type === 'mail' && Math.random() < .3) { const post = eggs.find(e => e.egg.name === 'The Post Office'); if (post) { yield say2(1500, 'Where is cats.example?', 'The driver only has a name, not an address. The Post Office can look it up. That is DNS.'); yield go(crossing(post.x, post.y)); hood = post.hood; yield say2(1900, 'It is at ' + to.ip, 'The Post Office finds the name in its book and gives back the address: ' + to.ip + '.'); } }
+    if (type === 'mail' && Math.random() < .3) { const post = office; if (post) { yield say2(1500, 'Where is cats.example?', 'The driver only has a name, not an address. One office nearby keeps the phone book and can look it up. That is DNS.'); yield go(post.at); yield say2(1900, 'It is at ' + to.ip, 'The office finds the name in its book and gives back the address: ' + to.ip + '.'); } }
     if (hood !== to.hood) {
       yield say2(1700, 'Other neighborhood', `${to.ip} is not in ${hood.name}, so the van goes to its own router first. That is the default gateway, 10.0.${hood.n}.1.`); yield go(hood.at);
       for (let guard = 0; hood !== to.hood && guard < 9; guard++) {
@@ -1333,7 +1340,7 @@
     runRoads(time); shouts = shouts.filter(s => time - s.at < (s.last || 2600)); if (!links2.length || (works && time < works.until)) return;
     if (!works || works.link) { works = { until: time + 9000 }; return; }
     const ok = links2.filter(l => { if (l.vpn) return false; works = { link: l }; return nextHop(l.a, l.b); }), l = ok.length && pick(ok); if (!l) { works = { until: time + 60000 }; return; }
-    const [x, y] = linePoint(l.there, [.5, .4, .6, .3, .7].find(t => { const [a, b] = linePoint(l.there, t); return plan.lone({ pts: [a, b] }); }) || .5); works = { link: l, x, y, until: time + 26000 };
+    const spot1 = [.5, .45, .55, .4, .6, .35, .65, .3, .7, .25, .75].find(t => { const [a, b] = linePoint(l.there, t); return plan.lone({ pts: [a, b] }) && !plan.crossings.some(q => Math.hypot(q.x - a, q.y - b) < 46 * fit) && !plan.circles.some(q => Math.hypot(q.px - a, q.py - b) < 40 * fit); }) ; if (!spot1) { works = { until: time + 9000 }; return; } const [x, y] = linePoint(l.there, spot1); works = { link: l, x, y, until: time + 26000 };
   }
   const tag = (text, x, y, px, color, back = '#050a20ee') => { px = Math.min(px, 15 / view.s); ctx.font = `700 ${px}px ${MONO}`; const w = ctx.measureText(text).width + px * 1.5; rect(ctx, back, x - w / 2, y - px * .95, w, px * 1.9, px * .5); ctx.strokeStyle = color; ctx.lineWidth = px * .13; ctx.stroke(); say(ctx, text, x, y + px * .06, px, '#ffffff'); };
   function drawStreets(time, show, ground) {
@@ -1341,6 +1348,7 @@
     if (!ground) for (const s of shouts) { const f = (time - s.at) / 1700; if (f < 1) { ctx.globalAlpha = tiny * (1 - f) * .8; ctx.strokeStyle = s.color; ctx.lineWidth = 2 * fit; ctx.beginPath(); ctx.ellipse(s.x, s.y, s.r * f, s.r * f * .62, 0, 0, TAU); ctx.stroke(); } if (time - s.at > 1100 && near && s.asker.type !== 'mover') { ctx.globalAlpha = tiny; tag(s.ask ? 'Me! 02:1a:4f:00:00:' + s.door.ip.split('.')[3].padStart(2, '0').slice(-2) : 'That is me!', s.door.top[0], s.door.top[1] - 15 * fit, (s.ask ? 4.4 : 5.6) * fit, '#2ee59d'); } }
     for (const h of hoods) {                                 // the router roundabouts
       const k = fit * plan.size; if (near) { ctx.globalAlpha = show; tag(`10.0.${h.n}.1`, h.x, h.y + 17 * k, 5.4 * fit, h.color); } if (!ground) continue; ctx.save(); ctx.globalAlpha = show; ctx.translate(h.x, h.y); const f = ((time + h.hello) % 10000) / 1500; if (f < 1) { ctx.globalAlpha = show * (1 - f) * .7; ctx.strokeStyle = h.color; ctx.lineWidth = 1.4 * fit; ctx.beginPath(); ctx.ellipse(0, 0, 14 * k + 34 * fit * f, 9 * k + 21 * fit * f, 0, 0, TAU); ctx.stroke(); ctx.globalAlpha = show; }
+      { const e = h.isle.rx / 14.6 / k; ctx.scale(e, h.isle.ry / 9.4 / k); }   // exactly as wide as the island
       oval(ctx, '#050a20', 0, 1.6 * k, 16 * k, 10.6 * k); oval(ctx, h.color, 0, 0, 14.6 * k, 9.4 * k); oval(ctx, '#0b1c4d', 0, 0, 12 * k, 7.6 * k); strokes(ctx, '#ffffff', 1.5 * k, () => { for (const e of [-1, 1]) { ctx.moveTo(e * 9 * k, 0); ctx.lineTo(e * 3.4 * k, 0); ctx.moveTo(e * 5.6 * k, -1.7 * k); ctx.lineTo(e * 3.4 * k, 0); ctx.lineTo(e * 5.6 * k, 1.7 * k); ctx.moveTo(0, e * 1.8 * k); ctx.lineTo(0, e * 5.8 * k); ctx.moveTo(-2 * k, e * 4.3 * k); ctx.lineTo(0, e * 5.8 * k); ctx.lineTo(2 * k, e * 4.3 * k); } }); ctx.restore();
     }
     if (!ground && works && works.link) { const k = fit * plan.size * 1.2; ctx.save(); ctx.globalAlpha = show; ctx.translate(works.x, works.y); rect(ctx, '#c9d5f5', -9 * k, -3 * k, 2 * k, 8 * k); rect(ctx, '#c9d5f5', 7 * k, -3 * k, 2 * k, 8 * k); rect(ctx, '#ffffff', -12 * k, -7 * k, 24 * k, 6 * k, 1 * k); for (let i = 0; i < 4; i++) poly(ctx, '#ff5c2e', [[(-11 + i * 6) * k, -1 * k], [(-8 + i * 6) * k, -1 * k], [(-5 + i * 6) * k, -7 * k], [(-8 + i * 6) * k, -7 * k]]); for (const e of [-8, 8]) dot(ctx, Math.sin(time / 180 + e) > 0 ? '#ff3b4e' : '#5a1420', e * k, -9 * k, 2 * k); ctx.restore(); if (near) { ctx.globalAlpha = show; tag('ROAD CLOSED', works.x, works.y - 17 * k, 5.4 * fit, '#ff8a4a'); } }
@@ -1354,10 +1362,10 @@
     const [x, y] = at0(-long * .3, 0, 6.8); if (c.type === 'voice') { rect(ctx, '#ff3b4e', x - 2.6 * k, y - .9 * k, 5.2 * k, 1.8 * k); rect(ctx, '#ff3b4e', x - .9 * k, y - 2.2 * k, 1.8 * k, 4.4 * k); const [a, b] = at0(long * .35, 0, 8); dot(ctx, Math.sin(time / 90) > 0 ? '#38b6ff' : '#ff3b4e', a, b, 1.7 * k); } else { rect(ctx, '#ffffff', x - 2.6 * k, y - 1.7 * k, 5.2 * k, 3.4 * k, .4 * k); strokes(ctx, '#0b1c4d', .7 * k, () => { ctx.moveTo(x - 2.6 * k, y - 1.7 * k); ctx.lineTo(x, y + .3 * k); ctx.lineTo(x + 2.6 * k, y - 1.7 * k); }); }
   }
   /* Ride along with a van and read what is happening at every step. */
-  function ride(c) { if (inside) leaveInside(); chase = c; quiet = clock + 1e9; found.add(LIFE.van[0]); const s = Math.max(2.8, Math.min(view.s, 4)); goal = keepIn({ s, x: W / 2 - c.x * s, y: H * .6 - c.y * s }); narrate(true); }
+  function ride(c) { if (inside) leaveInside(); chase = c; quiet = clock + 1e9; found.add(LIFE.van[0]); const s = Math.max(2.8, Math.min(view.s, 4)); goal = keepIn({ s, x: W / 2 - c.x * s, y: H * .6 - c.y * s }); narrate(true); pinTo(() => c.hidden ? null : [c.x, c.y - 4 * fit], c); }
   function endRide() { if (chase) { chase = null; quiet = 0; } }
   function narrate(first) { const c = chase, v = VANS[c.type], text = `${c.src} to ${c.dst}. TTL ${c.ttl}.\n${c.tale || v.text}`; if (!first && text === c.told) return; c.told = text; tell('Riding along: ' + v.title, text); }
-  function keepUp() { const c = chase; if (c.hidden) { chase = null; quiet = 0; return; } const s = (goal || view).s, x = c.x * view.s + view.x, y = c.y * view.s + view.y; if (Math.abs(x - W / 2) > W * .2 || Math.abs(y - H * .6) > H * .14) goal = keepIn({ s, x: W / 2 - (c.x + Math.cos(c.face) * 20 * fit) * s, y: H * .6 - (c.y + Math.sin(c.face) * 14 * fit) * s }); narrate(); }
+  function keepUp() { const c = chase; if (c.hidden) { options(); return; } const s = (goal || view).s, x = c.x * view.s + view.x, y = c.y * view.s + view.y; if (Math.abs(x - W / 2) > W * .2 || Math.abs(y - H * .6) > H * .14) goal = keepIn({ s, x: W / 2 - (c.x + Math.cos(c.face) * 20 * fit) * s, y: H * .6 - (c.y + Math.sin(c.face) * 14 * fit) * s }); narrate(); }
 
   /* ---------- Three views ----------
      Far away you see who runs the internet, closer you see the traffic, and on the street the small things that live there.
@@ -1383,7 +1391,7 @@
     if (!best) return zoomAt(W / 2, H / 2, to / v.s); endRide(); goal = keepIn({ s: to, x: (W < 700 ? W / 2 : W / 2 + 190) - best.x * to, y: H * (H > W ? .62 : .5) - best.y * to });
   }
   const groups = () => Object.entries(TYPES).map(([key, [name, color]]) => [name, color, '', () => showGroup(key)]);
-  function tellView() { group = null; road = null; const [, title, text] = VIEWS[level]; tell(title, text, level === 1 ? { load: { cars: groups() }, plain: true } : level === 2 ? flowChips() : roadChips(level)); }
+  function tellView() { group = null; road = null; const [, title, text] = VIEWS[level]; tell(title, text, level === 1 ? { load: { cars: groups() }, plain: true } : level === 2 ? flowChips() : roadChips(level)); unpin(); atTop(); }
   /* ---------- Who is on stage in view 2 ----------
      Thirty kinds of traffic at once would be a mess, so there are only a few places on stage and the kinds take turns.
      Nothing picked: a calm mix. A group picked: that group only, lined up next to the note. */
@@ -1395,19 +1403,19 @@
     if (!key) { const apis = of('api'), n = wide ? 4 : 3; for (let i = 0; i < n; i++) stage.push({ list: apis.filter((_, k) => k % n === i) }); for (const g in FLOWS) if (g !== 'api' && g !== 'ai') stage.push({ list: of(g) }); if (!wide) stage = shuffle(stage).slice(0, 8); }
     else if (box) {
       const all = couriers.filter(c => c.load.group === key).sort((a, b) => (b === first) - (a === first)), w = box[2] - box[0], h = box[3] - box[1], cols = w > 330 * fit && all.length > 3 ? 2 : 1, n = clamp(Math.floor(h / (56 * fit)), 1, Math.ceil(all.length / cols)) * cols, roofs0 = blocks.filter(b => b.h && b.u !== undefined).map(b => ({ top: at(b.u, b.v, 1 + b.h) })), used = new Set();
-      /* the kind that visits a landmark gets the place next to it */
-      const home1 = landmark(FLOWS[key][3]), guests = n < 2 ? [] : all.filter(c => home1 && c.load.place === FLOWS[key][3]), rest1 = guests.length ? all.filter(c => !guests.includes(c)) : all, total = Math.min(n, rest1.length + (guests.length ? 1 : 0)), rows1 = Math.ceil(total / cols), cell = i => [box[0] + w / cols * (i % cols + .5), box[1] + h / rows1 * (Math.floor(i / cols) + .68)];
-      let near = -1; if (guests.length) { let top = 1e9; for (let i = 0; i < total; i++) { const [x, y] = cell(i), d = Math.abs(y - home1.top[1]) * 2 + Math.abs(x - home1.top[0]); if (d < top) { top = d; near = i; } } }
-      for (let i = 0, k1 = 0; i < total; i++) {
-        const cw = w / cols, rh = h / rows1, [mx, my] = cell(i), open1 = total - (near < 0 ? 0 : 1), mine = i === near ? guests : rest1.filter((_, k) => k % open1 === k1), half = Math.min(cw * .36, 92 * fit);
-        const end = x => { let best = { top: [x, my] }, top = Math.min(24 * fit, rh * .24); for (const b of roofs0) { const d = Math.hypot(b.top[0] - x, b.top[1] - my); if (d < top && !used.has(b)) { top = d; best = b; } } used.add(best); return best; };
-        if (i !== near) k1++; stage.push({ list: mine, a: end(mx - half), b: end(mx + half), room: clamp(rh * .42, 12 * fit, 60 * fit) });
+      const total = Math.min(n, all.length), rows1 = Math.ceil(total / cols), roofs1 = roofs0.filter(b => b.top[0] > box[0] + 12 * fit && b.top[0] < box[2] - 12 * fit && b.top[1] > box[1] + 10 * fit && b.top[1] < box[3] - 6 * fit);
+      /* both ends are real buildings: the free roof closest to where the line should start or end */
+      const end = (x, y, from) => { let best = null, top = 1e9; for (const b of roofs1.length > total * 3 + 2 ? roofs1 : roofs0) { if (used.has(b)) continue; const far = from ? Math.hypot(b.top[0] - from.top[0], b.top[1] - from.top[1]) : 1e9, d = Math.hypot(b.top[0] - x, (b.top[1] - y) * 1.6) + (far < 74 * fit ? 400 * fit : 0); if (d < top) { top = d; best = b; } } used.add(best); return best; };
+      for (let i = 0; i < total; i++) {
+        const cw = w / cols, rh = h / rows1, mx = box[0] + cw * (i % cols + .5), my = box[1] + rh * (Math.floor(i / cols) + .68), half = Math.min(cw * .36, 92 * fit), a = end(mx - half, my), b = end(mx + half, my, a), more = all.some(c => c.load.line === 'many') ? [end(b.top[0] + 20 * fit, b.top[1] + 34 * fit, a)] : [];
+        stage.push({ list: all.filter((_, k) => k % total === i), a, b, more, room: clamp(rh * .42, 12 * fit, 60 * fit) });
       }
     }
     stage = stage.filter(s => s.list.length); for (const s of stage) { s.i = 0; start(s.list[0], s); }
   }
   /* a trip is over: the next kind in line gets this place */
-  function turn(c) { const s = c.slot; if (!s || s.list.length < 2 || c.hold > clock) return plot(c); c.hidden = true; s.i = (s.i + 1) % s.list.length; start(s.list[s.i], s); }
+  function turn(c) { if (pin && pin.it === c) { c.p = 0; c.phase = 0; c.n = (c.n + 1) % (c.load.say || [0]).length; return; } const s = c.slot;   // the one you are reading about makes the same trip again
+    if (!s || s.list.length < 2 || c.hold > clock) return plot(c); c.hidden = true; s.i = (s.i + 1) % s.list.length; start(s.list[s.i], s); }
   /* the free part of the screen, next to the note and above the buttons, measured in world steps */
   function freeBox(g) {
     const n = note.getBoundingClientRect(), t = tools.getBoundingClientRect(), beside = W >= 700, l = beside ? n.right + 24 : 14, up = beside ? 24 : Math.min(n.bottom + 14, H * .62), r = W - 20, d = Math.max(up + 90, t.top - 12);
@@ -1416,8 +1424,10 @@
   const flowChips = () => ({ load: { cars: Object.entries(FLOWS).map(([key, [name, color]]) => [name, color, '', () => showFlow(key)]) }, plain: true, row: true });
   function showFlow(key, first) {
     if (inside) leaveInside(); endRide(); const [name, color, text, place0] = FLOWS[key], s = W < 700 ? 2.05 : 1.9, list = key === 'ai' ? plugs.map(p => ({ kind: 'mcp', it: p })) : couriers.filter(c => c.load.group === key).map(c => ({ kind: c.kind, it: c })); quiet = clock + 2500; level = 2;
-    tell(name, text, { load: { cars: list.map(q => [q.it.load.short || q.it.name, q.it.load.color || q.it.color, '', () => meet(q)]).concat([['All traffic', '#dfe6ff', '', () => { setStage(null); tellView(); }]]) }, plain: true, row: true });
-    const e = eggs.find(q => q.egg.name === place0), [mx, my] = freeBox(), v = goal || view, x = e ? e.x + 40 * fit : clamp((mx - v.x) / v.s, W * .25, W * .75), y = e ? e.y - 20 * fit : clamp((my - v.y) / v.s, Math.min(world - 170 * fit, H * 1.02), world - 160 * fit);
+    tell(name, text, { load: { cars: list.map(q => [q.it.load.short || q.it.name, q.it.load.color || q.it.color, '', () => meet(q)]) }, plain: true, row: true });
+    const e = eggs.find(q => q.egg.name === place0), [mx, my] = freeBox(), v = goal || view, x0 = e ? e.x + 40 * fit : clamp((mx - v.x) / v.s, W * .25, W * .75), y0 = e ? e.y - 20 * fit : clamp((my - v.y) / v.s, Math.min(world - 170 * fit, H * 1.02), world - 160 * fit);
+    let x = x0, y = y0, most = -1e9; const f0 = freeBox({ s, x: 0, y: 0 }), hw = (f0[2] - f0[0]) / 2, hh = (f0[3] - f0[1]) / 2, tops = blocks.filter(b => b.h && b.u !== undefined && b.y > H * .62);   // open where the most buildings are, not far from here
+    if (!e) for (let i = 0; i <= 8; i++) for (let j = 0; j <= 8; j++) { const X = lerp(Math.min(W / 2, hw), Math.max(W / 2, W - hw), i / 8), Y = lerp(H * .62 + hh, Math.max(H * .62 + hh, world - hh - 20 * fit), j / 8), n = new Set(tops.filter(b => Math.abs(b.x - X) < hw * .92 && Math.abs(b.y - Y) < hh * .9).map(b => Math.round((b.x - X) / hw * 2.5) + ',' + Math.round((b.y - Y) / hh * 2.5))).size - Math.hypot(X - x0, Y - y0) / W * 6; if (n > most) { most = n; x = X; y = Y; } }
     goal = keepIn({ s, x: mx - x * s, y: Math.max(my - y * s, H - (W < 700 ? 110 : 70) - world * s) }); const b = freeBox(goal); setStage(key, [Math.max(b[0], 6), Math.max(b[1], H * .58), Math.min(b[2], W - 6), Math.min(b[3], world - 10 * fit)], first);
   }
 
@@ -1453,13 +1463,13 @@
       const clear = title === 'Telnet', mid = 11 * fit; path(); ctx.globalAlpha = show; ctx.strokeStyle = '#04081c'; ctx.lineWidth = mid + 4 * fit; ctx.stroke(); ctx.strokeStyle = color; ctx.lineWidth = mid + 2 * fit; ctx.stroke(); ctx.strokeStyle = clear ? '#3a1626' : title === 'SSH' ? '#127a55' : '#123a78'; ctx.lineWidth = mid; ctx.stroke();
       if (!clear) { ctx.globalAlpha = show * .8; ctx.strokeStyle = color; ctx.lineWidth = 2 * fit; ctx.setLineDash([2 * fit, 9 * fit]); ctx.lineDashOffset = -time / 40; ctx.stroke(); ctx.setLineDash([]); }
       ctx.globalAlpha = show; const t = still ? .5 : (time / 5200 + c.o) % 1, text = words[0][0];
-      if (title === 'RDP') for (const [x, y, z] of [[x0, y0, 1], [x1, y1, 1]]) { ctx.save(); ctx.translate(x, y - 8 * fit); ctx.scale(k * z, k * z); rect(ctx, '#c9d5f5', -14, -11, 28, 20, 2); rect(ctx, '#1f6fd8', -12, -9, 24, 16, 1); rect(ctx, '#ffffff', -10, -7, 11, 8, .8); rect(ctx, '#04081c', -12, 4.6, 24, 2.4); rect(ctx, '#c9d5f5', -3, 9, 6, 4); arrow(ctx, -2 + Math.sin(time / 900) * 7, -4 + Math.cos(time / 700) * 4, .28); ctx.restore(); }
+      if (title === 'RDP') for (const [x, y, z] of [[x0, y0, 1], [x1, y1, 1]]) { ctx.save(); ctx.translate(x, y - 9 * k * z); ctx.scale(k * z, k * z); rect(ctx, '#c9d5f5', -14, -11, 28, 20, 2); rect(ctx, '#1f6fd8', -12, -9, 24, 16, 1); rect(ctx, '#ffffff', -10, -7, 11, 8, .8); rect(ctx, '#04081c', -12, 4.6, 24, 2.4); rect(ctx, '#c9d5f5', -3, 9, 6, 4); arrow(ctx, -2 + Math.sin(time / 900) * 7, -4 + Math.cos(time / 700) * 4, .28); ctx.restore(); }
       else [...text].forEach((ch, i) => { const q = t * 1.3 - .15 + (x1 > x0 ? 1 : -1) * (i - text.length / 2) * 4.6 / c.span; if (q > .03 && q < .97) say(ctx, title === 'SSH' && !still ? '#x7%k9@z!q'[(i * 3 + (time / 160 | 0)) % 10] : ch, ...arc(c, c.b, q), 7 * fit, '#ffffff'); });
     } else if (line === 'voice') {
       for (const s of [-1, 1]) { ctx.globalAlpha = show * .9; ctx.strokeStyle = s > 0 ? color : '#ff8fcb'; ctx.lineWidth = 1.6 * fit; ctx.beginPath(); for (let i = 0; i <= 60; i++) { const t = i / 60, [x, y] = arc(c, c.b, t); ctx.lineTo(x, y + s * 2 * fit + Math.sin(i * .9 - s * time / 130) * 5 * fit * Math.sin(t * Math.PI) * (.5 + .5 * Math.sin(time / 420 + i * .15 + s))); } ctx.stroke(); }
       ctx.globalAlpha = show; for (const [x, y] of [c.a.top, c.b.top]) { ctx.save(); ctx.translate(x, y); ctx.scale(k * .8, k * .8); rect(ctx, '#04081c', -7, -24, 14, 24, 3); rect(ctx, '#0f4a6b', -5.6, -21.6, 11.2, 17.6, 1.4); dot(ctx, '#d9b7a0', 0, -14, 3); rect(ctx, color, -4, -10, 8, 5, 2); ctx.restore(); }
     } else { path(); ctx.globalAlpha = show * .45; ctx.strokeStyle = color; ctx.lineWidth = fit; ctx.setLineDash([2.5 * fit, 4 * fit]); ctx.stroke(); ctx.setLineDash([]); }
-    ctx.globalAlpha = show; if (stand) { ctx.save(); ctx.translate(x1 + (x1 > x0 ? 14 : -14) * fit, y1 + 4 * fit); ctx.scale(k * .9, k * .9); STANDS[stand](ctx, color, time); ctx.restore(); }
+    ctx.globalAlpha = show; if (stand) { ctx.save(); ctx.translate(x1, y1); ctx.scale(k * .9, k * .9); STANDS[stand](ctx, color, time); ctx.restore(); }
     if (icon) { ctx.save(); ctx.translate(c.x, c.y); ctx.scale(k, k); ICONS[icon](ctx, color, time, back); ctx.restore(); }
     ctx.globalAlpha = show; tag(short, c.x, c.y + 15 * fit, 6 * fit, color); if (line !== 'tube' && focus) { const w = (words[c.n] || words[0])[back ? 1 : 0]; if (w) tag(w, c.x, c.y - (icon === 'open' || icon === 'badge' || icon === 'read' ? 20 : 16) * fit, 5.4 * fit, back ? '#2ee59d' : '#dfe6ff'); }
   }
@@ -1472,7 +1482,7 @@
   function closeSpare() {
     spare = null; const G = plan.graph, list = shuffle([...G.values()].filter(n => n.out.length > 2 && clearOf(n.x, n.y, 20)));
     for (const n of list.slice(0, 90)) for (const [m, l] of n.out) {
-      const q = G.get(m), mx = (n.x + q.x) / 2, my = (n.y + q.y) / 2, far = Math.hypot(n.x - q.x, n.y - q.y); if (q.out.length < 3 || far < 22 * fit || far > 90 * fit || !clearOf(mx, my, 26)) continue; const way = plan.drive([n.i, m]); if (!way || !plan.lone(way)) continue; const was = [n.out, q.out]; if (!way) continue;
+      const q = G.get(m), mx = (n.x + q.x) / 2, my = (n.y + q.y) / 2, far = Math.hypot(n.x - q.x, n.y - q.y); if (q.out.length < 3 || far < 22 * fit || far > 90 * fit || !clearOf(mx, my, 26)) continue; const way = plan.drive([n.i, m], true); if (!way || !plan.lone(way)) continue; const was = [n.out, q.out]; if (!way) continue;
       n.out = n.out.filter(o => o[0] !== m); q.out = q.out.filter(o => o[0] !== n.i); const round = shortest(n.i, m); if (round && round.cost < l * 7) { const loop = plan.drive(round.list); const [x, y] = linePoint(way, .5); spare = { x, y, way, loop }; return; } [n.out, q.out] = was;
     }
   }
@@ -1480,19 +1490,19 @@
     marks = {}; tunnel = null; gates = []; lanes4 = null; ping = null; nextPing = nextAsk = 0; wifi = shuffle(homes).sort((a, b) => (b.kind === 'home') - (a.kind === 'home')).slice(0, wide ? 12 : 6); askers = []; road = null; if (!hoods.length) return;
     for (const far of [60, 110, 1e9]) if (!askers.length) askers = homes.filter(b => b.y > H * .66 && b.y < world - 40 * fit && homes.some(q => q !== b && q.hood === b.hood && Math.hypot(q.top[0] - b.top[0], q.top[1] - b.top[1]) < far * fit));
     const mark = (key, x, y) => { marks[key] = { kind: 'mark', key, x, y, load: ROADS[key] }; };
-    const long = links2.filter(l => l.there.total > 90 * fit).sort((p, q) => !plan.lone(p.there) - !plan.lone(q.there) || !clearOf(...linePoint(p.there, .5)) - !clearOf(...linePoint(q.there, .5)) || p.there.total - q.there.total)[0] || links2[0]; if (long) { long.vpn = true; tunnel = long; mark('vpn', ...linePoint(long.there, .5)); }
+    const long = links2.filter(l => l.there.total > 90 * fit).sort((p, q) => !plan.lone(p.there) - !plan.lone(q.there) || !clearOf(...linePoint(p.there, .5)) - !clearOf(...linePoint(q.there, .5)) || p.there.total - q.there.total)[0] || links2[0]; if (long) { long.vpn = true; tunnel = long; mark('vpn', ...linePoint(long.mid, .5)); }
     const edge = [...plan.graph.values()].filter(n => !n.busy && n.x > 26 * fit && n.x < W - 26 * fit && n.y > H * .66 && n.y < world - 50 * fit && !eggs.some(e => Math.abs(e.x - n.x) < 60 * e.k && Math.abs(e.y - 20 * e.k - n.y) < 56 * e.k)); if (edge.length) { gates = [edge.reduce((a, b) => b.x < a.x ? b : a), edge.reduce((a, b) => b.x > a.x ? b : a)].map((n, i) => ({ x: n.x, y: n.y, way: i ? 1 : -1 })); mark('bgp', gates[1].x, gates[1].y); }
     if (spare) mark('stp', spare.x, spare.y);
-    let top = -1e9; for (const h of hoods) for (const b of shuffle(homes.filter(q => q.hood === h)).slice(0, 14)) { const l = driveTo(h.at, b.at); if (!l || l.total < 70 * fit) continue; const cost = -Math.abs(l.total - 150 * fit) - [.2, .5, .8].filter(t => !clearOf(...linePoint(l, t), 14)).length * 120 * fit - (plan.lone(l) ? 0 : 900 * fit); if (cost > top) { top = cost; lanes4 = l; } }
+    let top = -1e9; for (const h of hoods) for (const b of shuffle(homes.filter(q => q.hood === h)).slice(0, 14)) { const l = driveTo(h.at, b.at, true); if (!l || l.total < 70 * fit) continue; const cost = -Math.abs(l.total - 150 * fit) - [.2, .5, .8].filter(t => !clearOf(...linePoint(l, t), 14)).length * 120 * fit - (plan.lone(l) ? 0 : 900 * fit); if (cost > top) { top = cost; lanes4 = l; } }
     if (lanes4) { const n = lanes4.N, side = o => { const out = []; for (let i = 0; i <= 60; i++) { const t = i / 60, [x, y] = linePoint(lanes4, t), [a, b] = linePoint(lanes4, Math.max(0, t - .02)), [p, q] = linePoint(lanes4, Math.min(1, t + .02)), d = Math.hypot(p - a, q - b) || 1; out.push(x - (q - b) / d * o, y + (p - a) / d * o * .8); } return { pts: out, N: 60 }; }; lanes4.sides = [-1, 0, 1].map(i => side(i * 4.4 * fit)); mark('vlan', ...linePoint(lanes4, .5)); }
     if (wifi.length) mark('wifi', ...wifi[0].top); mark('ospf', hoods[0].x, hoods[0].y); mark('icmp', hoods[0].x, hoods[0].y); mark('arp', homes[0].top[0], homes[0].top[1]); mark('ip', ...homes[0].top); for (const key of ['tcp', 'udp', 'quic', 'eth']) mark(key, 0, 0);
   }
   /* The buttons in views 3 and 4: go to the nearest one of its kind */
   const roadChips = v => ({ load: { cars: Object.entries(ROADS).filter(([, r]) => r.view === v).map(([key, r]) => [r.title, r.color, '', () => showRoad(key)]) }, plain: true });
   function showRoad(key) {
-    const m = marks[key], r = ROADS[key], go = (x, y) => { m.x = x; m.y = y; }; if (inside) leaveInside(); if (!m) return; m.act = null; road = key;
+    const m = marks[key], r = ROADS[key], go = (x, y) => { m.x = x; m.y = y; }; if (inside) leaveInside(); if (!m) return; m.act = null; m.van = null; road = key;
     if (key === 'eth') { const here = (x, y) => x > 60 * fit && x < W - 60 * fit && y > H * .68 && y < world - 40 * fit, all = creatures.filter(c => c.kind === 'train' && c.x), t = all.filter(c => here(c.x, c.y)); if (!t.length) for (const c of all) { for (let i = 0; i < 60 && !t.length; i++) if (here(...linePoint(c.path, i / 60))) { c.t = i / 60; [c.x, c.y] = linePoint(c.path, c.t); t.push(c); } } const c = closest(t.filter(q => q.load.title === 'Ethernet Frame')) || closest(t); if (c) { const other = all.find(q => q.load.title === 'Ethernet Frame'); if (other && other !== c) [c.load, other.load] = [other.load, c.load]; found.add(r.title); return meet({ it: c, kind: 'train' }); } return; }
-    if (r.van) { const list = creatures.filter(c => c.kind === 'van' && c.type === r.van), c = closest(list.filter(q => !q.hidden)); if (c) { go(c.x, c.y); c.hold = clock + 9000; m.act = ['Ride along', () => { c.hold = 0; if (!c.hidden) ride(c); }]; } }
+    if (r.van) { const list = creatures.filter(c => c.kind === 'van' && c.type === r.van), c = closest(list.filter(q => !q.hidden)); if (c) { go(c.x, c.y); c.hold = clock + 2600; m.van = c; m.act = ['Ride along', () => { c.hold = 0; if (!c.hidden) ride(c); }]; } }
     else if (key === 'wifi' && wifi.length) go(...closest(wifi).top); else if (key === 'ip') go(...closest(homes).top); else if (key === 'ospf') { const h = closest(hoods); go(h.x, h.y); }
     else if (key === 'icmp') { const h = closest(hoods); go(h.x, h.y); knock(h); } else if (key === 'arp') { const b = closest(askers.map(q => ({ x: q.top[0], y: q.top[1], q }))); if (b) { go(b.x, b.y); ask(b.q); } } else if (key === 'bgp' && gates.length) { const n = closest(gates); go(n.x, n.y); }
     meet({ it: m, kind: 'mark' });
@@ -1506,12 +1516,12 @@
     const mid = all * shown.mid, low = all * shown.small, k = fit * Math.max(.7, plan.size), big = 1 / Math.max(.8, view.s / 3.6);
     if (mid > .02) {
       if (ground && tunnel) {                                // the VPN: a covered road
-        trail(tunnel.there, .16, .84); ctx.lineCap = 'butt'; ctx.globalAlpha = mid; for (const [c, w] of [['#04081c', 17], ['#a98bff', 15], ['#33206b', 12.4]]) { ctx.strokeStyle = c; ctx.lineWidth = w * k; ctx.stroke(); } ctx.globalAlpha = mid * .7; ctx.strokeStyle = '#a98bff'; ctx.lineWidth = 12.4 * k; ctx.setLineDash([1.6 * k, 9 * k]); ctx.stroke(); ctx.setLineDash([]); ctx.lineCap = 'round'; ctx.globalAlpha = mid;
-        for (const t of [.16, .84]) { const [x, y] = linePoint(tunnel.there, t); dot(ctx, '#a98bff', x, y, 9.4 * k); dot(ctx, '#04081c', x, y, 6.6 * k); }
+        trail(tunnel.mid, .16, .84); ctx.lineCap = 'butt'; ctx.globalAlpha = mid; for (const [c, w] of [['#04081c', 17], ['#a98bff', 15], ['#33206b', 12.4]]) { ctx.strokeStyle = c; ctx.lineWidth = w * k; ctx.stroke(); } ctx.globalAlpha = mid * .7; ctx.strokeStyle = '#a98bff'; ctx.lineWidth = 12.4 * k; ctx.setLineDash([1.6 * k, 9 * k]); ctx.stroke(); ctx.setLineDash([]); ctx.lineCap = 'round'; ctx.globalAlpha = mid;
+        for (const t of [.16, .84]) { const [x, y] = linePoint(tunnel.mid, t); dot(ctx, '#a98bff', x, y, 9.4 * k); dot(ctx, '#04081c', x, y, 6.6 * k); }
       }
       if (ground) links2.forEach((l, i) => { const t = (time / 5200 + i * .41) % 1.6, shut = works && works.link === l; if (t > 1 || shut || i > 6) return; const [x, y] = linePoint(i % 2 ? l.there : l.back, t); ctx.save(); ctx.globalAlpha = mid * Math.sin(t * Math.PI); ctx.translate(x, y - 5 * k); ctx.scale(k * .62, k * .62); rect(ctx, '#04081c', -9, -8, 18, 16, 2); rect(ctx, '#ffffff', -8, -7, 16, 14, 1); wire(ctx, '#8a5cff', 1.8, [[-5, 4], [-1, -2], [2, 1], [5, -4]]); dot(ctx, '#ff5fb4', 5, -4, 2); ctx.restore(); });   // OSPF: maps passed from router to router
       if (!ground) {
-        if (tunnel) { const [x, y] = linePoint(tunnel.there, .5); ctx.globalAlpha = mid; tag('VPN TUNNEL', x, y - 14 * k, 5.6 * fit * big, '#a98bff'); }
+        if (tunnel) { const [x, y] = linePoint(tunnel.mid, .5); ctx.globalAlpha = mid; tag('VPN TUNNEL', x, y - 14 * k, 5.6 * fit * big, '#a98bff'); }
         const h = closest(hoods); if (h && (!road || road === 'ospf')) { ctx.globalAlpha = mid; const says = works && works.link ? ['Road closed: ' + works.link.a.name, 'New map, please pass it on'] : ['OSPF: hello, still here?', `My roads cost ${h.links.map(l => Math.max(1, Math.round(l.there.total / 40 / fit))).slice(0, 3).join(', ')}`]; tag(says[(time / 3200 | 0) % 2], h.x, h.y - 19 * k, 5.4 * fit * big, h.color); }
         for (const n of gates) {                             // BGP: the city gate
           ctx.globalAlpha = mid; ctx.save(); ctx.translate(n.x, n.y); ctx.scale(k * .95, k * .95); oval(ctx, '#00000077', 0, 2, 20, 6); for (const e of [-15, 9]) { rect(ctx, '#ff8a4a', e, -30, 6, 32, 1); rect(ctx, '#a14a20', e + 4, -30, 2, 32); } rect(ctx, '#ff8a4a', -18, -38, 36, 10, 2); say(ctx, 'AS 64500', 0, -32.6, 6.4, '#04081c', SANS); ctx.restore();
@@ -1543,7 +1553,7 @@
   function showGroup(key) {
     SIGNS.filter(d => d.type === key).slice(0, 6).forEach(d => moveIn(d, key));
     const [name, color, why] = TYPES[key]; endRide(); quiet = clock + 2500; if (viewAt((goal || view).s) !== 1) goal = keepIn({ s: 1, x: 0, y: H });
-    tell(name, why, { load: { cars: SIGNS.filter(d => d.type === key).map(d => [d.title, color, '', () => visitFirm(d)]).concat([['All groups', '#dfe6ff', '', () => { goal = keepIn({ s: 1, x: 0, y: H }); level = 1; tellView(); }]]) }, plain: true }); group = key;
+    tell(name, why, { load: { cars: SIGNS.filter(d => d.type === key).map(d => [d.title, color, '', () => visitFirm(d)]) }, plain: true }); group = key;
   }
   function visitFirm(d) {
     moveIn(d);
@@ -1563,11 +1573,11 @@
     ['The Signal Tower', 'Web search', '#ff5fb4', 'search("train times")', '5 results', 'Lets the AI look things up. Web pages can hide tricks, so it must treat them as reading, not as orders.']
   ];
   function plugIn() {
-    plugs = []; const hub = eggs.find(e => e.egg.name === 'The MCP Hub'); if (!hub) return;
+    const wide1 = W >= 700; plugs = []; const hub = eggs.find(e => e.egg.name === 'The MCP Hub'); if (!hub) return;
     for (const [place0, name, color, ask, answer, text] of SERVERS) {
-      const e = eggs.find(q => q.egg.name === place0); if (!e) continue; const x0 = hub.x, y0 = hub.y - 54 * hub.k, x = e.x + 40 * e.k, y = e.y - 40 * e.k, up = Math.min(130 * fit, Math.hypot(x - x0, y - y0) * .35), pts = [];
+      const e = eggs.find(q => q.egg.name === place0); if (!e) continue; const x0 = hub.x, y0 = hub.y - 54 * hub.k, b0 = closest(blocks.filter(b => b.h && b.u !== undefined && (!wide1 || b.kind !== 'home' && b.h * R > 7 * fit) && b.y > H * .62 && b.y < world - 40 * fit && b.x > 40 * fit && b.x < W - 40 * fit).map(b => { const [x, y] = at(b.u, b.v, 1 + b.h); return { x, y, b }; }).filter(q => !plugs.some(p => Math.hypot(p.x - q.x, p.y - q.y) < 60 * fit) && Math.hypot(q.x - x0, q.y - y0) > 60 * fit), e.x, e.y); if (!b0) continue; const x = b0.x, y = b0.y - 11 * fit, up = Math.min(130 * fit, Math.hypot(x - x0, y - y0) * .35), pts = [];
       for (let i = 0; i <= 40; i++) { const t = i / 40; pts.push(lerp(x0, x, t), lerp(y0, y, t) - up * 4 * t * (1 - t)); }
-      plugs.push({ x, y, pts, N: 40, color, name, ask, answer, o: rand(0, 9000), load: { title: 'MCP Server: ' + name, text, cars: [['Tools', '#2ee59d', 'Things the AI may do here, like ' + ask + '. Each one says what it needs and what it gives back.'], ['Resources', '#38b6ff', 'Things the AI may read, like a file or a table.'], ['Prompts', '#c58bff', 'Ready-made recipes that the person can pick.'], ['Keep it safe', '#ff5c6c', 'Only connect servers you trust, give each one the smallest key that works, and let it ask before it changes anything.']] } });
+      plugs.push({ roof: b0.b, x, y, pts, N: 40, color, name, ask, answer, o: rand(0, 9000), load: { title: 'MCP Server: ' + name, text, cars: [['Tools', '#2ee59d', 'Things the AI may do here, like ' + ask + '. Each one says what it needs and what it gives back.'], ['Resources', '#38b6ff', 'Things the AI may read, like a file or a table.'], ['Prompts', '#c58bff', 'Ready-made recipes that the person can pick.'], ['Keep it safe', '#ff5c6c', 'Only connect servers you trust, give each one the smallest key that works, and let it ask before it changes anything.']] } });
     }
   }
   function drawPlugs(time, show) {
@@ -1575,7 +1585,7 @@
     for (const p of plugs) {
       const f = (time + p.o) % 9000 / 9000, out = f < .35 ? f / .35 : 1, back = f > .55 ? Math.min(1, (f - .55) / .35) : 0, z = Math.max(.8, 1.7 / view.s) * fit;
       ctx.globalAlpha = show * .55; ctx.strokeStyle = p.color; ctx.lineWidth = 1.6 * fit; ctx.setLineDash([5 * fit, 4 * fit]); trace(p, 0, 1); ctx.stroke(); ctx.setLineDash([]);
-      ctx.globalAlpha = show; ctx.save(); ctx.translate(p.x, p.y); ctx.scale(z, z); wire(ctx, p.color, 1.4, [[0, 6], [0, 13]]); rect(ctx, '#07102a', -8, -8, 16, 15, 4); ctx.strokeStyle = p.color; ctx.lineWidth = 1.5; ctx.stroke(); rect(ctx, p.color, -4, -4, 2.2, 6, .6); rect(ctx, p.color, 1.8, -4, 2.2, 6, .6); if (f > .35 && f < .55) { strokes(ctx, '#ffffff', 1.4, () => ctx.arc(0, -.5, 11, time / 200, time / 200 + 4)); } ctx.restore();
+      ctx.globalAlpha = show; ctx.save(); ctx.translate(p.x, p.y); ctx.scale(z, z); wire(ctx, p.color, 1.4, [[0, 6], [0, 11 * fit / z]]); rect(ctx, '#07102a', -8, -8, 16, 15, 4); ctx.strokeStyle = p.color; ctx.lineWidth = 1.5; ctx.stroke(); rect(ctx, p.color, -4, -4, 2.2, 6, .6); rect(ctx, p.color, 1.8, -4, 2.2, 6, .6); if (f > .35 && f < .55) { strokes(ctx, '#ffffff', 1.4, () => ctx.arc(0, -.5, 11, time / 200, time / 200 + 4)); } ctx.restore();
       if (f < .35 || (f > .55 && f < .9)) { const [x, y] = linePoint(p, f < .35 ? out : 1 - back); ctx.save(); ctx.translate(x, y); ctx.scale(z, z); if (f < .35) { rect(ctx, '#ffffff', -6, -4, 12, 8, 1.5); say(ctx, '?', 0, .4, 7, '#04081c', SANS); } else { rect(ctx, p.color, -6, -4, 12, 8, 1.5); strokes(ctx, '#04081c', 1.4, () => { ctx.moveTo(-3, 0); ctx.lineTo(-1, 2); ctx.lineTo(3, -2); }); } ctx.restore(); }
       ctx.globalAlpha = show; tag(f > .02 && f < .5 ? p.ask : f < .9 && f >= .5 ? p.answer : p.name, p.x, p.y - 17 * z, 6 * fit, p.color);
     }
@@ -1590,6 +1600,7 @@
      Every block is drawn as a chip and every street as the copper traces that run around it,
      so the lines on the floor and the buildings always agree. */
   function survey(wide) {
+    const low = !wide && H <= 500;
     const px = fit / R, q0 = RIM + 20 * DEG, tilt = wide ? .1 : .06, size = wide ? 1 : .63 * clamp(H / 740, .8, 1), PA = 104 * size, PB = 88 * size;
     const n0 = [0, Math.cos(q0), Math.sin(q0)], s0 = [0, -Math.sin(q0), Math.cos(q0)], ct = Math.cos(tilt), st = Math.sin(tilt);
     const ea = [ct, s0[1] * st, s0[2] * st], so = [-st, s0[1] * ct, s0[2] * ct];
@@ -1710,35 +1721,70 @@
     /* big blocks are cut by side streets, always across their long side */
     const small = [], whole = PA * PB, areaOf = f => f.reduce((sum, p, i) => { const q = f[(i + 1) % f.length]; return sum + p.x * q.y - q.x * p.y; }, 0) / 2;
     const split = (f, deep) => {
-      const area = areaOf(f), n = f.length; if (deep > 11 || area < whole * (wide ? rand(.8, 1.45) : rand(.62, .95))) return;
+      const area = areaOf(f), n = f.length; if (deep > 11 || area < whole * (wide ? rand(.8, 1.45) : low ? rand(.62, .95) : rand(.5, .8))) return;
       const mx = f.reduce((t, p) => t + p.x, 0) / n, my = f.reduce((t, p) => t + p.y, 0) / n, wideF = Math.max(...f.map(p => Math.hypot(p.x - mx, p.y - my))), off = rand(-.09, .09) * wideF, turn0 = rand(0, .2); let best, top = 1e9;
       for (let q = 0; q < 16; q++) {
         const a = turn0 + q * Math.PI / 16, dx = Math.cos(a), dy = Math.sin(a), px0 = mx - dy * off, py0 = my + dx * off, cross = [];
         const side = f.map(p => (p.x - px0) * dy - (p.y - py0) * dx); for (let i = 0; i < n; i++) { const j = (i + 1) % n; if ((side[i] > 0) !== (side[j] > 0)) { const t = side[i] / (side[i] - side[j]); cross.push([i, lerp(f[i].x, f[j].x, t), lerp(f[i].y, f[j].y, t)]); } }
-        if (cross.length !== 2) continue; const [u, v] = cross, one = [...f.slice(u[0] + 1, v[0] + 1), { x: v[1], y: v[2] }, { x: u[1], y: u[2] }], two = [...f.slice(v[0] + 1), ...f.slice(0, u[0] + 1), { x: u[1], y: u[2] }, { x: v[1], y: v[2] }], share = areaOf(one) / area; if (share < .28 || share > .72) continue;
-        const cost = Math.hypot(u[1] - v[1], u[2] - v[2]) * (1 + Math.abs(share - .5)); if (cost < top) { top = cost; best = { u, v, one, two, dx, dy }; }
+        if (cross.length !== 2) continue; const [u, v] = cross, one = [...f.slice(u[0] + 1, v[0] + 1), { x: v[1], y: v[2], kind: 'lane' }, { x: u[1], y: u[2], kind: f[u[0]].kind }], two = [...f.slice(v[0] + 1), ...f.slice(0, u[0] + 1), { x: u[1], y: u[2], kind: 'lane' }, { x: v[1], y: v[2], kind: f[v[0]].kind }], share = areaOf(one) / area; if (share < .28 || share > .72) continue;
+        const cost = Math.hypot(u[1] - v[1], u[2] - v[2]) * (1 + Math.abs(share - .5)) * (1 + [u, v].filter(q => f[q[0]].kind === 'river' || f[q[0]].kind === 'rail').length * .7); if (cost < top) { top = cost; best = { u, v, one, two, dx, dy }; }
       }
       if (!best) return; const { u, v } = best, [dx, dy] = turnTo([u[1], u[2]], [v[1], v[2]]);
       small.push({ a: [u[1] - dx, u[2] - dy], b: [v[1] + dx, v[2] + dy], half: 7.5 * size, kind: 'lane' }); split(best.one, deep + 1); split(best.two, deep + 1);
     };
     for (const f of network(lanesOf).faces) if (!inner(f.reduce((t, p) => t + p.x, 0) / f.length, f.reduce((t, p) => t + p.y, 0) / f.length)) split(f, 0);
-    const map = network([...lanesOf, ...small]), nodes0 = map.nodes;
+    /* Bridges: a street that ends at the water goes on to the other side, and no stretch of river stays without one */
+    {
+      const wetLine = e => e.kind === 'river', first = network([...lanesOf, ...small]).nodes, spans = [];
+      const cast = (x, y, dx, dy) => { let best = 170 * size, hit = null; for (const e of [...lanesOf, ...small]) { if (wetLine(e)) continue; const rx = e.b[0] - e.a[0], ry = e.b[1] - e.a[1], c = dx * ry - dy * rx; if (Math.abs(c) < 1e-6) continue; const qx = e.a[0] - x, qy = e.a[1] - y, t = (qx * ry - qy * rx) / c, u = (qx * dy - qy * dx) / c; if (t > 4 * size && t < best && u >= 0 && u <= 1) { best = t; hit = e; } } if (hit && [...lanesOf].some(e => { if (!wetLine(e)) return false; const rx = e.b[0] - e.a[0], ry = e.b[1] - e.a[1], c = dx * ry - dy * rx, l = Math.hypot(rx, ry); if (Math.abs(c) > .55 * l) return false; const qx = e.a[0] - x, qy = e.a[1] - y, t = (qx * ry - qy * rx) / (c || 1e-9), u = (qx * dy - qy * dx) / (c || 1e-9); return t > -2 && t < best && u >= -.05 && u <= 1.05; })) return null; return hit && isDry1(hit) && hit.kind !== 'star' && offWater(x + dx * best, y + dy * best) > 5 * size && Math.abs(turnTo(hit.a, hit.b)[0] * -dy + turnTo(hit.a, hit.b)[1] * dx) > .35 ? [x + dx * (best + 1), y + dy * (best + 1)] : null; }, isDry1 = e => !wetLine(e) && e.kind !== 'rail';
+      const spaced = (x, y, d) => !spans.some(q => Math.hypot(q[0] - x, q[1] - y) < d * size), add1 = (a, b) => small.push({ a, b, half: 8.5 * size, kind: 'lane' });
+      const ends = []; for (const n of first) {
+        const wet = [...n.to].filter(([, e]) => wetLine(e)); if (wet.length !== 2 || [...n.to.values()].some(e => e.kind === 'rail')) continue; const [p, q] = wet.map(([i]) => first[i]), [dx, dy] = turnTo([p.x, p.y], [q.x, q.y]), dry = [...n.to].filter(([, e]) => isDry1(e)).map(([i]) => { const d = turnTo([n.x, n.y], [first[i].x, first[i].y]); return { d, side: d[0] * -dy + d[1] * dx }; }).filter(w => Math.abs(w.side) > .5);
+        if (dry.some(w => w.side > 0) && dry.some(w => w.side < 0)) spans.push([n.x, n.y]); else if (dry.length) ends.push([n, dry.sort((a, b) => Math.abs(b.side) - Math.abs(a.side))[0], [-dy, dx]]);
+      }
+      for (const [n, w, up] of ends) { const s = w.side > 0 ? -1 : 1, b = !spaced(n.x, n.y, 34) || offRail(n.x, n.y) < 12 * size ? null : cast(n.x, n.y, -w.d[0], -w.d[1]) || cast(n.x, n.y, up[0] * s, up[1] * s); if (b) { add1([n.x, n.y], b); spans.push([n.x, n.y]); } else if (!low) for (let i = small.length - 1; i >= 0; i--) if ([small[i].a, small[i].b].some(p => Math.hypot(p[0] - n.x, p[1] - n.y) < 4 * size)) small.splice(i, 1); }   // no room for a bridge: then no street that stops at the water either
+      for (const l of [north, south]) for (let i = 1; i < l.length; i++) { const [x0, y0] = l[i - 1], [dx, dy, len] = turnTo(l[i - 1], l[i]), x = x0 + dx * len / 2, y = y0 + dy * len / 2; if (!spaced(x, y, 70) || offRail(x, y) < 20 * size) continue; const a = cast(x, y, -dy, dx), b = cast(x, y, dy, -dx); if (a && b) { add1(a, b); spans.push([x, y]); } }
+    }
+    let map, nodes0, crossings; const isDry = e => e.kind !== 'river' && e.kind !== 'rail', has = (n, kind) => [...n.to.values()].some(e => e.kind === kind);
+    for (let pass = 0; pass < 4; pass++) {                 // side streets that lead nowhere are taken out, and the blocks beside them grow together
+    map = network([...lanesOf, ...small]); nodes0 = map.nodes; crossings = [];
     /* Nothing drives in the river or along the tracks. A street may only cross: over a bridge, or straight across at a level crossing. */
-    const isDry = e => e.kind !== 'river' && e.kind !== 'rail', has = (n, kind) => [...n.to.values()].some(e => e.kind === kind), crossings = [];
     for (const n of nodes0) if (has(n, 'river')) {
       const wet = [...n.to].filter(([, e]) => e.kind === 'river'); if (wet.length !== 2 || has(n, 'rail')) continue; const [p, q] = wet.map(([i]) => nodes0[i]), [dx, dy] = turnTo([p.x, p.y], [q.x, q.y]);
-      const dry = [...n.to].filter(([, e]) => isDry(e)).map(([i, e]) => ({ d: turnTo([n.x, n.y], [nodes0[i].x, nodes0[i].y]), e, m: nodes0[i] })).map(w => ({ ...w, side: w.d[0] * -dy + w.d[1] * dx })).filter(w => Math.abs(w.side) > .5 && (has(w.m, 'river') || offWater(w.m.x, w.m.y) > 0)).sort((a, b) => Math.abs(b.side) - Math.abs(a.side)), one = dry.find(w => w.side > 0), two = dry.find(w => w.side < 0); if (one && two) n.over = [one, two];
+      const dry = [...n.to].filter(([, e]) => isDry(e)).map(([i, e]) => {   // go on over the water, past other crossings if there are any, until there is land
+        const edges = [e], d0 = turnTo([n.x, n.y], [nodes0[i].x, nodes0[i].y]); let m = nodes0[i]; while (!has(m, 'river') && offWater(m.x, m.y) <= 0 && edges.length < 5) { const on = [...m.to].filter(([, q]) => isDry(q) && !edges.includes(q)).map(([j, q]) => ({ q, j, d: turnTo([m.x, m.y], [nodes0[j].x, nodes0[j].y]) })).sort((a, b) => b.d[0] * d0[0] + b.d[1] * d0[1] - a.d[0] * d0[0] - a.d[1] * d0[1])[0]; if (!on || on.d[0] * d0[0] + on.d[1] * d0[1] < .93) break; edges.push(on.q); m = nodes0[on.j]; }
+        return { d: turnTo([n.x, n.y], [m.x, m.y]), e, edges, m }; }).map(w => ({ ...w, side: w.d[0] * -dy + w.d[1] * dx })).filter(w => Math.abs(w.side) > .42 && (has(w.m, 'river') || offWater(w.m.x, w.m.y) > 0)).sort((a, b) => Math.abs(b.side) - Math.abs(a.side)), one = dry.find(w => w.side > 0), two = dry.find(w => w.side < 0); if (one && two) n.over = [one, two];
     }
-    for (let again = true; again;) { again = false; for (const n of nodes0) if (n.over && n.over.some(w => has(w.m, 'river') && !(w.m.over && w.m.over.some(v => v.e === w.e)))) { n.over = null; again = true; } }
+    for (let again = true; again;) { again = false; for (const n of nodes0) if (n.over && n.over.some(w => has(w.m, 'river') && !(w.m.over && w.m.over.some(v => v.edges.includes(w.edges[w.edges.length - 1]))))) { n.over = null; again = true; } }
+    for (const n of nodes0) if (n.over) for (const w of n.over) for (const e of w.edges) e.span = true;
     nodes0.forEach((n, i) => { for (const [j, e] of n.to) {
-      if (j < i || !isDry(e)) continue; const m = nodes0[j], l = Math.hypot(m.x - n.x, m.y - n.y), k = Math.max(1, Math.ceil(l / (2.5 * size))), bridge = [n, m].filter(q => has(q, 'river')).every(q => q.over && q.over.some(w => w.e === e)) && (has(n, 'river') || has(m, 'river'));
+      if (j < i || !isDry(e)) continue; const m = nodes0[j], l = Math.hypot(m.x - n.x, m.y - n.y), k = Math.max(1, Math.ceil(l / (2.5 * size))), bridge = e.span;
       /* close to a track only right at the crossing itself */
       const zone = (q, o) => { if (!has(q, 'rail')) return 0; const [r0] = [...q.to].find(([, e]) => e.kind === 'rail'), [dx, dy] = turnTo([q.x, q.y], [nodes0[r0].x, nodes0[r0].y]), [ex, ey] = turnTo([q.x, q.y], [o.x, o.y]), s0 = Math.abs(ex * -dy + ey * dx); return s0 < .6 ? 1e9 : 13.5 * size / s0; }, za = zone(n, m), zb = zone(m, n); if (za + zb > l + size && (za > 1e8 || zb > 1e8 || (za && zb))) e.no = true;
-      for (let q = 0; q <= k; q++) { const X = lerp(n.x, m.x, q / k), Y = lerp(n.y, m.y, q / k), f = l * q / k; if (f >= za && l - f >= zb && offRail(X, Y) < 3.4 * size) e.no = true; if (!bridge && offWater(X, Y) < -4 * size) e.no = true; }
+      let beside = 0;
+      for (let q = 0; q <= k; q++) { const X = lerp(n.x, m.x, q / k), Y = lerp(n.y, m.y, q / k), f = l * q / k, gap1 = f >= za && l - f >= zb ? offRail(X, Y) : 1e9; beside = gap1 < (e.half - 2.2 * size) / 2 + 4 * size ? beside + l / k : 0; if (gap1 < 3.4 * size || beside > 6 * size) e.no = true; if (!bridge && offWater(X, Y) < -4 * size) e.no = true; }
     } });
     for (const n of nodes0) if (has(n, 'rail')) {
       const [r0] = [...n.to].find(([, e]) => e.kind === 'rail'), [dx, dy] = turnTo([n.x, n.y], [nodes0[r0].x, nodes0[r0].y]), ways = [...n.to].filter(([, e]) => isDry(e) && !e.no).map(([i, e]) => ({ d: turnTo([n.x, n.y], [nodes0[i].x, nodes0[i].y]), e })).map(w => ({ ...w, side: w.d[0] * -dy + w.d[1] * dx }));
       if (!has(n, 'river') && !crossings.some(c => Math.hypot(c.n.x - n.x, c.n.y - n.y) < 36 * size) && ways.some(w => w.side > .5) && ways.some(w => w.side < -.5)) { n.level = true; const best1 = up => ways.filter(w => w.side * up > .5).sort((a, b) => Math.abs(b.side) - Math.abs(a.side))[0], both = [best1(1), best1(-1)]; n.cross = both.map(w => w.e); for (const w of ways) if (!both.includes(w)) w.e.no = true; crossings.push({ n, ways: both }); } else for (const e of n.to.values()) if (isDry(e)) e.no = true;
+    }
+
+    for (const n of nodes0) if (n.over && n.over.some(w => w.edges.some(e => e.no))) { n.over = null; for (const e of n.to.values()) if (isDry(e)) e.no = true; }
+    if (pass === 0) break; let cut = 0;
+    nodes0.forEach((n, i) => { for (const [k, e] of n.to) {
+      if (k < i || !e.no || e.kind !== 'lane') continue; const m = nodes0[k];
+      for (let q = small.length - 1; q >= 0; q--) { const { a, b } = small[q], [dx, dy, l] = turnTo(a, b), on = p => { const t = (p.x - a[0]) * dx + (p.y - a[1]) * dy; return Math.abs((p.x - a[0]) * -dy + (p.y - a[1]) * dx) < 1.6 * size && t > -3 * size && t < l + 3 * size ? t : null; }, t0 = on(n), t1 = on(m); if (t0 === null || t1 === null) continue; const lo = Math.min(t0, t1), hi = Math.max(t0, t1), at2 = t => [a[0] + dx * t, a[1] + dy * t]; if (lo > 5 * size && hi < l - 5 * size) break; cut++; if (hi - lo > l - 8 * size) small.splice(q, 1); else if (lo <= 5 * size) small[q] = { ...small[q], a: at2(hi - 1) }; else small[q] = { ...small[q], b: at2(lo + 1) }; break; }
+    } });
+    if (!cut) break;
+    }
+    /* Roundabouts: only where three or more open streets meet with room around them. Every router stands on one. */
+    const ISLE = 8.5 * size, RIM1 = 19 * size, CIRC = 13.6 * size, circles = [];
+    for (const n of nodes0.map((n, i) => ({ n, i, open: n.to.size + [...n.to.values()].filter(e => e.half > 10 * size).length * .4 + rand(0, .5) })).filter(({ n }) => {
+      if (n.to.size < 3 || !front(vec(n.x, n.y)) || clear(n.x, n.y) < 17 * size || ![...n.to].every(([j, e]) => isDry(e) && !e.no && e.kind !== 'star' && Math.hypot(nodes0[j].x - n.x, nodes0[j].y - n.y) > 27 * size)) return false;
+      const [x, y] = spot(n.x, n.y), dirs = [...n.to].map(([j]) => Math.atan2(nodes0[j].y - n.y, nodes0[j].x - n.x)).sort((a, b) => a - b); return x > 34 * fit && x < W - 34 * fit && y > H * .6 && y < world - 26 * fit && dirs.every((a, q) => ((dirs[(q + 1) % dirs.length] - a + TAU) % TAU) > (wide ? .6 : .5));
+    }).sort((a, b) => b.open - a.open)) {
+      if (circles.length >= (wide ? 16 : low ? 4 : 10)) break; if (circles.some(q => Math.hypot(q.x - n.n.x, q.y - n.n.y) < (wide ? 105 : 78) * size)) continue;
+      n.n.circle = true; const [x, y] = spot(n.n.x, n.n.y), [l] = spot(n.n.x - ISLE, n.n.y), [r1] = spot(n.n.x + ISLE, n.n.y), [, t] = spot(n.n.x, n.n.y - ISLE), [, b] = spot(n.n.x, n.n.y + ISLE); circles.push({ i: n.i, x: n.n.x, y: n.n.y, px: x, py: y, rx: (r1 - l) / 2, ry: (b - t) / 2 });
     }
 
     /* step back from the middle of every street to find the kerb */
@@ -1758,10 +1804,15 @@
       const K = kerbs(f); if (!K) continue; const ring0 = K.map(k => k.p), area = areaOf(ring0.map(([x, y]) => ({ x, y }))); if (area < 330 * size * size || ring0.some(p => !front(vec(...p)))) continue;
       const sides = ring0.map((p, i) => { const [dx, dy, l] = turnTo(p, ring0[(i + 1) % ring0.length]); return { x: p[0], y: p[1], dx, dy, l, nx: -dy, ny: dx }; }), xs = ring0.map(p => p[0]), ys = ring0.map(p => p[1]), box = [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)];
       let X = mx, Y = my, sBest = -1, reach = 0; for (let i = 1; i < 10; i++) for (let j = 1; j < 10; j++) { const x = lerp(box[0], box[2], i / 10), y = lerp(box[1], box[3], j / 10); let q = 1e9, d = 1e9; for (const e of sides) { const o = (x - e.x) * e.nx + (y - e.y) * e.ny; d = Math.min(d, o); q = Math.min(q, o / (55 * Math.abs(e.nx) + 34 * Math.abs(e.ny))); } if (q > sBest) { sBest = q; X = x; Y = y; } reach = Math.max(reach, d); }
+      if (sBest <= .16) for (let i = 1; i < 16; i++) for (let j = 1; j < 16; j++) {
+        const x = lerp(box[0], box[2], i / 16), y = lerp(box[1], box[3], j / 16); let odd = false, d = 1e9;
+        for (const e of sides) { const bx = e.x + e.dx * e.l, by = e.y + e.dy * e.l, t = clamp((x - e.x) * e.dx + (y - e.y) * e.dy, 0, e.l); if ((e.y > y) !== (by > y) && x < (bx - e.x) * (y - e.y) / (by - e.y) + e.x) odd = !odd; d = Math.min(d, Math.hypot(e.x + e.dx * t - x, e.y + e.dy * t - y)); }
+        if (odd && d / 52 > sBest) { sBest = d / 52; X = x; Y = y; reach = Math.max(reach, d); }
+      }
       if (sBest <= .05) continue;
       const x0 = X - 55 * sBest, x1 = X + 55 * sBest, y0 = Y - 34 * sBest, y1 = Y + 34 * sBest, c = stand(X, Y), [lx] = spot(x0, Y), [rx] = spot(x1, Y), [, ty] = spot(X, y0), [, by] = spot(X, y1);
       const foot = K.map((k, i) => ({ ...sides[i], half: k.half, kind: k.kind })).filter(e => e.ny < -.7 && e.kind !== 'river' && e.kind !== 'rail').sort((a, b) => b.l - a.l)[0], kerb = foot ? [foot.x + foot.dx * foot.l / 2 - foot.nx * foot.half, foot.y + foot.dy * foot.l / 2 - foot.ny * foot.half, Math.atan2(-foot.dy, -foot.dx)] : [X, box[3] + 8 * size, 0];
-      sides.forEach((e, i) => { e.wideRoad = K[i].kind === 'road' && K[i].half > 10.5 * size; }); const within = (x, y) => { let odd = false, d = 1e9; for (let i = 0, j = ring0.length - 1; i < ring0.length; j = i++) { const [ax, ay] = ring0[i], [bx, by] = ring0[j]; if ((ay > y) !== (by > y) && x < (bx - ax) * (y - ay) / (by - ay) + ax) odd = !odd; const ux = bx - ax, uy = by - ay, t = clamp(((x - ax) * ux + (y - ay) * uy) / (ux * ux + uy * uy || 1)); d = Math.min(d, Math.hypot(ax + ux * t - x, ay + uy * t - y)); } return odd ? d : -d; };
+      sides.forEach((e, i) => { e.wideRoad = K[i].kind === 'road' && K[i].half > 10.5 * size; }); const rounds1 = circles.filter(q => q.x > box[0] - 30 * size && q.x < box[2] + 30 * size && q.y > box[1] - 30 * size && q.y < box[3] + 30 * size), within = (x, y) => { let odd = false, d = 1e9; for (let i = 0, j = ring0.length - 1; i < ring0.length; j = i++) { const [ax, ay] = ring0[i], [bx, by] = ring0[j]; if ((ay > y) !== (by > y) && x < (bx - ax) * (y - ay) / (by - ay) + ax) odd = !odd; const ux = bx - ax, uy = by - ay, t = clamp(((x - ax) * ux + (y - ay) * uy) / (ux * ux + uy * uy || 1)); d = Math.min(d, Math.hypot(ax + ux * t - x, ay + uy * t - y)); } if (odd) for (const q of rounds1) d = Math.min(d, Math.hypot(q.x - x, q.y - y) - RIM1 - 1.5 * size); return odd ? d : -d; };
       let pole = [X, Y], deep = -1; for (let i = 1; i < 12; i++) for (let j = 1; j < 12; j++) { const x = lerp(box[0], box[2], i / 12), y = lerp(box[1], box[3], j / 12), q = within(x, y); if (q > deep) { deep = q; pole = [x, y]; } }
       /* a gently curved edge counts as one street front */
       const turnAt = i => { const a = sides[(i + sides.length - 1) % sides.length], b = sides[i % sides.length]; return Math.abs(Math.asin(clamp(a.dx * b.dy - a.dy * b.dx, -1, 1))); }, first1 = sides.reduce((m, _, i) => turnAt(i) > turnAt(m) ? i : m, 0), runs = [];
@@ -1775,7 +1826,7 @@
     const water = stream(north, WET); water.south = stream(south, BRANCH * 1.15);
     for (const n of nodes0) if (n.over) {
       n.bridge = true;
-      for (const { d, e, side } of n.over) { const l = Math.min(d[2], (WET * 1.2 + 4 * size) / Math.abs(side)), w = Math.min(7, e.half / size * .6) * size, line = [[n.x, n.y], [n.x + d[0] * l, n.y + d[1] * l]]; ribbon(bridges, line, w); for (const o of [-w, w]) draw(edges, way(line, o)); draw(dashes, way(line)); }
+      for (const { d, e, side } of n.over) { const l = Math.min(d[2], (WET * 1.2 + 4 * size) / Math.abs(side)), w = (e.half - 2.2 * size) / 2 + 4.8 * size, line = [[n.x, n.y], [n.x + d[0] * l, n.y + d[1] * l]]; ribbon(bridges, line, w); for (const o of [-w, w]) draw(edges, way(line, o)); draw(dashes, way(line)); }
     }
     const names = shuffle(STATIONS), stops = [], piers = new Path2D(), parapets = new Path2D(), pierSteel = new Path2D(), pierTies = new Path2D();
     const rails = tracks.map(l => {
@@ -1783,9 +1834,13 @@
       ribbon(bed, l.at, 7.4 * size, o); for (const w of [-2.7, 2.7]) draw(steel, way(l.at, w * size, o));
       for (let i = 0, left = 0; i < (l.loop ? n : n - 1); i++) { const a = l.at[i], b = l.at[(i + 1) % n], [dx, dy, len] = turnTo(a, b); for (; left < len; left += 6 * size) { const X = a[0] + dx * left, Y = a[1] + dy * left, p = vec(X - dy * 4.6 * size, Y + dx * 4.6 * size), q = vec(X + dy * 4.6 * size, Y - dx * 4.6 * size); if (front(p) && front(q)) { ties.moveTo(...project(p)); ties.lineTo(...project(q)); } } left -= len; }
       line.stops = l.stops.map(at0).map(p => {
-        let best = 1e9, i0 = 0; l.at.forEach((q, i) => { const e = Math.hypot(q[0] - p[0], q[1] - p[1]); if (e < best) { best = e; i0 = i; } }); const [X, Y] = l.at[i0], [dx, dy] = turnTo(l.at[Math.max(0, i0 - 1)], l.at[Math.min(n - 1, i0 + 1)]), up = dx > 0 ? 1 : -1; if (!front(vec(X, Y))) return -1;
+        let best = 1e9, i0 = 0; l.at.forEach((q, i) => { const e = Math.hypot(q[0] - p[0], q[1] - p[1]); if (e < best) { best = e; i0 = i; } });
+        const at1 = i => l.at[l.loop ? (i + n * 2) % n : clamp(i, 0, n - 1)]; let top = 1e9, seg = null;                     // the straightest piece nearby, away from crossings and water
+        for (let i = i0 - 6; i <= i0 + 6; i++) { if (!l.loop && (i < 1 || i > n - 3)) continue; const a = at1(i), b = at1(i + 1), d0 = turnTo(at1(i - 1), a), d = turnTo(a, b), d1 = turnTo(b, at1(i + 2)), X = (a[0] + b[0]) / 2, Y = (a[1] + b[1]) / 2, others = tracks.some(o => o !== l && o.at.some(q => Math.hypot(q[0] - X, q[1] - Y) < 34 * size)), cost = (2 - d0[0] * d[0] - d0[1] * d[1] - d1[0] * d[0] - d1[1] * d[1]) * 260 + Math.abs(i + .5 - i0) * 2 + (crossings.some(c => Math.hypot(c.n.x - X, c.n.y - Y) < 31 * size) ? 90 : 0) + (offWater(X, Y) < 14 * size ? 120 : 0) + (others ? 90 : 0) + (front(vec(X, Y)) ? 0 : 1e6); if (cost < top) { top = cost; seg = { X, Y, dx: d[0], dy: d[1] }; } }
+        if (!seg || top > 1e5) return -1; const { X, Y, dx, dy } = seg, up = dx > 0 ? 1 : -1;
         const [x, y] = spot(X, Y); let near = 1e9, t = 0; for (let q = 0; q <= line.N; q++) { const e = Math.hypot(line.pts[q * 2] - x, line.pts[q * 2 + 1] - y); if (e < near) { near = e; t = q / line.N; } }
-        if (x > 30 * fit && x < W - 30 * fit) stops.push({ ...stand(X + dy * up * 12 * size, Y - dx * up * 12 * size), stop: names.pop() || 'Main St', color: l.color, k: .72 * fit * (wide ? 1 : .85) });
+        const P = (f, o) => spot(X + dx * f * size + dy * up * o * size, Y + dy * f * size - dx * up * o * size);
+        if (top < 85 && x > 30 * fit && x < W - 30 * fit) stops.push({ ...stand(X + dy * up * 11.5 * size, Y - dx * up * 11.5 * size), stop: names.pop() || 'Main St', color: l.color, k: .72 * fit * (wide ? 1 : .85), floor: [P(-16, 8.6), P(16, 8.6), P(16, 14.6), P(-16, 14.6)], line: [P(-15.4, 9.5), P(15.4, 9.5)], roof: [P(-11, 9.6), P(11, 9.6), P(11, 15.2), P(-11, 15.2)], posts: [P(-9, 13.4), P(9, 13.4)], seat: [P(-5, 13), P(5, 13)], track: [P(-16, 0), P(16, 0)] });
         return t;
       });
       /* the tracks get their own bridge wherever they meet the river */
@@ -1796,8 +1851,8 @@
     /* level crossings: planks over the tracks, and a gate on every side */
     const planks = new Path2D(), plankEdge = new Path2D(), level1 = crossings.filter(({ n, ways }) => front(vec(n.x, n.y)) && ways.every(w => !w.e.no)).map(({ n, ways }) => {
       const [x, y] = spot(n.x, n.y), gates = ways.map(({ d, e, side }) => {
-        const far = 11.5 * size / Math.abs(side), w = Math.min(6.4 * size, e.half * .6), g = [n.x + d[0] * far, n.y + d[1] * far], line = [[n.x, n.y], [n.x + d[0] * far * .84, n.y + d[1] * far * .84]]; ribbon(planks, line, w); for (const o of [-w, w]) draw(plankEdge, way(line, o)); const stop = far + 4 * size;
-        return { a: spot(g[0] + d[1] * w, g[1] - d[0] * w), b: spot(g[0] - d[1] * w, g[1] + d[0] * w), stop: spot(n.x + d[0] * stop + d[1] * 2.6 * size, n.y + d[1] * stop - d[0] * 2.6 * size), alt: spot(n.x + d[0] * stop - d[1] * 2.6 * size, n.y + d[1] * stop + d[0] * 2.6 * size) };
+        const far = 11.5 * size / Math.abs(side), w = (e.half - 2.2 * size) / 2 + 4.6 * size, g = [n.x + d[0] * far, n.y + d[1] * far], line = [[n.x, n.y], [n.x + d[0] * far * .84, n.y + d[1] * far * .84]]; ribbon(planks, line, w); for (const o of [-w, w]) draw(plankEdge, way(line, o)); const stop = far + 4 * size, o1 = Math.max(0, (e.half - 2.2 * size) / 2);
+        return { a: spot(g[0] + d[1] * w, g[1] - d[0] * w), b: spot(g[0] - d[1] * w, g[1] + d[0] * w), stop: spot(n.x + d[0] * stop + d[1] * o1, n.y + d[1] * stop - d[0] * o1), alt: spot(n.x + d[0] * stop - d[1] * o1, n.y + d[1] * stop + d[0] * o1) };
       });
       return { x, y, gates, on: rails.map(l => { let near = 1e9, t = 0; for (let q = 0; q <= l.N; q++) { const e = Math.hypot(l.pts[q * 2] - x, l.pts[q * 2 + 1] - y); if (e < near) { near = e; t = q / l.N; } } return [l, t, near]; }).filter(q => q[2] < 9 * size * fit) };
     });
@@ -1815,22 +1870,37 @@
       }
     }
     const shown = nodes0.filter(n => n.to.size > 2 && front(vec(n.x, n.y))), dryEdge = e => isDry(e) && !e.no, zebra = new Path2D();
-    nodes0.forEach(n => { if (n.to.size < 3 || has(n, 'rail') || has(n, 'river') || !front(vec(n.x, n.y))) return; for (const [j, e] of n.to) { if (!dryEdge(e) || e.kind === 'lane') continue; const m = nodes0[j], [dx, dy, l] = turnTo([n.x, n.y], [m.x, m.y]); if (l < 30 * size) continue; for (const o of [-6, -3, 0, 3, 6]) { const p = q => spot(n.x + dx * q * size - dy * o * size, n.y + dy * q * size + dx * o * size); zebra.moveTo(...p(13)); zebra.lineTo(...p(17)); } } });
-    nodes0.forEach((n, i) => { for (const [j, e] of n.to) { if (j < i || !dryEdge(e)) continue; const m = nodes0[j], [dx, dy, l] = turnTo([n.x, n.y], [m.x, m.y]), g0 = n.to.size > 2 ? 11 * size : 0, g1 = m.to.size > 2 ? 11 * size : 0; if (l < g0 + g1 + 3) continue; const line = [[n.x + dx * g0, n.y + dy * g0], [m.x - dx * g1, m.y - dy * g1]]; if (e.kind === 'lane') draw(lanes, way(line, 0, { step: 99 })); else for (const o of [-1.6, 1.6]) draw(avenue, way(line, o * size, { step: 99 })); } });
-    for (const n of shown) if ([...n.to.values()].every(dryEdge)) ring(rings, n.x, n.y, [...n.to.values()].some(e => e.kind !== 'lane') ? 3.4 : 2.4);
-    board = { plates, legs, thin, rings, lanes, avenue, bridges, edges, dashes, piers, parapets, pierSteel, pierTies, planks, plankEdge, zebra };
+    nodes0.forEach(n => { if (n.to.size < 3 || has(n, 'rail') || has(n, 'river') || !front(vec(n.x, n.y))) return; for (const [j, e] of n.to) { if (!dryEdge(e) || e.kind === 'lane') continue; const m = nodes0[j], [dx, dy, l] = turnTo([n.x, n.y], [m.x, m.y]); if (l < 30 * size) continue; for (const o of [-6, -3, 0, 3, 6]) { const p = q => spot(n.x + dx * q * size - dy * o * size, n.y + dy * q * size + dx * o * size), z0 = n.circle ? 21 : 13; zebra.moveTo(...p(z0)); zebra.lineTo(...p(z0 + 4)); } } });
+    nodes0.forEach((n, i) => { for (const [j, e] of n.to) { if (j < i || !dryEdge(e)) continue; const m = nodes0[j], [dx, dy, l] = turnTo([n.x, n.y], [m.x, m.y]), gap1 = q => q.circle ? 27 * size : q.to.size > 2 ? 11 * size : 0, g0 = gap1(n), g1 = gap1(m); if (l < g0 + g1 + 3) continue; const line = [[n.x + dx * g0, n.y + dy * g0], [m.x - dx * g1, m.y - dy * g1]]; if (e.kind === 'lane') draw(lanes, way(line, 0, { step: 99 })); else for (const o of [-1.6, 1.6]) draw(avenue, way(line, o * size, { step: 99 })); } });
+    for (const n of shown) if (!n.circle && [...n.to.values()].every(dryEdge)) ring(rings, n.x, n.y, [...n.to.values()].some(e => e.kind !== 'lane') ? 3.4 : 2.4);
+    const disc = (p, q, rad) => { draw(p, way(Array.from({ length: 28 }, (_, i) => [q.x + Math.cos(i * TAU / 28) * rad, q.y + Math.sin(i * TAU / 28) * rad]), 0, { loop: true, step: 99, corner: 0 })); p.closePath(); }, round = { rim: new Path2D(), mouths: new Path2D(), isle: new Path2D(), dash: new Path2D() };
+    for (const q of circles) { disc(round.rim, q, RIM1); disc(round.isle, q, ISLE); disc(round.dash, q, CIRC); const n = nodes0[q.i]; for (const [j, e] of n.to) { const [dx, dy] = turnTo([n.x, n.y], [nodes0[j].x, nodes0[j].y]); ribbon(round.mouths, [[n.x + dx * 12 * size, n.y + dy * 12 * size], [n.x + dx * 26 * size, n.y + dy * 26 * size]], e.half - 2.4 * size); } }
+    board = { round, plates, legs, thin, rings, lanes, avenue, bridges, edges, dashes, piers, parapets, pierSteel, pierTies, planks, plankEdge, zebra };
 
+    /* a route through these crossings: in the middle of the lane, or of the whole street, and around every island */
+    const route1 = (list, mid, from) => {
+      const N = list.map(i => nodes0[i]), segs = N.slice(1).map((b, i) => { const a = N[i], e = a.to.get(list[i + 1]), [dx, dy, l] = turnTo([a.x, a.y], [b.x, b.y]); return { dx, dy, l, o: mid ? 0 : ((e ? e.half : 7.5 * size) - 2.2 * size) / 2 }; }), pts = [], side = (n, s) => [n.x - s.dy * s.o, n.y + s.dx * s.o];
+      const into = (n, s) => { const f = Math.sqrt(CIRC * CIRC - s.o * s.o); return [n.x - s.dx * f - s.dy * s.o, n.y - s.dy * f + s.dx * s.o]; }, out = (n, s) => { const f = Math.sqrt(CIRC * CIRC - s.o * s.o); return [n.x + s.dx * f - s.dy * s.o, n.y + s.dy * f + s.dx * s.o]; };
+      const turn = (n, a, b, same) => { const t0 = Math.atan2(a[1] - n.y, a[0] - n.x), t1 = Math.atan2(b[1] - n.y, b[0] - n.x); let go = (t0 - t1 + TAU * 2) % TAU; if (go > TAU - .5 && !same) go = 0; const k = Math.max(1, Math.ceil(go / .3)); pts.push(a); for (let q = 1; q < k; q++) { const t = t0 - go * q / k; pts.push([n.x + Math.cos(t) * CIRC, n.y + Math.sin(t) * CIRC]); } pts.push(b); };
+      const near = from && Math.hypot(from[0] - N[0].x, from[1] - N[0].y) < 24 * size; if (N[0].circle && near) turn(N[0], from, out(N[0], segs[0])); else { if (near) pts.push(from); pts.push(N[0].circle ? out(N[0], segs[0]) : side(N[0], segs[0])); }
+      for (let i = 1; i < N.length - 1; i++) {
+        const n = N[i], a = segs[i - 1], b = segs[i]; if (n.circle) { turn(n, into(n, a), out(n, b)); continue; }
+        const c = a.dx * b.dy - a.dy * b.dx, d = a.dx * b.dx + a.dy * b.dy; if (Math.abs(c) < .2) { const p = side(n, a), q = side(n, b); if (d > 0) pts.push([(p[0] + q[0]) / 2, (p[1] + q[1]) / 2]); else pts.push(p, q); continue; }
+        const t = clamp((b.o - a.o * d) / (-a.dx * b.dy + a.dy * b.dx), -16 * size, 16 * size), p = side(n, a); pts.push([p[0] + a.dx * t, p[1] + a.dy * t]);
+      }
+      const n = N[N.length - 1], e = segs[segs.length - 1]; pts.push(n.circle ? into(n, e) : side(n, e)); const l = way(pts.filter((p, i) => !i || Math.hypot(p[0] - pts[i - 1][0], p[1] - pts[i - 1][1]) > .6), 0, { corner: 5 * size }); l.end = pts[pts.length - 1]; return l;
+    };
     /* traffic: drives along the streets, turns at corners and keeps to its side of the road */
     const roads = [], from = shown.filter(n => { const [x, y] = spot(n.x, n.y); return x > 0 && x < W && y < world; });
     for (let n = 0; n < 900 && roads.length < (wide ? 120 : 56) && from.length; n++) {
-      let a = pick(from), dir0 = null, left = rand(2, 8) * PA; const list = [[a.x, a.y]];
+      let a = pick(from), dir0 = null, left = rand(2, 8) * PA; const list = [nodes0.indexOf(a)];
       for (let q = 0; q < 60 && left > 0; q++) {
-        const ways = [...a.to].filter(([, e]) => dryEdge(e)).map(([i]) => { const b = nodes0[i], d = turnTo([a.x, a.y], [b.x, b.y]); return { b, d, ahead: dir0 ? d[0] * dir0[0] + d[1] * dir0[1] : 0 }; }).filter(w => !dir0 || w.ahead > -.3); if (!ways.length) break;
-        const w = dir0 && Math.random() > .22 ? ways.reduce((p, q) => q.ahead > p.ahead ? q : p) : pick(ways); a = w.b; dir0 = w.d; left -= w.d[2]; list.push([a.x, a.y]);
+        const ways = [...a.to].filter(([, e]) => dryEdge(e)).map(([i]) => { const b = nodes0[i], d = turnTo([a.x, a.y], [b.x, b.y]); return { i, b, d, ahead: dir0 ? d[0] * dir0[0] + d[1] * dir0[1] : 0 }; }).filter(w => !dir0 || w.ahead > -.3); if (!ways.length) break;
+        const w = dir0 && Math.random() > .22 ? ways.reduce((p, q) => q.ahead > p.ahead ? q : p) : pick(ways); a = w.b; dir0 = w.d; left -= w.d[2]; list.push(w.i);
       }
-      const busy = p => clear(p[0], p[1]) < 3 * size; while (list.length && busy(list[0])) list.shift(); while (list.length && busy(list[list.length - 1])) list.pop();
+      const busy = i => clear(nodes0[i].x, nodes0[i].y) < 3 * size; while (list.length && busy(list[0])) list.shift(); while (list.length && busy(list[list.length - 1])) list.pop();
       if (list.length < 3) continue;
-      const l = way(list, 2.6 * size, { corner: 6 * size }), good = l.pts.filter((q, k) => k % 2 ? q < world && q > H * .6 : q > 0 && q < W).length / l.pts.length;
+      const l = route1(list), good = l.pts.filter((q, k) => k % 2 ? q < world && q > H * .6 : q > 0 && q < W).length / l.pts.length;
       if (l.N > 12 && good > .85) roads.push(l);
     }
     const corners = shown.map(n => stand(n.x, n.y));
@@ -1838,12 +1908,12 @@
     nodes0.forEach((n, i) => { if (!front(vec(n.x, n.y)) || (!n.bridge && has(n, 'river')) || (!n.level && offRail(n.x, n.y) < 0)) return; const [x, y] = spot(n.x, n.y); if (x > 4 && x < W - 4 && y > at(0, 3 * DEG)[1] && y < world - 8 * fit) all.set(i, { i, x, y, out: [], busy: !!(n.level || n.bridge) || clear(n.x, n.y) < 3 * size }); });
     for (const n of all.values()) for (const [j, e] of nodes0[n.i].to) if (dryEdge(e) && all.has(j)) n.out.push([j, Math.hypot(nodes0[j].x - nodes0[n.i].x, nodes0[j].y - nodes0[n.i].y) * (e.kind === 'lane' ? 1.2 : 1)]);
     for (const n of all.values()) { if (seen2.has(n.i)) continue; const team = [n]; seen2.add(n.i); for (let q = 0; q < team.length; q++) for (const [j] of team[q].out) if (!seen2.has(j)) { seen2.add(j); team.push(all.get(j)); } if (team.length > graph.length) graph = team; }
-    const drive = list => { if (list.length < 2) return null; const l = way(list.map(i => [nodes0[i].x, nodes0[i].y]), 2.6 * size, { corner: 6 * size }); return l.N > 1 && l.total > 1 ? l : null; };
+    const drive = (list, mid, from) => { if (list.length < 2) return null; const l = route1(list, mid, from); return l.N > 1 && l.total > 1 ? l : null; };
     const flat = pts => { const p = new Path2D(); if (pts.every(q => front(vec(...q)))) { draw(p, way(pts, 0, { loop: true, step: 99, corner: 0 })); p.closePath(); } return p; };
     const strip = (a, b, w) => { const [dx, dy] = turnTo(a, b); return flat([[a[0] - dy * w, a[1] + dx * w], [b[0] - dy * w, b[1] + dx * w], [b[0] + dy * w, b[1] - dx * w], [a[0] + dy * w, a[1] - dx * w]]); };
     const inset = (c, o) => { if (c.reach < o * 1.5) return null; const p = new Path2D(); draw(p, way(c.ring, o, close)); p.closePath(); return p; };
     const lone = l => { for (let i = 0; i < l.pts.length; i += 2) { const x = l.pts[i], y = l.pts[i + 1]; if (wetRail.some(q => Math.abs(q[0] - x) < 9 * size * fit && Math.abs(q[1] - y) < 7 * size * fit)) return false; } return true; }, wetRail = []; for (const l of [...rails, water, water.south]) for (let i = 0; i < l.pts.length; i += 2) wetRail.push([l.pts[i], l.pts[i + 1]]);
-    return { flat, strip, inset, lone, clear, crossings: level1, graph: new Map(graph.map(n => [n.i, n])), drive, size, stand, cells, rails, stops, roads, corners, water, sights: { 'The Logic Gate': stars0[0].at, 'The Signal Tower': at0([-3.55, .1]) } };
+    return { spans: nodes0.filter(n => n.bridge).map(n => [...spot(n.x, n.y), n.x, n.y]).filter(p => p[0] > 0 && p[0] < W && p[1] > H * .6 && p[1] < world), circles, flat, strip, inset, lone, clear, crossings: level1, graph: new Map(graph.map(n => [n.i, n])), drive, size, stand, cells, rails, stops, roads, corners, water, sights: { 'The Logic Gate': stars0[0].at, 'The Signal Tower': at0([-3.55, .1]) } };
   }
 
   /* ---------- Build the scene ---------- */
@@ -1936,7 +2006,7 @@
       }
     }
 
-    if (eggs.length < EGGS.length && redraws++ < 5) return build(); redraws = 0;      // a landmark found no home: plan again
+    if (eggs.length < EGGS.length && redraws++ < 8) return build(); redraws = 0;      // a landmark found no home: plan again
     circuits = plan.roads.map((c, i) => ({ ...c, color: COLORS[i % COLORS.length],
       pulses: Math.random() < .8 ? Array.from({ length: Math.max(1, Math.round(c.total / 300)) }, () => ({ t: Math.random(), v: rand(45, 110) / c.total / 1000 })) : [] }));
 
@@ -1991,7 +2061,7 @@ if (c.use === 'park' || c.use === 'star') { c.color = C.grass; c.look = c.use; c
     const prop = (kind, X, Y, k = 1) => { const s = plan.stand(X, Y); if (s.y > world + 16 || s.v < 2.5 * DEG || s.x < -20 || s.x > W + 20) return; decor.push({ ...s, prop: kind, kind, k: .62 * fit * k * z, slope: 0, n: Math.floor(Math.random() * 997) }); };
     const clearOfAll = (c, X, Y, r) => plan.clear(X, Y) > r && inBlock(c, X, Y) > r * .8 && !c.built.some(b => Math.hypot(b[0] - X, b[1] - Y) < b[2] * .56 + r);
     const inBlock = (c, X, Y) => c.within(X, Y);
-    const set1 = (c, kind, X, Y, k = 1, r = 3.4 * k * z) => { if (!clearOfAll(c, X, Y, r)) return false; if (c.half && Math.hypot((X - c.X) / c.half, (Y - c.Y) / (c.half * .5)) < .92) return false; prop(kind, X, Y, k); c.built.push([X, Y, r * 1.5]); return true; };
+    const set1 = (c, kind, X, Y, k = 1, r = 3.4 * k * z) => { if (kind === 'tree' && c.look !== 'park' && Math.random() < .3) return true; if (!clearOfAll(c, X, Y, r)) return false; if (c.half && Math.hypot((X - c.X) / c.half, (Y - c.Y) / (c.half * .5)) < .92) return false; prop(kind, X, Y, k); c.built.push([X, Y, r * 1.5]); return true; };
     /* evenly along the edge of the block, taking turns */
     const along = (c, inset, step, list, k = 1) => { let i = 0; for (const e of c.runs) { const n = Math.max(e.l > 9 * z ? 1 : 0, Math.floor((e.l - inset) / step)); for (let q = 0; q < n; q++) { const f = (e.l - (n - 1) * step) / 2 + q * step, kind = list[i++ % list.length]; if (kind) set1(c, kind, e.x + e.dx * f + e.nx * inset, e.y + e.dy * f + e.ny * inset, k); } } };
     const around = (c, r, n, list, k = 1, from = 0) => { for (let q = 0; q < n; q++) { const a = from + q * TAU / n, kind = list[q % list.length]; if (kind) set1(c, kind, c.X + Math.cos(a) * r, c.Y + Math.sin(a) * r * .62, k); } };
@@ -2002,56 +2072,59 @@ if (c.use === 'park' || c.use === 'star') { c.color = C.grass; c.look = c.use; c
     const FEATURES = ['fountain', 'statue', 'playground', 'market', 'fountain', 'statue'];
     function dress(c) {
       const kind = c.look, big = c.reach / z;
-      if (kind === 'water') { along(c, 5 * z, 17 * z, ['lamp', 'crate', null, 'lamp', 'bench', null]); return; }
+      if (kind === 'water') { along(c, 5 * z, 17 * z, ['crate', null, 'bench', null]); return; }
       if (kind === 'landmark') {
-        const h = c.half, a = AROUND[c.district] || 'plaza', style = SPECIAL[c.title] || a; if (style === 'dock') { oval1(c, h * 1.16, '#0b2d66'); along(c, 5 * z, 12 * z, ['crate', 'lamp', 'tree', 'bench', 'tree', 'crate', 'flower']); return; }
+        const h = c.half, a = AROUND[c.district] || 'plaza', style = SPECIAL[c.title] || a; if (style === 'dock') { oval1(c, h * 1.16, '#0b2d66'); along(c, 5 * z, 12 * z, ['crate', 'tree', 'bench', null, 'crate', 'flower']); return; }
         const parky = style === 'park', homely = style === 'homes', ring1 = h * 1.02; oval1(c, h * 1.12, parky ? PATH : homely ? PATH : PAVE); if (parky) oval1(c, h * .98, LAWN); lane(c, front(c), 3.6 * z, parky || homely ? PATH : PAVE);
         /* the front stays open like an entrance: flowers and lamps on both sides, benches facing in */
         const seat = (deg, kind1, k = 1, r = 1.16) => { const q = deg * DEG; set1(c, kind1, c.X + Math.cos(q) * h * r, c.Y + Math.sin(q) * h * r * .62, k); };
-        for (const e of [-1, 1]) { const at1 = d => 90 + e * d; seat(at1(16), 'lamp'); seat(at1(34), 'flower'); seat(at1(52), parky ? 'bench' : 'flower'); seat(at1(72), parky ? 'flower' : homely ? 'hedge' : 'statue', homely ? 1 : 1.05, 1.24); seat(at1(94), 'tree', 1.15, 1.22); seat(at1(114), 'tree', 1, 1.2); seat(at1(134), 'tree', 1.1, 1.24); }
-        along(c, 5 * z, 12 * z, parky ? ['tree', 'flower', 'tree', 'hedge', 'tree', 'bench'] : homely ? ['hedge', 'flower', 'tree'] : ['tree', 'lamp', 'tree', 'hedge', 'flower']); if (big > 22) along(c, 15 * z, 14 * z, parky ? ['tree', 'tree', 'flower'] : ['tree', 'flower', 'hedge']); return;
+        for (const e of [-1, 1]) { const at1 = d => 90 + e * d; seat(at1(16), 'hedge'); seat(at1(34), 'flower'); seat(at1(52), parky ? 'bench' : 'flower'); seat(at1(72), parky ? 'flower' : homely ? 'hedge' : 'statue', homely ? 1 : 1.05, 1.24); seat(at1(100), 'tree', 1.15, 1.22); seat(at1(130), parky ? 'tree' : 'flower', 1.1, 1.24); }
+        along(c, 5 * z, 12 * z, parky ? ['tree', 'flower', null, 'hedge', 'tree', 'bench'] : homely ? ['hedge', 'flower', null, 'tree', null] : ['tree', null, 'hedge', 'flower', null]); if (big > 22) along(c, 15 * z, 14 * z, parky ? ['tree', null, 'flower'] : [null, 'flower', 'hedge']); return;
       }
       if (kind === 'park') {
         loop(c, 8.5 * z, 3.4 * z, PATH); const mid = pick(['fountain', 'statue', 'fountain', 'playground']); oval1(c, Math.min(c.reach * .5, 13 * z), PATH); lane(c, front(c), 3 * z, PATH); set1(c, mid, c.X, c.Y, mid === 'statue' ? 1.5 : 1.25, 6 * z);
-        around(c, Math.min(c.reach * .62, 15 * z), 8, ['flower', 'bench', 'flower', 'lamp']); along(c, 4.4 * z, 10 * z, ['tree', 'tree', 'flower', 'tree', 'lamp'], 1.1); if (big > 24) along(c, 16 * z, 12 * z, ['tree', 'flower', 'tree', 'tree']); if (big > 36) along(c, 26 * z, 13 * z, ['tree', 'tree', 'hedge']); return;
+        around(c, Math.min(c.reach * .62, 15 * z), 8, ['flower', 'bench']); along(c, 4.4 * z, 12 * z, ['tree', 'flower', 'tree', 'hedge'], 1.1); if (big > 24) along(c, 16 * z, 14 * z, ['flower', null, 'tree']); if (big > 36) along(c, 26 * z, 14 * z, ['tree', null, 'hedge']); return;
       }
-      if (kind === 'star') { oval1(c, c.reach * .8, LAWN); set1(c, 'statue', c.X, c.Y, 1.7, 6 * z); around(c, c.reach * .42, 8, ['flower']); around(c, c.reach * .74, 12, ['tree', 'lamp']); return; }
-      if (kind === 'tower') { oval1(c, 25 * z, PAVE); lane(c, front(c), 4 * z, PAVE); const [fx, fy] = front(c); set1(c, pick(['fountain', 'statue', 'market', 'playground']), lerp(c.X, fx, .62), lerp(c.Y, fy, .62), 1, 5 * z); along(c, 5 * z, 12 * z, ['tree', 'lamp', 'tree', 'flower', 'hedge']); if (big > 24) along(c, 16 * z, 13 * z, ['tree', 'flower', 'tree', 'bench']); return; }
+      if (kind === 'star') { oval1(c, c.reach * .8, LAWN); set1(c, 'statue', c.X, c.Y, 1.7, 6 * z); around(c, c.reach * .42, 8, ['flower']); around(c, c.reach * .74, 12, ['tree', 'hedge']); return; }
+      if (kind === 'tower') { oval1(c, 25 * z, PAVE); lane(c, front(c), 4 * z, PAVE); const [fx, fy] = front(c); set1(c, pick(['fountain', 'statue', 'market', 'playground']), lerp(c.X, fx, .62), lerp(c.Y, fy, .62), 1, 5 * z); along(c, 5 * z, 12 * z, ['tree', null, 'flower', 'hedge', null]); if (big > 24) along(c, 16 * z, 13 * z, ['flower', null, 'bench', 'tree']); return; }
       /* streets of houses: flowers at every front door, and a shared garden or a small square behind them */
-      for (const [X, Y, size, e] of [...c.built]) if (e && c.look === 'village') { const s = Math.random() < .5 ? -1 : 1; for (const o of [s * .62, -s * .62]) if (Math.random() < .8) set1(c, pick(['flower', 'flower', 'hedge', 'tree']), X + e.dx * size * o - e.nx * size * .2, Y + e.dy * size * o - e.ny * size * .2, .8, 1.7 * z); }
+      for (const [X, Y, size, e] of [...c.built]) if (e && c.look === 'village') { const s = Math.random() < .5 ? -1 : 1; for (const o of [s * .62, -s * .62]) if (Math.random() < .8) set1(c, pick(['flower', 'flower', 'hedge']), X + e.dx * size * o - e.nx * size * .2, Y + e.dy * size * o - e.ny * size * .2, .8, 1.7 * z); }
       const room = Math.min(...c.built.map(b => Math.hypot(b[0] - c.X, (b[1] - c.Y)) - b[2] * .5), c.reach);
-      if (room > 10 * z) { oval1(c, room * .92, c.look === 'village' ? LAWN : PAVE); set1(c, pick(FEATURES), c.X, c.Y, 1, 4.6 * z); around(c, room * .74, 8, c.look === 'village' ? ['tree', 'flower', 'bench', 'flower'] : ['flower', 'tree', 'lamp', 'tree'], 1, .4); }
+      if (room > 10 * z) { oval1(c, room * .92, c.look === 'village' ? LAWN : PAVE); set1(c, pick(FEATURES), c.X, c.Y, 1, 4.6 * z); around(c, room * .74, 8, c.look === 'village' ? ['tree', 'flower', 'bench', 'flower'] : ['flower', 'tree', 'bench', 'hedge'], 1, .4); }
       else if (room > 6.5 * z) { if (c.look === 'village' || Math.random() < .6) { oval1(c, room, LAWN); set1(c, 'tree', c.X, c.Y, 1.3); around(c, room * .6, 4, ['flower', 'tree'], .9); } else { oval1(c, room, PAVE); for (const o of [-1, 0, 1]) set1(c, 'parking', c.X + o * 1.5 * z, c.Y + o * 6 * z, .85, 2.6 * z); } }
-      along(c, 5 * z, 12 * z, c.look === 'village' ? ['tree', 'flower', 'hedge'] : ['tree', 'lamp', 'parking']); if (big > 20) along(c, 17 * z, 13 * z, ['tree', 'flower', 'tree', 'hedge']);
+      along(c, 5 * z, 12 * z, c.look === 'village' ? ['tree', 'flower', 'hedge', null] : ['tree', null, 'parking']); if (big > 20) along(c, 17 * z, 13 * z, [null, 'flower', 'tree', 'hedge']);
     }
     /* whatever is still bare becomes garden, planted in rows that follow the street */
-    const MIX = { dock: ['tree', 'crate', 'tree', 'lamp', 'flower'], village: ['tree', 'flower', 'tree', 'hedge'], homes: ['tree', 'lamp', 'tree', 'flower'], tower: ['tree', 'flower', 'tree', 'bench'], park: ['tree', 'tree', 'flower', 'tree', 'hedge'], landmark: ['tree', 'flower', 'tree', 'hedge', 'tree', 'lamp'] };
+    const MIX = { dock: ['crate', null, 'flower', null, 'tree', null], village: ['flower', null, 'tree', null, 'hedge', null], homes: ['tree', null, 'flower', null], tower: ['flower', null, 'bench', null, 'tree', null], park: ['tree', 'flower', null, 'tree', 'hedge', null], landmark: ['flower', null, 'tree', null, 'hedge', null] };
     const plant = c => {
       const list = c.district === 'HARBOR' && !SPECIAL[c.title] ? MIX.dock : MIX[c.look], e = c.runs.reduce((a, b) => b.l > a.l ? b : a), step = 13.5 * z; if (!list) return; let i = 0;
-      for (let v = 6 * z, odd = 0; v < c.reach * 2.4; v += step * .8, odd ^= 1) for (let f = (odd ? .5 : 0) * step - c.reach * 2; f < e.l + c.reach * 2; f += step) if (set1(c, list[i % list.length], e.x + e.dx * f + e.nx * v, e.y + e.dy * f + e.ny * v, i % 3 ? 1 : 1.15, 4.2 * z)) i++;
+      for (let v = 6 * z, odd = 0; v < c.reach * 2.4; v += step * .8, odd ^= 1) for (let f = (odd ? .5 : 0) * step - c.reach * 2; f < e.l + c.reach * 2; f += step) if (!list[i % list.length] || set1(c, list[i % list.length], e.x + e.dx * f + e.nx * v, e.y + e.dy * f + e.ny * v, i % 3 ? 1 : 1.15, 4.2 * z)) i++;
     };
     for (const c of plan.cells) { dress(c); plant(c); }
     /* trees and lamps on the pavement of the big avenues */
-    for (const c of plan.cells) for (const e of c.runs) if (e.wideRoad && e.l > 34 * z && c.v < 50 * DEG) { const n = Math.floor((e.l - 14 * z) / (19 * z)); for (let q = 0; q <= n; q++) { const f = (e.l - n * 19 * z) / 2 + q * 19 * z, X = e.x + e.dx * f - e.nx * 1.2 * z, Y = e.y + e.dy * f - e.ny * 1.2 * z; if (plan.clear(X, Y) > 3 * z && !eggs.some(m => { const s = plan.stand(X, Y); return Math.abs(m.x - s.x) < 46 * m.k && s.y > m.y && s.y - m.y < 20 * m.k; })) prop(q % 3 === 1 ? 'lamp' : 'tree', X, Y, q % 3 === 1 ? .9 : .85); } }
+    for (const c of plan.cells) for (const e of c.runs) if (e.wideRoad && e.l > 34 * z && c.v < 50 * DEG) { const n = Math.floor((e.l - 14 * z) / (19 * z)); for (let q = 0; q <= n; q++) { const f = (e.l - n * 19 * z) / 2 + q * 19 * z, X = e.x + e.dx * f - e.nx * 1.2 * z, Y = e.y + e.dy * f - e.ny * 1.2 * z; if (plan.clear(X, Y) > 3 * z && !eggs.some(m => { const s = plan.stand(X, Y); return Math.abs(m.x - s.x) < 46 * m.k && s.y > m.y && s.y - m.y < 20 * m.k; })) if (q % 3 === 1) prop('tree', X, Y, .85); } }
+    for (const q of plan.circles) { const n0 = decor.length; prop('fountain', q.x, q.y, .62); if (decor.length > n0) decor[n0].circle = q.i; }   // roundabouts without a router get a fountain
     board.paper = paper;
     // rim towers need their spot to themselves
     blocks = blocks.filter(b => !signs.some(s => !s.cell && Math.abs(s.u - b.u) < 13 * px && Math.abs(s.v - b.v) < 2.2 * DEG));
     signs.forEach(s => { const w = rand(s.cell ? 16 : 10, s.cell ? 30 : 23) * px * z, [x, y] = at(s.u, s.v); blocks.push({ u: s.u, v: s.v, x, y, w, d: w, h: s.h, paint: pick(PAINT), kind: pick([0, 0, 1, 4, 5]), turn: s.turn || 0, seed: Math.floor(Math.random() * 1e9) }); });
     blocks.push(...eggs, ...plan.stops, ...decor);
     /* district names go on a street with room for them: never over tracks, water, a landmark or another name */
+    const rails1 = plan.rails.flatMap(l => { const o = []; for (let i = 0; i < l.pts.length; i += 2) o.push([l.pts[i], l.pts[i + 1]]); return o; });
     Object.keys(DISTRICTS).forEach((district, i) => {
       const text = `${district} 10.0.${(i + 1) * 10}.0/24`, mine = plan.cells.filter(c => c.district === district && c.y < world - 60 * fit && c.x > 0 && c.x < W).sort((a, b) => b.sw - a.sw);
       for (const k of [1, .82, .66, .54]) for (const m of mine) {
         const [X, Y, a] = m.kerb, half = (text.length * 2.3 + 6) * k * plan.size, spot = plan.stand(X, Y, a), L = (text.length * 2.25 + 5) * k * fit; let ok = true;
         for (let q = -4; ok && q <= 4; q++) {
           const x = X + Math.cos(a) * half * q / 4, y = Y + Math.sin(a) * half * q / 4, sx = spot.x + Math.cos(spot.slope) * L * q / 4, sy = spot.y + Math.sin(spot.slope) * L * q / 4;
-          if (plan.clear(x, y) < 3 * plan.size || plan.cells.some(c => Math.abs(c.X - x) < 160 * plan.size && Math.abs(c.Y - y) < 160 * plan.size && c.within(x, y) > 5 * plan.size) || eggs.some(e => Math.abs(e.x - sx) < 30 * e.k && sy > e.y - 56 * e.k && sy < e.y + 12 * e.k) || plan.stops.some(s => Math.abs(s.x - sx) < 34 * fit && sy > s.y - 34 * fit && sy < s.y + 10 * fit)) ok = false;
+          if (plan.clear(x, y) < 3 * plan.size || rails1.some(p => Math.abs(p[0] - sx) < 8 * fit && Math.abs(p[1] - sy) < 8 * fit) || plan.circles.some(c => Math.hypot(c.x - x, c.y - y) < 25 * plan.size) || plan.cells.some(c => Math.abs(c.X - x) < 160 * plan.size && Math.abs(c.Y - y) < 160 * plan.size && c.within(x, y) > 5 * plan.size) || eggs.some(e => Math.abs(e.x - sx) < 30 * e.k && sy > e.y - 56 * e.k && sy < e.y + 12 * e.k) || plan.stops.some(s => Math.abs(s.x - sx) < 34 * fit && sy > s.y - 34 * fit && sy < s.y + 10 * fit)) ok = false;
         }
         if (ok && !plan.signs.some(s => Math.abs(s.x - spot.x) < 110 * fit && Math.abs(s.y - spot.y) < 30 * fit)) { plan.signs.push({ text, k, ...spot }); return; }
       }
     });
     blocks.sort((a, b) => a.v - b.v);
     populate(wide); dig(wide);
+    { const taken = b => b.circle !== undefined && hoods.some(h => h.at === b.circle); blocks = blocks.filter(b => !taken(b)); decor = decor.filter(b => !taken(b)); }   // a router takes the place of the fountain
 
     base = paint({ s: 1, x: 0, y: 0 }, W, world, Math.min(dpr * 1.25, 3800 / W, 3800 / world)); detail = null;
 
@@ -2123,9 +2196,10 @@ if (c.use === 'park' || c.use === 'star') { c.color = C.grass; c.look = c.use; c
 
   /* A station: shelter, bench and a sign with the stop's name. */
   function station(g, b) {
-    block(g, -17, 1, 30, 3, 8, '#2b3a78', '#182250', '#3d4f98'); g.fillStyle = C.grey; for (const x of [-14, 10]) g.fillRect(x, -14, 1.4, 13);
-    poly(g, b.color, [[-19, -14], [13, -14], [19, -18], [-13, -18]]); g.fillStyle = '#0006'; g.fillRect(-19, -14, 32, 1.6);
-    g.font = `700 6px ${MONO}`; const w = g.measureText(b.stop).width + 7; rect(g, C.dark, -w / 2 - 1, -29, w, 9, 2); g.strokeStyle = b.color; g.lineWidth = .9; g.stroke(); say(g, b.stop, -1, -24.3, 6, C.white);
+    const k = b.k, lean = clamp(b.u, -.6, .6) * .8, up = ([x, y], h) => [x + Math.sin(lean) * h * k, y - Math.cos(lean) * h * k], slab = (q, lo, hi, side, top) => { const a = q.map(p => up(p, lo)), c = q.map(p => up(p, hi)); for (let i = 0; i < 4; i++) { const j = (i + 1) % 4; poly(g, side, [a[i], a[j], c[j], c[i]]); } poly(g, top, c); };
+    slab(b.floor, 0, 2.4, '#182250', '#3d4f98'); wire(g, C.white, 1 * k, b.line.map(p => up(p, 2.5))); for (const p of b.posts) wire(g, C.grey, 1.5 * k, [up(p, 2), up(p, 15)]); wire(g, '#7d90c9', 2.4 * k, b.seat.map(p => up(p, 5.4)));
+    slab(b.roof, 14, 16, '#04081c', b.color); const [x, y] = up([(b.roof[0][0] + b.roof[2][0]) / 2, (b.roof[0][1] + b.roof[2][1]) / 2], 24);
+    g.font = `700 ${6 * k}px ${MONO}`; const w = g.measureText(b.stop).width + 7 * k; rect(g, C.dark, x - w / 2, y - 4.6 * k, w, 9.2 * k, 2 * k); g.strokeStyle = b.color; g.lineWidth = .9 * k; g.stroke(); say(g, b.stop, x, y + .2 * k, 6 * k, C.white);
   }
 
   /* ---------- The underworld ----------
@@ -2871,7 +2945,7 @@ if (c.use === 'park' || c.use === 'star') { c.color = C.grass; c.look = c.use; c
     const k = p.tower ? Math.min((x1 - x0) / 330, 1.25 * fit) : Math.min((x1 - x0) / (most * 112 + 24), (wide ? 1.75 : 1.5) * fit, wide ? (H - (p.stage ? 344 : 215) * fit) / (floors * 124 + 74) : p.stage && H < 561 ? (H - 150) / 150 : 9), tall = 124 * k, cap = 74 * k, above = wide ? Math.max(64 * fit, (H - 74 * fit - floors * tall - cap - 44 * k) / 2 + 20 * fit) : p.stage ? (H < 561 ? -4 : H < 701 ? 258 : 322) : 236, top = bottom + H * 2; if (!inside) outsideView = { ...view };
     inside = { name, p, k, x0, x1, top, y0: top + above + cap, tall, floors, rooms: [], base: null, h: Math.max(H, above + cap + floors * tall + (p.tower ? 190 * fit : wide ? 60 * k : 170 * fit)), at: clock, wide, stars: Array.from({ length: 90 }, () => [rand(0, W), rand(0, 1), rand(.6, 1.8), pick(STAR_COLORS)]) }; props = []; chase = null;
     p.rooms.forEach((r, i) => { const f = Math.floor(i / cols), row = p.rooms.slice(f * cols, f * cols + cols), w = (x1 - x0) / row.length, a = x0 + (i % cols) * w, y = inside.y0 + (f + 1) * tall - 22 * k, mid = p.tower ? 14 * k : 0, room = { ...r, x0: a + (i % 2 ? mid : 0), x1: a + w - (i % 2 ? 0 : mid), y, items: [] }; r.eggs.forEach((egg, q) => { const d = { u: 0, slope: 0, x: a + w * (q + .5) / r.eggs.length + (p.tower ? (i % 2 ? 13 : -13) * k : 0), y: y - 6 * k, k, egg, o: rand(0, TAU) }; props.push(d); room.items.push(d); }); room.crew = r.folk.map((q, j) => ({ ...q, o: rand(0, 5000) + j * 2600 })); inside.rooms.push(room); });
-    document.body.classList.toggle('indoors', wide);     detail = null; goal = keepIn({ s: 1, x: 0, y: -top }); view = { ...goal }; $('dive').textContent = 'Go outside'; canvas.setAttribute('aria-label', 'Inside ' + name); quiet = 0; pipe = null; tell(name, p.about + (name === 'The Unlocked House' ? '' : name === NIGHT ? ' Tap something you like.' : ' Tap anything.'), { act: p.act && p.act() }); if (name === 'The Unlocked House') score(); openStudio(name === STUDIO);
+    document.body.classList.toggle('indoors', wide);     detail = null; goal = keepIn({ s: 1, x: 0, y: -top }); view = { ...goal }; $('dive').textContent = 'Go outside'; canvas.setAttribute('aria-label', 'Inside ' + name); quiet = 0; pipe = null; intro = () => { tell(name, p.about + (name === 'The Unlocked House' ? '' : name === NIGHT ? ' Tap something you like.' : ' Tap anything.'), { act: p.act && p.act() }); if (name === 'The Unlocked House') score(); atTop(); }; intro(); openStudio(name === STUDIO);
   }
   function leaveInside() { if (!inside) return; const n = inside.name; openStudio(false); document.body.classList.remove('indoors'); inside = pipe = null; props = []; detail = null; view = { ...outsideView }; goal = { ...outsideView }; zone = ''; quiet = clock + 1500; lookAround(); canvas.setAttribute('aria-label', 'A glowing city on a dark globe'); tell(n, n !== NIGHT ? 'Back on the street.' : trap.sprung ? 'Out again, and a little wiser. In real life, trying doors on computers that are not yours is a crime, even when they stand open.' : trap.bag.length ? 'You think you got away with it? That office was a honeypot. Nothing in your bag is real, and the security team has your picture.' : 'You left everything where it was. Smart: that office was a honeypot, a fake one that watches whoever touches things.', n === NIGHT ? { act: ['Try it again', () => enter(NIGHT)] } : null); }
   function score() { const left = HOLES.length - mended.size, small0 = note.children[3]; small0.textContent = left ? `${mended.size} of ${HOLES.length} fixed` : 'All fixed. The burglars gave up!'; }
@@ -2940,7 +3014,7 @@ if (c.use === 'park' || c.use === 'star') { c.color = C.grass; c.look = c.use; c
       for (const b of blocks) {
         const tall = b.k ? 75 * b.k : b.h * R * 1.4 + 20;
         if (b.x < seen.l - 60 * fit - tall * .6 || b.x > seen.r + 60 * fit + tall * .6 || b.y < seen.t - 40 * fit || b.y - tall > seen.b) continue;
-        if (b.k) { g.save(); place(g, b); if (b.egg) b.egg.draw(g); else if (b.stop) station(g, b); else TOWN[b.prop](g, b.n); g.restore(); } else building(g, b);
+        if (b.stop) station(g, b); else if (b.k) { g.save(); place(g, b); if (b.egg) b.egg.draw(g); else TOWN[b.prop](g, b.n); g.restore(); } else building(g, b);
       }
     })) };
   }
@@ -2972,7 +3046,8 @@ if (c.use === 'park' || c.use === 'star') { c.color = C.grass; c.look = c.use; c
     g.strokeStyle = '#1a5c3c'; g.lineWidth = 1.5 * fit; g.stroke(board.legs);
     g.strokeStyle = copper; g.lineWidth = 1 * fit; g.stroke(board.thin); g.strokeStyle = '#123f5e'; g.stroke(board.avenue);
     g.setLineDash([5 * fit, 4 * fit]); g.strokeStyle = '#2a6290'; g.stroke(board.lanes); g.setLineDash([]); g.lineCap = 'butt'; g.globalAlpha = .5; g.strokeStyle = '#8fa8dc'; g.lineWidth = 1.5 * plan.size * fit; g.stroke(board.zebra); g.globalAlpha = 1; g.lineCap = 'round';
-    g.fillStyle = '#020e09'; g.fill(board.rings); g.strokeStyle = '#1a5c3c'; g.stroke(board.rings);
+    { const q = board.round; g.strokeStyle = '#1b3350'; g.lineWidth = 4.4 * plan.size * fit; g.stroke(q.rim); g.strokeStyle = '#1d6b45'; g.lineWidth = 1.1 * fit; g.stroke(q.rim); g.fillStyle = '#0b1634'; g.fill(q.rim); g.fill(q.mouths); g.globalAlpha = .5; g.strokeStyle = '#8fa8dc'; g.lineWidth = 1.5 * plan.size * fit; g.lineCap = 'butt'; g.stroke(board.zebra); g.lineCap = 'round'; g.globalAlpha = 1; g.setLineDash([4 * fit, 4 * fit]); g.lineWidth = fit; g.strokeStyle = '#2a6290'; g.stroke(q.dash); g.setLineDash([]); g.fillStyle = '#0d4030'; g.fill(q.isle); g.strokeStyle = '#c9d5f5'; g.lineWidth = 1.2 * fit; g.stroke(q.isle); }   // roundabouts: a road that goes around an island
+    g.lineWidth = fit; g.fillStyle = '#020e09'; g.fill(board.rings); g.strokeStyle = '#1a5c3c'; g.stroke(board.rings);
     water(.3, '#0a2c6e');                                                            // tints the copper that runs through the water
     for (const [p, a] of [...river.banks, ...river.south.banks].sort((a, b) => a[1] - b[1])) { g.globalAlpha = a; g.fillStyle = '#041230'; g.fill(p); }
     const run = l => { g.beginPath(); for (let i = 0; i < l.pts.length; i += 2) g.lineTo(l.pts[i], l.pts[i + 1]); g.stroke(); };
@@ -3264,13 +3339,34 @@ if (c.use === 'park' || c.use === 'star') { c.color = C.grass; c.look = c.use; c
   const NEAR = 7;                                          // how far you can zoom in
   const keepIn = c => { const s = clamp(c.s, 1, NEAR); return { s, x: clamp(c.x, W - W * s, 0), y: inside ? clamp(c.y, H - (inside.top + inside.h) * s, -inside.top * s) : clamp(c.y, H - bottom * s, exploring && W < 700 ? H * .34 * clamp(2 - s) : 0) }; };
   const zoomAt = (px, py, by) => { const c = goal || view, s = clamp(c.s * by, 1, NEAR), k = s / c.s; goal = keepIn({ s, x: px - (px - c.x) * k, y: py - (py - c.y) * k }); };
-  const slide = (dx, dy) => { endRide(); const c = goal || view; goal = keepIn({ s: c.s, x: c.x + dx, y: c.y + dy }); };
+  const slide = (dx, dy) => { endRide(); if (pin) pin.cam = false; const c = goal || view; goal = keepIn({ s: c.s, x: c.x + dx, y: c.y + dy }); };
+
+  /* A box about something that moves stays right next to it, and the camera keeps both in sight. */
+  let pin = null, intro = null;
+  function pinTo(at1, it) { pin = { at: at1, it, cam: true, side: '' }; }
+  function unpin() { pin = null; if (note.classList.contains('pinned')) { note.classList.remove('pinned'); note.style.left = note.style.top = ''; } }
+  function dock() {
+    if (!pin) return; if (inside || !exploring || note.hidden) return unpin(); const p = pin.at(); if (!p) { options(); return; }
+    let x = p[0] * view.s + view.x, y = p[1] * view.s + view.y; if (pin.cam && !chase && !fingers.size && (Math.abs(x - W / 2) > W * .2 || Math.abs(y - H * .58) > H * .13)) { const s = (goal || view).s; if (!goal || Math.abs(goal.x + p[0] * s - W / 2) > W * .1 || Math.abs(goal.y + p[1] * s - H * .58) > H * .1) goal = keepIn({ s, x: W / 2 - p[0] * s, y: H * (W < 700 ? .64 : .56) - p[1] * s }); }
+    if (note.matches(':hover') && pin.it && matchMedia('(hover: hover)').matches) pin.it.hold = Math.max(pin.it.hold || 0, clock + 300);   // it waits while you point at the box, so the buttons stay put
+    note.classList.add('pinned'); const w = note.offsetWidth, h = note.offsetHeight, t = tools.getBoundingClientRect(), gap = (W < 700 ? pin.it && BIG[pin.it.kind] ? 24 + 14 * view.s : 30 : 44) * Math.max(1, fit * .8), ok = { right: x + gap + w < W - 10, left: x - gap - w > 10, up: y - gap - h > 10, down: y + gap + h < t.top - 10 }, order = W < 700 ? ['up', 'down'] : ['right', 'left', 'up', 'down'];
+    if (!ok[pin.side]) pin.side = order.find(q => ok[q]) || order[0]; const q = pin.side, across1 = q === 'up' || q === 'down', left = clamp(q === 'right' ? x + gap : q === 'left' ? x - gap - w : x - w / 2, 10, Math.max(10, W - w - 10)), low = left + w > t.left - 10 ? t.top - 10 : H - 10, top = clamp(q === 'up' ? y - gap - h : q === 'down' ? y + gap : y - h * .4, 10, Math.max(10, low - h));
+    note.dataset.side = q; note.style.left = left.toFixed(1) + 'px'; note.style.top = top.toFixed(1) + 'px'; note.style.setProperty('--tip', clamp((across1 ? x - left : y - top) - 6, 12, (across1 ? w : h) - 24).toFixed(1) + 'px');
+  }
+  const atTop = () => { $('all').hidden = true; };
+  /* back to everything you can pick in the view you are in */
+  function options() {
+    endRide(); unpin(); road = null; group = null; quiet = clock + 1200; if (inside) { pipe = null; goal = keepIn({ s: 1, x: 0, y: -inside.top }); if (intro) intro(); return; }
+    if (zone !== 'city') { tell(...(ZONES[zone] || ['Between the city and the deep web', 'Scroll down to go deeper, or up to go back.'])); return atTop(); }
+    level = viewAt((goal || view).s); if (level === 1) goal = keepIn({ s: 1, x: 0, y: H }); if (flow) setStage(null); tellView();
+  }
+  function shutNote() { endRide(); unpin(); road = null; group = null; quiet = clock + 1200; note.hidden = true; canvas.focus({ preventScroll: true }); }
 
   function tell(title, text, it, car) {
-    const [a, b, list, c] = note.children, load = it && it.load; if (a.textContent !== title) group = null; a.textContent = title; b.textContent = text; list.textContent = ''; list.hidden = !load; list.classList.toggle('row', !!(it && it.row));
+    const [a, b, list, c] = note.children, load = it && it.load; if (a.textContent !== title) { group = null; unpin(); } $('all').hidden = !exploring; a.textContent = title; b.textContent = text; list.textContent = ''; list.hidden = !load; list.classList.toggle('row', !!(it && it.row));
     if (load) load.cars.forEach(([name, color, about, go], n) => {     // one button for every car, front of the train first
       const button = document.createElement('button'); button.type = 'button'; button.textContent = name; button.style.setProperty('--c', color); button.setAttribute('aria-pressed', n === car);
-      button.addEventListener('click', () => { if (go) return go(); it.hold = clock + 12000; tell(title, text, it, n); note.children[2].children[n].focus({ preventScroll: true }); }); list.append(button); if (n === car) b.textContent = about;
+      button.addEventListener('click', () => { if (go) return go(); it.hold = clock + 2600; tell(title, text, it, n); note.children[2].children[n].focus({ preventScroll: true }); }); list.append(button); if (n === car) b.textContent = about;
     });
     const door = $('enter'), act = it && it.act; door.hidden = !act; if (act) { door.textContent = act[0]; door.onclick = act[1]; }
     if (load && car === undefined && !it.plain) b.textContent = text + (it.kind === 'train' ? ' Tap a car to see what it carries.' : ' Tap a part to learn more.');
@@ -3280,9 +3376,9 @@ if (c.use === 'park' || c.use === 'star') { c.color = C.grass; c.look = c.use; c
   /* Say where you are when you travel between the city, the deep web and the dark web. */
   let zone = 'city', quiet = 0, lastLevel = 1;
   function lookAround() {
-    if (chase) keepUp(); const sign = $('view'); sign.hidden = !!inside || zone !== 'city'; if (!exploring || !cave || inside) return; if (level !== lastLevel) { lastLevel = level; if (level !== 2 && flow) setStage(null); sign.textContent = level + '/4 ' + VIEWS[level][0]; if (zone === 'city' && clock > quiet && !chase) tellView(); } const y = (H * .55 - view.y) / view.s, now = y > cave.dark ? 'dark' : y > cave.show ? 'show' : y > cave.deep ? 'deep' : 'city'; if (now === zone) return; zone = now;
+    if (chase) keepUp(); dock(); const sign = $('view'); sign.hidden = !!inside || zone !== 'city'; if (!exploring || !cave || inside) return; if (level !== lastLevel) { lastLevel = level; if (viewAt((goal || view).s) !== 2 && flow) setStage(null); sign.textContent = level + '/4 ' + VIEWS[level][0]; if (zone === 'city' && clock > quiet && !chase) tellView(); } const y = (H * .55 - view.y) / view.s, now = y > cave.dark ? 'dark' : y > cave.show ? 'show' : y > cave.deep ? 'deep' : 'city'; if (now === zone) return; zone = now;
     const dive = $('dive'); dive.dataset.at = now; dive.textContent = ROAD[now === 'show' ? 'deep' : now][1]; canvas.setAttribute('aria-label', now === 'city' ? 'A glowing city on a dark globe' : ZONES[now][0] + ', below the city');
-    if (clock > quiet) if (now === 'city') tellView(); else tell(...(ZONES[now] || ['Back in the city', 'Fresh air. Ride along with a van, go inside a building, or scroll down to go below again.']));
+    if (clock > quiet) if (now === 'city') tellView(); else { tell(...(ZONES[now] || ['Back in the city', 'Fresh air. Ride along with a van, go inside a building, or scroll down to go below again.'])); atTop(); }
   }
   const ROAD = { city: ['dark', 'Dark web'], deep: ['dark', 'Dark web'], dark: ['city', 'Back to the city'] };       // where the travel button goes next
   const travel = to => { endRide(); if (inside) leaveInside(); quiet = 0; goal = keepIn({ s: 1, x: 0, y: to === 'city' ? 0 : H * (H > W ? .3 : .1) - cave.dark }); };
@@ -3294,12 +3390,13 @@ if (c.use === 'park' || c.use === 'star') { c.color = C.grass; c.look = c.use; c
   function meet({ it, kind, car }) {
     if (kind === 'van') return ride(it); if (kind === 'mark' && it !== marks.x && !it.load.cars) return; if (it.hidden && it.load) showFlow(it.load.group, it); if (kind === 'mcp' && flow !== 'ai') { flow = 'ai'; couriers.forEach(c => { c.hidden = true; }); } endRide(); quiet = clock + 2500;                            // creatures hold still for a moment so you can look
     const load = it.load, [title, text] = load ? [load.title, load.text] : LIVES[kind] ? LIVES[kind][it.kind === 'home' ? 0 : 1] : LIFE[kind], v0 = viewOf(kind, it), s = v0 === 2 ? 2.35 : v0 === 3 ? 3.3 : Math.max(view.s, 4.5), [x, y] = it.top || [it.x, it.y];
-    found.add(LIVES[kind] ? LIFE[kind][0] : title); if (!it.top) it.hold = clock + (it.load ? 14000 : 7000);
-    goal = keepIn({ s, x: W / 2 - x * s, y: H * (it.load ? .62 : .5) - y * s }); tell(title, kind === 'train' ? text + ' On the rails, everything rides inside an Ethernet frame.' : it.ip ? `${text} It lives at ${it.ip}, and its router is 10.0.${it.hood.n}.1.` : text, LIVES[kind] && it.kind !== 'home' ? { act: ['Go inside', () => enter(kind === 'locked' ? 'The Careful Office' : it.seed % 2 ? NIGHT : 'The Leaky Office')] } : it.load && (it.load.group || it.load.view) ? { load: { cars: [...it.load.cars, it.load.group ? ['More: ' + FLOWS[it.load.group][0], '#dfe6ff', '', () => showFlow(it.load.group)] : ['More like this', '#dfe6ff', '', () => { const v = viewOf(kind, it); if (level !== v) { goal = keepIn({ s: stops()[v - 1], x: W / 2 - it.x * stops()[v - 1], y: H * .6 - it.y * stops()[v - 1] }); level = v; } tellView(); }]] }, act: it.act, set hold(t) { it.hold = t; } } : it, car);
+    found.add(LIVES[kind] ? LIFE[kind][0] : title); if (!it.top) it.hold = clock + (it.load ? 2600 : 2200);
+    goal = keepIn({ s, x: W / 2 - x * s, y: H * (it.load ? .62 : .5) - y * s }); tell(title, kind === 'train' ? text + ' On the rails, everything rides inside an Ethernet frame.' : it.ip ? `${text} It lives at ${it.ip}, and its router is 10.0.${it.hood.n}.1.` : text, LIVES[kind] && it.kind !== 'home' ? { act: ['Go inside', () => enter(kind === 'locked' ? 'The Careful Office' : it.seed % 2 ? NIGHT : 'The Leaky Office')] } : it.load && (it.load.group || it.load.view) ? { load: { cars: it.load.group ? [...it.load.cars, ['More: ' + FLOWS[it.load.group][0], '#dfe6ff', '', () => showFlow(it.load.group)]] : it.load.cars }, act: it.act, set hold(t) { it.hold = t; } } : it, car);
+    const who = it.van || it; if (!it.top && !it.prop) pinTo(() => who.hidden ? null : [who.x, who.y - (who.load && BIG[who.kind] ? 6 : 0) * fit], who);
   }
   function visit(m) {
     if (m.stage) return tapStage(m); endRide(); if (m.kind) return meet(m); quiet = clock + 2500;
-    if (m.does) return visitFirm(m); if (m.art) { found.add(m.title); const s = 1.42; goal = keepIn({ s, x: W / 2 - m.x * s, y: H * .5 - m.y * s }); return tell(m.title, m.text, { load: { cars: PIECES[m.title] }, act: ['Go inside', () => enter('The Cloud')] }); }
+    if (m.does) return visitFirm(m); if (m.art) { found.add(m.title); const s = 1.42; goal = keepIn({ s, x: W / 2 - m.x * s, y: H * .5 - m.y * s }); return void tell(m.title, m.text, { load: { cars: PIECES[m.title] }, act: ['Go inside', () => enter('The Cloud')] }), pinTo(() => drift(m, clock)), pin.cam = false; }
     found.add(m.egg.name);
     const name = m.egg.name, done0 = mended.has(name), load = m.egg.parts && { cars: m.egg.parts }, act = PLACES[name] ? ['Go inside', () => enter(name)] : m.egg.fix && !done0 ? [m.egg.fix, () => mend(m)] : null;
     if (inside) { pipe = null; const s = clamp(Math.min(W / (200 * m.k), H / (240 * m.k)), 1, NEAR); goal = keepIn({ s, x: W / 2 - m.x * s, y: H * (inside.wide ? .42 : .6) - (m.y - 20 * m.k) * s }); }
@@ -3314,11 +3411,13 @@ if (c.use === 'park' || c.use === 'star') { c.color = C.grass; c.look = c.use; c
       takeOver();
       canvas.tabIndex = 0; canvas.focus({ preventScroll: true });
       goal = keepIn({ s: 1, x: 0, y: H });
-      tell('Explore the world', 'There are four views. From up here you see the clouds and companies. Zoom in for the traffic, then the delivery trucks, then the street. Tap a company, or pick a group.', { load: { cars: groups() }, plain: true });
+      tell('Explore the world', 'There are four views. From up here you see the clouds and companies. Zoom in for the traffic, then the delivery trucks, then the street. Tap a company, or pick a group.', { load: { cars: groups() }, plain: true }); atTop();
     } else { canvas.removeAttribute('tabindex'); note.hidden = true; goal = { ...rest }; offer(false); cmd.focus({ preventScroll: true }); }
   }
   explore.addEventListener('click', () => setExplore(true));
   $('back').addEventListener('click', () => setExplore(false));
+  $('shut').addEventListener('click', shutNote); $('view').addEventListener('click', options);
+  $('all').addEventListener('click', () => { options(); const b = note.querySelector('.cars button') || $('shut'); b.focus({ preventScroll: true }); });
   $('in').addEventListener('click', () => stepZoom(1));
   $('out').addEventListener('click', () => stepZoom(-1));
   $('next').addEventListener('click', () => {
@@ -3549,7 +3648,7 @@ if (c.use === 'park' || c.use === 'star') { c.color = C.grass; c.look = c.use; c
     }, 150);
   });
   skip.addEventListener('click', finish);
-  window.addEventListener('keydown', e => { if (e.key === 'Escape') { if (inside) leaveInside(); else if (exploring) setExplore(false); else finish(); } });
+  window.addEventListener('keydown', e => { if (e.key === 'Escape') { if (inside) leaveInside(); else if (exploring && !note.hidden) shutNote(); else if (exploring) setExplore(false); else finish(); } });
 
   build(); builtW = W;
   const returning = location.hash === '#terminal' || (performance.getEntriesByType('navigation')[0] || {}).type === 'back_forward';
