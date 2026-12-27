@@ -246,50 +246,14 @@
   }));
   const WHITE = '#ffffff', bold = px => `800 ${px}px ${SANS}`, round = px => `${px}px ${ROUND}`;
 
-  company('#3d8bff', g => { tile(g, '#2f7bff'); tile(g, WHITE, 6, -10, 26, 20, 10); strokes(g, '#2f7bff', 3, () => { g.moveTo(12, -4); g.lineTo(17, 0); g.lineTo(12, 4); g.moveTo(21, 4); g.lineTo(26, 4); }); },
-    [['Blip', WHITE], ['Ops', '#6ea8ff']], bold(31));
-  company('#ff6a1f', g => { strokes(g, '#ff6a1f', 3, () => { g.moveTo(5, -14); g.lineTo(33, 14); g.moveTo(33, -14); g.lineTo(5, 14); }); [[5, -14], [33, -14], [5, 14], [33, 14], [19, 0]].forEach(([x, y]) => dot(g, '#ff6a1f', x, y, 5)); },
-    [['Axolotius', WHITE]], bold(29));
-  company('#8a4dff', g => { dot(g, '#7a35ff', 19, 0, 19); poly(g, WHITE, [[19, -15], [33, 7], [5, 7]]); }, [['upticks', WHITE]], bold(31));
-  company('#ff5fb4', g => { strokes(g, WHITE, 6, () => { g.moveTo(7, -4); g.lineTo(7, 5); g.arc(18, 5, 11, Math.PI, 0, true); g.lineTo(29, -4); }); strokes(g, '#ff5fb4', 5, () => { g.moveTo(6, -15); g.lineTo(30, -15); }); },
-    [['up', '#ff8fd0'], ['breeze', WHITE]], bold(31), 44);
-  company('#4d8dff', g => { strokes(g, '#4d8dff', 5, () => { g.moveTo(4, -15); g.lineTo(20, 0); g.lineTo(4, 15); g.lineTo(34, 15); g.lineTo(34, -15); g.closePath(); }); },
-    [['VIRUS', WHITE], ['TALLY', '#6ea8ff']], bold(25));
   company('#ff5a36', g => [0, 1, 2].forEach(i => poly(g, '#ff5a36', [[i * 12, 14], [i * 12 + 10, -14], [i * 12 + 17, -14], [i * 12 + 7, 14]])),
     [['palo', WHITE], ['salto', '#ff8a6b']], bold(30), 50);
-  company('#ff4fa3', () => {}, [['splink', WHITE], ['>', '#ff4fa3']], bold(38), 0);
-  company('#2ec5e8', g => { poly(g, '#2ec5e8', [[4, 15], [4, -16], [13, -8], [25, -8], [34, -16], [34, 15]]); dot(g, '#04202a', 13, 2, 3); dot(g, '#04202a', 25, 2, 3); }, [['ISACAT', WHITE]], bold(30), 44);
   company('#ff8a24', g => { word(g, [['aww', WHITE]], round(40)); strokes(g, '#ff8a24', 4, () => { g.moveTo(8, 19); g.quadraticCurveTo(44, 36, 80, 19); g.moveTo(70, 17); g.lineTo(81, 18); g.lineTo(78, 29); }); }, [['', WHITE]], bold(10), 92);
-  company('#4d7dff', g => { strokes(g, '#6e96ff', 4, () => g.arc(19, 0, 18, 0, TAU)); g.fillStyle = WHITE; [[13, -5, -.6], [25, -5, .6]].forEach(([x, y, a]) => { g.beginPath(); g.ellipse(x, y, 4, 8, a, 0, TAU); g.fill(); }); g.beginPath(); g.ellipse(19, 5, 4.5, 9, 0, 0, TAU); g.fill(); },
-    [['OHBEE', WHITE]], bold(30));
-  company('#9a5cff', g => { dot(g, '#9a5cff', 19, 2, 15); g.fillStyle = '#7434e0'; [[5, -2, .3], [33, -2, -.3]].forEach(([x, y, a]) => { g.beginPath(); g.ellipse(x, y, 5, 13, a, 0, TAU); g.fill(); }); dot(g, WHITE, 14, 0, 2.6); dot(g, WHITE, 24, 0, 2.6); dot(g, WHITE, 19, 8, 3.4); },
-    [['DATA', WHITE], ['PUP', '#b98cff']], bold(29));
-  company('#ff3340', g => { g.fillStyle = '#ff3340'; [[0, -15, 11, 8], [14, -15, 11, 8], [28, -15, 11, 8], [0, -4, 11, 8], [28, -4, 11, 8], [0, 7, 11, 8], [14, 7, 11, 8], [28, 7, 11, 8]].forEach(r => g.fillRect(...r)); },
-    [['FORTIKNIT', WHITE]], bold(25));
-  company('#4d8dff', g => { strokes(g, '#4d8dff', 4, () => { g.moveTo(19, -17); g.lineTo(34, -11); g.quadraticCurveTo(34, 9, 19, 18); g.quadraticCurveTo(4, 9, 4, -11); g.closePath(); }); star(g, WHITE, 19, -1, 9); }, [['SANZ', WHITE]], bold(33), 46);
   company('#38b6ff', g => { [['#ff5a4a', 0, -18], ['#2ee59d', 20, -18], ['#38b6ff', 0, 2], ['#a259ff', 20, 2]].forEach(([c, x, y]) => { g.fillStyle = c; g.fillRect(x, y, 17, 17); }); }, [['Macrosoft', WHITE]], `600 30px ${SANS}`, 46);
-  company('#5b7cff', g => { poly(g, '#5b7cff', [[0, 16], [14, -12], [22, 4], [27, -4], [39, 16]]); poly(g, WHITE, [[14, -12], [18, -4], [10, -4]]); }, [['The Hiker', WHITE]], bold(22), 48, [['News', '#8fa5ff']]);
-  company('#ff7a3c', g => { [[10, -4], [19, -9], [28, -4], [9, 6], [29, 6], [19, 9]].forEach(([x, y]) => dot(g, '#ff7a3c', x, y, 9)); dot(g, '#3a1408', 19, 2, 8); dot(g, WHITE, 16, 0, 2); dot(g, WHITE, 22, 0, 2); }, [['GitLamb', WHITE]], bold(30));
-  company('#2ee59d', g => { poly(g, '#2ee59d', [[19, -18], [35, -9], [35, 9], [19, 18], [3, 9], [3, -9]]); strokes(g, '#052a1b', 4, () => { g.moveTo(13, 8); g.lineTo(13, -7); g.lineTo(25, 8); g.lineTo(25, -7); }); }, [['Nitro', WHITE], ['Hedge', '#2ee59d']], bold(27));
-  company('#ff3b4e', g => { tile(g, '#ff3b4e', 3, -11, 24, 27, 5); strokes(g, '#ff3b4e', 4, () => g.arc(28, 1, 7, -1.4, 1.4)); strokes(g, '#ff9aa3', 2.4, () => { [10, 19].forEach(x => { g.moveTo(x, -15); g.quadraticCurveTo(x + 4, -18, x, -22); }); }); }, [['MUGS', WHITE]], bold(32), 46);
-  company('#a259ff', g => { dot(g, '#c58bff', 18, 0, 17); dot(g, '#0a0618', 26, -5, 14); star(g, WHITE, 28, -6, 7); }, [['Artemoon', WHITE]], `600 30px ${SANS}`, 46);
-  company('#1fd1ff', g => strokes(g, '#1fd1ff', 6, () => { g.moveTo(5, -13); g.lineTo(32, -13); g.lineTo(6, 13); g.lineTo(33, 13); }), [['Zipher', WHITE]], bold(32), 44);
-  company('#7aa2ff', g => { [[0, 0], [2, 0], [1, 1], [0, 2], [2, 2]].forEach(([x, y]) => { g.fillStyle = (x + y) % 2 ? '#ff7ac8' : '#7aa2ff'; g.fillRect(2 + x * 12, -17 + y * 12, 10, 10); }); }, [['WIXEL', WHITE]], bold(33), 46);
-  company('#ff3b4e', g => { poly(g, '#2ee59d', [[19, -19], [32, 0], [6, 0]]); poly(g, '#2ee59d', [[19, -9], [36, 11], [2, 11]]); g.fillStyle = '#ff5a64'; g.fillRect(16, 11, 6, 8); }, [['Try', WHITE], ['Hack', '#ff5a64'], ['Tree', WHITE]], bold(27), 46);
-  company('#b266ff', g => { star(g, '#b266ff', 19, 0, 19, 5, .45); dot(g, WHITE, 19, 1, 4); }, [['WiCy', '#d3a6ff'], ['Stars', WHITE]], bold(29), 46);
-  company('#2ee5d0', g => { strokes(g, '#2ee5d0', 4, () => g.arc(19, 0, 17, 0, TAU)); poly(g, '#ff5a64', [[27, -9], [21, 4], [16, -2]]); poly(g, WHITE, [[11, 9], [21, 4], [16, -2]]); }, [['Company', WHITE]], bold(21), 46, [['Adventures', '#2ee5d0']]);
-  company('#38b6ff', g => strokes(g, '#38b6ff', 4.5, () => { g.moveTo(1, -7); g.lineTo(23, -7); g.arc(23, -12, 5, 1.5, -2.4, true); g.moveTo(1, 2); g.lineTo(33, 2); g.moveTo(1, 11); g.lineTo(21, 11); g.arc(21, 15, 4, -1.5, 2, false); }), [['Breeze', '#6cc8ff'], [' Through', WHITE]], bold(21), 46, [['Tech', WHITE]]);
-  company('#ff7a3c', g => { dot(g, '#ff7a3c', 19, 0, 9); strokes(g, '#ff7a3c', 3.4, () => { for (let i = 0; i < 8; i++) { const a = i * TAU / 8; g.moveTo(19 + Math.cos(a) * 13, Math.sin(a) * 13); g.lineTo(19 + Math.cos(a) * 18, Math.sin(a) * 18); } }); }, [['SUNNY', '#ff9a6b']], bold(22), 46, [['Tech Prep', WHITE]]);
-  company('#b04dff', g => strokes(g, '#b04dff', 7, () => { g.moveTo(6, -13); g.lineTo(28, 0); g.lineTo(6, 13); }), [['accentour', WHITE]], bold(29), 40);
-  company('#ff8a4a', g => { star(g, '#ff8a4a', 17, 1, 18); star(g, WHITE, 31, -12, 7); }, [['SPARK', '#ffa477'], ['TRACE', WHITE]], bold(25), 44);
   company('#2f7bff', g => strokes(g, '#3d8bff', 6, () => { g.moveTo(20, 0); g.bezierCurveTo(8, -20, 0, -8, 3, 4); g.bezierCurveTo(6, 16, 14, 8, 20, 0); g.bezierCurveTo(26, -8, 34, -16, 37, -4); g.bezierCurveTo(40, 8, 32, 20, 20, 0); }), [['Metta', WHITE]], bold(32), 50);
   company('#1fb8ff', g => strokes(g, '#1fb8ff', 4, () => [[2, 6], [9, 12], [16, 19], [23, 12], [30, 19], [37, 12], [44, 6]].forEach(([x, h]) => { g.moveTo(x, 10 - h); g.lineTo(x, 10); })), [['FRISCO', WHITE]], bold(28), 56);
-  company('#ff5fb4', g => { strokes(g, '#ff5fb4', 4.5, () => { g.moveTo(10, -11); g.lineTo(1, 0); g.lineTo(10, 11); g.moveTo(28, -11); g.lineTo(37, 0); g.lineTo(28, 11); }); star(g, WHITE, 19, 0, 9); }, [['Girls Who', WHITE]], bold(22), 46, [['Create', '#ff8fd0']]);
   company('#dfe8ff', g => { dot(g, WHITE, 17, 6, 13); dot(g, WHITE, 17, -6, 8); g.fillStyle = WHITE; g.beginPath(); g.ellipse(24, -18, 3, 6, .8, 0, TAU); g.fill(); }, [['Pear', WHITE]], `600 34px ${SANS}`, 40);
-
-  /* Two streaming services join the skyline, because streaming works differently from everything else. */
   company('#ff3b4e', g => { tile(g, '#ff3b4e', 0, -15, 38, 30, 8); poly(g, WHITE, [[14, -8], [27, 0], [14, 8]]); }, [['Flick', WHITE], ['flix', '#ff8f9a']], bold(31));
-  company('#a259ff', g => { tile(g, '#a259ff', 2, -17, 34, 27, 5); poly(g, '#a259ff', [[8, 8], [18, 8], [8, 17]]); g.fillStyle = WHITE; g.fillRect(13, -10, 4, 11); g.fillRect(23, -10, 4, 11); }, [['Twitchy', WHITE]], bold(31));
 
   /* What kind of company each sign is, and why its traffic looks different. */
   const TYPES = {
@@ -298,8 +262,6 @@
     code: ['Code and building', '#2ee59d', 'This is where software gets written and put together. If an attacker sneaks in here, the bad code travels to everyone who uses it. That is a supply chain attack.', 'Small but precious. A few lines of text go up, and whole programs come down. Every change is signed and remembered.'],
     stream: ['Streaming', '#c58bff', 'A web page is sent once and then it is done. A stream never stops arriving, so being on time matters more than being perfect.', 'Almost all of it flows one way, to you. Copies wait in a building near your home, called a CDN. Your player keeps a few seconds in reserve, the buffer, and drops to a blurrier picture when the road is busy.'],
     ai: ['AI', '#ff8a4a', 'You send a question and it writes the answer one word at a time. The hard part is the thinking, not the sending.', 'Tiny messages, but enormous work on the other end. Never paste passwords or private files into it.'],
-    learn: ['Learning and community', '#ff5fb4', 'Tools do not stop attacks by themselves, people do. These groups teach them, test them and bring them together.', 'Quiet and ordinary: lessons, videos and sign-ups. What matters here is what people carry home.'],
-    work: ['Business and services', '#6df0ff', 'Not security companies, but they hold money, customers and secrets, which is just what attackers want.', 'Logins, payments and customer pages. It has to be private, correct and always open.']
   };
   /* In the same order as the signs: [name, type, what it does, why it is useful] */
   [
@@ -308,40 +270,13 @@
     ['Spotifry', 'stream', 'Streams music. Songs arrive in little pieces while you are already listening.', 'It showed that people prefer easy and legal over risky free downloads, which are a favorite hiding place for malware.'],
     ['Clawed', 'ai', 'An AI assistant that can write, explain and work with code.', 'It helps defenders read logs and long reports faster. A person should still check the important parts.'],
     ['GitHug', 'code', 'Keeps code and every change ever made to it. Millions of projects live here, and robots test each change.', 'Much of the internet is built from free code that people share here. You can even see who changed what, and undo it.'],
-    ['BlipOps', 'guard', 'Automates the boring steps of security work: look up the address, block it, open a ticket.', 'A robot does in seconds what takes a person twenty minutes, so analysts have time for the strange cases.'],
-    ['Axolotius', 'guard', 'Makes one list of every device, account and app a company owns.', 'You cannot protect what you do not know you have. Forgotten computers are an easy way in.'],
-    ['upticks', 'guard', 'Collects details from laptops and cloud servers so you can ask them questions, like "who runs this old program?"', 'When a new hole is announced, you know within minutes which machines have it.'],
-    ['upbreeze', 'guard', 'Watches programs while they run in the cloud and shows which weak spots are truly reachable.', 'There are always thousands of warnings. It tells you which ten to fix first.'],
-    ['VirusTally', 'guard', 'You give it a file or link, and dozens of antivirus tools check it at once.', 'Everybody shares what they find, so one person\'s bad day warns the rest. Do not upload private files, because others can see them.'],
     ['palosalto', 'guard', 'Builds smart firewalls that know which app is talking, not just which door it uses.', 'It stands at the border of a network and stops bad traffic before it reaches anyone.'],
-    ['splink', 'guard', 'Collects the diaries, called logs, of every machine and makes them searchable. That is a SIEM.', 'After an attack, this is how you find out what really happened, minute by minute.'],
-    ['ISACAT', 'learn', 'A club for people who check that companies follow the security rules. It also runs exams.', 'Somebody has to ask "prove it". Good rules make boring habits, and boring habits stop attacks.'],
     ['aww', 'cloud', 'Rents out computers, storage and databases by the second.', 'A student and a giant company can use the same strong machines. You still have to lock your own part.'],
-    ['OHBEE', 'learn', 'Volunteers who write free guides about safe websites, including a famous list of the ten biggest risks.', 'Because it is free and open, builders everywhere can learn the same lessons.'],
-    ['DATAPUP', 'cloud', 'Draws live charts of how websites and servers feel.', 'It barks before your customers do. A sudden jump can mean a bug, or an attack.'],
-    ['FORTIKNIT', 'guard', 'Makes firewall boxes for offices, shops and schools.', 'Small places get attacked too. One box can filter, connect branches and block bad sites.'],
-    ['SANZ', 'learn', 'Teaches security with hard, hands-on classes, and shares free warnings about new attacks.', 'Many of the people who answer the phone during a big attack learned how to do it here.'],
     ['Macrosoft', 'cloud', 'Makes the system on most office computers, plus email, documents and a cloud. Its security team tracks attacker groups.', 'It sees so many computers that it often spots new attacks early.'],
-    ['The Hiker News', 'learn', 'Writes the daily news about hacks, leaks and fixes.', 'Reading about a new trick today helps you say no to it tomorrow.'],
-    ['GitLamb', 'code', 'Stores code and runs the whole path from idea to live website. Companies can keep it on their own computers.', 'Tests and security checks sit in the same place as the code, so nobody can forget them.'],
-    ['NitroHedge', 'guard', 'Guards the edge, the place where a company\'s own network meets the open internet.', 'The closer to the edge you stop an attack, the less it can touch.'],
-    ['MUGS', 'work', 'A big bank. It moves money for people and companies all over the world.', 'Banks have fought thieves for centuries. Many security habits, like two people having to approve, come from them.'],
-    ['Artemoon', 'guard', 'Uses AI to spot strange behavior in a company\'s logs.', 'It learns what normal looks like, so there are fewer false alarms to wake people up.'],
-    ['Zipher', 'work', 'A young tech company. Its name sounds like cipher, which is a secret way of writing.', 'New companies bring new ideas. The good ones build security in on day one, because adding it later is much harder.'],
-    ['WIXEL', 'code', 'Lets anyone build a website without writing code.', 'It takes care of the updates and the lock in the address bar, so a small shop does not have to.'],
-    ['TryHackTree', 'learn', 'Teaches hacking in a safe playground, with computers that are meant to be broken into.', 'To stop attackers you need to think like one. Practice here is legal. Practice on strangers is not.'],
-    ['WiCyStars', 'learn', 'Brings women in security together, with mentors, events and jobs.', 'Different people notice different things. A team that all thinks alike misses the same clues.'],
-    ['Company Adventures', 'work', 'Gives money and advice to very young companies.', 'Most security tools began as a tiny team that somebody believed in.'],
-    ['Breeze Through Tech', 'learn', 'Helps students get their first real experience in tech, including AI projects.', 'The field needs more people, and the first step is the hardest one.'],
-    ['SUNNY Tech Prep', 'learn', 'A year of extra training that gets college students ready to build real software.', 'People who learn safe habits early keep them for life.'],
-    ['accentour', 'work', 'Advises other companies and helps run their technology.', 'When a company is under attack and has no team of its own, it calls people like these.'],
-    ['SPARKTRACE', 'guard', 'Watches network traffic and learns the normal pattern of life of every device.', 'If a printer suddenly sends files abroad at night, it notices.'],
     ['Metta', 'cloud', 'Runs giant social networks where billions of people share things.', 'It keeps friends close, and it is also where many scams start. Be careful with messages that rush you.'],
     ['FRISCO', 'cloud', 'Makes the routers and switches that carry the internet. The roundabouts in this city are its kind of thing.', 'Without routers, no message could find its way. It also runs the CCNA, the exam this city is built on.'],
-    ['Girls Who Create', 'learn', 'Teaches girls to code and shows them that they belong in tech.', 'More builders means better software for everyone.'],
     ['Pear', 'cloud', 'Makes phones and laptops where the machine and the system come from the same maker.', 'Apps get checked before they reach the store, and a lost phone stays locked.'],
-    ['Flickflix', 'stream', 'Streams films and shows that were recorded earlier.', 'It can send popular shows to nearby buildings at night, before anyone presses play. That keeps the internet from clogging up in the evening.'],
-    ['Twitchy', 'stream', 'Streams live video, while it is happening.', 'Live is the hardest kind: nothing can be prepared, so there are only seconds between the camera and you. A flood attack hurts here at once.']
+    ['Flickflix', 'stream', 'Streams films and shows that were recorded earlier.', 'It can send popular shows to nearby buildings at night, before anyone presses play. That keeps the internet from clogging up in the evening.']
   ].forEach(([title, type, does, why], i) => Object.assign(SIGNS[i], { title, type, does, why }));
 
   /* Where company buildings stand: [left-right, degrees toward you, height].
@@ -349,11 +284,7 @@
   const WIDE_SPOTS = [
     [.50, 1, .26], [.33, 1, .235], [.67, 1, .235], [.17, 1, .235], [.83, 1, .235],
     [.415, 1, .185], [.585, 1, .185], [.25, 1, .17], [.75, 1, .17], [.08, 1, .19], [.92, 1, .19],
-    [.50, 2, .125], [.335, 2, .11], [.665, 2, .11], [.19, 2, .10], [.81, 2, .10],
-    [.42, 4, .062], [.58, 4, .062], [.28, 16, .055], [.72, 16, .055], [.50, 19, .05],
-    [.10, 2, .08], [.90, 2, .08], [.035, 4, .055], [.965, 4, .055], [.39, 23, .045], [.61, 23, .045],
-    [.12, 20, .045], [.88, 20, .045], [.23, 25, .045], [.77, 25, .045], [.50, 28, .04],
-    [.40, 29, .04], [.60, 29, .04], [.305, 28, .04], [.695, 28, .04], [.50, 32, .04]
+    [.50, 2, .125]
   ];
   const TALL_SPOTS = [
     [.50, 1, .25], [.26, 1, .205], [.74, 1, .205], [.50, 2, .16], [.24, 2, .125], [.76, 2, .125],
@@ -2125,7 +2056,7 @@
 
     /* company signs */
     fit = wide ? clamp(Math.min(W / 1440, H / 800), .5, 1.4) : clamp(W / 400, .8, 1.5);
-    const size = (wide ? .43 : .46) * fit, NAME = W * (wide ? .066 : .23), HOVER = 25 * fit, spots = wide ? WIDE_SPOTS : TALL_SPOTS, deck = shuffle(SIGNS);
+    const size = (wide ? .43 : .46) * fit, NAME = W * (wide ? .066 : .23), HOVER = 25 * fit, spots = (wide ? WIDE_SPOTS : TALL_SPOTS).slice(0, SIGNS.length), deck = shuffle(SIGNS);
     const order = shuffle(spots.map((_, i) => i));
     deck.forEach(def => {                              // paint each sign once
       const k = Math.min(size, NAME / def.w), pad = 34, sharp = k * dpr * 1.5;
