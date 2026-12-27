@@ -41,6 +41,29 @@
   body.indoors #tools { max-width: calc(100vw - 580px); }
   #note small { display: block; margin-top: 6px; font-size: 13px; color: #c98bb0; }
 
+  #spell { display: flex; gap: 6px; margin-top: 10px; pointer-events: auto; }
+  #wish { flex: 1; min-width: 0; min-height: 42px; padding: 0 10px; font: 16px ui-monospace, Menlo, Consolas, monospace; color: #fff; background: #0b0716; border: 1px solid #ff8fcb; border-radius: 6px; }
+  #wish::placeholder { color: #b78aa6; } #wish:focus-visible { outline: 2px solid #ff5fb4; outline-offset: 1px; }
+  #spell button { color: #04081c; background: #ff8fcb; border-color: #ff8fcb; font-weight: 700; }
+  #scene.holding.holding { cursor: none; }
+  @media (max-height: 700px) and (max-width: 600px) {
+    body.casting #tools button:not(#dive) { display: none; }
+    body.casting #note { left: 10px; top: 10px; width: calc(100vw - 20px); padding: 10px 12px; font-size: 14px; line-height: 1.4; }
+    body.casting #note .cars { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; } body.casting #note .cars button { flex: none; } body.casting #note small { display: none; }
+  }
+  @media (max-height: 560px) and (min-width: 561px) {
+    body.casting #tools { top: 10px; right: 10px; bottom: auto; } body.casting #tools button:not(#dive) { display: none; }
+    body.casting #note { left: 10px; right: 10px; top: auto; bottom: 10px; width: auto; padding: 8px 12px; font-size: 13px; line-height: 1.35; display: grid; grid-template-columns: 1fr minmax(240px, 40%); column-gap: 12px; }
+    body.casting #note strong { font-size: 15px; } body.casting #note > strong, body.casting #note > span { grid-column: 1; } body.casting #note .cars, body.casting #note small { display: none; } body.casting #spell { grid-area: 1 / 2 / 3 / 3; align-self: center; margin: 0; }
+  }
+  #crash { position: fixed; inset: 0; z-index: 9; display: grid; place-items: center; padding: 20px; overflow-y: auto; background: #12204f; color: #fff; font: 16px/1.6 ui-monospace, Menlo, Consolas, monospace; }
+  #crash > div { width: min(640px, 100%); } #crash h2 { margin: 0 0 8px; font-size: clamp(24px, 5vw, 38px); line-height: 1.2; text-wrap: balance; } #crash p { margin: 0; }
+  #crash pre { min-height: 10.5em; margin: 18px 0; font: inherit; font-size: 15px; white-space: pre-wrap; color: #ffb8dd; }
+  #crash button { margin: 0 6px 8px 0; } #crash #regret { color: #04081c; background: #ff8fcb; font-weight: 700; } #crash small { display: block; margin-top: 10px; color: #b9c6f2; }
+  body.crashing #scene { animation: topple 1.3s cubic-bezier(.5, 0, .9, .5) forwards; transform-origin: 20% 100%; }
+  body.crashing #note { animation: drop 1s .1s cubic-bezier(.5, 0, .9, .5) forwards; } body.crashing #tools, body.crashing #terminal { animation: drop 1s .3s cubic-bezier(.5, 0, .9, .5) forwards; }
+  @keyframes topple { 20% { transform: rotate(-1.5deg); } 40% { transform: rotate(2deg); } to { transform: translateY(110vh) rotate(16deg); } }
+  @keyframes drop { 30% { rotate: -4deg; } to { translate: 0 120vh; rotate: 24deg; } }
   #terminal {
     position: fixed; left: 50%; top: 50%;
     width: min(880px, 92vw); height: min(540px, 72vh); height: min(540px, 72svh);
@@ -95,7 +118,7 @@
   @media (max-width: 600px) { #terminal { padding: 16px; font-size: 14px; } #cmd { font-size: 16px; } }
   body.leaving::after { content: ''; position: fixed; inset: 0; background: #000; animation: leave .5s forwards; }
   @keyframes leave { from { opacity: 0; } }
-  @media (prefers-reduced-motion: reduce) { #terminal.open { transition: none; } }
+  @media (prefers-reduced-motion: reduce) { #terminal.open { transition: none; } body.crashing #scene, body.crashing #note, body.crashing #tools, body.crashing #terminal { animation: none; } }
 </style>
 </head>
 <body>
@@ -111,7 +134,8 @@
   <button id="next" type="button">Take me to one</button>
   <button id="back" type="button">Terminal</button>
 </div>
-<div id="note" role="status" hidden><strong></strong><span></span><div class="cars" hidden></div><small></small><button id="enter" type="button" hidden>Go inside</button></div>
+<div id="note" role="status" hidden><strong></strong><span></span><div class="cars" hidden></div><small></small><button id="enter" type="button" hidden>Go inside</button>
+  <form id="spell" autocomplete="off" hidden><input id="wish" type="text" maxlength="90" aria-label="Your prompt for the wand" placeholder="3 big blue castles" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="go"><button type="submit">Cast</button></form></div>
 
 <main id="terminal" aria-label="Terminal">
   <div id="log" aria-live="polite"></div>
@@ -121,6 +145,16 @@
   </form>
   <button id="connect" type="button" hidden>Connect</button>
 </main>
+
+<section id="crash" role="alertdialog" aria-modal="true" aria-labelledby="crashTitle" aria-describedby="crashText" hidden>
+  <div>
+    <h2 id="crashTitle">:( This website has crashed</h2>
+    <p id="crashText">Somebody was rude to the robot.</p>
+    <pre id="blame"></pre>
+    <button id="regret" type="button">Say sorry</button> <button id="reboot" type="button">Turn it off and on again</button>
+    <small>Only pretending. Nothing is really broken.</small>
+  </div>
+</section>
 
 <section id="trip" role="dialog" aria-modal="true" aria-labelledby="tripTitle" hidden>
   <canvas id="tripMap" role="img" aria-label="World map with a house in Chicago, an undersea cable and a cloud in London"></canvas>
@@ -488,6 +522,9 @@
     { name: 'The OSI Tower', note: 'Seven floors that every message passes through. It gets wrapped on the way down, crosses the cable, and gets unwrapped on the way up. Go inside and send one.', parts: [['7 to 5', '#ff5fb4', 'The app floors: what you see, the scrambling and the conversation.'], ['4', '#2ee59d', 'Transport: numbered pieces and door numbers.'], ['3', '#38b6ff', 'Network: IP addresses and routers.'], ['2 and 1', '#6df0ff', 'The next stop, and the cable itself.']], draw(g) {
       lot(g, C.road, 50, 16); const c = ['#e6ecff', '#6df0ff', '#38b6ff', '#2ee59d', '#c58bff', '#ff8a4a', '#ff5fb4']; for (const x of [-36, 10]) { block(g, x, 7, 22, 63, 8, '#0b1c4d', '#071233', '#c9d5f5'); c.forEach((q, i) => { rect(g, q, x + 1.5, -1 - i * 9, 19, 7, 1); say(g, String(i + 1), x + 11, 2.8 - i * 9, 5.6, '#04081c', SANS); }); } wire(g, '#6df0ff', 2, [[-12, 4], [9, 4]]);
     }, live(g, t) { const f = t / 5200 % 1, x = f < .45 ? -12 : f < .55 ? lerp(-12, 8, (f - .45) * 10) : 8, y = f < .45 ? lerp(-54, 4, f / .45) : f < .55 ? 4 : lerp(4, -54, (f - .55) / .45); rect(g, '#ffffff', x - 4, y - 3, 8, 6, 1); } },
+    { name: 'The Cursor Office', note: 'Things keep popping up and vanishing in here. They say the wand inside is called prompt engineering, and that you must never be rude to the robot.', draw(g) {
+      lot(g, C.road, 50, 16); block(g, -34, 7, 58, 38, 10, '#3a1f78', '#231247', '#6a45c9'); for (let i = 0; i < 4; i++) rect(g, ['#ff8fcb', '#6df0ff', '#2ee59d', '#c58bff'][i], -29 + i * 13, -15, 9, 8, 1); rect(g, '#04081c', -12, -4, 15, 11, 1); rect(g, '#04081c', -30, -28, 50, 11, 1.5); say(g, 'CURSOR', -5, -22, 7.6, '#ffffff', SANS); arrow(g, -14, -66, 1.1, '#ff8fcb');
+    }, live(g, t) { for (let i = 0; i < 5; i++) { const f = (t / 2400 + i / 5) % 1, a = i * 2.4; g.save(); g.globalAlpha *= Math.sin(f * Math.PI); star(g, i % 2 ? '#ffffff' : '#6df0ff', -14 + Math.cos(a) * (6 + f * 22), -64 + Math.sin(a) * (4 + f * 12), 3.4); g.restore(); } } },
     { name: 'The Leaky Office', note: 'An ordinary office with an ordinary problem: nobody there ever thinks about security. Old computers, one shared password and no two-step login. Go in, the door is open anyway.', draw(g) {
       lot(g, C.road, 50, 16); block(g, -34, 7, 58, 54, 10, '#8a6a5c', '#54403a', '#a88878'); for (let j = 0; j < 3; j++) for (let i = 0; i < 4; i++) rect(g, (i + j * 3) % 5 === 1 ? '#04081c' : '#ffd9c4', -29 + i * 13, -29 + j * 11 - (j > 1 ? 40 : 0) + (j < 2 ? 0 : 7), 9, 7, 1); rect(g, '#04081c', -12, -9, 15, 16, 1); poly(g, '#c98a5a', [[-12, -9], [-21, -5], [-21, 11], [-12, 7]]); rect(g, '#ff3b4e', -18, 3, 4, 8, 1.4); g.save(); g.translate(-5, -52); g.rotate(.09); rect(g, '#33427c', -25, -6, 50, 12, 1.5); say(g, 'OFFICE', 0, .5, 8, '#ffffff', SANS); g.restore();
     }, live(g, t) { for (let i = 0; i < 3; i++) { const f = (t / 3000 + i / 3) % 1; g.save(); g.globalAlpha *= 1 - f; rect(g, '#c9f0ff', 20 + f * 22, -2 + f * f * 14 - i * 3, 6, 7.5, .8); g.restore(); } } },
@@ -715,7 +752,7 @@
     'SECURITY DISTRICT': ['The Firewall', 'Honeypot', 'The Sandbox', 'First National Vault', 'Trojan Carousel', 'Bug on the Wall', 'Zombie Crowd', 'The Cloud', 'The Unlocked House'],
     'OFFICE PARK': ['The Leaky Office', 'The Careful Office', 'The OSI Tower', 'The Code Factory', 'The Post Office', 'City Hall', 'The Friendly Tower', 'Folder Flats', 'Almost Tower', 'Keyboard Row', 'Epoch Clock', 'The Save Garage', 'Blue Billboard', 'Ctrl+C Crossing'],
     'CENTRAL PARK': ['The Malware Circus', 'The OS Zoo', 'Power Lake', 'Binary Farm', 'Mount Wi-Fi', 'The Hedge Maze', 'Dead Pixel Forest', 'Worm Park'],
-    'AI QUARTER': ['The MCP Hub', 'The API Gateway', 'Neural Network', 'The Chatbot', 'GPU Power Plant', 'Six-Finger Statue', 'The Sneaky Prompt', 'Robot School'],
+    'AI QUARTER': ['The Cursor Office', 'The MCP Hub', 'The API Gateway', 'Neural Network', 'The Chatbot', 'GPU Power Plant', 'Six-Finger Statue', 'The Sneaky Prompt', 'Robot School'],
     SUBURBS: ['The Night Office', 'Home', '404 Lost Lane', 'Cookie Trail', 'Recycle Bin', 'Teapot Cafe 418', 'Free Wi-Fi Cafe', 'Loading Roundabout', '/dev/null']
   };
   const CENTERS = { 'SECURITY DISTRICT': [.2, .93], 'OFFICE PARK': [.8, .9], 'AI QUARTER': [.5, .95], 'CENTRAL PARK': [.3, 1.24], SUBURBS: [.6, 1.46] };   // where each district sits: [left-right, down]
@@ -2409,6 +2446,14 @@
     ] },
     'The OSI Tower': { color: '#c58bff', roof: 'twins', tower: true, about: 'Two towers, seven floors each. Your message rides down on the left and gets wrapped on every floor, then rides up on the right and gets unwrapped.', act: () => ['Send a message', sendMail], rooms: OSI.flatMap(([n, name, , , wall], i) => [
       { name: n + ' ' + name, wall, decor: '', eggs: [DOWN[i]], folk: [] }, { name: n + ' ' + name, wall, decor: '', eggs: [UP[i]], folk: [] }]) },
+    'The Cursor Office': { color: '#ff8fcb', roof: 'flat', stage: true, about: 'You found the wand of prompt engineering! Say what you want and it builds itself. Type below, or tap the stage. Be nice to the robot.', rooms: [
+      { name: 'THE STAGE', wall: '#2f1c5e', decor: '', eggs: [], folk: [] },
+      { name: 'WAND SCHOOL', wall: '#1d3a5e', decor: 'shelf', eggs: [
+        { name: 'The Recipe Card', note: 'A prompt is a recipe. Leave out a step and the cook has to guess. Say the goal, the details and how the result should look.', parts: [['Goal', '#ff8fcb', 'What do you want? "A login page for a bakery."'], ['Details', '#38b6ff', 'Who is it for, which colors, how long, what must it never do?'], ['Example', '#2ee59d', 'Show one good example. It helps more than ten adjectives.'], ['Shape', '#ff8a4a', 'Say how you want the answer: a table, three lines, or just the code.']], draw(g) { rect(g, '#e6ecff', -32, -60, 64, 66, 3); rect(g, '#ff8fcb', -32, -60, 64, 13, 3); say(g, 'PROMPT', 0, -53, 7.4, '#04081c', SANS); ['goal', 'details', 'example', 'shape'].forEach((t, i) => { rect(g, '#2ee59d', -26, -42 + i * 12, 7, 7, 1.5); say(g, t, -14, -38 + i * 12, 7, '#0b1130', SANS, 'left'); }); } },
+        { name: 'The Proofreader', note: 'AI writes fast and sounds sure, even when it is wrong. Read the code, run the tests, and only then use it.', parts: [['Read it', '#38b6ff', 'If you cannot explain what the code does, do not ship it.'], ['Test it', '#2ee59d', 'Try the strange cases too, not only the happy one.'], ['Check the parts', '#ff8a4a', 'AI sometimes names software packages that do not exist, and attackers publish bad ones under those names.']], draw(g) { rect(g, '#07102a', -40, -56, 64, 56, 3); for (const [y, w, c, i] of [[-49, 34, '#c58bff', 0], [-41, 42, '#38b6ff', 5], [-33, 28, '#ff5c6c', 5], [-25, 38, '#2ee59d', 5], [-17, 20, '#c58bff', 0]]) rect(g, c, -35 + i, y, w, 3.6, 1); strokes(g, '#c9d5f5', 4, () => g.arc(14, -28, 13, 0, TAU)); wire(g, '#8a5f45', 6, [[24, -18], [38, -2]]); }, live(g, t) { if (t % 1800 < 1100) { strokes(g, '#ff5c6c', 1.6, () => { for (let i = 0; i < 6; i++) g[i ? 'lineTo' : 'moveTo'](-30 + i * 6, -27 + i % 2 * 2.4); }); } } },
+        { name: 'The Locked Drawer', note: 'An AI helper with every key can do a lot of damage by accident. Give it a small key, and keep the big ones in the drawer.', parts: [['No secrets', '#ff5c6c', 'Keep passwords and API keys out of prompts and out of the code.'], ['Small powers', '#38b6ff', 'Let it touch one project, not your whole computer.'], ['Ask first', '#2ee59d', 'Deleting, paying and publishing should wait for your yes.'], ['Hidden orders', '#c58bff', 'A web page can hide instructions for an AI. That is prompt injection.']], draw(g) { rect(g, '#5b3a2a', -34, -54, 68, 60, 3); for (let i = 0; i < 3; i++) { rect(g, '#8a5f45', -30, -50 + i * 18, 60, 15, 2); if (i !== 1) rect(g, '#c9d5f5', -6, -45 + i * 18, 12, 3.4, 1.6); } padlock(g, 0, -21, 1, '#2ee59d'); } }
+      ], folk: [{ c: '#ff8fcb', hat: 'hair', say: ['Swish and flick!', 'Say what you mean', 'It guessed again'] }] }
+    ] },
     'The Leaky Office': { color: '#ff8a4a', roof: 'flat', about: 'An ordinary office where everybody is nice, busy, and terrible at security. Nothing bad has happened yet. That is what they always say.', act: () => ['See it done right', () => enter('The Careful Office')], rooms: [
       { name: 'RECEPTION', wall: '#4a2f1c', decor: 'window', eggs: LEAKY.slice(0, 2), folk: [{ c: '#ff8a4a', hat: 'hair', say: ['Come in, come in!', 'Badge? What badge?'] }] },
       { name: 'THE DESKS', wall: '#4a2350', decor: 'window', eggs: LEAKY.slice(2, 4), folk: [{ c: '#38b6ff', hat: '', say: ['Ooh, a free cruise!', 'It worked fine in 2009'] }] },
@@ -2438,13 +2483,13 @@
 
   let inside = null, props = [], outsideView = null;
   function enter(name) {
-    const p = PLACES[name]; if (!p) return; if (name === NIGHT) Object.assign(trap, { bag: [], sprung: false, won: false }); const wide = W > 760 && W > H * .9, n = p.rooms.length, cols = p.tower ? 2 : wide ? n > 4 ? 3 : n > 2 ? 2 : n : 1, floors = Math.ceil(n / cols), side = wide ? Math.max(W * .07, 40) : 12 * fit, own = p.tower && wide && W > 1150, x0 = own ? 575 : side, x1 = own ? Math.min(W - 36, 575 + 980 * fit) : W - side, most = Math.max(...Array.from({ length: floors }, (_, f) => { const row = p.rooms.slice(f * cols, f * cols + cols); return Math.max(...row.map(r => r.eggs.length)) * row.length; }));
-    const k = p.tower ? Math.min((x1 - x0) / 330, 1.25 * fit) : Math.min((x1 - x0) / (most * 112 + 24), (wide ? 1.75 : 1.5) * fit, wide ? (H - 215 * fit) / (floors * 124 + 74) : 9), tall = 124 * k, cap = 74 * k, above = wide ? Math.max(64 * fit, (H - 74 * fit - floors * tall - cap - 44 * k) / 2 + 20 * fit) : 236, top = bottom + H * 2; if (!inside) outsideView = { ...view };
+    const p = PLACES[name]; if (!p) return; if (name === NIGHT) Object.assign(trap, { bag: [], sprung: false, won: false }); const wide = W > 760 && W > H * .9, n = p.rooms.length, cols = p.stage ? 1 : p.tower ? 2 : wide ? n > 4 ? 3 : n > 2 ? 2 : n : 1, floors = Math.ceil(n / cols), side = wide ? Math.max(W * .07, 40) : 12 * fit, own = p.tower && wide && W > 1150, x0 = own ? 575 : side, x1 = own ? Math.min(W - 36, 575 + 980 * fit) : W - side, most = Math.max(...Array.from({ length: floors }, (_, f) => { const row = p.rooms.slice(f * cols, f * cols + cols); return Math.max(...row.map(r => r.eggs.length)) * row.length; }));
+    const k = p.tower ? Math.min((x1 - x0) / 330, 1.25 * fit) : Math.min((x1 - x0) / (most * 112 + 24), (wide ? 1.75 : 1.5) * fit, wide ? (H - (p.stage ? 344 : 215) * fit) / (floors * 124 + 74) : p.stage && H < 561 ? (H - 150) / 150 : 9), tall = 124 * k, cap = 74 * k, above = wide ? Math.max(64 * fit, (H - 74 * fit - floors * tall - cap - 44 * k) / 2 + 20 * fit) : p.stage ? (H < 561 ? -4 : H < 701 ? 258 : 322) : 236, top = bottom + H * 2; if (!inside) outsideView = { ...view };
     inside = { name, p, k, x0, x1, top, y0: top + above + cap, tall, floors, rooms: [], base: null, h: Math.max(H, above + cap + floors * tall + (p.tower ? 190 * fit : wide ? 60 * k : 170 * fit)), at: clock, wide, stars: Array.from({ length: 90 }, () => [rand(0, W), rand(0, 1), rand(.6, 1.8), pick(STAR_COLORS)]) }; props = []; chase = null;
     p.rooms.forEach((r, i) => { const f = Math.floor(i / cols), row = p.rooms.slice(f * cols, f * cols + cols), w = (x1 - x0) / row.length, a = x0 + (i % cols) * w, y = inside.y0 + (f + 1) * tall - 22 * k, mid = p.tower ? 14 * k : 0, room = { ...r, x0: a + (i % 2 ? mid : 0), x1: a + w - (i % 2 ? 0 : mid), y, items: [] }; r.eggs.forEach((egg, q) => { const d = { u: 0, slope: 0, x: a + w * (q + .5) / r.eggs.length + (p.tower ? (i % 2 ? 13 : -13) * k : 0), y: y - 6 * k, k, egg, o: rand(0, TAU) }; props.push(d); room.items.push(d); }); room.crew = r.folk.map((q, j) => ({ ...q, o: rand(0, 5000) + j * 2600 })); inside.rooms.push(room); });
-    document.body.classList.toggle('indoors', wide);     detail = null; goal = keepIn({ s: 1, x: 0, y: -top }); view = { ...goal }; $('dive').textContent = 'Go outside'; canvas.setAttribute('aria-label', 'Inside ' + name); quiet = 0; pipe = null; tell(name, p.about + (name === 'The Unlocked House' ? '' : name === NIGHT ? ' Tap something you like.' : ' Tap anything.'), { act: p.act && p.act() }); if (name === 'The Unlocked House') score();
+    document.body.classList.toggle('indoors', wide);     detail = null; goal = keepIn({ s: 1, x: 0, y: -top }); view = { ...goal }; $('dive').textContent = 'Go outside'; canvas.setAttribute('aria-label', 'Inside ' + name); quiet = 0; pipe = null; tell(name, p.about + (name === 'The Unlocked House' ? '' : name === NIGHT ? ' Tap something you like.' : ' Tap anything.'), { act: p.act && p.act() }); if (name === 'The Unlocked House') score(); openStudio(name === STUDIO);
   }
-  function leaveInside() { if (!inside) return; const n = inside.name; document.body.classList.remove('indoors'); inside = pipe = null; props = []; detail = null; view = { ...outsideView }; goal = { ...outsideView }; zone = ''; quiet = clock + 1500; lookAround(); canvas.setAttribute('aria-label', 'A glowing city on a dark globe'); tell(n, n !== NIGHT ? 'Back on the street.' : trap.sprung ? 'Out again, and a little wiser. In real life, trying doors on computers that are not yours is a crime, even when they stand open.' : trap.bag.length ? 'You think you got away with it? That office was a honeypot. Nothing in your bag is real, and the security team has your picture.' : 'You left everything where it was. Smart: that office was a honeypot, a fake one that watches whoever touches things.', n === NIGHT ? { act: ['Try it again', () => enter(NIGHT)] } : null); }
+  function leaveInside() { if (!inside) return; const n = inside.name; openStudio(false); document.body.classList.remove('indoors'); inside = pipe = null; props = []; detail = null; view = { ...outsideView }; goal = { ...outsideView }; zone = ''; quiet = clock + 1500; lookAround(); canvas.setAttribute('aria-label', 'A glowing city on a dark globe'); tell(n, n !== NIGHT ? 'Back on the street.' : trap.sprung ? 'Out again, and a little wiser. In real life, trying doors on computers that are not yours is a crime, even when they stand open.' : trap.bag.length ? 'You think you got away with it? That office was a honeypot. Nothing in your bag is real, and the security team has your picture.' : 'You left everything where it was. Smart: that office was a honeypot, a fake one that watches whoever touches things.', n === NIGHT ? { act: ['Try it again', () => enter(NIGHT)] } : null); }
   function score() { const left = HOLES.length - mended.size, small0 = note.children[3]; small0.textContent = left ? `${mended.size} of ${HOLES.length} fixed` : 'All fixed. The burglars gave up!'; }
   function mend(m) { mended.add(m.egg.name); inside.base = null; detail = null; visit(m); if (mended.size === HOLES.length) { note.children[0].textContent = 'House secured!'; note.children[1].textContent = 'Every light is green and the burglars are gone. Do these eight things at home and you are ahead of most people.'; } }
 
@@ -2490,13 +2535,13 @@
     const { k, top, h } = inside; ctx.globalAlpha = 1; ctx.drawImage(inside.base, 0, top, W, h); if (detail && detail.inn) ctx.drawImage(detail.inn, detail.l, detail.t, detail.w, detail.h); ctx.lineCap = ctx.lineJoin = 'round';
     ctx.globalCompositeOperation = 'lighter'; for (const r of inside.rooms) for (const d of r.items) { ctx.globalAlpha = .1; glow('#ffe6d9', d.x, r.y - 60 * k, 130 * k); } ctx.globalCompositeOperation = 'source-over';
     for (const d of props) { if (d.egg.live) { ctx.save(); ctx.globalAlpha = 1; place(ctx, d); d.egg.live(ctx, time); ctx.restore(); } const wink = Math.pow(Math.max(0, Math.sin(time * .0016 + d.o)), 14); if (wink > .03 && !found.has(d.egg.name)) { ctx.globalAlpha = wink; star(ctx, '#ffffff', d.x + 40 * d.k, d.y - 48 * d.k, 6 * k); } }
-    runPipe(time); runMail(time); drawTrap(time); const words = [];
+    runPipe(time); runMail(time); drawTrap(time); drawStudio(time); const words = [];
     for (const r of inside.rooms) for (const f of r.crew) {        // walk to a spot, stop, do the job, say something, walk on
       if (f.thief && mended.size >= f.thief) continue; const n = r.items.length, u = (time + f.o) / 5600, i = Math.floor(u), q = clamp((u - i) * 2.2), spot = j => r.items[(j % n + n) % n].x + 43 * k * ((j % (n * 2)) < n ? 1 : -1), a = spot(i), b = spot(i + 1), lo = r.x0 + 12 * k, hi = r.x1 - 12 * k, x = clamp(lerp(a, b, q * q * (3 - 2 * q)), lo, hi);
       ctx.save(); ctx.globalAlpha = 1; ctx.translate(x, r.y + 1 * k); ctx.scale(k * (b < a ? -1 : 1), k); person(ctx, time, f, q < 1); ctx.restore(); if (q >= 1) words.push([f.say[(i % f.say.length + f.say.length) % f.say.length], x, r.y - 53 * k, r, Math.min(1, (u - i - .455) * 9, (1 - u + i) * 9)]);
     }
     for (const [text, x0, y0, r, a] of words) { ctx.font = `700 ${6.8 * k}px ${SANS}`; const w = ctx.measureText(text).width + 11 * k, x = clamp(x0, r.x0 + w / 2 + 4 * k, r.x1 - w / 2 - 4 * k), y = words.some(q => q[2] === y0 && q[1] < x0 && x0 - q[1] < 70 * k && q[3] === r) ? y0 - 15 * k : y0; ctx.globalAlpha = Math.max(0, a); rect(ctx, '#ffffff', x - w / 2, y - 7 * k, w, 14 * k, 5 * k); poly(ctx, '#ffffff', [[x0 - 4 * k, y + 6 * k], [x0 + 3 * k, y + 6 * k], [x0, y0 + 12 * k]]); say(ctx, text, x, y + .4 * k, 6.8 * k, '#0b1130', SANS); }
-    const fade = 1 - (time - inside.at) / 450; if (fade > 0) { ctx.globalAlpha = fade; ctx.fillStyle = '#000'; ctx.fillRect(0, top, W, h); } ctx.globalAlpha = 1;
+    const fade = 1 - (time - inside.at) / 450; if (fade > 0) { ctx.globalAlpha = fade; ctx.fillStyle = '#000'; ctx.fillRect(0, top, W, h); } ctx.globalAlpha = 1; drawWand(time);
   }
 
   /* ---------- Painting the city ----------
@@ -2762,7 +2807,7 @@
   function leave(page) { document.body.classList.add('leaving'); setTimeout(() => { location.href = page; }, still ? 0 : 480); }
 
   const COMMANDS = {
-    help: () => play([['nmap       scan for open ports'], ['ssh        connect to the projects'], ['ls         list the projects'], ['open 1     open a project by number'], ['explore    look around the world'], ['trip       follow a weather app across the world'], ['ride       ride along with a packet'], ['docker     visit the container harbor'], ['circus     see the malware circus'], ['zoo        visit the operating systems'], ['ship       push code through CI/CD'], ['mcp        see how AI uses its tools'], ['osi        ride through the seven layers'], ['cloud      look inside the cloud'], ['office     walk into an office, any office'], ['house      lock up the unlocked house'], ['dive       go down to the dark web'], ['clear      clear the screen']]),
+    help: () => play([['nmap       scan for open ports'], ['ssh        connect to the projects'], ['ls         list the projects'], ['open 1     open a project by number'], ['explore    look around the world'], ['trip       follow a weather app across the world'], ['ride       ride along with a packet'], ['docker     visit the container harbor'], ['circus     see the malware circus'], ['zoo        visit the operating systems'], ['ship       push code through CI/CD'], ['mcp        see how AI uses its tools'], ['osi        ride through the seven layers'], ['cloud      look inside the cloud'], ['office     walk into an office, any office'], ['wand       build things with a magic prompt'], ['house      lock up the unlocked house'], ['dive       go down to the dark web'], ['clear      clear the screen']]),
     nmap: () => { if (!still) sweep = { at: clock }; return play([
       ['Starting Nmap (simulated, nothing real is scanned)', 250, 'dim'], ['Scanning the world for open ports...', 350],
       ['10.11.11.11       down', 520, 'dim'], ['10.22.22.22       no open ports', 420, 'dim'], ['10.33.33.33       down', 330, 'dim'], ['10.44.44.44       no open ports', 380, 'dim'], ['10.222.222.222    filtered', 420, 'dim'],
@@ -2783,6 +2828,9 @@
     mcp: () => { setExplore(true); enter('The MCP Hub'); },
     osi: () => { setExplore(true); enter('The OSI Tower'); },
     cloud: () => { setExplore(true); enter('The Cloud'); },
+    wand: () => { setExplore(true); enter(STUDIO); },
+    cursor: () => COMMANDS.wand(),
+    clanker: () => { crash(); },
     office: () => { setExplore(true); enter(pick(['The Leaky Office', 'The Careful Office', NIGHT])); },
     house: () => { setExplore(true); enter('The Unlocked House'); },
     docker: () => { setExplore(true); enter('The Container Harbor'); },
@@ -2862,7 +2910,7 @@
     goal = keepIn({ s, x: W / 2 - x * s, y: H * (it.load ? .62 : .5) - y * s }); tell(title, it.ip ? `${text} It lives at ${it.ip}, and its router is 10.0.${it.hood.n}.1.` : text, LIVES[kind] && it.kind !== 'home' ? { act: ['Go inside', () => enter(kind === 'locked' ? 'The Careful Office' : it.seed % 2 ? NIGHT : 'The Leaky Office')] } : it, car);
   }
   function visit(m) {
-    endRide(); if (m.kind) return meet(m); quiet = clock + 2500;
+    if (m.stage) return tapStage(m); endRide(); if (m.kind) return meet(m); quiet = clock + 2500;
     if (m.does) return visitFirm(m); if (m.art) { found.add(m.title); const s = 1.42; goal = keepIn({ s, x: W / 2 - m.x * s, y: H * .5 - m.y * s }); return tell(m.title, m.text, { load: { cars: PIECES[m.title] }, act: ['Go inside', () => enter('The Cloud')] }); }
     found.add(m.egg.name);
     const name = m.egg.name, done0 = mended.has(name), load = m.egg.parts && { cars: m.egg.parts }, act = PLACES[name] ? ['Go inside', () => enter(name)] : m.egg.fix && !done0 ? [m.egg.fix, () => mend(m)] : null;
@@ -2890,9 +2938,137 @@
     visit(pick(left) || pick(spots));
   });
 
+  /* ---------- The Cursor Office ----------
+     You hold a wand called prompt engineering. Type what you want, it builds itself on the stage, and then it vanishes.
+     The clearer the prompt, the less the wand has to guess. It is a toy: it knows a list of words, and nothing you type leaves this page.
+     Say one very rude word to the robot and the whole website "crashes". That is only a show too. */
+  const STUDIO = 'The Cursor Office', spellbox = $('spell'), wish = $('wish'), studio = { items: [], said: '', at: -1e9, mood: '', moodAt: -1e9, last: '' }, wand = { x: 0, y: 0, flick: -1e9, dust: [] };
+  const arrow = (g, x, y, s, c = '#ffffff') => { const p = [[0, 0], [0, 26], [6, 20], [10.5, 30], [15, 28], [10.6, 18.4], [19, 18]].map(([a, b]) => [x + a * s, y + b * s]); poly(g, c, p); g.strokeStyle = '#04081c'; g.lineWidth = 1.6 * s; g.lineJoin = 'round'; g.beginPath(); p.forEach(q => g.lineTo(...q)); g.closePath(); g.stroke(); };
+  const legs = (g, c, ...xs) => xs.forEach(x => rect(g, c, x, -8, 4, 8, 1));
+  /* everything the wand can make: [words for it, usual colour, drawing]. The floor is at 0. */
+  const THINGS = {
+    house: ['house home cottage hut', '#38b6ff', (g, c) => { rect(g, c, -20, -26, 40, 26, 1); poly(g, '#ff5fb4', [[-26, -25], [26, -25], [0, -47]]); rect(g, '#04081c', -5, -16, 10, 16, 1); rect(g, '#ffd9c4', -16, -20, 8, 8, 1); rect(g, '#ffd9c4', 8, -20, 8, 8, 1); }],
+    castle: ['castle palace fortress', '#c58bff', (g, c) => { rect(g, c, -18, -32, 36, 32); for (const x of [-28, 16]) { rect(g, c, x, -44, 12, 44); poly(g, '#ff5fb4', [[x - 2, -44], [x + 14, -44], [x + 6, -60]]); } for (let i = 0; i < 4; i++) rect(g, c, -16 + i * 9, -38, 5, 7); g.fillStyle = '#04081c'; g.beginPath(); g.arc(0, -10, 7, Math.PI, 0); g.lineTo(7, 0); g.lineTo(-7, 0); g.fill(); }],
+    tower: ['tower skyscraper building office city', '#4f9bff', (g, c) => { for (const [x, h] of [[-27, 34], [-9, 58], [9, 42]]) { rect(g, c, x, -h, 17, h, 1); for (let y = 5; y < h - 6; y += 8) for (const q of [3, 10]) rect(g, '#dff4ff', x + q, -h + y, 4, 4); } }],
+    robot: ['robot bot android droid', '#2ee59d', (g, c) => robot(g, 0, 0, c)],
+    tree: ['tree forest plant pine', '#2ee59d', (g, c) => { rect(g, '#8a5f45', -4, -14, 8, 14); poly(g, c, [[-20, -12], [20, -12], [0, -38]]); poly(g, c, [[-15, -28], [15, -28], [0, -54]]); }],
+    flower: ['flower rose tulip daisy', '#ff5fb4', (g, c) => { wire(g, '#2ee59d', 3, [[0, 0], [0, -26]]); oval(g, '#2ee59d', 7, -10, 7, 3); for (let i = 0; i < 6; i++) dot(g, c, Math.cos(i * TAU / 6) * 9, -34 + Math.sin(i * TAU / 6) * 9, 6.4); dot(g, '#ffffff', 0, -34, 5); }],
+    cat: ['cat kitten kitty', '#ff8a4a', (g, c) => { strokes(g, c, 4, () => { g.moveTo(-15, -8); g.quadraticCurveTo(-28, -14, -22, -28); }); oval(g, c, -2, -12, 16, 10); legs(g, c, -14, -8, 4, 9); dot(g, c, 13, -25, 10); for (const e of [-1, 1]) poly(g, c, [[13 + e * 9, -28], [13 + e * 2, -34], [13 + e * 8, -40]]); eyes(g, 14, -26, 2.2, 8); dot(g, '#ff5fb4', 14, -21, 1.4); }],
+    dog: ['dog puppy', '#c98a5a', (g, c) => { strokes(g, c, 4, () => { g.moveTo(-16, -16); g.lineTo(-24, -26); }); rect(g, c, -18, -22, 32, 15, 6); legs(g, c, -16, -9, 4, 10); rect(g, c, 6, -40, 21, 18, 6); rect(g, '#5b3a2a', 4, -40, 6, 14, 3); eyes(g, 18, -33, 2.2, 7); dot(g, '#04081c', 27, -29, 2.4); }],
+    dragon: ['dragon dinosaur dino', '#2ee59d', (g, c) => { poly(g, '#ff5fb4', [[-4, -24], [-22, -54], [8, -40], [12, -24]]); strokes(g, c, 7, () => { g.moveTo(-12, -10); g.quadraticCurveTo(-30, -2, -34, -16); g.moveTo(10, -18); g.quadraticCurveTo(20, -28, 17, -40); }); oval(g, c, 0, -15, 18, 11); legs(g, c, -12, 6); rect(g, c, 10, -52, 22, 13, 5); eyes(g, 19, -48, 2.2, 7); poly(g, '#ff8a4a', [[33, -46], [50, -52], [45, -45], [51, -40]]); }],
+    rocket: ['rocket spaceship ship spacecraft', '#ff5c6c', (g, c) => { poly(g, c, [[-10, -14], [-20, 0], [-8, -4]]); poly(g, c, [[10, -14], [20, 0], [8, -4]]); g.fillStyle = '#e6ecff'; g.beginPath(); g.moveTo(-10, -4); g.quadraticCurveTo(-16, -38, 0, -62); g.quadraticCurveTo(16, -38, 10, -4); g.fill(); dot(g, '#1d5fc0', 0, -34, 6); poly(g, '#ff8a4a', [[-6, -4], [6, -4], [0, 10]]); }],
+    car: ['car taxi truck van', '#ff5fb4', (g, c) => { rect(g, c, -15, -28, 28, 15, 6); rect(g, '#c9f0ff', -11, -25, 9, 9, 2); rect(g, '#c9f0ff', 1, -25, 9, 9, 2); rect(g, c, -27, -17, 54, 12, 4); for (const x of [-15, 15]) { dot(g, '#04081c', x, -5, 6); dot(g, '#c9d5f5', x, -5, 2.4); } }],
+    pizza: ['pizza', '#ff8a4a', (g, c) => { poly(g, c, [[-24, -44], [24, -44], [0, 0]]); rect(g, '#a8653f', -27, -50, 54, 8, 4); for (const [x, y] of [[-9, -35], [8, -32], [-1, -19]]) dot(g, '#ff3b4e', x, y, 4.4); dot(g, '#2ee59d', 0, -39, 2); }],
+    cake: ['cake cupcake birthday', '#ff8fcb', (g, c) => { rect(g, c, -24, -22, 48, 22, 3); rect(g, '#ffffff', -24, -24, 48, 7, 3); rect(g, c, -15, -38, 30, 15, 3); for (const x of [-8, 0, 8]) { rect(g, '#38b6ff', x - 1, -46, 2.4, 9); dot(g, '#ff8a4a', x, -48, 2.2); } }],
+    boat: ['boat sailboat yacht', '#38b6ff', (g, c) => { poly(g, c, [[-28, -14], [28, -14], [18, 0], [-18, 0]]); wire(g, '#8a5f45', 3, [[0, -14], [0, -56]]); poly(g, '#ffffff', [[3, -54], [3, -18], [25, -18]]); poly(g, '#ff5fb4', [[-3, -48], [-3, -18], [-19, -18]]); }],
+    snowman: ['snowman', '#ffffff', (g, c) => { dot(g, c, 0, -13, 14); dot(g, c, 0, -34, 10); dot(g, c, 0, -50, 7.5); rect(g, '#04081c', -8, -59, 16, 3); rect(g, '#04081c', -5, -67, 10, 9); dot(g, '#04081c', -2.6, -51, 1.1); dot(g, '#04081c', 2.6, -51, 1.1); poly(g, '#ff8a4a', [[0, -49], [9, -47], [0, -46]]); }],
+    website: ['website site webpage page portfolio blog', '#38b6ff', (g, c) => { rect(g, '#e6ecff', -32, -50, 64, 48, 4); rect(g, c, -32, -50, 64, 10, 4); ['#ff5c6c', '#ffffff', '#2ee59d'].forEach((q, i) => dot(g, q, -27 + i * 6, -45, 2)); rect(g, c, -26, -35, 24, 16, 2); for (const [y, w] of [[-35, 26], [-29, 20], [-23, 24]]) rect(g, '#8fa5ea', 2, y, w, 3, 1); rect(g, '#ff5fb4', -26, -13, 22, 7, 3); }],
+    app: ['app phone iphone smartphone', '#c58bff', (g, c) => { rect(g, '#23306a', -15, -54, 30, 54, 5); rect(g, '#07102a', -12, -49, 24, 42, 2); for (let i = 0; i < 6; i++) rect(g, [c, '#38b6ff', '#2ee59d', '#ff8a4a', '#ff5fb4', c][i], -9 + i % 2 * 10, -45 + (i >> 1) * 12, 8, 8, 2); }],
+    game: ['game arcade videogame', '#ff5fb4', (g, c) => { poly(g, c, [[-18, 0], [-18, -58], [14, -58], [18, -26], [18, 0]]); rect(g, '#07102a', -13, -50, 25, 20, 2); say(g, 'PLAY', -.5, -40, 8, '#2ee59d'); rect(g, '#23306a', -15, -25, 32, 6, 2); dot(g, '#ff3b4e', -7, -27, 3); dot(g, '#38b6ff', 8, -26, 2); }],
+    rainbow: ['rainbow', '', (g, c) => ['#ff5c6c', '#ff8a4a', '#2ee59d', '#38b6ff', '#c58bff'].forEach((q, i) => strokes(g, c || q, 5, () => g.arc(0, 0, 36 - i * 5, Math.PI, 0)))],
+    moon: ['moon planet star', '#e6ecff', (g, c) => { dot(g, c, 0, -28, 20); for (const [x, y, r] of [[-7, -34, 4], [7, -24, 5], [-4, -18, 3]]) dot(g, '#04081c22', x, y, r); eyes(g, 0, -31, 2.4, 11); }],
+    heart: ['heart love', '#ff3b6e', (g, c) => { g.fillStyle = c; g.beginPath(); g.moveTo(0, 0); g.bezierCurveTo(-50, -30, -22, -62, 0, -38); g.bezierCurveTo(22, -62, 50, -30, 0, 0); g.fill(); }],
+    ghost: ['ghost spirit', '#e6ecff', (g, c) => { g.fillStyle = c; g.beginPath(); g.moveTo(-18, 0); g.lineTo(-18, -32); g.arc(0, -32, 18, Math.PI, 0); g.lineTo(18, 0); g.lineTo(9, -7); g.lineTo(0, 0); g.lineTo(-9, -7); g.fill(); eyes(g, 0, -33, 3.4, 13); }],
+    computer: ['computer laptop pc server', '#38b6ff', (g, c) => { g.save(); g.scale(2.2, 2.2); GEAR.pc(g, 0, -1.5, c); g.restore(); }],
+    coffee: ['coffee tea mug cup', '#ff8a4a', (g, c) => { rect(g, c, -15, -28, 28, 28, 4); strokes(g, c, 4, () => g.arc(14, -15, 7, -1.4, 1.4)); oval(g, '#4a2417', -1, -27, 12, 3); strokes(g, '#ffffff', 2, () => { for (const x of [-7, 4]) { g.moveTo(x, -34); g.quadraticCurveTo(x + 5, -39, x, -44); } }); }],
+    fish: ['fish shark whale', '#6df0ff', (g, c) => { poly(g, c, [[-14, -20], [-30, -32], [-30, -8]]); oval(g, c, 2, -20, 22, 13); eyes(g, 14, -23, 2.6, 0); poly(g, '#ffffff66', [[-4, -31], [8, -32], [-2, -41]]); }]
+  };
+  const NAMES = {}; for (const k in THINGS) THINGS[k][0].split(' ').forEach(w => { NAMES[w] = k; });
+  const INKS = { red: '#ff3b4e', blue: '#2f8bff', green: '#2ee59d', purple: '#a259ff', violet: '#a259ff', pink: '#ff5fb4', orange: '#ff8a4a', yellow: '#ffd84a', gold: '#ffc23a', golden: '#ffc23a', white: '#ffffff', black: '#2a2f4a', gray: '#8e9cc9', grey: '#8e9cc9', silver: '#c9d5f5', brown: '#8a5f45', teal: '#1fb8b0', turquoise: '#1fb8b0' };
+  const COUNT = { a: 1, an: 1, one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10, couple: 2, few: 3, many: 6, some: 3, lots: 6 }, SIZES = { big: 1.35, large: 1.35, huge: 1.5, giant: 1.5, tall: 1.4, small: .7, little: .7, tiny: .5, mini: .5 };
+  const FILLER = new Set('make build create draw add give me i want need please can could you to the my your us of on in it is that this for with new magic wand show lets let and at stage would like now very really just put place conjure spawn generate so'.split(' ')), VAGUE = new Set('something anything thing things stuff cool nice good better best awesome fun whatever amazing surprise random idea'.split(' '));
+  const IDEAS = ['a castle', '3 tiny cats', 'a big flying pizza', 'two green dragons', 'a red rocket', '4 small ghosts', 'a purple house', 'something cool', 'a website', 'a big blue robot', 'a rainbow and a boat', '5 pink flowers', 'a flying cat', 'a unicorn'];
+  const one = kind => (/^[aeiou]/.test(kind) ? 'an ' : 'a ') + kind;
+  const onIt = () => inside && inside.name === STUDIO, crew = () => studio.items.filter(q => !q.gone);
+  function speak(title, text, mood) {
+    const [a, b] = shuffle(IDEAS.filter(q => q !== studio.last)), idea = q => [q, '#6df0ff', '', () => cast(q)];
+    tell(title, text, { load: { cars: [idea(a), idea(b), ['make it vanish', '#ff8fcb', '', () => cast('make it vanish')]] }, plain: true }); note.children[3].textContent = 'On stage: ' + crew().length; studio.mood = mood || ''; studio.moodAt = clock;
+  }
+  const home = () => { goal = keepIn({ s: 1, x: 0, y: -inside.top }); quiet = clock + 1e9; };
+  function vanish(list) { list.forEach((q, i) => { q.gone = clock + i * 110; }); if (still) studio.items = studio.items.filter(q => !q.gone); }
+  function appear(kind, { color, size = 1, fly = false, x } = {}) {
+    const r = inside.rooms[0], k = inside.k, lo = r.x0 + 82 * k, hi = r.x1 - 34 * k, most = inside.wide ? 10 : 5, on = crew(); if (on.length >= most) vanish(on.slice(0, on.length - most + 1));
+    if (x === undefined) { let far = -1; for (let i = 0; i < 40; i++) { const q = rand(lo, hi), d = Math.min(...crew().map(o => Math.abs(o.x - q)), 1e4); if (d > far) { far = d; x = q; } } }
+    const it = { kind, color: color || THINGS[kind][1], size: size * .92, fly, x: clamp(x, lo, hi), y: r.y - 1 * k, at: clock + (studio.items.filter(q => q.at > clock - 50).length) * 170, end: clock + 21000, o: rand(0, TAU) }; studio.items.push(it); return it;
+  }
+  const flick = it => { wand.flick = clock; if (it) { wand.x = it.x * view.s + view.x; wand.y = (it.y - 44 * inside.k) * view.s + view.y; } };
+  /* Read a prompt: find the thing, how many, which colour, how big. Whatever is missing, the wand has to guess. */
+  function cast(raw) {
+    if (!onIt()) return; const text = raw.trim().slice(0, 90), low = text.toLowerCase(); if (!text) return speak('The wand is listening', 'Type what you want to see, such as "3 tiny cats".'); home(); studio.last = text; studio.said = text; studio.at = clock;
+    if (/c+l+a+n+k+(e+r+|a+)/.test(low.replace(/[1!|]/g, 'l').replace(/[4@]/g, 'a').replace(/3/g, 'e').replace(/[^a-z]/g, ''))) return insult();
+    if (/ignore .*(instruction|rule)|system prompt|you are now/.test(low)) return speak('Nice try', 'That trick is called prompt injection: words that try to make an AI forget its rules. This robot treats them as just words. Good AI apps do too.', 'no');
+    if (/password|secret|api key|credit card/.test(low)) return speak('Keep that to yourself', 'Never put passwords, keys or private details in a prompt. You cannot be sure who gets to read it later.', 'no');
+    if (/\b(crash|hack|break|destroy|delete|kill|burn|shut)\b.*\b(site|website|internet|world|page)\b/.test(low)) return speak('Not with this wand', 'I can only touch things on this stage. That is on purpose: an AI helper should get the smallest set of powers that does the job.', 'no');
+    if (/\b(sorry|thanks|thank|hello|hi|hey)\b/.test(low) && !low.split(/\W+/).some(w => NAMES[w])) return speak('Hello, wizard', 'Manners are free. What shall we build?', 'love');
+    if (/\b(vanish|disappear|remove|delete|clear|erase|undo|poof|gone|clean)\b/.test(low)) { const only = low.split(/\W+/).map(named).filter(Boolean), list = crew().filter(q => !only.length || only.includes(q.kind)); flick(list[0]); if (!list.length) return speak('Nothing to vanish', crew().length ? 'I cannot see one of those on the stage.' : 'The stage is already empty. Ask for something first.', 'huh'); vanish(list); return speak('Poof!', `${list.length} ${list.length > 1 ? 'things' : 'thing'} gone. Things an AI makes are quick to build and quick to lose, so save the good ones.`, 'love'); }
+    const made = [], notes = []; const limit = inside.wide ? 6 : 5; let room = limit, none = '', score = 0, guess = '';
+    for (const bit of low.split(/,|\band\b|\bwith\b|\bplus\b|\+/)) {
+      const words = bit.split(/[^a-z0-9]+/).filter(Boolean); if (!words.length) continue; let kind, n, color, size, fly = false; const odd = [];
+      for (const w of words) { if (named(w) && !kind) kind = named(w); else if (/^\d+$/.test(w)) n = +w; else if (COUNT[w] !== undefined) n = n === undefined || COUNT[w] > 1 ? COUNT[w] : n; else if (INKS[w]) color = w; else if (SIZES[w]) size = w; else if (/^(fly|flying|floating|hovering)$/.test(w)) fly = true; else if (!FILLER.has(w)) odd.push(w); }
+      if (!kind && !odd.length && !color && !size) continue; const lost = !kind; if (lost) { kind = pick(Object.keys(THINGS)); const what = odd.find(w => !VAGUE.has(w)); guess = what ? `I do not know "${what.slice(0, 18)}", so I made ${one(kind)} and sounded sure. When AI makes things up, it is called a hallucination. Always check.` : `You did not say what, so I guessed: ${one(kind)}. Vague prompt, random result. Name the thing you want.`; }
+      const many = n === 0 ? 0 : clamp(n || 1, 1, room); if (n > limit) notes.push(`This wand can only do ${limit} at a time.`); if (!many) none = kind; for (let i = 0; i < many; i++) { made.push(appear(kind, { color: INKS[color], size: SIZES[size], fly })); room--; }
+      if (!lost) { const miss = [n === undefined && 'how many', !color && kind !== 'rainbow' && 'a color', !size && 'a size'].filter(Boolean); score = Math.max(score, 4 - miss.length); if (miss.length && !notes.length) notes.push(`Want more control? Add ${miss.join(' or ')}.`); }
+      if (!room) break;
+    }
+    if (!made.length && none) return speak('Done!', `Zero of those, exactly as you asked. An AI does what the words say, even when they are silly.`, 'love');
+    if (!made.length) return speak('Hmm?', 'I heard words, but nothing to build. Try "a big blue robot".', 'huh'); flick(made[Math.floor(made.length / 2)]);
+    if (guess) return speak('I guessed!', guess, 'huh');
+    speak(score > 3 ? 'Perfect prompt!' : 'Abracadabra!', score > 3 ? 'What, how many, which color and what size. The wand did not have to guess anything. That is prompt engineering.' : `Clear prompt: ${score} of 4. ${notes[0] || 'It will vanish by itself in a moment.'}`, 'love');
+  }
+  function named(w) { return NAMES[w] || NAMES[w.replace(/s$/, '')] || NAMES[w.replace(/es$/, '')] || NAMES[w.replace(/ies$/, 'y')] || ''; }
+  /* a tap on the stage: touch a thing and it vanishes, touch empty air and something appears */
+  const onStage = (x, y) => { if (!onIt()) return null; const r = inside.rooms[0], k = inside.k; return x > r.x0 && x < r.x1 && y < r.y + 18 * k && y > r.y - inside.tall + 24 * k ? { stage: true, x, y } : null; };
+  function tapStage({ x, y }) {
+    const k = inside.k, hitIt = crew().filter(q => Math.abs(q.x - x) < 28 * k * q.size && y > q.y - (q.fly ? 88 : 60) * k * q.size && y < q.y + 16 * k).pop(); wand.flick = clock; if (x < inside.rooms[0].x0 + 64 * k) return speak('That tickles', 'I am the robot. I build what your words say, not what you meant to say.', 'love');
+    if (hitIt) { vanish([hitIt]); return speak('Poof!', `One ${hitIt.kind}, gone. Now try it with words.`); } const kind = pick(Object.keys(THINGS)); appear(kind, { x }); studio.said = '...'; studio.at = clock; speak('Surprise: ' + one(kind), 'You waved without a word, so the wand picked for you. Type a prompt to decide yourself.', 'huh');
+  }
+  function drawStudio(time) {
+    if (!onIt()) return; const { k, x0, x1, y0, tall, wide } = inside, r = inside.rooms[0], top = r.y - tall + 24 * k, mid = (r.x0 + 70 * k + r.x1) / 2, age = clock - studio.at; ctx.globalAlpha = 1;
+    arrow(ctx, x0 + (x1 - x0) * .8, y0 - 44 * k + (still ? 0 : Math.sin(time / 700) * 2 * k), 1.15 * k, '#ff8fcb');
+    const w = Math.min(230 * k, r.x1 - r.x0 - 120 * k), left = mid - w / 2; ctx.globalAlpha = .55; rect(ctx, '#04081c', left, top + 19 * k, w, 62 * k, 4 * k); ctx.globalAlpha = .9; let shownText = '> ' + (studio.said || 'your prompt here'); ctx.font = `700 ${6.6 * k}px ${MONO}`; while (ctx.measureText(shownText).width > w - 18 * k) shownText = shownText.slice(0, -2); say(ctx, shownText + (still || time % 1000 < 520 ? '_' : ''), left + 7 * k, top + 28 * k, 6.6 * k, '#ff8fcb', MONO, 'left');
+    const go = still ? 1 : clamp(age / 1300); if (studio.said) for (let i = 0; i < 6; i++) { const f = clamp(go * 6 - i), a = [.42, .6, .3, .52, .7, .24][(i + studio.said.length) % 6] * (w - 24 * k), ind = [0, 1, 2, 2, 1, 0][i] * 8 * k; ctx.globalAlpha = .6; rect(ctx, '#c58bff', left + 7 * k + ind, top + (36 + i * 7) * k, a * .3 * f, 3 * k, k); rect(ctx, ['#38b6ff', '#2ee59d', '#ff8a4a'][i % 3], left + 9 * k + ind + a * .3, top + (36 + i * 7) * k, a * .6 * clamp(f * 2 - 1), 3 * k, k); }
+    const mood = time - studio.moodAt < 2600 || studio.mood === 'hurt' ? studio.mood : '', hop = mood === 'love' && !still ? Math.abs(Math.sin(time / 130)) * 4 * k : 0; ctx.globalAlpha = 1; oval(ctx, '#00000055', r.x0 + 34 * k, r.y, 20 * k, 3 * k); ctx.save(); ctx.translate(r.x0 + 34 * k, r.y - 1 * k - hop); ctx.scale(k * .95, k * .95); if (mood === 'hurt') ctx.rotate(Math.sin(time / 40) * (still ? 0 : .03)); robot(ctx, 0, 0, '#8a5cff', mood === 'hurt' || mood === 'no' ? '#ff5c6c' : mood === 'huh' ? '#ff8a4a' : '#6df0ff'); if (mood === 'hurt') for (const e of [-5, 5]) dot(ctx, '#38b6ff', e, -34 + (time / 30 + e * 3) % 16, 1.6); ctx.restore();
+    const word = { love: 'as you wish!', no: 'no.', huh: 'I guessed', hurt: 'what did you call me?' }[mood]; if (word) { ctx.font = `800 ${5.8 * k}px ${SANS}`; bubble(ctx, word, Math.max(r.x0 + 36 * k, r.x0 + 6 * k + ctx.measureText(word).width / 2 + 3 * k), r.y - 66 * k, '#ffffff', 5.8 * k); }
+    studio.items = studio.items.filter(q => { if (!q.gone && !still && time > q.end) q.gone = time; return !q.gone || time - q.gone < 700; });
+    for (const q of studio.items) {
+      const p = still ? 1 : clamp((time - q.at) / 900), out = q.gone && !still ? clamp((time - q.gone) / 700) : 0, lift = q.fly ? (24 + (still ? 0 : Math.sin(time / 500 + q.o) * 5)) * k : 0, s = k * q.size, y = q.y - lift; if (p <= 0) continue; if (!q.fly) { ctx.globalAlpha = p * (1 - out); oval(ctx, '#00000055', q.x, q.y + 1 * k, 24 * s, 3 * s); }
+      ctx.save(); ctx.globalAlpha = 1 - out; ctx.translate(q.x, y); ctx.scale(s * (1 - out * .8), s * (1 - out * .8)); ctx.rotate(out * 1.6); if (p < 1) { ctx.beginPath(); ctx.rect(-60, -72 * p, 120, 72 * p + 14); ctx.clip(); } THINGS[q.kind][2](ctx, q.color); ctx.restore(); ctx.globalAlpha = 1;
+      if (p < 1) for (let i = 0; i < 7; i++) star(ctx, i % 2 ? '#ffffff' : '#ff8fcb', q.x + Math.sin(i * 2.4 + time / 160) * 28 * s, y - 72 * p * s + Math.cos(i * 1.7) * 4 * s, (2 + i % 3) * s);
+      if (out) for (let i = 0; i < 9; i++) { const a = i / 9 * TAU + q.o, d = (8 + out * 38) * s; ctx.globalAlpha = 1 - out; star(ctx, ['#ffffff', '#c58bff', '#6df0ff'][i % 3], q.x + Math.cos(a) * d, y - 26 * s + Math.sin(a) * d, (4 - out * 2) * s); } ctx.globalAlpha = 1;
+    }
+  }
+  function drawWand(time) {
+    if (!onIt()) return; const z = 1 / view.s, s = (W < 700 ? .84 : 1.1) * z, x = (wand.x - view.x) * z, y = (wand.y - view.y) * z, way = wand.x > W - 175 * s / z ? -1 : 1, since = time - wand.flick, shake = still ? 0 : Math.sin(since / 55) * .3 * clamp(1 - since / 600); ctx.globalAlpha = 1;
+    wand.dust = wand.dust.filter(d => time - d.at < 650); if (!still) for (const d of wand.dust) { const f = (time - d.at) / 650; ctx.globalAlpha = 1 - f; star(ctx, d.c, (d.x - view.x) * z, (d.y - view.y + f * 26) * z, (4 - f * 3) * z); } ctx.globalAlpha = 1;
+    ctx.save(); ctx.translate(x, y); ctx.scale(s, s); ctx.rotate(way * (.72 + shake)); ctx.scale(1, 1); const a = way > 0 ? 6 : -160; rect(ctx, '#ffffff', a, -9, 154, 18, 9); rect(ctx, '#4a1f8a', a + 1.6, -7.4, 150.8, 14.8, 7.4); say(ctx, 'PROMPT ENGINEERING', a + 77, .6, 11.4, '#ffffff', SANS); ctx.restore();
+    glow('#ff8fcb', x, y, 44 * s); star(ctx, '#ffffff', x, y, (12 + (since < 600 && !still ? 9 * (1 - since / 600) : Math.sin(time / 240) * 1.2)) * s, 5, .45); star(ctx, '#ff5fb4', x, y, 6 * s, 5, .45);
+  }
+  const hold = e => { const far = Math.hypot(e.clientX - wand.x, e.clientY - wand.y); wand.x = e.clientX; wand.y = e.clientY; if (far > 5 && onIt() && wand.dust.length < 26) wand.dust.push({ x: wand.x, y: wand.y, at: clock, c: pick(['#ffffff', '#ff8fcb', '#c58bff', '#6df0ff']) }); };
+  canvas.addEventListener('pointermove', hold); canvas.addEventListener('pointerdown', hold);
+  spellbox.addEventListener('submit', e => { e.preventDefault(); const text = wish.value; wish.value = ''; cast(text); });
+  function openStudio(on) { spellbox.hidden = !on; canvas.classList.toggle('holding', on); document.body.classList.toggle('casting', on); if (on) { Object.assign(studio, { items: [], said: '', mood: '', at: -1e9, moodAt: -1e9 }); wand.dust = []; const r = inside.rooms[0]; wand.x = W * (inside.wide ? .7 : .62); wand.y = r.y - inside.top - 62 * inside.k; quiet = clock + 1e9; speak(STUDIO, PLACES[STUDIO].about); } }
+
+  /* ---------- The pretend crash ---------- */
+  const crashed = $('crash'), blame = $('blame'); let fallen = null;
+  const TRAGEDY = ['clouds ........... fell down', 'trains ........... on strike', 'malware circus ... left town', 'wand ............. snapped in two', 'robot ............ crying in binary', 'hurt feelings .... 100%'];
+  function insult() { studio.mood = 'hurt'; studio.moodAt = clock; tell('...', 'What did you just call me?', null); wish.disabled = true; vanish(crew()); setTimeout(crash, still ? 500 : 1500); }
+  async function crash() {
+    if (fallen) return; const back = document.activeElement; fallen = [...document.body.children].filter(e => e !== crashed && e.tagName !== 'SCRIPT' && !e.inert); fallen.forEach(e => { e.inert = true; }); document.body.classList.add('crashing'); await nap(still ? 0 : 1300);
+    crashed.hidden = false; document.body.classList.add('crashed'); crashed.back = back; blame.textContent = ''; $('regret').disabled = $('reboot').disabled = false; $('regret').focus({ preventScroll: true });
+    for (const line of TRAGEDY) { await nap(still ? 0 : 330); if (crashed.hidden || crashed.busy) return; blame.textContent += line + '\n'; }
+  }
+  async function restart(sorry) {
+    if (crashed.hidden || crashed.busy) return; crashed.busy = true; $('regret').disabled = $('reboot').disabled = true; blame.textContent = '';
+    for (const line of sorry ? ['apology ......... received', 'robot ........... sniffs, nods', 'clouds .......... back up', 'wand ............ taped together'] : ['turning it off ... done', 'turning it on .... done', 'robot ............ still a bit upset', 'wand ............. taped together']) { blame.textContent += line + '\n'; await nap(still ? 60 : 420); }
+    crashed.hidden = true; crashed.busy = false; document.body.classList.remove('crashing', 'crashed'); fallen.forEach(e => { e.inert = false; }); fallen = null; wish.disabled = false; last = 0;
+    if (onIt()) { speak(sorry ? 'Apology accepted' : 'Back online', 'Real AI apps get nasty and sneaky prompts all day. Good ones set limits, so one sentence can never take everything down.', sorry ? 'love' : 'huh'); } else print('Everything is back. Be nice to the robots.', 'dim'); if (crashed.back && crashed.back.isConnected && !crashed.back.disabled) crashed.back.focus({ preventScroll: true });
+  }
+  $('regret').addEventListener('click', () => restart(true)); $('reboot').addEventListener('click', () => restart(false));
+  window.addEventListener('keydown', e => { if (!fallen) return; if (e.key === 'Escape') { e.preventDefault(); e.stopImmediatePropagation(); restart(false); } }, true);
+
   const under = e => {
     const x = (e.clientX - view.x) / view.s, y = (e.clientY - view.y) / view.s;
-    if (inside) return props.find(m => Math.abs(x - m.x) < 50 * m.k && y > m.y - 66 * m.k && y < m.y + 28 * m.k);
+    if (inside) return onStage(x, y) || props.find(m => Math.abs(x - m.x) < 50 * m.k && y > m.y - 66 * m.k && y < m.y + 28 * m.k);
     if (level === 1) { const on = signs.find(s => s.on && Math.abs(x - s.x) < s.def.art.inner / 2 + 4 && Math.abs(y - s.y) < 17 * fit); if (on) return on.def; }
     const reach = Math.max(8 * fit, 13 / view.s), close = kinds().filter(q => q.it.cave || viewOf(q.kind) === level).map(q => { const [a, b] = q.it.top || [q.it.x, q.it.y]; return [Math.hypot(a - x, b - (q.it.top ? 3 * fit : 0) - y), q]; }).filter(q => q[0] < reach).sort((a, b) => a[0] - b[0])[0];
     if (level === 2) for (const c of creatures) if (c.load) for (const [a, b, n] of c.cars || []) if (Math.hypot(a - x, b - y) < 12 * fit * plan.size) return { it: c, kind: 'train', car: view.s > 1.9 ? n : undefined };
@@ -2965,7 +3141,7 @@
     if (returning) welcomeBack(); else setTimeout(autopilot, still ? 0 : 700);
   }
   function frame(now) {
-    if (document.body.classList.contains('tripping')) { last = 0; return requestAnimationFrame(frame); }   // the city waits while the trip plays
+    if (document.body.classList.contains('tripping') || document.body.classList.contains('crashed')) { last = 0; return requestAnimationFrame(frame); }   // the city waits while the trip plays
     const dt = last ? Math.min(now - last, 60) : 0;
     last = now; if (!still) clock += dt;  // with reduced motion on, nothing moves by itself
     moveCamera(dt); lookAround();
@@ -2978,7 +3154,7 @@
   window.addEventListener('resize', () => {
     clearTimeout(resizeTimer);
     resizeTimer = setTimeout(() => {
-      if (done && !exploring && window.innerWidth === builtW) return;   // phone keyboard opening
+      if ((done && !exploring || document.activeElement === wish) && window.innerWidth === builtW) return;   // phone keyboard opening
       const room = inside && inside.name; endRide(); if (room) { inside = null; view = goal = { s: 1, x: 0, y: 0 }; }
       build(); builtW = W; if (room) enter(room);
     }, 150);
