@@ -2385,7 +2385,7 @@ if (c.use === 'park' || c.use === 'star') { c.color = C.grass; c.look = c.use; c
       rect(g, '#3a1f5c', -42, -28, 80, 35, 2); rect(g, '#120820', -38, -24, 72, 18, 1); for (let i = 0; i < 8; i++) rect(g, i % 2 ? '#ff5fb4' : '#5b2a86', -44 + i * 10.5, -38, 10.5, 12, 2);
       [['#ecd6ff', -26], ['#ff5fb4', -2], ['#6df0ff', 22]].forEach(([c, x]) => { g.fillStyle = c; g.beginPath(); g.moveTo(x - 9, -20); g.quadraticCurveTo(x, -24, x + 9, -20); g.quadraticCurveTo(x + 9, -10, x + 3, -10); g.quadraticCurveTo(x, -14, x - 3, -10); g.quadraticCurveTo(x - 9, -10, x - 9, -20); g.fill(); oval(g, '#120820', x - 4, -17, 2.3, 1.6); oval(g, '#120820', x + 4, -17, 2.3, 1.6); }); rect(g, '#5b3a2a', -44, -5, 84, 5, 1); say(g, 'NO REFUNDS', -2, 3.4, 5, '#ff8fcb');
     } },
-    { name: 'The Password Dump', note: 'Billions of leaked passwords pile up here. Thieves try them everywhere, so use a different one for every account.', draw(g) {
+    { name: 'The Password Dump', note: 'Billions of leaked passwords pile up here. Thieves try them everywhere, so use a different one for every account.', parts: [['Credential stuffing', '#ff8a4a', 'Thieves take passwords leaked from one site and try them on your email, bank and shops. One reused password can open many doors.'], ['Too many to recall', '#ff5fb4', 'Pew Research found about 7 in 10 Americans (69%) feel overwhelmed by how many passwords they juggle, and 45% feel anxious about whether theirs are strong. (Pew, 2023)'], ['The fix', '#2ee59d', 'Use a different password everywhere, let a password manager remember them, turn on two-step login, and switch to passkeys where you can.']], draw(g) {
       poly(g, '#2a1746', [[-46, 8], [-20, -26], [2, -40], [22, -24], [46, 8]]); [['123456', -14, 1, -.1, C.pink], ['password', 14, 2, .08, C.white], ['qwerty', -2, -11, .12, '#6df0ff'], ['letmein', -27, -7, -.3, C.white], ['iloveyou', 22, -10, .3, '#ff8a4a'], ['admin', 2, -25, -.12, C.leaf], ['dragon', -12, -21, -.35, '#c58bff']].forEach(([t, x, y, a, c]) => { g.save(); g.translate(x, y); g.rotate(a); const w = t.length * 3.4 + 6; rect(g, c, -w / 2, -5, w, 10, 1.4); say(g, t, 0, .4, 5.4, '#120820'); g.restore(); });
     } },
     { name: 'The Ransom Vault', note: 'Ransomware locks your files and demands money. Paying does not always bring them back. Backups do.', draw(g) {
@@ -2413,7 +2413,12 @@ if (c.use === 'park' || c.use === 'star') { c.color = C.grass; c.look = c.use; c
     }, live(g, t) { const f = Math.floor(t / 280) % 2; dot(g, f ? '#ff3b4e' : '#5a1420', -14, -48, 3.4); dot(g, f ? '#14305a' : '#38b6ff', 6, -48, 3.4); } },
     { name: 'The Watchtower', note: 'Security teams keep watch down here for leaked data, so they can warn people before it gets used.', draw(g) {
       strokes(g, '#6f7db8', 3, () => { g.moveTo(-15, 7); g.lineTo(-8, -34); g.moveTo(15, 7); g.lineTo(8, -34); }); strokes(g, '#6f7db8', 1.2, () => { g.moveTo(-13, -4); g.lineTo(10, -20); g.moveTo(13, -4); g.lineTo(-10, -20); }); rect(g, '#33427c', -16, -52, 32, 19, 2); rect(g, '#6df0ff', -12, -48, 24, 8, 1); poly(g, '#4a5da6', [[-20, -52], [20, -52], [0, -64]]); poly(g, '#eaf6ff', [[0, -34], [6, -32], [5, -25], [0, -21], [-5, -25], [-6, -32]]); poly(g, '#1f9dff', [[0, -32.4], [4.4, -31], [3.6, -26], [0, -23], [-3.6, -26], [-4.4, -31]]);
-    }, live(g, t) { const a = Math.sin(t / 1500) * .5; g.globalAlpha *= .2; for (const e of [-1, 1]) poly(g, '#8fe9ff', [[e * 12, -44], [e * 78, -56 + a * 40], [e * 78, -28 + a * 40]]); } }
+    }, live(g, t) { const a = Math.sin(t / 1500) * .5; g.globalAlpha *= .2; for (const e of [-1, 1]) poly(g, '#8fe9ff', [[e * 12, -44], [e * 78, -56 + a * 40], [e * 78, -28 + a * 40]]); } },
+    { name: 'The Ransom Crew', real: 'ransomware and data extortion', note: 'A gang that locks up every file an organisation has and demands money. First they quietly copy the files, then they lock them, so they can threaten to leak them too.', parts: [['Lock', '#ff5c6c', 'They scramble every file so nothing opens, then demand a ransom for the key. CISA calls ransomware an ever-evolving kind of malware.'], ['Steal first', '#ff8a4a', 'Modern crews copy the files before locking them, then threaten to sell or leak them. Paying buys a promise, not your secrets back.'], ['Who they hit', '#c58bff', 'More and more state and local government and critical services: water, hospitals, schools. (CISA, 2023)'], ['The fix', '#2ee59d', 'Offline backups you have tested, two-step login and fast updates. Do not quietly pay \u2014 report it. CISA, FBI, NSA and MS-ISAC publish a free #StopRansomware guide.']], draw(g) {
+      block(g, -28, 7, 54, 50, 9, '#3a1f5c', '#1d1233', '#5a2a86'); rect(g, '#120820', -22, -40, 42, 30, 2);
+      strokes(g, '#ffce54', 3.4, () => g.arc(-1, -30, 7, Math.PI, 0)); rect(g, '#ffce54', -10, -30, 18, 15, 2); dot(g, '#120820', -1, -24, 2.2); g.fillStyle = '#120820'; g.fillRect(-2, -24, 2, 6);
+      for (const e of [-1, 1]) { const x = e * 16; poly(g, e < 0 ? '#5b2a86' : '#7a2f8f', [[x - 7, 7], [x - 6, -8], [x, -14], [x + 6, -8], [x + 7, 7]]); dot(g, '#1a0b30', x, -9, 4.2); }
+    }, live(g, t) { if (Math.sin(t / 500) > 0) say(g, '$$$', -1, -47, 8, '#ff5c6c'); } }
   ];
   const ZONES = {
     show: ['The Road Down', 'Two true stories: how stolen data ends up on the dark web, and how Tor hides people. Follow the belt, and tap each stop.'],
@@ -4688,8 +4693,14 @@ if (c.use === 'park' || c.use === 'star') { c.color = C.grass; c.look = c.use; c
   async function play(lines) { const mine = script; for (const [text, wait = 90, kind] of lines) { await nap(wait); if (mine !== script) return false; print(text, kind); } return true; }
   function leave(page) { document.body.classList.add('leaving'); setTimeout(() => { location.href = page; }, still ? 0 : 480); }
 
+  const SOURCES = [
+    { org: 'NIST', year: '2024', color: '#6df0ff', what: 'The first finalized post-quantum encryption standards: FIPS 203, 204 and 205.', url: 'https://www.nist.gov/news-events/news/2024/08/nist-releases-first-3-finalized-post-quantum-encryption-standards' },
+    { org: 'CISA', year: '2023', color: '#ff5c6c', what: 'Ransomware 101: how ransomware and data extortion work, plus the #StopRansomware guide.', url: 'https://www.cisa.gov/stopransomware/ransomware-101' },
+    { org: 'Pew Research Center', year: '2023', color: '#ff8fcb', what: 'How Americans view data privacy: passwords, privacy policies and breaches.', url: 'https://www.pewresearch.org/internet/2023/10/18/how-americans-view-data-privacy/' }
+  ];
+  function showSources() { if (!exploring) setExplore(true); tell('Sources', 'Every fact in this world comes from a source we actually read. These are the ones behind this update. In the terminal, type sources for links you can click.', { load: { cars: SOURCES.map(s => [s.org, s.color, s.what + '  (' + s.org + ', ' + s.year + ')']) }, plain: true }); }
   const COMMANDS = {
-    help: () => play([['nmap       scan for open ports'], ['ssh        connect to the projects'], ['ls         list the projects'], ['open 1     open a project by number'], ['explore    look around the world'], ['traffic    see every kind of traffic, or try: traffic dns'], ['ride       ride along with a packet'], ['docker     visit the container harbor'], ['circus     see the malware circus'], ['zoo        visit the operating systems'], ['museum     see traps, bugs and old walls'], ['cafe       try the free Wi-Fi'], ['airport    follow a packet to its gate'], ['places     list everything you can walk into'], ['cookies    meet every kind of cookie'], ['search     search this world, like: search password'], ['2026       what is new on the internet this year'], ['stack      build a security stack and test it'], ['cases      nine mysteries to solve'], ['office     walk through a whole company'], ['vpn        connect to the office from home'], ['datacenter see where the cloud lives'], ['blackout   cut the power of a data center'], ['lanterns   see how people find dark web addresses'], ['ship       push code through CI/CD'], ['mcp        see how AI uses its tools'], ['osi        ride through the seven layers'], ['cloud      look inside the cloud'], ['office     walk into an office, any office'], ['wand       build things with a magic prompt'], ['house      lock up the unlocked house'], ['visit      knock on any door in the street'], ['dive       go down to the dark web'], ['clear      clear the screen']]),
+    help: () => play([['nmap       scan for open ports'], ['ssh        connect to the projects'], ['ls         list the projects'], ['open 1     open a project by number'], ['explore    look around the world'], ['traffic    see every kind of traffic, or try: traffic dns'], ['ride       ride along with a packet'], ['docker     visit the container harbor'], ['circus     see the malware circus'], ['zoo        visit the operating systems'], ['museum     see traps, bugs and old walls'], ['cafe       try the free Wi-Fi'], ['airport    follow a packet to its gate'], ['places     list everything you can walk into'], ['cookies    meet every kind of cookie'], ['search     search this world, like: search password'], ['2026       what is new on the internet this year'], ['stack      build a security stack and test it'], ['cases      nine mysteries to solve'], ['office     walk through a whole company'], ['vpn        connect to the office from home'], ['datacenter see where the cloud lives'], ['blackout   cut the power of a data center'], ['lanterns   see how people find dark web addresses'], ['ship       push code through CI/CD'], ['mcp        see how AI uses its tools'], ['osi        ride through the seven layers'], ['cloud      look inside the cloud'], ['office     walk into an office, any office'], ['wand       build things with a magic prompt'], ['house      lock up the unlocked house'], ['visit      knock on any door in the street'], ['dive       go down to the dark web'], ['sources    where every fact here comes from'], ['clear      clear the screen']]),
     nmap: () => { if (!still) sweep = { at: clock }; return play([
       ['Starting Nmap (simulated, nothing real is scanned)', 250, 'dim'], ['Scanning the world for open ports...', 350],
       ['10.11.11.11       down', 520, 'dim'], ['10.22.22.22       no open ports', 420, 'dim'], ['10.33.33.33       down', 330, 'dim'], ['10.44.44.44       no open ports', 380, 'dim'], ['10.222.222.222    filtered', 420, 'dim'],
@@ -4720,14 +4731,17 @@ if (c.use === 'park' || c.use === 'star') { c.color = C.grass; c.look = c.use; c
     house: () => { setExplore(true); enter('The Unlocked House'); }, visit: () => { setExplore(true); enter(pick(Object.keys(HOUSES))); },
     docker: () => { setExplore(true); enter('The Container Harbor'); },
     dive: () => { setExplore(true); travel('dark'); },
+    sources: () => { print('Sources \u2014 every fact in this world comes from one of these:'); SOURCES.forEach(s => { const row = document.createElement('div'); const a = document.createElement('a'); a.href = s.url; a.target = '_blank'; a.rel = 'noopener noreferrer'; a.textContent = s.org + ' (' + s.year + '): ' + s.what; a.style.color = s.color; a.style.textDecoration = 'underline'; row.append(a); log.append(row); }); terminal.scrollTop = terminal.scrollHeight; if (exploring) showSources(); },
     clear: () => { log.textContent = ''; }
   };
+  const cmdLev = (a, b) => { const d = [...Array(b.length + 1).keys()]; for (let i = 1; i <= a.length; i++) { let p = d[0]; d[0] = i; for (let j = 1; j <= b.length; j++) { const t = d[j]; d[j] = Math.min(d[j] + 1, d[j - 1] + 1, p + (a[i - 1] === b[j - 1] ? 0 : 1)); p = t; } } return d[b.length]; };
+  const cmdNear = w => { let best = null, bd = 3; for (const k of Object.keys(COMMANDS)) { const dd = cmdLev(w, k); if (dd < bd) { bd = dd; best = k; } } return best; };
   async function run(text) {
     connect.hidden = true; clearTimeout(auto); cmd.value = ''; print(prompt + text);
     const [name, ...rest] = text.trim().split(/\s+/);
     if (!name) return;
     const known = Object.hasOwn(COMMANDS, name.toLowerCase()) && COMMANDS[name.toLowerCase()];
-    if (known) await known(rest[0], rest.join(' ')); else print(name + ': command not found. Type help to see what works.');
+    if (known) await known(rest[0], rest.join(' ')); else { const near = cmdNear(name.toLowerCase()); print(name + ': command not found.' + (near ? ' Did you mean ' + near + '?' : '') + ' Type help to see what works.'); }
     terminal.scrollTop = terminal.scrollHeight;
   }
   async function type(text) {
@@ -4748,7 +4762,9 @@ if (c.use === 'park' || c.use === 'star') { c.color = C.grass; c.look = c.use; c
   }
   function takeOver() { script++; clearTimeout(auto); connect.hidden = true; }
 
-  form.addEventListener('submit', e => { e.preventDefault(); const text = cmd.value; takeOver(); run(text); });
+  let hist = [], hi = 0;
+  form.addEventListener('submit', e => { e.preventDefault(); const text = cmd.value; if (text.trim()) { hist.push(text); if (hist.length > 60) hist.shift(); } hi = hist.length; takeOver(); run(text); });
+  cmd.addEventListener('keydown', e => { if (!hist.length) return; if (e.key === 'ArrowUp' && hi > 0) { hi--; cmd.value = hist[hi]; e.preventDefault(); } else if (e.key === 'ArrowDown' && hi < hist.length) { hi++; cmd.value = hi < hist.length ? hist[hi] : ''; e.preventDefault(); } });
   connect.addEventListener('click', () => { takeOver(); run('ssh guest@' + HOST); });
   cmd.addEventListener('input', e => { if (script === 0 && !linked) cmd.value = e.data || ''; takeOver(); });
   // coming back from a project: straight to the prompt, ready to reconnect
@@ -4836,7 +4852,7 @@ if (c.use === 'park' || c.use === 'star') { c.color = C.grass; c.look = c.use; c
       takeOver();
       canvas.tabIndex = 0; canvas.focus({ preventScroll: true });
       goal = keepIn({ s: 1, x: 0, y: H });
-      tell('Explore the world', 'There are four views. From up here you see the clouds and companies. Zoom in for the traffic, then the delivery trucks, then the street. Tap a company, or pick a group.', { load: { cars: [...groups(), ['Go inside', '#ffffff', '', () => placeMenu()]] }, plain: true }); atTop();
+      tell('Explore the world', 'There are four views. From up here you see the clouds and companies. Zoom in for the traffic, then the delivery trucks, then the street. Tap a company, or pick a group.', { load: { cars: [...groups(), ['Sources', '#8fe9ff', '', showSources], ['Go inside', '#ffffff', '', () => placeMenu()]] }, plain: true }); atTop();
     } else { canvas.removeAttribute('tabindex'); note.hidden = true; goal = { ...rest }; offer(false); cmd.focus({ preventScroll: true }); }
   }
   explore.addEventListener('click', () => setExplore(true));
