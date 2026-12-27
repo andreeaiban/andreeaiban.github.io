@@ -66,6 +66,31 @@
   #log .open { color: #2ee59d; }
   #log button, #connect { margin: 10px 0 4px; }
   #terminal ::selection { background: #ff5fb4; color: #000; }
+  /* ---------- One full trip: a house opens a weather app ---------- */
+  #trip { position: fixed; inset: 0; z-index: 5; background: #02040f; font: 15px/1.5 ui-monospace, Menlo, Consolas, monospace; color: #dfe9ff; }
+  #trip canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+  #tripPanel { position: absolute; left: 50%; bottom: 16px; transform: translateX(-50%); width: min(920px, calc(100vw - 32px)); min-height: 268px; padding: 16px 18px; display: flex; flex-direction: column; background: #050a20; border: 1px solid #24346f; border-radius: 8px; }
+  #tripPanel h2 { margin: 0 0 4px; font-size: 19px; line-height: 1.3; color: #fff; text-wrap: balance; }
+  #tripPanel p { margin: 0; max-width: 84ch; }
+  #tripWrap { margin: 12px 0; }
+  #tripWrap .layer { display: inline-flex; align-items: center; gap: 8px; padding: 5px 6px 5px 9px; font-size: 13px; line-height: 1.2; color: #fff; background: #02040f; border: 2px solid var(--c); border-radius: 6px; }
+  #tripWrap b { color: var(--c); }
+  #tripBar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: auto; }
+  #tripBar span { margin-right: auto; font-size: 13px; color: #a9b8e6; font-variant-numeric: tabular-nums; }
+  #tripNext { color: #04081c; background: #ff8fcb; border-color: #ff8fcb; font-weight: 700; }
+  @media (max-width: 600px) {
+    #trip { font-size: 14px; }
+    #tripPanel { bottom: 8px; width: calc(100vw - 16px); min-height: 366px; padding: 12px; }
+    #tripWrap .layer { gap: 5px; padding: 4px 4px 4px 6px; font-size: 12px; } #tripWrap i { display: none; }
+    #tripBar span { flex-basis: 100%; } #tripBar button { flex: 1; padding: 10px 6px; }
+  }
+  #tripWrap i { font-style: normal; }
+  @media (max-height: 560px) and (min-width: 560px) {      /* a phone on its side: map left, text right */
+    #trip { font-size: 13px; line-height: 1.4; }
+    #tripPanel { left: auto; right: 8px; top: 8px; bottom: 8px; transform: none; width: 48vw; min-height: 0; padding: 10px 12px; overflow-y: auto; }
+    #tripPanel h2 { font-size: 16px; } #tripWrap { margin: 6px 0; } #tripWrap .layer { padding: 3px 3px 3px 6px; font-size: 12px; } #tripWrap i { display: none; }
+    #tripBar span { flex-basis: 100%; } #tripBar button { flex: 1; padding: 6px; min-height: 40px; }
+  }
   [hidden] { display: none !important; }
   @media (max-width: 600px) { #terminal { padding: 16px; font-size: 14px; } #cmd { font-size: 16px; } }
   body.leaving::after { content: ''; position: fixed; inset: 0; background: #000; animation: leave .5s forwards; }
@@ -81,6 +106,7 @@
   <button id="out" type="button" aria-label="Zoom out">&minus;</button>
   <span id="view">1/3 Sky</span>
   <button id="in" type="button" aria-label="Zoom in">+</button>
+  <button id="follow" type="button">Follow a request</button>
   <button id="dive" type="button">Dark web</button>
   <button id="next" type="button">Take me to one</button>
   <button id="back" type="button">Terminal</button>
@@ -95,6 +121,15 @@
   </form>
   <button id="connect" type="button" hidden>Connect</button>
 </main>
+
+<section id="trip" role="dialog" aria-modal="true" aria-labelledby="tripTitle" hidden>
+  <canvas id="tripMap" role="img" aria-label="World map with a house in Chicago, an undersea cable and a cloud in London"></canvas>
+  <div id="tripPanel">
+    <div aria-live="polite"><h2 id="tripTitle"></h2><p id="tripText"></p></div>
+    <div id="tripWrap"></div>
+    <div id="tripBar"><span id="tripCount"></span><button id="tripBack" type="button">Back</button><button id="tripPlay" type="button">Pause</button><button id="tripClose" type="button">Close</button><button id="tripNext" type="button">Next</button></div>
+  </div>
+</section>
 
 <script>
 (() => {
@@ -2727,7 +2762,7 @@
   function leave(page) { document.body.classList.add('leaving'); setTimeout(() => { location.href = page; }, still ? 0 : 480); }
 
   const COMMANDS = {
-    help: () => play([['nmap       scan for open ports'], ['ssh        connect to the projects'], ['ls         list the projects'], ['open 1     open a project by number'], ['explore    look around the world'], ['ride       ride along with a packet'], ['docker     visit the container harbor'], ['circus     see the malware circus'], ['zoo        visit the operating systems'], ['ship       push code through CI/CD'], ['mcp        see how AI uses its tools'], ['osi        ride through the seven layers'], ['cloud      look inside the cloud'], ['office     walk into an office, any office'], ['house      lock up the unlocked house'], ['dive       go down to the dark web'], ['clear      clear the screen']]),
+    help: () => play([['nmap       scan for open ports'], ['ssh        connect to the projects'], ['ls         list the projects'], ['open 1     open a project by number'], ['explore    look around the world'], ['trip       follow a weather app across the world'], ['ride       ride along with a packet'], ['docker     visit the container harbor'], ['circus     see the malware circus'], ['zoo        visit the operating systems'], ['ship       push code through CI/CD'], ['mcp        see how AI uses its tools'], ['osi        ride through the seven layers'], ['cloud      look inside the cloud'], ['office     walk into an office, any office'], ['house      lock up the unlocked house'], ['dive       go down to the dark web'], ['clear      clear the screen']]),
     nmap: () => { if (!still) sweep = { at: clock }; return play([
       ['Starting Nmap (simulated, nothing real is scanned)', 250, 'dim'], ['Scanning the world for open ports...', 350],
       ['10.11.11.11       down', 520, 'dim'], ['10.22.22.22       no open ports', 420, 'dim'], ['10.33.33.33       down', 330, 'dim'], ['10.44.44.44       no open ports', 380, 'dim'], ['10.222.222.222    filtered', 420, 'dim'],
@@ -2740,6 +2775,7 @@
     ls: () => play(PAGES.map((p, i) => [i + 1 + '  ' + p, 50])),
     open: which => { const p = PAGES[which - 1] || PAGES.find(q => q === which); if (p) leave('projects/' + p + '.html'); else print('Try a number from 1 to ' + PAGES.length + ', like: open 1'); },
     explore: () => setExplore(true),
+    trip: () => { setExplore(true); window.dispatchEvent(new Event('follow-request')); },
     ride: () => { setExplore(true); const c = pick(creatures.filter(c => c.kind === 'van' && c.type === 'mail' && !c.hidden)) || creatures.find(c => c.kind === 'van' && !c.hidden); if (c) ride(c); },
     circus: () => { setExplore(true); enter('The Malware Circus'); },
     zoo: () => { setExplore(true); enter('The OS Zoo'); },
@@ -2929,6 +2965,7 @@
     if (returning) welcomeBack(); else setTimeout(autopilot, still ? 0 : 700);
   }
   function frame(now) {
+    if (document.body.classList.contains('tripping')) { last = 0; return requestAnimationFrame(frame); }   // the city waits while the trip plays
     const dt = last ? Math.min(now - last, 60) : 0;
     last = now; if (!still) clock += dt;  // with reduced motion on, nothing moves by itself
     moveCamera(dt); lookAround();
@@ -2953,6 +2990,170 @@
   const returning = location.hash === '#terminal' || (performance.getEntriesByType('navigation')[0] || {}).type === 'back_forward';
   if (still || returning) finish();
   requestAnimationFrame(frame);
+})();
+</script>
+<script>
+/* ---------- One full trip: a house opens a weather app ----------
+   The helicopter is the API call as the app sees it: one question, one answer.
+   The vans (TCP) and the motorbike (UDP) are the same call as the network sees it.
+   To change the story, edit STEPS. Places and times are rounded, and nothing real is sent. */
+(() => {
+  'use strict';
+  const $ = id => document.getElementById(id), box = $('trip'), cv = $('tripMap'), g = cv.getContext('2d');
+  const TAU = Math.PI * 2, MONO = 'ui-monospace, Menlo, Consolas, monospace', calm = matchMedia('(prefers-reduced-motion: reduce)');
+  const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v)), lerp = (a, b, t) => a + (b - a) * t, part = (p, a, b) => clamp((p - a) / (b - a)), soft = t => t * t * (3 - 2 * t);
+  const BLUE = '#38b6ff', GREEN = '#2ee59d', PINK = '#ff5fb4', ORANGE = '#ff8a4a', PURPLE = '#c58bff', YELLOW = '#ffd84a', INK = '#04081c';
+
+  /* The map: rough outlines as [longitude, latitude], turned into dots */
+  const LAND = [
+    [-168,66,-162,70,-156,71,-140,70,-128,70,-115,68,-108,68,-95,68,-94,72,-85,70,-82,67,-87,64,-94,61,-94,58,-88,57,-82,55,-80,51,-79,54,-77,57,-78,62,-72,62,-68,59,-64,60,-61,56,-56,52,-60,50,-66,50,-65,48,-61,46,-66,44,-70,43,-70,41.5,-74,40.5,-76,37,-76,35,-81,31,-80,26,-82,28,-84,30,-90,29,-95,29,-97,26,-98,22,-95,18,-91,19,-90,21,-87,21,-88,16,-83,15,-83,10,-78,9,-80,7,-85,10,-92,14,-97,16,-105,20,-109,26,-113,31,-110,24,-112,26,-117,33,-121,35,-124,40,-124,48,-130,54,-137,59,-146,61,-152,59,-160,56,-158,59,-165,61],
+    [-73,78,-60,82,-35,83,-20,80,-20,73,-26,69,-40,65,-44,60,-50,62,-54,68,-58,75],
+    [-79,73,-68,70,-62,66,-66,62,-74,65,-80,70,-88,73],[-120,72,-105,73,-100,70,-116,69],[-95,80,-75,83,-65,82,-78,76,-92,77],
+    [-78,8,-72,12,-62,10,-52,5,-50,0,-44,-2,-35,-6,-39,-14,-41,-22,-48,-26,-53,-33,-58,-35,-58,-38,-63,-41,-66,-46,-69,-52,-72,-54,-75,-50,-73,-40,-71,-30,-70,-18,-76,-14,-81,-5,-80,1],
+    [-9,37,-9,43,-2,43.5,-1,46,-4,48.5,2,51,7,53.5,9,57,11,56,11,54,19,54.5,22,58,29,60,22,60,21,63,25,65.5,18,63,17,60,14,56,11,59,6,58,5,62,13,67,22,71,30,71,41,67,34,66,38,64,45,67,55,69,68,69,75,73,90,75,104,78,115,74,130,72,142,73,160,70,178,69,180,65,172,60,163,60,162,54,157,51,156,58,163,62,150,59,140,57,136,54,141,50,135,43,130,42,129,36,126,35,125,39,121,39,118,39,122,37,120,34,122,31,120,26,114,22,108,21,106,18,109,13,105,9,101,13,100,8,104,2,101,3,98,9,98,15,94,17,91,22,87,21,80,15,80,10,77,8,73,17,72,21,67,25,57,26,50,30,48,30,52,24,56,26,59,22,55,17,45,13,39,21,35,28,35,33,36,36,30,36,26,38,28,41,40,41,39,46,33,46,29,44,27,42,23,41,23,37,19,41,13,45,18,40,16,38,12,42,9,44,3,43,0,39,-5,36],
+    [-6,36,10,37,11,33,20,31,32,31,35,28,37,21,43,12,51,12,46,3,40,-4,40,-15,35,-20,35,-25,31,-30,26,-34,19,-34,15,-27,12,-17,13,-7,9,0,9,4,4,6,-8,4,-13,9,-17,14,-17,21,-10,30],
+    [44,-25,47,-25,50,-15,49,-12,44,-17],[-5.5,50,1,51,1.5,53,-1,55,-2,57.5,-5,58.5,-6,56,-3,54,-5,52],[-10,52,-6,52,-6,55,-9,54.5],[-24,65,-15,66,-14,64.5,-20,63.5],
+    [130,32,135,34,140,35,142,40,140,41,137,37,131,34],[140,42,145,43,142,45.5],[95,5,104,-3,106,-6,100,-1],[106,-6,114,-8,114,-7,107,-6],[109,1,117,7,119,1,116,-4,110,-3],[120,1,125,1,121,-1,123,-5,120,-5],[131,-1,141,-3,150,-10,143,-8,138,-8],[120,18,122,17,124,12,126,7,122,8],[80,9,82,7,80,6],
+    [114,-22,122,-18,129,-15,136,-12,136,-15,141,-17,142,-11,146,-19,153,-26,150,-37,144,-38,138,-35,131,-31,124,-33,116,-35,114,-29],[173,-35,178,-38,175,-41,173,-39],[167,-46,174,-41,171,-45],[-85,22,-75,20,-80,23],[-74,20,-69,19,-72,18]
+  ].map(a => a.reduce((out, v, i) => (i % 2 ? out[out.length - 1].push(v) : out.push([v]), out), []));
+  const world = (lon, lat) => [lon / 360, -Math.log(Math.tan(Math.PI / 4 + lat * Math.PI / 360)) / TAU];
+  const holds = (shape, x, y) => { let hit = false; for (let i = 0, j = shape.length - 1; i < shape.length; j = i++) { const [a, b] = shape[i], [c, d] = shape[j]; if (b > y !== d > y && x < (c - a) * (y - b) / (d - b) + a) hit = !hit; } return hit; };
+  let dots;
+  const makeDots = () => { dots = []; for (let j = 0; j < 180; j++) for (let i = 0; i < 288; i++) { const lon = -179.4 + i * 1.25, y = -.36 + j / 288, lat = Math.atan(Math.exp(-y * TAU)) * 360 / Math.PI - 90; if (lat > -56 && lat < 78 && LAND.some(s => holds(s, lon, lat))) dots.push([lon / 360, y, i % 2 || j % 2]); } };
+
+  /* The places, and the road between them */
+  const HOME = world(-87.6, 41.9), ISP = world(-80.6, 41.2), DNS = world(-81, 34.5), EAST = world(-74, 40.2), WEST = world(-4.9, 50.6), CLOUD = world(-.1, 51.5);
+  const SEA = [EAST, world(-66, 40), world(-55, 42), world(-42, 45.5), world(-28, 48.5), world(-15, 50), WEST];
+  const road = pts => { let sum = 0; const at = pts.map((p, i) => i ? sum += Math.hypot(p[0] - pts[i - 1][0], p[1] - pts[i - 1][1]) : 0); return { pts, at: at.map(v => v / sum) }; };
+  const TRIP = road([HOME, ISP, ...SEA, CLOUD]), LOOKUP = road([HOME, ISP, DNS]);
+  const on = (r, t) => { t = clamp(t); let i = 1; while (i < r.at.length - 1 && r.at[i] < t) i++; const k = (t - r.at[i - 1]) / (r.at[i] - r.at[i - 1]), a = r.pts[i - 1], b = r.pts[i]; return [lerp(a[0], b[0], k), lerp(a[1], b[1], k)]; };
+
+  /* What is wrapped inside what: [layer, colour, detail], outside first */
+  const WIFI = ['Wi-Fi', ORANGE, 'next stop: router'], ip = to => ['IP', PURPLE, 'to ' + to], TCP = ['TCP', BLUE, 'port 443'], BACK = ['TCP', BLUE, 'from port 443'], UDP = ['UDP', YELLOW, 'port 53'], TLS = ['TLS lock', GREEN, 'encrypted'], SERVER = '203.0.113.50', PUBLIC = '198.51.100.7';
+
+  /* The story. see: where the camera looks. ms: about how much real time has passed. rest: the still picture for people who turn motion off. */
+  const STEPS = [
+    { see: 'world', ms: 0, long: 4000, title: 'A regular house opens a weather app', text: 'This house is in Chicago. The weather company keeps its computers in a cloud data center in London, so the question has to cross an ocean.' },
+    { see: 'ocean', ms: 0, long: 6500, rest: .3, title: 'What the app sees: a helicopter', text: 'The app makes one API call: "What is the forecast for Chicago?" To the app, it flies straight to the cloud and back. It never sees the roads, so next we follow how the call really travels.', wrap: [['API call', PINK, 'GET /forecast?city=Chicago']] },
+    { see: 'home', ms: 1, long: 5000, rest: .5, title: 'Inside the house: Wi‑Fi to the router', text: 'The app knows the name of the weather server, but not its address. The laptop sends that question over Wi-Fi to the router. The router swaps the private address 192.168.1.10 for the one the internet sees, ' + PUBLIC + '. That swap is NAT.', wrap: [WIFI, ip('DNS server'), UDP, ['DNS', PINK, 'where is api.weather.example?']] },
+    { see: 'local', ms: 15, long: 6500, rest: .4, title: 'The motorbike: DNS over UDP', text: 'A quick trip through the internet provider to a DNS server, which works like a phone book. UDP has no handshake and no signature: it asks, and the answer comes back.', wrap: [ip('DNS server'), UDP, ['DNS', PINK, 'where is api.weather.example?']] },
+    { see: 'ocean', ms: 105, long: 9000, rest: .16, title: 'The van says hello first: TCP handshake', text: 'Now the house has an address. TCP checks that both sides can hear each other before any data moves: SYN, SYN-ACK, ACK.', wrap: [ip(SERVER), ['TCP', BLUE, 'port 443, SYN']] },
+    { see: 'ocean', ms: 195, long: 6500, rest: .8, title: 'Both sides agree on a lock: TLS', text: 'The cloud proves who it is with a certificate, and both sides work out a secret key. From here on, everyone along the road can see where the van is going, but not what it carries.', wrap: [ip(SERVER), TCP, ['TLS', GREEN, 'certificate and keys']] },
+    { see: 'ocean', ms: 240, long: 9000, rest: .55, title: 'The API call crosses the ocean', text: 'The helicopter and the van are the same call, seen by the app and by the network. The van goes router to router, then through an undersea cable. The destination IP stays the same all the way, while the MAC address changes at every router.', wrap: [ip(SERVER), TCP, TLS, ['API call', PINK, 'GET /forecast']] },
+    { see: 'cloud', ms: 260, long: 6000, rest: .7, title: 'The cloud opens the box', text: 'The firewall lets port 443 in. The server unlocks the box, checks that the app is allowed to ask, and looks up the forecast.', wrap: [['API call', PINK, 'GET /forecast?city=Chicago']] },
+    { see: 'ocean', ms: 305, long: 10000, rest: .45, title: 'The answer comes home in numbered pieces', text: 'TCP splits a big answer into numbered pieces, and the house sends back receipts called ACKs. If a piece goes missing, it is sent again. A small forecast may fit in one piece.', wrap: [ip(PUBLIC), BACK, TLS, ['API answer', PINK, '200 OK + forecast']] },
+    { see: 'home', ms: 305, long: 5000, rest: 1, title: 'The forecast appears', text: 'The router hands the answer to the right laptop, the laptop unlocks it, and the app shows the weather. The whole trip took about a third of a second. SSH would take the same road in a TCP van, but knock on port 22.', wrap: [['Wi-Fi', ORANGE, 'next stop: laptop'], ip('192.168.1.10'), BACK, TLS, ['API answer', PINK, '18° and sunny']] }
+  ];
+
+  /* ---------- Camera ---------- */
+  let W = 0, H = 0, span = 0, room = 0,   // the map gets span x room, the text panel gets the rest
+    size = 1, cam, from, to, move = 1, step = 0, age = 0, playing = true, last = 0, raf = 0, opener, others = [];
+  const UNIT = 150000;                                     // at this zoom the house is drawn at full size
+  const fit = (a, b, pad) => { const s = Math.min((span - pad * 2) / Math.abs(b[0] - a[0]), Math.max(60, room - pad * 1.6) / Math.abs(b[1] - a[1])); return { s, x: (a[0] + b[0]) / 2, y: (a[1] + b[1]) / 2 }; };
+  const SEE = {
+    world: () => fit(world(-170, 74), world(178, -48), 12), ocean: () => fit(world(-93, 62), world(6, 28), span < 600 ? 14 : 50), local: () => fit(world(-91, 45), world(-73, 31.5), span < 600 ? 26 : 70),
+    home: () => { const k = Math.min((span - 24) / 540, (room - 16) / 330); return { s: UNIT * k, x: HOME[0] + 25 / UNIT, y: HOME[1] - 8 / UNIT }; }, cloud: () => fit(world(-10, 56), world(9, 47.5), 20)
+  };
+  const at = p => [(p[0] - cam.x) * cam.s + span / 2, (p[1] - cam.y) * cam.s + room / 2];
+  function pan() { const e = soft(move), s = Math.exp(lerp(Math.log(from.s), Math.log(to.s), e)), k = Math.abs(from.s / to.s - 1) < .01 ? e : (1 / s - 1 / from.s) / (1 / to.s - 1 / from.s); cam = { s, x: lerp(from.x, to.x, k), y: lerp(from.y, to.y, k) }; }
+  function measure() { const d = Math.min(devicePixelRatio || 1, 2); W = innerWidth; H = innerHeight; cv.width = W * d; cv.height = H * d; g.setTransform(d, 0, 0, d, 0, 0); const panel = $('tripPanel'), side = matchMedia('(max-height: 560px) and (min-width: 560px)').matches; span = side ? panel.offsetLeft - 8 : W; room = side ? H : Math.max(120, panel.offsetTop - 8); size = clamp(Math.min(span / 900, room / 420), .72, 1.25); }
+
+  /* ---------- Drawing ---------- */
+  const rect = (c, x, y, w, h, r = 0) => { g.fillStyle = c; g.beginPath(); g.roundRect(x, y, w, h, r); g.fill(); };
+  const oval = (c, x, y, a, b = a) => { g.fillStyle = c; g.beginPath(); g.ellipse(x, y, a, b, 0, 0, TAU); g.fill(); };
+  const poly = (c, pts) => { g.fillStyle = c; g.beginPath(); pts.forEach(p => g.lineTo(...p)); g.closePath(); g.fill(); };
+  const line = (c, w, pts) => { g.strokeStyle = c; g.lineWidth = w; g.lineJoin = g.lineCap = 'round'; g.beginPath(); pts.forEach(p => g.lineTo(...p)); g.stroke(); };
+  const text = (s, x, y, px, c = '#fff') => { g.font = `700 ${px}px ${MONO}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = c; g.fillText(s, x, y); };
+  const put = (x, y, k, draw) => { g.save(); g.translate(x, y); g.scale(k, k); draw(); g.restore(); };
+  function tag(s, x, y, c = '#8fa6ea', px = 12) { if (x < -30 || x > span + 30) return; g.font = `700 ${px}px ${MONO}`; const w = g.measureText(s).width + 14; x = clamp(x, w / 2 + 4, span - w / 2 - 4); rect(INK, x - w / 2, y - px * .9, w, px * 1.8, 5); g.strokeStyle = c; g.lineWidth = 1.3; g.stroke(); text(s, x, y + .5, px); }
+  const lock = (x, y, k, open) => put(x, y, k, () => { g.strokeStyle = GREEN; g.lineWidth = 2.4; g.beginPath(); g.arc(open ? 5 : 0, -4, 4, Math.PI, TAU); g.stroke(); rect(GREEN, -6, -4, 12, 10, 2); oval(INK, 0, 1, 1.6); });
+  function van(x, y, dir, c, boxed, n) { put(x, y, size, () => { oval('#00000088', 0, 11, 24, 4); g.save(); g.scale(dir, 1); rect(c, -21, -15, 28, 23, 3); rect('#dfe9ff', 7, -8, 14, 16, 3); rect('#0b1c4d', 12, -5, 7, 6, 1.5); rect(YELLOW, 19, 2, 3, 3, 1); for (const e of [-12, 12]) { oval(INK, e, 9, 5); oval('#a9b8e6', e, 9, 2); } g.restore(); if (boxed) lock(-7 * dir, -3, .95); if (n) text(n, -7 * dir, -3, 14, INK); }); }
+  function bike(x, y, dir, c) { put(x, y, size, () => { g.save(); g.scale(dir, 1); for (const e of [-12, 12]) { oval('#a9b8e6', e, 7, 6.5); oval(INK, e, 7, 3.8); } line(c, 4, [[-12, 6], [-3, 0], [7, 0], [12, 6]]); line('#dfe9ff', 2, [[9, 1], [6, -8], [10, -9]]); line(PURPLE, 5, [[-4, -3], [0, -13], [6, -7]]); oval('#ffffff', 1, -19, 5.5); rect('#0b1c4d', 1, -21, 6, 4, 1); rect(c, -21, -13, 14, 12, 2); g.restore(); text('?', -14 * dir, -6.5, 9, INK); }); }
+  function heli(x, y, dir, t, label) { put(x, y, size * 1.1, () => { g.save(); g.scale(dir, 1); line(PINK, 4, [[-8, -1], [-30, -5]]); line('#dfe9ff', 2, [[-30, -11], [-30, 1]]); oval(PINK, 2, 0, 15, 10); g.fillStyle = '#cfe9ff'; g.beginPath(); g.ellipse(7, -1, 9, 7, 0, -Math.PI / 2, Math.PI / 2); g.fill(); line('#dfe9ff', 2, [[2, -10], [2, -15]]); const r = 24 * Math.max(.25, Math.abs(Math.cos(t / 45))); line('#dfe9ffcc', 2.4, [[2 - r, -15], [2 + r, -15]]); line('#a9b8e6', 2, [[-9, 14], [14, 14]]); g.restore(); }); if (label) tag(label, x, y - 32 * size, PINK); }
+  function smallHouse(x, y) { put(x, y, size * 1.05, () => { oval('#00000088', 0, 13, 22, 4); rect('#ff9a5c', -15, -5, 30, 18, 1); poly('#e8447a', [[-20, -4], [0, -20], [20, -4]]); rect(YELLOW, -10, 0, 7, 7, 1); rect('#5b2338', 3, 1, 7, 12, 1); }); }
+  function cloud(x, y, k, glow) { put(x, y, k, () => { g.shadowColor = ORANGE; g.shadowBlur = glow ? 22 : 10; g.fillStyle = '#4a2a33'; g.strokeStyle = ORANGE; g.lineWidth = 2; g.beginPath(); g.arc(-26, 0, 14, Math.PI * .5, Math.PI * 1.45); g.arc(-10, -14, 16, Math.PI * 1.05, Math.PI * 1.75); g.arc(13, -12, 14, Math.PI * 1.25, Math.PI * 1.95); g.arc(28, 0, 14, Math.PI * 1.55, Math.PI * .5); g.closePath(); g.fill(); g.stroke(); g.shadowBlur = 0; text('aww Cloud', 0, 1, 10.5); }); }
+  const tower = (x, y) => put(x, y, size, () => { rect('#22336f', -9, -14, 18, 26, 2); for (let i = 0; i < 3; i++) { rect(INK, -6, -11 + i * 8, 12, 5, 1); oval(GREEN, 3, -8.5 + i * 8, 1.3); } });
+
+  const bigCloud = () => Math.min(3.1, span / 135, room / 125);
+  function drawMap(fade) {
+    g.globalAlpha = fade; const r = clamp(cam.s / 1250, .75, 3.2), few = cam.s < 700;
+    for (const [x, y, odd] of dots) { if (few && odd) continue; const a = (x - cam.x) * cam.s + span / 2, b = (y - cam.y) * cam.s + room / 2; if (a > -4 && a < W + 4 && b > -4 && b < H + 4) { g.fillStyle = '#2c437f'; g.fillRect(a - r, b - r, r * 2, r * 2); } }
+    const wide = cam.s / 360 > 7, sea = SEA.map(at); line('#0c1a48', 9 * size, sea); line('#7a2f67', 5 * size, sea); line('#ff5fb466', 1.6, sea); line('#4d6bd0', 2.2, [HOME, ISP, EAST].map(at)); line('#4d6bd0', 2.2, [WEST, CLOUD].map(at));
+    if (step === 3) line('#4d6bd0', 2.2, [ISP, DNS].map(at));
+    for (const p of [EAST, WEST]) { const [x, y] = at(p); oval(PINK, x, y, 4.5 * size); oval(INK, x, y, 2 * size); }
+    if (wide && step !== 7 && step !== 3) { const [x, y] = at(EAST); tag('Undersea cable starts', x + 20, y + 24 * size); const [a, b] = at(WEST); tag('Cable lands', a - 24, b + 26 * size); }
+    const [x, y] = at(HOME), [a, b] = at(CLOUD), [c, d] = at(ISP); if (wide) { tower(c, d); tag('Internet provider', c + 16, d - 28 * size); }
+    if (step === 3) { const [e, f] = at(DNS); tower(e, f); tag('DNS server', e, f + 26 * size, YELLOW); }
+    smallHouse(x, y); tag('Your house', x, y + 28 * size, ORANGE);
+    const k = lerp(1.05 * size, bigCloud(), step === 7 || (step === 8 && move < 1) ? (step === 7 ? soft(move) : 1 - soft(move)) : 0); cloud(a, b - 13 * k, k, step === 7); if (step !== 7) tag('London', a, b + 15 * size, ORANGE);
+    g.globalAlpha = 1;
+  }
+
+  /* The house with its front wall off. 0,0 is the middle of the house. */
+  function drawHome(fade, p, t) {
+    const [x, y] = at(HOME), k = cam.s / UNIT, back = step === 9; g.globalAlpha = fade;
+    put(x, y, k, () => {
+      rect('#0d2a2b', -3000, 112, 6000, 3000); rect('#10214f', 214, 100, 3000, 26, 0); for (let i = 0; i < 20; i++) rect('#4d6bd0', 226 + i * 40, 112, 20, 2);
+      poly('#e8447a', [[-195, -62], [0, -162], [195, -62]]); rect('#ff9a5c', -174, -62, 348, 176); rect('#1a1f4d', -162, -54, 324, 160, 3); rect('#3a2b5e', -162, 92, 324, 14);
+      rect('#24346f', -138, -34, 56, 42, 3); oval('#ffe9a8', -98, -20, 7); line('#1a1f4d', 3, [[-110, -34], [-110, 8]]);
+      rect('#6b4332', -128, 50, 112, 7, 2); rect('#6b4332', -120, 57, 6, 35); rect('#6b4332', -30, 57, 6, 35);
+      rect('#a9b8e6', -106, 45, 66, 5, 2); rect('#0b1c4d', -100, 3, 54, 42, 3); rect(back && p > .6 ? '#1f6fd0' : '#16306f', -96, 7, 46, 34, 2);
+      if (back && p > .6) { oval(YELLOW, -73, 18, 6.5); text('18°', -73, 33, 11); } else { text('weather', -73, 18, 8, '#a8dcff'); text('loading', -73, 29, 7.5, '#a9b8e6'); }
+      rect('#6b4332', 88, 44, 62, 6, 2); rect('#dfe9ff', 96, 28, 46, 16, 3); line('#dfe9ff', 3, [[102, 28], [98, 10]]); line('#dfe9ff', 3, [[136, 28], [140, 10]]); for (let i = 0; i < 3; i++) oval((t / 300 | 0) % 3 === i ? GREEN : '#2f7a68', 109 + i * 10, 36, 2.4);
+      for (let i = 0; i < 3; i++) { const f = (t / 1500 + i / 3) % 1, home = back ? [119, 6] : [-73, -4]; g.strokeStyle = ORANGE; g.lineWidth = 2; g.globalAlpha = fade * (1 - f) * .8; g.beginPath(); g.arc(home[0], home[1], 8 + f * 40, Math.PI * 1.2, Math.PI * 1.8); g.stroke(); } g.globalAlpha = fade;
+      line('#4d6bd0', 3, [[142, 38], [182, 38], [200, 104], [3000, 104]]);
+      const way = [[-73, 0], [20, -34], [119, 20]], hop = q => { const u = 1 - q; return way[0].map((v, i) => u * u * v + 2 * u * q * way[1][i] + q * q * way[2][i]); }, card = (cx, cy, c, s) => { rect(c, cx - 15, cy - 10, 30, 20, 3); line(INK, 1.6, [[cx - 13, cy - 8], [cx, cy + 2], [cx + 13, cy - 8]]); if (s) lock(cx, cy + 1, .8); };
+      if (!back) { const q = part(p, .08, .6), out = part(p, .72, 1); if (out > 0) { const w = [[142, 38], [200, 104], [330, 104]], i = out < .4 ? 0 : 1, f = i ? (out - .4) / .6 : out / .4; card(lerp(w[i][0], w[i + 1][0], f), lerp(w[i][1], w[i + 1][1], f), YELLOW); } else card(...hop(q), YELLOW); }
+      else if (p < .6) card(...hop(1 - part(p, .05, .55)), BLUE, true);
+      text('Laptop', -73, 74, 11); text('192.168.1.10', -73, 86, 9, '#ffc3a0'); text('Router', 119, 62, 11); text(!back && p > .6 ? 'out: ' + PUBLIC : 'in: 192.168.1.1', 112, 76, 9, '#ffc3a0'); text('Wi-Fi', 20, -40, 10, ORANGE);
+    }); g.globalAlpha = 1;
+  }
+  const above = t => { const [a, b] = at(HOME), [c, d] = at(CLOUD), up = clamp((b + d) / 2 - 46 * size - 62, 0, 190) * 4 * t * (1 - t); return [lerp(a, c, t), Math.max(52, lerp(b, d, t) - 46 * size - up)]; };
+  const carry = (r, t, draw, back) => { const [x, y] = at(on(r, back ? 1 - t : t)); draw(x, y - 9 * size, back ? -1 : 1); return [x, y - 9 * size]; };
+
+  function drawTraffic(p, t) {
+    const [hx, hy] = at(HOME), [cx, cy] = at(CLOUD), sky = () => { g.setLineDash([5, 7]); line('#ff5fb477', 1.6, Array.from({ length: 31 }, (_, i) => above(i / 30))); g.setLineDash([]); };
+    if (step === 0) { const f = calm.matches ? .5 : (t / 1600) % 1; g.strokeStyle = ORANGE; g.lineWidth = 2.5; g.globalAlpha = 1 - f; g.beginPath(); g.arc(hx, hy, 18 + f * 46, 0, TAU); g.stroke(); g.globalAlpha = 1; }
+    if (step === 1) { sky(); const out = p < .55, q = out ? part(p, .03, .47) : part(p, .56, .97); heli(...above(out ? q : 1 - q), out ? 1 : -1, t, out ? 'GET /forecast' : '200 OK'); }
+    if (step === 3) { const out = p < .5, q = out ? part(p, .04, .46) : part(p, .54, .96), [x, y] = carry(LOOKUP, q, (a, b, d) => bike(a, b, d, YELLOW), !out); tag(out ? 'Where is the weather server?' : 'It is at ' + SERVER, x, y - 36 * size, YELLOW); }
+    if (step === 4) { const n = Math.min(2, Math.floor(p * 3)), q = part(p * 3 - n, .04, .94), [x, y] = carry(TRIP, q, (a, b, d) => van(a, b, d, BLUE), n === 1); tag(['1. SYN: can we talk?', '2. SYN-ACK: yes, can you hear me?', '3. ACK: yes!'][n], x, y - 30 * size, BLUE); }
+    if (step === 5) { const q = part(p, 0, .7); if (q < 1) { const out = q < .5, [x, y] = carry(TRIP, out ? q * 2 : q * 2 - 1, (a, b, d) => van(a, b, d, GREEN), !out); tag(out ? 'Hello, let us use a lock' : 'My certificate and key', x, y - 30 * size, GREEN); } else { const s = size * (1.5 + .3 * Math.sin(Math.min(1, part(p, .7, .85)) * Math.PI)); lock(hx, hy - 34 * size, s); lock(cx, cy - 64 * size, s); tag('Same key on both sides', (hx + cx) / 2, (hy + cy) / 2 - 40 * size, GREEN); } }
+    if (step === 6) { sky(); const q = part(p, .04, .94), [x, y] = carry(TRIP, q, (a, b, d) => van(a, b, d, BLUE, true)), [a, b] = above(q); g.setLineDash([2, 5]); line('#dfe9ff66', 1.4, [[x, y - 20 * size], [a, b + 18 * size]]); g.setLineDash([]); heli(a, b, 1, t, 'App: GET /forecast'); tag('Network: locked box', x, y + 34 * size, BLUE); }
+    if (step === 7) { const y = Math.max(20, cy - 46 * bigCloud() - 48), open = p > .3, m = span / 2; tag(p < .3 ? 'Port 443: allowed' : p < .6 ? 'Unlocked: GET /forecast?city=Chicago' : '200 OK: 18° and sunny', m, y, p < .6 ? GREEN : PINK, span < 600 ? 12 : 15); lock(m, y + 34, 1.7, open); }
+    if (step === 8) {
+      sky(); const run = i => part(p, .03 + i * .11, .55 + i * .11), h = part(p, .03, .77); heli(...above(1 - h), -1, t, '200 OK');
+      for (let i = 0; i < 3; i++) { const q = run(i); if (q > 0 && q < 1) carry(TRIP, q, (a, b, d) => van(a, b, d, BLUE, false, i + 1), true); const r = part(p, .55 + i * .11, .78 + i * .11); if (r > 0 && r < 1) { const [x, y] = at(on(TRIP, r)); tag('ACK ' + (i + 1), x, y + 48 * size, GREEN, 11); } }
+    }
+  }
+  function paint(t) {
+    pan(); g.clearRect(0, 0, W, H); const s = STEPS[step], p = calm.matches ? s.rest ?? 1 : clamp((age - 900) / s.long), k = cam.s / UNIT, near = soft(part(Math.log(k), Math.log(.05), Math.log(.3)));
+    if (near < 1) drawMap(1 - near); if (near > 0) drawHome(near, s.see === 'home' ? p : 1, t); if (s.see !== 'home' && move > .75) { g.globalAlpha = 1; drawTraffic(p, t); }
+  }
+
+  /* ---------- Controls ---------- */
+  const readTime = s => Math.max(s.long + 2600, (s.title + s.text).split(' ').length * 300 + 2500);
+  function show(n, jump) {
+    step = clamp(n, 0, STEPS.length - 1); age = 0; const s = STEPS[step]; $('tripTitle').textContent = s.title; $('tripText').textContent = s.text; $('tripCount').textContent = `Step ${step + 1} of ${STEPS.length}${s.ms ? ` · about ${s.ms} ms of real time` : ''}`;
+    const wrap = $('tripWrap'); wrap.textContent = ''; let into = wrap; for (const [name, c, detail] of s.wrap || []) { const d = document.createElement('div'), b = document.createElement('b'), i = document.createElement('i'); d.className = 'layer'; d.style.setProperty('--c', c); b.textContent = name; i.textContent = detail; d.append(b, i); into.append(d); into = d; }
+    $('tripBack').disabled = !step; $('tripNext').textContent = step === STEPS.length - 1 ? 'Replay' : 'Next'; measure(); from = cam || SEE[s.see](); to = SEE[s.see](); move = jump || calm.matches ? 1 : 0; if (!cam || move) from = to;
+  }
+  function setPlay(on) { playing = on; $('tripPlay').textContent = on ? 'Pause' : 'Play'; }
+  function tick(now) {
+    const dt = last ? Math.min(now - last, 60) : 0; last = now; const s = STEPS[step]; move = Math.min(1, move + dt / 1100); age += dt;
+    if (playing && age > readTime(s)) step < STEPS.length - 1 ? show(step + 1) : setPlay(false); else if (!playing && age > s.long + 2600) age = 900;   // paused: keep repeating this step
+    paint(now); raf = requestAnimationFrame(tick);
+  }
+  function open() {
+    if (!box.hidden) return; dots || makeDots(); opener = document.activeElement; box.hidden = false; document.body.classList.add('tripping'); others = [...document.body.children].filter(e => e !== box && !e.inert && e.tagName !== 'SCRIPT'); others.forEach(e => { e.inert = true; });
+    cam = null; last = 0; setPlay(!calm.matches); show(0, true); $('tripNext').focus({ preventScroll: true }); raf = requestAnimationFrame(tick);
+  }
+  function close() { cancelAnimationFrame(raf); box.hidden = true; document.body.classList.remove('tripping'); others.forEach(e => { e.inert = false; }); if (opener && opener.isConnected) opener.focus({ preventScroll: true }); }
+  $('tripNext').addEventListener('click', () => { if (step === STEPS.length - 1) { setPlay(!calm.matches); show(0); } else show(step + 1); });
+  $('tripBack').addEventListener('click', () => show(step - 1)); $('tripPlay').addEventListener('click', () => setPlay(!playing)); $('tripClose').addEventListener('click', close);
+  $('follow').addEventListener('click', open); window.addEventListener('follow-request', open);
+  window.addEventListener('keydown', e => { if (box.hidden) return; if (e.key === 'Escape') { e.stopImmediatePropagation(); close(); } else if (e.key === 'ArrowRight' && step < STEPS.length - 1) show(step + 1); else if (e.key === 'ArrowLeft') show(step - 1); }, true);
+  window.addEventListener('wheel', e => { if (!box.hidden) e.stopImmediatePropagation(); }, true);
+  window.addEventListener('resize', () => { if (!box.hidden) { measure(); from = to = SEE[STEPS[step].see](); move = 1; } });
 })();
 </script>
 </body>
