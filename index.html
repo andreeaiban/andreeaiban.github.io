@@ -361,7 +361,7 @@
   /* ---------- Globe ----------
      A spot on the globe is u (left-right), v (0 = horizon, bigger = toward you)
      and r (1 = ground). project() turns it into a place on the screen. */
-  let W, H, dpr, R, cx, cy, stars, sparkles, nodes, roofs, links, shots, hits, signs, waiting, target, blocks, eggs, circuits, river, homes, creatures, ripples, board, pools, plan, clouds = [], halos = [], sweep = null, edgeR, maxV, couriers = [], world, bottom, base, detail, fit, shotCount, nextShot;
+  let W, H, dpr, R, cx, cy, stars, sparkles, nodes, roofs, dashes, shots, signs, waiting, target, blocks, eggs, circuits, river, homes, creatures, ripples, board, pools, plan, clouds = [], halos = [], sweep = null, edgeR, maxV, couriers = [], world, bottom, base, detail, fit, shotCount, nextShot;
   let clock = 0, done = false, exploring = false, calm = 0, view = { s: 1, x: 0, y: 0 }, rest, goal = null;
   const found = new Set(), still = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const EYE = 3.2, RIM = Math.asin(1 / EYE);   // how far away we are, and where that puts the horizon
@@ -455,7 +455,7 @@
 
   const NET = [[[-34, -40], [-34, -24], [-34, -8]], [[-12, -48], [-12, -33], [-12, -18], [-12, -3]], [[11, -48], [11, -33], [11, -18], [11, -3]], [[33, -33], [33, -16]]];   // the neural network's dots, layer by layer
 
-  const EGGS = [
+  const ALL = [
     { name: 'The MCP Hub', note: 'An AI app can only talk. MCP servers are its hands: one for files, one for code, one for the calendar. Follow the colored cables to see where they plug in, or go inside.', parts: [['Host', '#ff8a4a', 'The AI app you talk to.'], ['Client', '#c58bff', 'Its plug. There is one for each server.'], ['Server', '#38b6ff', 'The socket at the other end, on a real place, such as a file cabinet or a calendar.'], ['Safety', '#ff5c6c', 'It should ask you before it changes anything, and only hold the keys it needs.']], draw(g) {
       lot(g, C.road, 52, 17); block(g, -30, 7, 54, 26, 11, '#5a3fc0', '#2c1f73', '#8a6cf0'); rect(g, C.dark, -24, -12, 42, 13, 2); say(g, 'MCP', -3, -5.2, 10, C.white, SANS); rect(g, '#8fa5ea', -8, -36, 12, 14, 2); rect(g, '#e6ecff', -20, -58, 36, 24, 7); rect(g, '#04081c', -15, -53, 26, 14, 5);
     }, live(g, t) { for (const x of [-8, 4]) { if (t % 3400 > 160) dot(g, '#6df0ff', x + Math.sin(t / 900) * 1.6, -46, 2.6); } wire(g, '#c58bff', 1.8, [[-2, -58], [-2, -64]]); dot(g, Math.sin(t / 250) > 0 ? '#ff5fb4' : '#6b2a50', -2, -65, 2.6); [['#38b6ff', -38], ['#2ee59d', 32], ['#ff8a4a', 42]].forEach(([c, x], i) => { wire(g, c, 2.4, [[x < 0 ? -28 : 26, -2], [x, -8], [x, -24]]); rect(g, c, x - 4, -32, 8, 9, 2); g.fillStyle = '#ffffff'; g.fillRect(x - 2.4, -36, 1.6, 4); g.fillRect(x + .8, -36, 1.6, 4); const f = (t / 900 + i / 3) % 1; dot(g, '#ffffff', x, lerp(-8, -24, f), 1.6); }); } },
@@ -675,7 +675,7 @@
       poly(g, C.wood, [[-34, -9], [6, -9], [0, 3], [-28, 3]]); poly(g, '#b06f4f', [[-34, -9], [6, -9], [5, -6.4], [-33, -6.4]]); dot(g, '#ffd0b8', -16, -23, 4); rect(g, '#1c2350', -21, -19, 10, 11, 3); poly(g, C.red, [[-22, -24], [-10, -24], [-16, -31]]);
       strokes(g, '#e6c3a8', 1.3, () => { g.moveTo(-12, -14); g.lineTo(22, -38); }); strokes(g, C.white, .6, () => { g.moveTo(22, -38); g.lineTo(22, -14); }); envelope(g, 22, -11, 1.2); strokes(g, C.white, 1.1, () => { g.moveTo(22, -7); g.lineTo(22, -2); g.arc(19.6, -2, 2.4, 0, 2.6); }); g.restore();
       strokes(g, C.foam, .8, () => [[-22, 8], [12, 7], [30, 2]].forEach(([x, y]) => { g.moveTo(x, y); g.lineTo(x + 9, y); })); } },
-    { name: 'Free Wi-Fi Cafe', note: 'Someone in a hood is sharing your network. On public Wi-Fi, use a VPN.', draw(g) {
+    { name: 'Free Wi-Fi Cafe', note: 'Great coffee, free Wi-Fi, and somebody in a hood at the next table. Go inside to see what can go wrong.', draw(g) {
       lot(g, C.road, 48, 15); block(g, -40, 0, 44, 34, 10, '#4a3390', '#2b1b5e', '#7a5ad0'); rect(g, '#ffd9ec', -36, -21, 22, 15, 1); rect(g, C.dark, -9, -19, 9, 19, .8); for (let i = 0; i < 6; i++) poly(g, i % 2 ? C.white : C.pink, [[-40 + i * 7.4, -27], [-32.6 + i * 7.4, -27], [-33.6 + i * 7.4, -22], [-41 + i * 7.4, -22]]);
       say(g, 'FREE WI-FI', -18, -31, 5.4, C.leaf); rect(g, '#c9d5f5', 15, -5, 22, 2, 1); g.fillStyle = C.grey; g.fillRect(25, -4, 1.8, 11);
       poly(g, '#0b0f26', [[22, 6], [38, 6], [39, -10], [36, -19], [30, -23], [24, -19], [21, -10]]); g.strokeStyle = '#7a5ad0'; g.lineWidth = .8; g.stroke(); oval(g, '#000', 29.6, -14.5, 4.2, 5); dot(g, C.leaf, 28, -15, .9); dot(g, C.leaf, 31.4, -15, .9); rect(g, '#8493c4', 20, -11, 11, 7, .8); star(g, C.leaf, 25.5, -7.5, 1.8);
@@ -721,15 +721,50 @@
     } }
   ];
 
+  /* Small things live inside: in a museum, a greenhouse or a house. Only places that are buildings stand in the street. */
+  const GEM = Object.fromEntries(ALL.map(e => [e.name, e]));
+  const HALLS = {
+    'The Internet Museum': [['404 Lost Lane', 'Teapot Cafe 418', 'Loading Roundabout'], ['Blue Billboard', 'Epoch Clock', 'Ctrl+C Crossing']],
+    'The Security Museum': [['The Firewall', 'The Ports'], ['Honeypot', 'The Sandbox'], ['Trojan Carousel', 'Bug on the Wall'], ['Worm Park', 'Zombie Crowd']],
+    'The AI Gallery': [['Neural Network', 'The Chatbot'], ['Robot School', 'The API Gateway'], ['Six-Finger Statue', 'The Sneaky Prompt']],
+    'The Pixel Greenhouse': [['Power Lake', 'Cursor Island'], ['Binary Farm', 'The Hedge Maze'], ['Mount Wi-Fi', 'Dead Pixel Forest']],
+    Home: [['Keyboard Row', 'Recycle Bin'], ['Cookie Trail', '/dev/null'], ['The Save Garage']]
+  };
+  const LOW = new Set(['Loading Roundabout', 'The Ports', 'Honeypot', 'Trojan Carousel', 'Zombie Crowd', 'Robot School', 'Power Lake', 'Cursor Island', 'Binary Farm', 'The Hedge Maze', 'Mount Wi-Fi', 'Dead Pixel Forest', 'Keyboard Row', '/dev/null']),   // drawn lying on the ground: on a stand indoors, so the name below stays readable
+    raise = f => f && ((g, t) => { g.save(); g.translate(0, -12); g.scale(.84, .84); f(g, t); g.restore(); }), hall = (name, i) => HALLS[name][i].map(n => LOW.has(n) ? { ...GEM[n], draw: raise(GEM[n].draw), live: raise(GEM[n].live) } : GEM[n]), INDOOR = new Set([...Object.values(HALLS).flat(2), 'The Cloud', 'Phishing Boat', 'Shark Bite']);
+  const steps = (g, w, c = '#5c6fb8') => { for (let i = 0; i < 3; i++) rect(g, ['#8fa5ea', '#7387cf', c][i], -w / 2 - i * 2.5, 1 + i * 2.6, w + i * 5, 3, .6); };
+  const HALLWAYS = [
+    { name: 'The Internet Museum', note: 'Everything the internet lost, broke or forgot, kept safe behind glass. Come in and look around.', draw(g) {
+      lot(g, C.road); steps(g, 82); rect(g, '#33427c', -39, -31, 78, 32); rect(g, '#04081c', -7, -21, 14, 22, 1); rect(g, '#ffd9ec', -5, -19, 4.4, 20, .6); rect(g, '#ffd9ec', .8, -19, 4.4, 20, .6);
+      for (const x of [-35, -24, -13, 13, 24, 35]) { rect(g, '#dfe6ff', x - 2.6, -29, 5.2, 29, 1); rect(g, '#aab8ea', x + .8, -29, 1.8, 29); rect(g, '#ffffff', x - 3.8, -31, 7.6, 2.6, .5); }
+      rect(g, '#c9d5f5', -43, -37, 86, 6, 1); poly(g, '#8fa5ea', [[-44, -37], [44, -37], [0, -56]]); poly(g, '#5468b4', [[-34, -38.6], [34, -38.6], [0, -53]]); say(g, 'INTERNET MUSEUM', 0, -33.8, 5.2, '#1a2560', SANS); dot(g, C.blue, 0, -44, 4.6); strokes(g, C.white, .8, () => { g.arc(0, -44, 4.6, 0, TAU); g.moveTo(-4.6, -44); g.lineTo(4.6, -44); g.moveTo(2, -44); g.ellipse(0, -44, 2, 4.6, 0, 0, TAU); });
+    } },
+    { name: 'The Security Museum', note: 'An old fortress full of traps, walls and sneaky things that once got past them. All of it is safely locked up now.', draw(g) {
+      lot(g, C.road); steps(g, 40); block(g, -34, 1, 64, 32, 8, '#6a45c9', '#43298c', '#8a6cf0'); for (const x of [-46, 28]) { rect(g, '#7a55dc', x, -46, 18, 48, 1); rect(g, '#4a2f9c', x + 12, -46, 6, 48, 1); for (let i = 0; i < 3; i++) rect(g, '#9a7cf5', x - 1 + i * 7, -51, 5, 6, .6); rect(g, C.dark, x + 5, -36, 5, 9, 2.5); rect(g, '#ffd9ec', x + 6, -35, 3, 7, 1.5); }
+      for (let i = 0; i < 6; i++) rect(g, '#9a7cf5', -27 + i * 9, -37, 5.4, 6, .6); rect(g, C.dark, -9, -19, 18, 20, 2); g.fillStyle = C.dark; g.beginPath(); g.arc(0, -18, 9, Math.PI, 0); g.fill(); strokes(g, '#c9d5f5', 1, () => { for (const x of [-5, 0, 5]) { g.moveTo(x, -25); g.lineTo(x, 0); } }); rect(g, C.dark, -25, -32.4, 50, 6.6, 1); say(g, 'SECURITY MUSEUM', 0, -28.8, 5, '#2ee59d', SANS);
+      wire(g, '#c9d5f5', 1, [[0, -37], [0, -57]]); poly(g, '#2ee59d', [[0, -57], [13, -53], [0, -49]]);
+    } },
+    { name: 'The AI Gallery', note: 'Art, brains and mistakes made by machines. Count the fingers.', draw(g) {
+      lot(g, C.road); block(g, -42, 2, 40, 26, 9, '#3a8fd8', '#1f5fa0', '#8fd0ff'); block(g, -6, 2, 44, 42, 9, '#ff8fcb', '#b8498a', '#ffc0e2'); for (let i = 0; i < 3; i++) rect(g, '#d8f0ff', -39 + i * 12, -20, 9, 14, 1); rect(g, C.dark, -39, 0, 33, 1.4);
+      rect(g, '#1b2550', -1, -36, 34, 20, 4); dot(g, '#6df0ff', 9, -28, 3); dot(g, '#6df0ff', 23, -28, 3); strokes(g, '#6df0ff', 1.6, () => { g.moveTo(10, -21.6); g.quadraticCurveTo(16, -18.6, 22, -21.6); }); rect(g, C.dark, 10, -12, 13, 14, 1); rect(g, '#ffe6d9', 11.4, -10.6, 4.6, 12.6, .6); rect(g, '#ffe6d9', 17, -10.6, 4.6, 12.6, .6);
+      rect(g, C.dark, -40, -34, 32, 7, 1); say(g, 'AI GALLERY', -24, -30.2, 5, '#ff8fcb', SANS);
+    }, live(g, t) { dot(g, Math.sin(t / 500) > 0 ? '#6df0ff' : '#ffffff', 16, -52, 2); strokes(g, '#c9d5f5', 1, () => { g.moveTo(16, -50); g.lineTo(16, -45); }); } },
+    { name: 'The Pixel Greenhouse', note: 'A glass house where everything grows from ones and zeros. Some of the trees have dead pixels.', draw(g) {
+      lot(g, C.lawn); steps(g, 88, '#33427c'); const dome = (x, w, h) => { g.save(); g.fillStyle = '#1c7f66'; g.beginPath(); g.ellipse(x, 0, w, h, 0, Math.PI, 0); g.fill(); g.clip(); for (let i = 0; i < 9; i++) rect(g, ['#2ee59d', '#17a873', '#0f8a5f'][i % 3], x - w + i * w / 4, -7 - (i * 5 % 4) * h * .11, w / 5, h, 1); g.restore(); g.fillStyle = '#bff4ff30'; g.beginPath(); g.ellipse(x, 0, w, h, 0, Math.PI, 0); g.fill(); strokes(g, '#dff8ff', 1.3, () => { g.ellipse(x, 0, w, h, 0, Math.PI, 0); g.closePath(); for (const q of [.34, .7]) { g.moveTo(x - w * q, 0); g.ellipse(x, 0, w * q, h, 0, Math.PI, 0); } g.moveTo(x - w * .86, -h * .5); g.lineTo(x + w * .86, -h * .5); }); };
+      dome(-29, 19, 27); dome(29, 19, 27); dome(0, 25, 47); rect(g, '#04081c', -7, -17, 14, 18, 1); rect(g, '#bff4ff', -5.4, -15.4, 4.8, 16, .6); rect(g, '#bff4ff', .8, -15.4, 4.8, 16, .6); rect(g, C.dark, -25, -26, 50, 6.8, 1); say(g, 'PIXEL GREENHOUSE', 0, -22.4, 4.8, '#8ff5cb', SANS);
+    } }
+  ];
+  const EGGS = ALL.filter(e => !INDOOR.has(e.name)).concat(HALLWAYS);
+
   /* ---------- 3D buildings ---------- */
   /* Which part of town each landmark belongs to. */
   const DISTRICTS = {
-    HARBOR: ['The Container Harbor', 'The Ports', 'Phishing Boat', 'Shark Bite', 'Cursor Island'],
-    'SECURITY DISTRICT': ['The Firewall', 'Honeypot', 'The Sandbox', 'First National Vault', 'Trojan Carousel', 'Bug on the Wall', 'Zombie Crowd', 'The Cloud', 'The Unlocked House'],
-    'OFFICE PARK': ['The Leaky Office', 'The Careful Office', 'The OSI Tower', 'The Code Factory', 'The Post Office', 'City Hall', 'The Friendly Tower', 'Folder Flats', 'Almost Tower', 'Keyboard Row', 'Epoch Clock', 'The Save Garage', 'Blue Billboard', 'Ctrl+C Crossing'],
-    'CENTRAL PARK': ['The Malware Circus', 'The OS Zoo', 'Power Lake', 'Binary Farm', 'Mount Wi-Fi', 'The Hedge Maze', 'Dead Pixel Forest', 'Worm Park'],
-    'AI QUARTER': ['The Cursor Office', 'The MCP Hub', 'The API Gateway', 'Neural Network', 'The Chatbot', 'GPU Power Plant', 'Six-Finger Statue', 'The Sneaky Prompt', 'Robot School'],
-    SUBURBS: ['The Night Office', 'Home', '404 Lost Lane', 'Cookie Trail', 'Recycle Bin', 'Teapot Cafe 418', 'Free Wi-Fi Cafe', 'Loading Roundabout', '/dev/null']
+    HARBOR: ['The Container Harbor'],
+    'SECURITY DISTRICT': ['The Security Museum', 'First National Vault', 'The Unlocked House'],
+    'OFFICE PARK': ['The Leaky Office', 'The Careful Office', 'The OSI Tower', 'The Code Factory', 'The Post Office', 'City Hall', 'The Friendly Tower', 'Folder Flats', 'Almost Tower'],
+    'CENTRAL PARK': ['The Malware Circus', 'The OS Zoo', 'The Pixel Greenhouse'],
+    'AI QUARTER': ['The Cursor Office', 'The MCP Hub', 'The AI Gallery', 'GPU Power Plant'],
+    SUBURBS: ['The Night Office', 'Home', 'Free Wi-Fi Cafe', 'The Internet Museum']
   };
   const CENTERS = { 'SECURITY DISTRICT': [.2, .93], 'OFFICE PARK': [.8, .9], 'AI QUARTER': [.5, .95], 'CENTRAL PARK': [.3, 1.24], SUBURBS: [.6, 1.46] };   // where each district sits: [left-right, down]
   const STATIONS = ['Gare du Node', 'Rue du Router', 'Place du Ping', 'Pont du Proxy', 'Port Royal 443', 'Quai du Cache', 'Login Ave', 'Byte Blvd', 'Socket St', 'Packet Pk', 'Shell St', 'Kernel Sq', 'Patch Pl', 'Root Rd'];
@@ -810,7 +845,7 @@
     bgp: { view: 3, title: 'BGP', color: '#ff8a4a', text: 'The city gate, where this network tells other cities which addresses live here. The whole internet is held together by it.', cars: [['AS number', '#38b6ff', 'Every big network has one. This city is AS 64500.'], ['Path', '#c58bff', 'The list of cities you pass through. A shorter list usually wins.'], ['Port', '#2ee59d', 'TCP port 179.'], ['Attack', '#ff5c6c', 'A city can claim addresses that are not its own. That is a BGP hijack, and signed routes (RPKI) help against it.']] },
     vpn: { view: 3, title: 'VPN', color: '#a98bff', text: 'A covered road. You can see that something drives in and comes out again, but not what it is.', cars: [['IPsec', '#38b6ff', 'The classic, often between two offices. Uses UDP 500 and 4500, and a protocol called ESP.'], ['WireGuard', '#2ee59d', 'Newer, small and fast. Uses one UDP port, normally 51820.'], ['Not magic', '#ff8a4a', 'It hides the road, not what you do at the other end.'], ['For defenders', '#ff5c6c', 'Keep the VPN box updated. It faces the internet, so it is attacked first.']] },
     eth: { view: 4, title: 'Ethernet', color: '#38b6ff', text: 'Trains on fixed rails: fast, steady and hard to listen in on.' },
-    wifi: { view: 4, title: 'Wi-Fi', color: '#6df0ff', text: 'Radio waves from the roof. No cable needed, but they go through walls, so the neighbors receive them too.', cars: [['WPA3', '#2ee59d', 'The newest lock. WPA2 with a long password is fine too.'], ['Channel', '#38b6ff', 'Neighbors on the same channel talk over each other.'], ['Attack', '#ff5c6c', 'An evil twin: a fake network with the same name as the real one.']] },
+    wifi: { view: 4, title: 'Wi-Fi', color: '#6df0ff', text: 'Free Wi-Fi in public places: the cafe, the museums, the zoo, City Hall and the post office. Everybody inside shares the same air, and not everybody is friendly. Go inside the cafe to see what can go wrong.', cars: [['WPA3', '#2ee59d', 'The newest lock. WPA2 with a long password is fine too.'], ['Channel', '#38b6ff', 'Neighbors on the same channel talk over each other.'], ['Attack', '#ff5c6c', 'An evil twin: a fake network with the same name as the real one.']] },
     arp: { view: 4, title: 'ARP', color: '#ff8a4a', text: 'A neighbor shouts: who has this address? Only the right house shouts back, with its MAC address.', cars: [['Question', '#ff8a4a', 'Goes to everybody on the street. That is a broadcast.'], ['Answer', '#2ee59d', 'Comes from one house, with its hardware address.'], ['Attack', '#ff5c6c', 'Anyone can shout a false answer. That is ARP spoofing, and dynamic ARP inspection stops it.']] },
     vlan: { view: 4, title: 'VLANs', color: '#ff5fb4', text: 'Painted lanes on one road. Staff, guests and phones share the same street but never meet.', cars: [['VLAN 10', '#38b6ff', 'Staff.'], ['VLAN 20', '#ff5fb4', 'Guests. They can reach the internet and nothing else.'], ['VLAN 30', '#2ee59d', 'Phones.'], ['Changing lanes', '#c58bff', 'Only a router or a firewall can take you from one lane to another.']] },
     stp: { view: 4, title: 'STP', color: '#ff5c6c', text: 'This spare road is closed on purpose. With it open, shouts would drive in circles forever and the whole network would stop.', cars: [['Why', '#ff5c6c', 'Ethernet has no TTL, so a loop never ends by itself.'], ['Spare road', '#2ee59d', 'If another road breaks, this one opens by itself.'], ['Root bridge', '#38b6ff', 'The switch that all roads are measured from.'], ['Keep it safe', '#c58bff', 'BPDU guard shuts a port when somebody plugs in their own switch.']] }
@@ -1034,16 +1069,19 @@
   };
   /* What goes around each landmark: park, plaza, homes, campus or dock. */
   const AROUND = { HARBOR: 'dock', 'SECURITY DISTRICT': 'plaza', 'OFFICE PARK': 'campus', 'CENTRAL PARK': 'park', 'AI QUARTER': 'plaza', SUBURBS: 'homes' };
-  const SPECIAL = { 'Bug on the Wall': 'park', 'The Unlocked House': 'homes', 'The Cloud': 'park', 'Zombie Crowd': 'park', 'Power Lake': 'park', 'Six-Finger Statue': 'park', 'Folder Flats': 'homes', 'The Logic Gate': 'plaza', 'The Signal Tower': 'park', 'Robot School': 'campus', 'Trojan Carousel': 'park', 'The Sandbox': 'park' };
+  const SPECIAL = { 'The Unlocked House': 'homes', 'Folder Flats': 'homes', 'The Logic Gate': 'plaza', 'The Signal Tower': 'park', 'The Internet Museum': 'plaza', 'The Night Office': 'campus' };
   /* ---------- Boats ----------
      Only fish and boats use the river. They are drawn before the bridges, so they pass underneath. */
-  const FLOATS = { fish: 1, ferry: 1, ship: 1, sail: 1 };
+  const FLOATS = { fish: 1, ferry: 1, ship: 1, sail: 1, shark: 1, phisher: 1 };
   Object.assign(SHAPES, {
+    shark(g, t) { g.scale(-1, 1); strokes(g, '#04081c', 4.6, () => { g.moveTo(-34, 9); g.quadraticCurveTo(-24, 2, -9, 5); }); strokes(g, '#ff5fb4', 2.6, () => { g.moveTo(-34, 9); g.quadraticCurveTo(-24, 2, -9, 5); }); GEM['Shark Bite'].live(g, t); },
+    phisher(g, t) { GEM['Phishing Boat'].live(g, t); },
     ferry(g, t) { poly(g, '#04081c', [[-14, -2], [14, -2], [11, 4.6], [-12, 4.6]]); poly(g, '#ffffff', [[-13, -1.4], [13, -1.4], [10.4, 3.6], [-11.4, 3.6]]); rect(g, '#38b6ff', -13, -1.4, 25.4, 1.6); rect(g, '#dbe3ff', -10, -7, 18, 5.8, 1.4); for (let i = 0; i < 5; i++) rect(g, '#0b1c4d', -8.6 + i * 3.3, -5.6, 2.2, 2.2, .5); rect(g, '#ff5fb4', -6, -10.4, 3.6, 3.6, .6); wire(g, '#bfeaff', 1, [[-14, 4.4 + Math.sin(t / 300) * .4], [-19, 5]]); },
     ship(g, t) { poly(g, '#04081c', [[-21, -3], [22, -3], [17, 5], [-19, 5]]); poly(g, '#ff5c6c', [[-20, -2.2], [20.4, -2.2], [16.2, 4], [-18.4, 4]]); const c = ['#38b6ff', '#2ee59d', '#ff8a4a', '#c58bff', '#ff8fd0', '#e6ecff']; for (let i = 0; i < 8; i++) { const x = -9 + (i % 5) * 5, y = i < 5 ? -6 : -10; rect(g, '#04081c', x - .3, y - .3, 5, 4.2); rect(g, c[(i * 2 + (i > 4)) % 6], x, y, 4.4, 3.6, .3); } rect(g, '#e6ecff', -18, -12, 7, 10, 1); rect(g, '#0b1c4d', -16.8, -10.4, 4.6, 2.2, .4); wire(g, '#bfeaff', 1, [[-19, 4.6 + Math.sin(t / 300) * .4], [-26, 5.4]]); },
     sail(g, t, me) { const r = Math.sin(t / 700 + me.o) * .05; g.rotate(r); poly(g, '#04081c', [[-8.6, -1], [8.6, -1], [5.6, 4], [-5.6, 4]]); poly(g, '#a8653f', [[-7.6, -.4], [7.6, -.4], [5.2, 3.2], [-5.2, 3.2]]); wire(g, '#c9d5f5', .9, [[0, 0], [0, -17]]); poly(g, '#ffffff', [[1, -16.4], [1, -2], [8, -2]]); poly(g, me.color, [[-1, -14], [-1, -2], [-6.4, -2]]); }
   });
   Object.assign(LIFE, {
+    shark: ['Shark Bite', GEM['Shark Bite'].note], phisher: ['Phishing Boat', GEM['Phishing Boat'].note],
     ferry: ['Batch Ferry', 'It waits until it is full and then crosses once. Batch jobs work the same way: a bank saves up the day and does all the sums at night.'],
     ship: ['Container Ship', 'Every box holds one app and all it needs. The ship does not care what is inside, and that is the whole trick.'],
     sail: ['Backup Boat', 'It carries a copy of your files to another shore. Keep three copies, on two kinds of storage, with one far away.']
@@ -1099,7 +1137,7 @@
     let road = 0; const walk = (kind, n, slow, fast) => { for (let i = 0; i < many(n) && roads.length; i++) { const c = roads[road++ % roads.length]; add(kind, { path: c, t: Math.random(), way: Math.random() < .5 ? 1 : -1, v: rand(slow, fast) * fit / c.total / 1000, roll: 0 }); } };
     walk('worm', 8, 7, 13); walk('bug', 7, 14, 26); walk('crawler', 5, 16, 26); walk('cookie', 6, 14, 24);
     for (let i = 0; i < many(13); i++) add('fish', { path: river, t: Math.random(), way: i % 4 ? 1 : -1, v: rand(12, 26) * fit / river.total / 1000, side: rand(-3.4, 3.4) * fit, phish: i % 4 === 0, color: pick(['#ff5fb4', '#ff8a4a', '#8fe9ff', '#c58bff', '#2ee59d']) });
-    for (const [kind, n, big] of wide ? [['ferry', 2, .82], ['ship', 2, .86], ['sail', 4, .74]] : [['ferry', 1, .6], ['ship', 1, .62], ['sail', 2, .56]]) for (let i = 0; i < n; i++) add(kind, { path: river, t: (i + Math.random() * .6 + (kind === 'ship' ? .1 : kind === 'ferry' ? .45 : .25)) / n % 1, way: i % 2 ? 1 : -1, v: rand(5, 9) * fit / river.total / 1000, side: (i % 2 ? 1 : -1) * 4 * fit * plan.size, big, color: pick(['#ff5fb4', '#38b6ff', '#2ee59d', '#c58bff']) });
+    for (const [kind, n, big] of wide ? [['ferry', 2, .82], ['ship', 2, .86], ['sail', 3, .74], ['shark', 1, .6], ['phisher', 1, .6]] : [['ferry', 1, .6], ['ship', 1, .62], ['sail', 1, .56], ['shark', 1, .46], ['phisher', 1, .46]]) for (let i = 0; i < n; i++) add(kind, { path: river, t: (i + Math.random() * .6 + (kind === 'ship' ? .1 : kind === 'ferry' ? .45 : kind === 'shark' ? .66 : kind === 'phisher' ? .34 : .25)) / n % 1, way: i % 2 ? 1 : -1, v: rand(5, 9) * fit / river.total / 1000, side: (i % 2 ? 1 : -1) * 4 * fit * plan.size, big, color: pick(['#ff5fb4', '#38b6ff', '#2ee59d', '#c58bff']) });
     const loads = shuffle(PACKETS); let loaded = 0;
     for (const rail of plan.rails) for (let i = 0, n = 2; i < n; i++) add('train', { path: rail, t: (i + .3) / n, way: 1, v: 30 / rail.units / 1000, dwell: 0, load: loads[loaded++ % loads.length] });
     const fly = (kind, n) => { for (let i = 0; i < many(n) && homes.length > 4; i++) { const b = pick(homes); add(kind, { from: b, to: b, x: b.top[0], y: b.top[1], start: 0, time: 1, wait: clock + rand(500, 4000) }); } };
@@ -1374,7 +1412,7 @@
     ['Sky', 'View 1 of 4: Who runs the internet', 'From up here you only see the clouds and the companies. Tap a sign, or pick a group to see why it is different.'],
     ['Traffic', 'View 2 of 4: The traffic', 'This is what programs say to each other. Helicopters are API calls, and everything else has its own way to travel. Pick a group.'],
     ['Transport', 'View 3 of 4: The delivery', 'Trucks, motorbikes, signs and routers: this is how things get there. Pick one, or tap a truck to ride along.'],
-    ['Street', 'View 4 of 4: The street', 'Up close: trains on cables, Wi-Fi in the air, neighbors shouting. AI agents, crawlers, cookies and phish live here too. Many attacks start on this level.']];
+    ['Street', 'View 4 of 4: The street', 'Six kinds of trains run on the cables: HTTP Request, HTTP Response, DNS Query, TCP Segment, IP Packet and Ethernet Frame. Pick one to find it, or look for Wi-Fi in public places and neighbors shouting.']];
   const stops = () => [1, 1.9, W < 700 ? 2.9 : 3.3, 5.2, 7], viewAt = s => s < 1.5 ? 1 : s < 2.6 ? 2 : s < 4.3 ? 3 : 4;
   const shown = { sky: 1, lines: 1, big: 0, mid: 0, small: 0 }; let level = 1, group = null, plugs = [];
   const BIG = { api: 1, app: 1, mcp: 1 }, viewOf = (kind, it) => BIG[kind] ? 2 : kind === 'mark' ? it.load.view : kind === 'van' ? 3 : 4, seenAt = (kind, it, v) => viewOf(kind, it) === v || (kind === 'van' && v === 4) || (kind === 'train' && v === 3) || (FLOATS[kind] && v > 1);
@@ -1486,8 +1524,9 @@
       n.out = n.out.filter(o => o[0] !== m); q.out = q.out.filter(o => o[0] !== n.i); const round = shortest(n.i, m); if (round && round.cost < l * 7) { const loop = plan.drive(round.list); const [x, y] = linePoint(way, .5); spare = { x, y, way, loop }; return; } [n.out, q.out] = was;
     }
   }
+  const PUBLIC = ['Free Wi-Fi Cafe', 'The Internet Museum', 'The Security Museum', 'The AI Gallery', 'The Pixel Greenhouse', 'The OS Zoo', 'City Hall', 'The Post Office'];   // places that share their Wi-Fi with everybody
   function layRoads(wide) {
-    marks = {}; tunnel = null; gates = []; lanes4 = null; ping = null; nextPing = nextAsk = 0; wifi = shuffle(homes).sort((a, b) => (b.kind === 'home') - (a.kind === 'home')).slice(0, wide ? 12 : 6); askers = []; road = null; if (!hoods.length) return;
+    marks = {}; tunnel = null; gates = []; lanes4 = null; ping = null; nextPing = nextAsk = 0; wifi = PUBLIC.map(n => eggs.find(e => e.egg.name === n)).filter(Boolean).map(e => ({ name: e.egg.name, x: e.x, y: e.y, top: [e.x + 34 * e.k, e.y - 34 * e.k] })); askers = []; road = null; if (!hoods.length) return;
     for (const far of [60, 110, 1e9]) if (!askers.length) askers = homes.filter(b => b.y > H * .66 && b.y < world - 40 * fit && homes.some(q => q !== b && q.hood === b.hood && Math.hypot(q.top[0] - b.top[0], q.top[1] - b.top[1]) < far * fit));
     const mark = (key, x, y) => { marks[key] = { kind: 'mark', key, x, y, load: ROADS[key] }; };
     const long = links2.filter(l => l.there.total > 90 * fit).sort((p, q) => !plan.lone(p.there) - !plan.lone(q.there) || !clearOf(...linePoint(p.there, .5)) - !clearOf(...linePoint(q.there, .5)) || p.there.total - q.there.total)[0] || links2[0]; if (long) { long.vpn = true; tunnel = long; mark('vpn', ...linePoint(long.mid, .5)); }
@@ -1497,13 +1536,22 @@
     if (lanes4) { const n = lanes4.N, side = o => { const out = []; for (let i = 0; i <= 60; i++) { const t = i / 60, [x, y] = linePoint(lanes4, t), [a, b] = linePoint(lanes4, Math.max(0, t - .02)), [p, q] = linePoint(lanes4, Math.min(1, t + .02)), d = Math.hypot(p - a, q - b) || 1; out.push(x - (q - b) / d * o, y + (p - a) / d * o * .8); } return { pts: out, N: 60 }; }; lanes4.sides = [-1, 0, 1].map(i => side(i * 4.4 * fit)); mark('vlan', ...linePoint(lanes4, .5)); }
     if (wifi.length) mark('wifi', ...wifi[0].top); mark('ospf', hoods[0].x, hoods[0].y); mark('icmp', hoods[0].x, hoods[0].y); mark('arp', homes[0].top[0], homes[0].top[1]); mark('ip', ...homes[0].top); for (const key of ['tcp', 'udp', 'quic', 'eth']) mark(key, 0, 0);
   }
+  /* Every kind of train, and a way to see each one: if it is far away, a train close by takes its place */
+  const trainChips = () => PACKETS.map(p => [p.title, p.cars[0][1], '', () => showTrain(p.title)]);
+  function showTrain(title) {
+    if (inside) leaveInside(); road = 'eth'; const all = creatures.filter(c => c.kind === 'train'), here = (x, y) => x > 60 * fit && x < W - 60 * fit && y > H * .68 && y < world - 40 * fit; let near = all.filter(c => c.x && here(c.x, c.y));
+    if (!near.length) for (const c of all) for (let i = 0; i < 60; i++) if (here(...linePoint(c.path, i / 60))) { c.t = i / 60; [c.x, c.y] = linePoint(c.path, c.t); near = [c]; break; }
+    const c = closest(near.filter(q => q.load.title === title)) || closest(near) || all[0]; if (!c) return; const load = PACKETS.find(p => p.title === title);
+    if (c.load !== load) { const other = all.find(q => q.load === load); if (other) other.load = c.load; c.load = load; } found.add(ROADS.eth.title); meet({ it: c, kind: 'train' });
+  }
+  function trainMenu() { endRide(); group = null; road = 'eth'; tell('All the trains', 'Six kinds of trains run on the cables, and every car is one part of the message. An HTTP Request asks for a page and an HTTP Response answers. A DNS Query looks up a name. A TCP Segment keeps the pieces in order, an IP Packet crosses the world and an Ethernet Frame crosses one cable.', { load: { cars: trainChips() }, plain: true }); unpin(); atTop(); }
   /* The buttons in views 3 and 4: go to the nearest one of its kind */
-  const roadChips = v => ({ load: { cars: Object.entries(ROADS).filter(([, r]) => r.view === v).map(([key, r]) => [r.title, r.color, '', () => showRoad(key)]) }, plain: true });
+  const roadChips = v => ({ load: { cars: [...(v === 4 ? trainChips() : []), ...Object.entries(ROADS).filter(([key, r]) => r.view === v && key !== 'eth').map(([key, r]) => [r.title, r.color, '', () => showRoad(key)]), ...(v === 3 ? [['Trains', '#dfe6ff', '', trainMenu]] : [])] }, plain: true });
   function showRoad(key) {
     const m = marks[key], r = ROADS[key], go = (x, y) => { m.x = x; m.y = y; }; if (inside) leaveInside(); if (!m) return; m.act = null; m.van = null; road = key;
-    if (key === 'eth') { const here = (x, y) => x > 60 * fit && x < W - 60 * fit && y > H * .68 && y < world - 40 * fit, all = creatures.filter(c => c.kind === 'train' && c.x), t = all.filter(c => here(c.x, c.y)); if (!t.length) for (const c of all) { for (let i = 0; i < 60 && !t.length; i++) if (here(...linePoint(c.path, i / 60))) { c.t = i / 60; [c.x, c.y] = linePoint(c.path, c.t); t.push(c); } } const c = closest(t.filter(q => q.load.title === 'Ethernet Frame')) || closest(t); if (c) { const other = all.find(q => q.load.title === 'Ethernet Frame'); if (other && other !== c) [c.load, other.load] = [other.load, c.load]; found.add(r.title); return meet({ it: c, kind: 'train' }); } return; }
+    if (key === 'eth') return showTrain('Ethernet Frame');
     if (r.van) { const list = creatures.filter(c => c.kind === 'van' && c.type === r.van), c = closest(list.filter(q => !q.hidden)); if (c) { go(c.x, c.y); c.hold = clock + 2600; m.van = c; m.act = ['Ride along', () => { c.hold = 0; if (!c.hidden) ride(c); }]; } }
-    else if (key === 'wifi' && wifi.length) go(...closest(wifi).top); else if (key === 'ip') go(...closest(homes).top); else if (key === 'ospf') { const h = closest(hoods); go(h.x, h.y); }
+    else if (key === 'wifi' && wifi.length) { go(...(wifi.find(b => b.name === 'Free Wi-Fi Cafe') || closest(wifi)).top); m.act = ['Go inside the cafe', () => enter('Free Wi-Fi Cafe')]; } else if (key === 'ip') go(...closest(homes).top); else if (key === 'ospf') { const h = closest(hoods); go(h.x, h.y); }
     else if (key === 'icmp') { const h = closest(hoods); go(h.x, h.y); knock(h); } else if (key === 'arp') { const b = closest(askers.map(q => ({ x: q.top[0], y: q.top[1], q }))); if (b) { go(b.x, b.y); ask(b.q); } } else if (key === 'bgp' && gates.length) { const n = closest(gates); go(n.x, n.y); }
     meet({ it: m, kind: 'mark' });
   }
@@ -2002,7 +2050,7 @@
           if (cost < top) { top = cost; best = c; }
         }
         if (!best) continue;
-        settleIn(best, scale(best), title, district === 'HARBOR' ? '#13284f' : title === 'The Hedge Maze' ? C.grass : C.road); mine.push(best);
+        settleIn(best, scale(best), title, district === 'HARBOR' ? '#13284f' : C.road); mine.push(best);
       }
     }
 
@@ -2140,17 +2188,10 @@ if (c.use === 'park' || c.use === 'star') { c.color = C.grass; c.look = c.use; c
     });
     roofs = blocks.filter(b => b.h && b.v > 0 && b.y < H * 1.05).map(b => ({ u: b.u, v: b.v, r: 1 + b.h }));
 
-    /* steady lines between dots */
-    links = []; const seen = new Set();
-    shuffle(nodes.map((_, i) => i)).forEach(i => {
-      const n = nodes[i];
-      const near = shuffle(nodes.map((m, j) => [j, Math.hypot(m.x - n.x, m.y - n.y)]).filter(([j, d]) => j !== i && d > W * .08 && d < Math.max(W * .4, 200)));
-      const j = near.length ? near[0][0] : -1, key = Math.min(i, j) + '-' + Math.max(i, j);
-      if (j < 0 || seen.has(key)) return;
-      seen.add(key);
-      const l = route(n, nodes[j], .16), dist = near[0][1];
-      links.push(Object.assign(l, { color: COLORS[links.length % COLORS.length], at: Math.max(n.at, 600), grow: clamp(dist * 5, 1400, 3600),
-        packets: Array.from({ length: Math.max(1, Math.round(dist / 200)) }, () => ({ t: Math.random(), v: rand(70, 130) / Math.max(dist, 60) / 1000 * (Math.random() < .5 ? -1 : 1), s: rand(8, 14) })) }));
+    /* long dashed lines that cross the whole map from side to side */
+    dashes = Array.from({ length: wide ? 13 : 8 }, (_, i, n = wide ? 13 : 8) => {
+      const y0 = H * (.48 + .6 * ((i * 5 % n) + .5) / n), y1 = H * (.48 + .6 * ((i * 8 + 3) % n + .5) / n), path = new Path2D(), low = (y0 + y1) / 2 - rand(.08, .22) * H;   // bowed like the globe below
+      path.moveTo(-30, y0); path.quadraticCurveTo(W * rand(.35, .65), low, W + 30, y1); return { path, color: COLORS[i % COLORS.length], way: i % 2 ? 1 : -1, v: rand(.07, .13), gap: rand(110, 210) * fit, o: rand(0, 500) };
     });
 
     /* provider clouds: they hang in the clearest parts of the sky, each linked to a roof below */
@@ -2167,7 +2208,7 @@ if (c.use === 'park' || c.use === 'star') { c.color = C.grass; c.look = c.use; c
       clouds.push({ title, color, text, x, y, w: cw, h: ch, roof, o: rand(0, TAU), art: cloudArt(title, color, cw) });
     }
 
-    shots = []; hits = []; shotCount = 0; nextShot = clock + 700;
+    shots = []; shotCount = 0; nextShot = clock + 700;
     if (clock > 0) signs.forEach(s => { s.on = true; s.lit = clock - 5000; });
 
     // the random dot where the view stops
@@ -2840,12 +2881,109 @@ if (c.use === 'park' || c.use === 'star') { c.color = C.grass; c.look = c.use; c
     heal(g, t) { const u = t % 5200 / 5200, bad = Math.floor(t / 5200) % 3; boat(g, 0, 1 + Math.sin(t / 700), 86, '#8fa5ea'); for (let i = 0; i < 3; i++) { const hurt = i === bad && u > .35, back = i === bad && u > .68, x = -26 + i * 26; g.save(); g.translate(x, -8 + Math.sin(t / 700)); if (hurt && !back) { g.translate(0, (u - .35) * 60); g.rotate((u - .35) * 2); g.globalAlpha *= clamp(1 - (u - .35) * 3); } else if (back) g.translate(0, -44 * (1 - clamp((u - .68) * 6))); crate(g, 0, 0, hurt && !back ? '#ff3b4e' : '#2ee59d', hurt && !back ? 'x_x' : ':)', 21); g.restore(); if (back && u < .85) wire(g, '#c9d5f5', 1, [[x, -60], [x, -20 - 44 * (1 - clamp((u - .68) * 6))]]); } sea(g, t); chip(g, u > .35 && u < .68 ? 'have 2, want 3' : 'have 3, want 3', 0, -44, u > .35 && u < .68 ? '#ff8f9a' : '#2ee59d', 6.4); }
   };
   const floats = (egg, live) => ({ ...egg, draw() {}, live });
+  /* ---------- Doors and windows are ports ----------
+     A computer has 65,535 of them, each with a number. In these offices you can walk up to each one and see who left it open. */
+  const STATE = { open: ['#ff5c6c', 'wide open', 'Open to anybody on the internet.'], guard: ['#2ee59d', 'guarded', 'Open, but somebody checks who you are.'], shut: ['#8fa5ea', 'locked', 'Closed. Nothing answers here.'], ajar: ['#ff9a3d', 'ajar', 'Open just a little. How convenient.'] };
+  const port = (pane, n, what, state, note, is, tip) => { const [c, word, says] = STATE[state]; return { name: `${pane ? 'Window' : 'Door'} ${n}, ${word}`, note, pane, parts: [['Port ' + n + ': ' + what, '#6df0ff', is], ['Right now', c, says], ['Good habit', '#c58bff', tip]], draw(g) { (pane ? paneArt : doorArt)(g, n, what, state, c); }, live: state === 'open' || state === 'ajar' ? (g, t) => dot(g, Math.sin(t / 330 + n) > 0 ? c : '#3a1420', pane ? 33 : 24, pane ? -53 : -58, 2.6) : undefined }; };
+  const door = (...a) => port(false, ...a), pane = (...a) => port(true, ...a);
+  function doorArt(g, n, what, state, c) {
+    rect(g, '#c9d5f5', -20, -49, 40, 55, 2); rect(g, '#04081c', -17, -46, 34, 52, 1);
+    if (state === 'open' || state === 'ajar') { const w = state === 'open' ? 1 : .45; rect(g, '#16245c', -17, -46, 34 * w, 52, 1); for (let i = 0; i < 9; i++) dot(g, '#ffffffcc', -15 + (i * 11 % 30) * w, -43 + i * 13 % 27, .8); rect(g, '#26305f', -17, -4, 34 * w, 10); poly(g, '#8a5f45', state === 'open' ? [[17, -46], [34, -38], [34, 15], [17, 6]] : [[17, -46], [-1, -42], [-1, 9], [17, 6]]); dot(g, '#e6ecff', state === 'open' ? 30 : 3, -14, 1.6); }
+    else { rect(g, state === 'guard' ? '#0f5f45' : '#3a4a86', -17, -46, 34, 52, 1); rect(g, state === 'guard' ? '#2ee59d55' : '#26305f', -11, -41, 22, 17, 1); if (state === 'shut') for (const y of [-34, -12]) rect(g, '#8fa5ea', -19, y, 38, 5, 1); padlock(g, 0, -11, 1.05, c); }
+    rect(g, '#050a1c', -21, -64, 42, 13, 2.5); g.strokeStyle = c; g.lineWidth = 1.2; g.stroke(); say(g, String(n), 0, -57, 9, '#ffffff', SANS);
+    g.font = `800 6px ${SANS}`; const w = g.measureText(what).width + 7; rect(g, c, -w / 2, 7 - 14, w, 8.4, 2); say(g, what, 0, -2.6, 6, '#04081c', SANS);
+  }
+  function paneArt(g, n, what, state, c) {
+    rect(g, '#c9d5f5', -39, -60, 78, 62, 3); rect(g, state === 'open' || state === 'ajar' ? '#16245c' : state === 'guard' ? '#0d4a3a' : '#26305f', -35, -56, 70, 54, 1.5);
+    if (state === 'shut') for (let i = 0; i < 7; i++) rect(g, '#33427c', -35, -55 + i * 7.8, 70, 5.4, .6); else { for (let i = 0; i < 8; i++) dot(g, '#ffffff99', -30 + i * 19 % 62, -52 + i * 13 % 20, 1); } if (state === 'open') for (const e of [-1, 1]) poly(g, '#8fa5ea', [[e * 35, -56], [e * 46, -50], [e * 46, 6], [e * 35, -2]]);
+    say(g, String(n), 0, -37, String(n).length > 4 ? 20 : 24, '#ffffff', SANS); rect(g, c, -31, -21, 62, 15, 3); g.font = `800 11px ${SANS}`; say(g, what, 0, -13, Math.min(11, 11 * 56 / g.measureText(what).width), '#04081c', SANS);
+  }
+  const LEAKY_PORTS = [
+    [door(80, 'HTTP', 'open', 'The front door has no lock and glass walls. Everybody in the hallway can read what you carry in.', 'Plain web pages, with nothing scrambled.', 'Send every visitor to door 443 instead.'), pane(21, 'FTP', 'open', 'Files are handed out through this window, and the password is shouted across the street.', 'An old way to move files, with no encryption.', 'Use SFTP, which goes through port 22.')],
+    [door(3389, 'Remote Desktop', 'open', 'This door leads straight to somebody\'s desk, and it opens to the whole world. Ransomware gangs knock on exactly this one.', 'Lets you use a computer from far away.', 'Never face it to the internet. Put it behind a VPN with two-step login.'), pane(23, 'Telnet', 'open', 'Someone leans out of this window and yells commands at the servers. Passwords too.', 'Remote control from 1969, all in plain text.', 'Close it for good, and use SSH.')],
+    [door(445, 'File sharing', 'open', 'The door to all the shared folders stands open to the street. The famous WannaCry worm came in through this one.', 'Windows file sharing, also called SMB.', 'Keep it inside the building, and block it at the firewall.'), pane(3306, 'Database', 'open', 'The customer list, with a window facing the street.', 'Where MySQL databases answer questions.', 'Only the app should be able to reach a database.')],
+    [door(8080, 'Test page', 'open', 'Somebody built a test page two years ago, and then forgot the door they made for it.', 'Often used for test sites and control panels.', 'Scan your own ports now and then. You will be surprised.'), pane(161, 'SNMP', 'open', 'It tells anybody how the machines are doing. The secret word is "public".', 'Health checks for network gear.', 'Use version 3, and change the default words.')]
+  ], CAREFUL_PORTS = [
+    [door(443, 'HTTPS', 'guard', 'The one door that visitors use. Everything that goes through it is scrambled, and the sign proves whose door it is.', 'Encrypted web pages. This is the lock in your browser.', 'Look at the address before you type a password. Scammers can have a lock too.'), pane(80, 'HTTP', 'guard', 'Knock here and a friendly voice says: please use door 443.', 'Plain web pages.', 'Send old links to the safe door automatically.')],
+    [door(3389, 'Remote Desktop', 'shut', 'Nobody gets to a desk from the street. If you work from home, you take the private tunnel first.', 'Lets you use a computer from far away.', 'If you do not need it, switch it off.'), pane(53, 'DNS', 'guard', 'Every computer here asks one trusted phone book, and it refuses to look up known bad places.', 'Turns names into addresses.', 'Many routers let you pick a DNS that blocks bad sites.')],
+    [door(22, 'SSH', 'guard', 'The engineers\' door. No passwords here: it only opens for a key, and only from inside.', 'Encrypted remote control of servers.', 'Use keys instead of passwords, and limit who may knock.'), pane(3306, 'Database', 'shut', 'It faces the courtyard, never the street. Only the app next door can talk to it.', 'Where MySQL databases answer questions.', 'Let a database listen inside only.')],
+    [door(51820, 'VPN', 'guard', 'The private tunnel for people who work from home. Without the right key, it does not even answer.', 'WireGuard, a modern VPN.', 'Keep the VPN updated. It is a front door too.'), pane(23, 'Telnet', 'shut', 'Bricked up years ago. Nobody misses it.', 'Remote control from 1969, all in plain text.', 'Close what you do not use. A closed port cannot be attacked.')]
+  ], NIGHT_PORTS = [
+    [door(22, 'SSH', 'ajar', 'The staff door, not quite closed. The password is probably something silly.', 'Encrypted remote control of servers.', 'When something looks too easy, ask who wants you to try it.'), pane(23, 'Telnet', 'ajar', 'Who still has one of these? And unlocked, too?', 'Remote control from 1969, all in plain text.', 'Real offices closed this one long ago.')],
+    [pane(3389, 'Remote Desktop', 'ajar', 'You can see a desk through it, and the computer is on.', 'Lets you use a computer from far away.', 'It is one of the first doors attackers try.')], [pane(445, 'File sharing', 'ajar', 'Rows of folders, right behind the glass.', 'Windows file sharing, also called SMB.', 'Never leave it facing the street.')], [pane(8443, 'Admin page', 'ajar', 'The boss\'s control panel, with the curtain open.', 'Often used for control panels.', 'Keep admin pages behind a VPN.')]
+  ], STUDIO_PORTS = [pane(443, 'AI service', 'guard', 'Your prompt leaves through this window, scrambled, and the answer comes back the same way.', 'Encrypted web traffic.', 'It is encrypted on the way, but the service still reads it. Leave secrets out.'), pane(3000, 'Preview', 'guard', 'The page you are building, shown only to you. It answers to localhost and nobody else.', 'A popular port for testing websites.', 'Do not open test pages to the internet.')];
+  const POST_PORTS = [pane(53, 'DNS', 'guard', 'The address book answers at this window.', 'Turns names into addresses.', 'Use a DNS service you trust.'), pane(587, 'Send mail', 'guard', 'Hand in a letter here. You show who you are first.', 'Where mail apps send mail, encrypted.', 'Turn on encryption in your mail app.'), pane(993, 'Read mail', 'guard', 'Pick up your letters here.', 'Encrypted IMAP, for reading mail.', 'Skip the old port 143. It can be read along the way.'), pane(25, 'Mail to mail', 'guard', 'Post offices pass letters to each other here.', 'Mail servers talk to each other on this one.', 'Homes never need it, so most providers block it.')];
+
+  /* ---------- The cafe ---------- */
+  const table = (g, x = 0, w = 60) => { oval(g, '#8a5f45', x, -13, w / 2, 5); rect(g, '#5b3a2a', x - 2, -12, 4, 17); oval(g, '#5b3a2a', x, 6, 11, 3); };
+  const waves = (g, x, y, c, t = 0, n = 3) => { dot(g, c, x, y, 1.8); for (let i = 1; i <= n; i++) { g.save(); if (t) g.globalAlpha *= .35 + .65 * Math.max(0, Math.sin(t / 260 - i)); strokes(g, c, 1.6, () => g.arc(x, y, i * 4.6, -2.36, -.78)); g.restore(); } };
+  const laptop = (g, x, y, c, text = '', w = 34) => { rect(g, '#c9d5f5', x - w / 2, y - 23, w, 21, 2); rect(g, c, x - w / 2 + 2, y - 21, w - 4, 17, 1); poly(g, '#8fa5ea', [[x - w / 2, y - 2], [x + w / 2, y - 2], [x + w / 2 + 4, y + 2], [x - w / 2 - 4, y + 2]]); if (text) say(g, text, x, y - 12, 5.6, '#ffffff', SANS); };
+  const danger = (a, b, c) => [['The trick', '#ff5c6c', a], ['What they get', '#ff8a4a', b], ['Stay safe', '#2ee59d', c]], safe = (a, b, c) => [['What it does', '#38b6ff', a], ['What it stops', '#2ee59d', b], ['Remember', '#c58bff', c]];
+  const CAFE = [
+    { name: 'The Twin Networks', note: 'Two networks, almost the same name. One belongs to the cafe. The other comes from a backpack under table four. This is called an evil twin.', parts: danger('Anybody can name a network anything. Your phone cannot tell which one is real.', 'Everything you do goes through their computer first.', 'Ask the staff for the exact name. If in doubt, use your own mobile data.'), draw(g) {
+      rect(g, '#050a1c', -46, -58, 92, 46, 4); g.strokeStyle = '#8fa5ea'; g.lineWidth = 1.2; g.stroke(); for (const [y, t, c] of [[-45, 'Cafe_WiFi', '#2ee59d'], [-25, 'Cafe_WiFi_FREE', '#ff5c6c']]) { rect(g, '#1b2550', -42, y - 8, 84, 16, 3); say(g, t, -20, y + .4, 6.6, '#ffffff', SANS, 'left'); waves(g, -32, y + 5, c, 0, 2); } rect(g, '#5b3a2a', 14, -10, 24, 17, 5); strokes(g, '#8a5f45', 2, () => g.arc(26, -10, 6, Math.PI, 0));
+    }, live(g, t) { waves(g, 26, -12, '#ff5c6c', t); } },
+    { name: 'The Fake Login Page', note: 'Before you may go online, this page wants your email and its password. The real cafe would only ask you to accept the rules.', parts: danger('A welcome page that looks official, but was made by the person who runs the fake network.', 'Your email password, and with it every account that can be reset by email.', 'Never type a password you use elsewhere to get free Wi-Fi.'), draw(g) {
+      rect(g, '#dfe6ff', -23, -61, 46, 68, 6); rect(g, '#10308f', -19.5, -56, 39, 57, 2); say(g, 'WELCOME!', 0, -48, 6.6, '#ffffff', SANS); for (const [y, t] of [[-40, 'your email'], [-27, 'its password']]) { rect(g, '#ffffff', -16, y, 32, 10, 2); say(g, t, 0, y + 5.4, 5, '#5468b4', SANS); } rect(g, '#ff5fb4', -16, -13, 32, 10, 3); say(g, 'GET ONLINE', 0, -7.6, 5, '#04081c', SANS); strokes(g, '#ff5c6c', 1.4, () => { g.moveTo(26, -22); g.lineTo(40, -22); }); poly(g, '#ff5c6c', [[39, -25.4], [45, -22], [39, -18.6]]);
+    } },
+    { name: 'The Listener', note: 'He is not working. His laptop writes down everything that flies through the air. Locked messages look like noise, but the open ones he can simply read.', parts: danger('On an open network, every device can hear the others. Reading along is called sniffing.', 'Pages without HTTPS, and the names of the sites you visit.', 'Look for https, and use a VPN when the network is not yours.'), draw(g) {
+      table(g, 0, 76); person1(g, -24, 0, '#3a4a86'); laptop(g, 10, -15, '#04140e', '', 42);
+    }, live(g, t) { for (let i = 0; i < 3; i++) say(g, ['8#f!Q0z', 'hi mom', 'x7$kP2@'][(i + Math.floor(t / 1500)) % 3], 10, -32.4 + i * 5.4, 4.6, (i + Math.floor(t / 1500)) % 3 === 1 ? '#ff8f9a' : '#2ee59d'); } },
+    { name: 'The Shoulder Surfer', note: 'The oldest trick here needs no computer at all. The person behind you just looks at your screen.', parts: danger('Standing close, or filming with a phone.', 'Your PIN, your password, and who you are writing to.', 'Sit with your back to a wall, and cover the screen when you type a PIN.'), draw(g) {
+      table(g, 14, 60); person1(g, -6, 0, '#ff8fcb', 'hair'); laptop(g, 26, -15, '#16407a', 'PIN 4821'); g.save(); g.translate(-32, -9); g.scale(1.12, 1.12); person(g, 0, { c: '#5a6a9c', hat: 'mask' }); g.restore();
+    }, live(g, t) { g.globalAlpha *= .3 + .2 * Math.sin(t / 400); poly(g, '#ff8f9a', [[-27, -44], [10, -37], [10, -21]]); } },
+    { name: 'The Open Folder', note: 'This laptop thinks it is still at home, so it shares its folders with the whole room. Someone at table two is already looking at the holiday photos.', parts: danger('Sharing that was meant for the living room is still switched on.', 'Your files, with no hacking needed.', 'When a computer asks, tell it this network is public. That hides it and turns sharing off.'), draw(g) {
+      table(g, 0, 76); laptop(g, 0, -15, '#16407a', '', 46); [['#ff8a4a', -30, 'taxes'], ['#ff5fb4', 0, 'photos'], ['#38b6ff', 30, 'CV']].forEach(([c, x, t]) => { rect(g, c, x - 12, -60, 11, 5, 1.5); rect(g, c, x - 12, -57, 24, 15, 2); say(g, t, x, -49, 5.6, '#04081c', SANS); });
+    } },
+    { name: 'The Chatty Phone', note: 'This phone keeps calling out for networks it knows: "Airport_Free, are you here?" A liar answers: "Yes, that is me!" And the phone connects by itself.', parts: danger('A fake access point says yes to every name a phone asks for.', 'A connection you never chose, in your pocket.', 'Turn off auto-join, and forget networks you no longer use.'), draw(g) {
+      rect(g, '#dfe6ff', -36, -34, 24, 40, 4); rect(g, '#10308f', -33.5, -30, 19, 31, 1.5); dot(g, '#ffffff', -28, -18, 1.8); dot(g, '#ffffff', -20, -18, 1.8); oval(g, '#ffffff', -24, -10, 3, 3.6); rect(g, '#33427c', 12, -6, 30, 12, 2); wire(g, '#8fa5ea', 2, [[18, -6], [18, -22]], [[36, -6], [36, -22]]); dot(g, '#ff5c6c', 27, 0, 2);
+    }, live(g, t) { const ask = t % 4600 < 2300, [x, y, w, c, text] = ask ? [-10, -50, 68, '#ffffff', 'Airport_Free?'] : [14, -40, 60, '#ff8f9a', 'Yes, that is me!']; rect(g, c, x - w / 2, y - 7, w, 14, 5); say(g, text, x, y + .4, 6.4, '#04081c', SANS); waves(g, 27, -9, '#ff5c6c', t, 2); } },
+    { name: 'The Private Tunnel', note: 'She uses the same Wi-Fi as everybody else, but all her traffic leaves inside a locked tube. The listener only sees the tube. That is a VPN.', parts: safe('Wraps everything in encryption until it is far away from the cafe.', 'Listeners and nosy networks.', 'The VPN company can see what the cafe no longer can, so pick one you trust. It does not stop fake websites.'), draw(g) {
+      table(g, -12, 56); laptop(g, -14, -15, '#0d5a3a', 'VPN ON'); g.lineCap = 'round'; wire(g, '#5a45b8', 13, [[8, -26], [32, -44], [48, -44]]); wire(g, '#a98bff', 9, [[8, -26], [32, -44], [48, -44]]); padlock(g, 26, -31, .8, '#2ee59d');
+    }, live(g, t) { for (let i = 0; i < 3; i++) { const f = (t / 1900 + i / 3) % 1; dot(g, '#ffffff', f < .6 ? lerp(8, 32, f / .6) : lerp(32, 48, (f - .6) / .4), f < .6 ? lerp(-26, -44, f / .6) : -44, 1.8); } } },
+    { name: 'The Own Hotspot', note: 'He skips the free Wi-Fi and shares the mobile data of his own phone. Nobody else is on that network, so nobody can listen in.', parts: safe('Turns your phone into your own small Wi-Fi, with your own password.', 'Evil twins, listeners and fake login pages, all at once.', 'Give it a long password. For banking on the go, this is the easy choice.'), draw(g) {
+      table(g, 0, 76); laptop(g, -16, -15, '#0d5a3a', 'my phone'); rect(g, '#dfe6ff', 18, -36, 14, 23, 3); rect(g, '#0d5a3a', 20, -33, 10, 17, 1); padlock(g, 25, -21, .6, '#2ee59d');
+    }, live(g, t) { waves(g, 25, -39, '#2ee59d', t); } }
+  ];
+  function person1(g, x, y, c, hat = 'mask') { g.save(); g.translate(x, y); person(g, 0, { c, hat }); g.restore(); }
+
   const PLACES = {
+    'Free Wi-Fi Cafe': { color: '#ff8fcb', roof: 'flat', about: 'The coffee is good and the Wi-Fi is free. Six things in here can go wrong, and the last two tables show how to do it right.', rooms: [
+      { name: 'THE COUNTER / GETTING ONLINE', wall: '#5a2348', decor: 'shelf', eggs: CAFE.slice(0, 2), folk: [{ c: '#ff8fcb', hat: 'cap', say: ['One latte, coming up!', 'Ours is Cafe_WiFi', 'We never ask for passwords'] }] },
+      { name: 'THE TABLES / WHO IS WATCHING', wall: '#3a2470', decor: 'window', eggs: CAFE.slice(2, 4), folk: [{ c: '#38b6ff', hat: 'hair', say: ['Is this seat free?', 'Just checking my bank'] }] },
+      { name: 'THE CORNER / WHAT YOU LEAVE ON', wall: '#4a2f1c', decor: 'window', eggs: CAFE.slice(4, 6), folk: [{ c: '#5a6a9c', hat: 'mask', say: ['Nice photos', 'Thanks for connecting'] }] },
+      { name: 'THE SMART TABLES / DO THIS', wall: '#14452f', decor: 'leaf', eggs: CAFE.slice(6), folk: [{ c: '#2ee59d', hat: 'hair', say: ['Auto-join is off', 'My own network, thanks'] }] }
+    ] },
+    'The Internet Museum': { color: '#8fa5ea', roof: 'gable', about: 'Things the internet lost, broke or forgot.', rooms: [
+      { name: 'LOST AND WAITING', wall: '#1d2f66', decor: 'window', eggs: hall('The Internet Museum', 0), folk: [{ c: '#38b6ff', hat: 'cap', say: ['Please do not touch', 'This one never loads'] }] },
+      { name: 'SCREENS AND CLOCKS', wall: '#3a2470', decor: 'bunting', eggs: hall('The Internet Museum', 1), folk: [{ c: '#ff8fcb', hat: 'hair', say: ['My old computer did that!', 'What happens in 2038?'] }] }
+    ] },
+    'The Security Museum': { color: '#c58bff', roof: 'gable', about: 'Walls, traps and the sneaky things they were built for. Everything here is locked up, so you can look closely.', rooms: [
+      { name: 'WALLS AND DOORS', wall: '#24345c', decor: 'window', eggs: hall('The Security Museum', 0), folk: [{ c: '#23306a', hat: 'guard', say: ['Port 443? This way', 'Not on the list, sorry'] }] },
+      { name: 'TRAPS', wall: '#4a2f1c', decor: 'shelf', eggs: hall('The Security Museum', 1), folk: [{ c: '#ff8a4a', hat: 'hair', say: ['It smells so sweet', 'Do not dig there'] }] },
+      { name: 'DISGUISES', wall: '#5a1f3f', decor: 'spot', eggs: hall('The Security Museum', 2), folk: [{ c: '#38b6ff', hat: 'hair', say: ['A free ride? Hmm', 'Was that bug always there?'] }] },
+      { name: 'THINGS THAT SPREAD', wall: '#14452f', decor: 'leaf', eggs: hall('The Security Museum', 3), folk: [{ c: '#2ee59d', hat: 'cap', say: ['Do not feed the worms', 'They all blink together'] }] }
+    ] },
+    'The AI Gallery': { color: '#ff8fcb', roof: 'flat', about: 'How machines think, learn and get things wrong.', rooms: [
+      { name: 'HOW IT THINKS', wall: '#3a2470', decor: 'screen', eggs: hall('The AI Gallery', 0), folk: [{ c: '#c58bff', hat: 'hair', say: ['So it only guesses?', 'It sounds so sure'] }] },
+      { name: 'HOW IT LEARNS', wall: '#1d3a5e', decor: 'shelf', eggs: hall('The AI Gallery', 1), folk: [{ c: '#2ee59d', hat: 'cap', say: ['One more example', 'Wrong. Try again!'] }] },
+      { name: 'ART AND TRICKS', wall: '#5a1f3f', decor: 'spot', eggs: hall('The AI Gallery', 2), folk: [{ c: '#38b6ff', hat: 'hair', say: ['One, two... six?', 'I ignore strange notes'] }] }
+    ] },
+    'The Pixel Greenhouse': { color: '#2ee59d', roof: 'zoo', about: 'Lakes, farms and forests that only grow inside computers.', rooms: [
+      { name: 'THE WATER HOUSE', wall: '#0f3f6b', decor: 'leaf', eggs: hall('The Pixel Greenhouse', 0), folk: [{ c: '#38b6ff', hat: 'cap', say: ['Mind the edge', 'Is that an arrow?'] }] },
+      { name: 'THE FARM', wall: '#14452f', decor: 'leaf', eggs: hall('The Pixel Greenhouse', 1), folk: [{ c: '#2ee59d', hat: 'hard', say: ['Only ones and zeros', 'Left, then left again'] }] },
+      { name: 'THE HILLS', wall: '#24345c', decor: 'sky', eggs: hall('The Pixel Greenhouse', 2), folk: [{ c: '#ff8a4a', hat: 'hair', say: ['Full signal up here!', 'That tree is stuck'] }] }
+    ] },
+    Home: { color: '#38b6ff', roof: 'gable', about: 'Address 127.0.0.1. For every computer, this is home: it always means "me". Come in, and mind the crumbs.', rooms: [
+      { name: 'STUDY', wall: '#1d3a5e', decor: 'window', eggs: hall('Home', 0), folk: [{ c: '#ff8fcb', hat: 'hair', say: ['There is no place like it', 'Did I empty that?'] }] },
+      { name: 'KITCHEN', wall: '#4a2f1c', decor: 'shelf', eggs: hall('Home', 1), folk: [{ c: '#ff8a4a', hat: '', say: ['Accept all cookies?', 'It just vanished'] }] },
+      { name: 'GARAGE', wall: '#2a2a55', decor: 'garage', eggs: hall('Home', 2), folk: [{ c: '#38b6ff', hat: 'cap', say: ['Save early, save often'] }] }
+    ] },
     'The Post Office': { color: '#38b6ff', roof: 'gable', about: 'Every message in the city passes through here. Watch the workers wrap it, look up the address and send it out.', rooms: [
-      { name: 'FRONT DESK', wall: '#16407a', decor: 'window', eggs: [as('DNS Phone Book', 'The Address Book', 'You know the name, but the van needs a number. The clerk looks it up in this book. That is DNS.'), as('The CRUD Counter', 'The Four Windows', 'Send something new, read it, change it or throw it away. Every web service has these same four windows.')], folk: [{ c: '#ff8fcb', hat: 'hair', say: ['Where is cats.example?', 'Thank you!'] }, { c: '#38b6ff', hat: 'cap', say: ['It is at 203.0.113.5', 'Next, please!'] }] },
-      { name: 'WRAPPING ROOM', wall: '#3a2a6b', decor: 'shelf', eggs: [as('The OSI Tower', 'The Wrapping Line', 'A letter goes in an envelope, the envelope in a bag, the bag in a van. Each worker adds one layer, and the other side takes them off in reverse. Those are the OSI layers.'), as('NAT Costume Shop', 'The Relabel Desk', 'House numbers in this city only work inside the city. Before a letter leaves, this desk puts the city\'s one public address on it, and remembers whose it was. That is NAT.')], folk: [{ c: '#c58bff', hat: 'cap', say: ['Add the port number', 'Add the IP address', 'Add the MAC label'] }] },
-      { name: 'SORTING HALL', wall: '#0f4a4a', decor: 'window', eggs: [as('The Switch Brain', 'The Sorting Machine', 'It learns who lives behind which chute by reading the sender on every letter. If it does not know, it sends a copy down every chute. That is how a switch works.'), as('Longest Match', 'The Closest Address', 'The label could match the country, the city or the street. The sorter always picks the most exact one. That is longest prefix match.')], folk: [{ c: '#2ee59d', hat: 'cap', say: ['New sender? Write it down', 'Unknown? Copy to all', 'Chute 2!'] }] },
-      { name: 'VAN GARAGE', wall: '#4a2f1c', decor: 'garage', eggs: [as('The Routing Table', 'The Route Board', 'Before leaving, every driver reads this board: to reach that neighborhood, turn here. That is a routing table.'), as('The Cable Shop', 'The Road Workshop', 'Some roads are copper, others are glass. Glass is faster and goes much farther.')], folk: [{ c: '#ff8a4a', hat: 'cap', say: ['Harbor? Next hop: left', 'No match? Default route'] }] }
+      { name: 'FRONT DESK', wall: '#16407a', decor: 'window', panes: [POST_PORTS[0]], eggs: [as('DNS Phone Book', 'The Address Book', 'You know the name, but the van needs a number. The clerk looks it up in this book. That is DNS.'), as('The CRUD Counter', 'The Four Windows', 'Send something new, read it, change it or throw it away. Every web service has these same four windows.')], folk: [{ c: '#ff8fcb', hat: 'hair', say: ['Where is cats.example?', 'Thank you!'] }, { c: '#38b6ff', hat: 'cap', say: ['It is at 203.0.113.5', 'Next, please!'] }] },
+      { name: 'WRAPPING ROOM', wall: '#3a2a6b', decor: 'shelf', panes: [POST_PORTS[1]], eggs: [as('The OSI Tower', 'The Wrapping Line', 'A letter goes in an envelope, the envelope in a bag, the bag in a van. Each worker adds one layer, and the other side takes them off in reverse. Those are the OSI layers.'), as('NAT Costume Shop', 'The Relabel Desk', 'House numbers in this city only work inside the city. Before a letter leaves, this desk puts the city\'s one public address on it, and remembers whose it was. That is NAT.')], folk: [{ c: '#c58bff', hat: 'cap', say: ['Add the port number', 'Add the IP address', 'Add the MAC label'] }] },
+      { name: 'SORTING HALL', wall: '#0f4a4a', decor: 'window', panes: [POST_PORTS[2]], eggs: [as('The Switch Brain', 'The Sorting Machine', 'It learns who lives behind which chute by reading the sender on every letter. If it does not know, it sends a copy down every chute. That is how a switch works.'), as('Longest Match', 'The Closest Address', 'The label could match the country, the city or the street. The sorter always picks the most exact one. That is longest prefix match.')], folk: [{ c: '#2ee59d', hat: 'cap', say: ['New sender? Write it down', 'Unknown? Copy to all', 'Chute 2!'] }] },
+      { name: 'VAN GARAGE', wall: '#4a2f1c', decor: 'garage', panes: [POST_PORTS[3]], eggs: [as('The Routing Table', 'The Route Board', 'Before leaving, every driver reads this board: to reach that neighborhood, turn here. That is a routing table.'), as('The Cable Shop', 'The Road Workshop', 'Some roads are copper, others are glass. Glass is faster and goes much farther.')], folk: [{ c: '#ff8a4a', hat: 'cap', say: ['Harbor? Next hop: left', 'No match? Default route'] }] }
     ] },
     'City Hall': { color: '#c58bff', roof: 'dome', about: 'The people who keep the city running: addresses, clocks, records, traffic and repairs.', rooms: [
       { name: 'ADDRESS OFFICE', wall: '#3a2470', decor: 'window', eggs: [as('The DHCP Desk', 'The New Neighbor Desk', 'New in town? This desk lends you an address, tells you where your router is and which address book to use. That is DHCP.'), as('Subnet Pizza', 'The City Map Pizza', 'The planners cut the city into neighborhoods like a pizza. Smaller slices mean more neighborhoods with fewer houses. That is subnetting.'), as('IPv6 Planet', 'The Big New Map', 'The city ran out of house numbers, so a new map was made with more numbers than anyone could ever use. That is IPv6.')], folk: [{ c: '#ff8a4a', hat: 'hair', say: ['Any address free?', 'I will take it!'] }, { c: '#c58bff', hat: '', say: ['Here is 10.0.20.14', 'Yours for 24 hours'] }] },
@@ -2906,29 +3044,29 @@ if (c.use === 'park' || c.use === 'star') { c.color = C.grass; c.look = c.use; c
       { name: n + ' ' + name, wall, decor: '', eggs: [DOWN[i]], folk: [] }, { name: n + ' ' + name, wall, decor: '', eggs: [UP[i]], folk: [] }]) },
     'The Cursor Office': { color: '#ff8fcb', roof: 'flat', stage: true, about: 'You found the wand of prompt engineering! Say what you want and it builds itself. Type below, or tap the stage. Be nice to the robot.', rooms: [
       { name: 'THE STAGE', wall: '#2f1c5e', decor: '', eggs: [], folk: [] },
-      { name: 'WAND SCHOOL', wall: '#1d3a5e', decor: 'shelf', eggs: [
+      { name: 'WAND SCHOOL', wall: '#1d3a5e', decor: 'shelf', panes: STUDIO_PORTS, eggs: [
         { name: 'The Recipe Card', note: 'A prompt is a recipe. Leave out a step and the cook has to guess. Say the goal, the details and how the result should look.', parts: [['Goal', '#ff8fcb', 'What do you want? "A login page for a bakery."'], ['Details', '#38b6ff', 'Who is it for, which colors, how long, what must it never do?'], ['Example', '#2ee59d', 'Show one good example. It helps more than ten adjectives.'], ['Shape', '#ff8a4a', 'Say how you want the answer: a table, three lines, or just the code.']], draw(g) { rect(g, '#e6ecff', -32, -60, 64, 66, 3); rect(g, '#ff8fcb', -32, -60, 64, 13, 3); say(g, 'PROMPT', 0, -53, 7.4, '#04081c', SANS); ['goal', 'details', 'example', 'shape'].forEach((t, i) => { rect(g, '#2ee59d', -26, -42 + i * 12, 7, 7, 1.5); say(g, t, -14, -38 + i * 12, 7, '#0b1130', SANS, 'left'); }); } },
         { name: 'The Proofreader', note: 'AI writes fast and sounds sure, even when it is wrong. Read the code, run the tests, and only then use it.', parts: [['Read it', '#38b6ff', 'If you cannot explain what the code does, do not ship it.'], ['Test it', '#2ee59d', 'Try the strange cases too, not only the happy one.'], ['Check the parts', '#ff8a4a', 'AI sometimes names software packages that do not exist, and attackers publish bad ones under those names.']], draw(g) { rect(g, '#07102a', -40, -56, 64, 56, 3); for (const [y, w, c, i] of [[-49, 34, '#c58bff', 0], [-41, 42, '#38b6ff', 5], [-33, 28, '#ff5c6c', 5], [-25, 38, '#2ee59d', 5], [-17, 20, '#c58bff', 0]]) rect(g, c, -35 + i, y, w, 3.6, 1); strokes(g, '#c9d5f5', 4, () => g.arc(14, -28, 13, 0, TAU)); wire(g, '#8a5f45', 6, [[24, -18], [38, -2]]); }, live(g, t) { if (t % 1800 < 1100) { strokes(g, '#ff5c6c', 1.6, () => { for (let i = 0; i < 6; i++) g[i ? 'lineTo' : 'moveTo'](-30 + i * 6, -27 + i % 2 * 2.4); }); } } },
         { name: 'The Locked Drawer', note: 'An AI helper with every key can do a lot of damage by accident. Give it a small key, and keep the big ones in the drawer.', parts: [['No secrets', '#ff5c6c', 'Keep passwords and API keys out of prompts and out of the code.'], ['Small powers', '#38b6ff', 'Let it touch one project, not your whole computer.'], ['Ask first', '#2ee59d', 'Deleting, paying and publishing should wait for your yes.'], ['Hidden orders', '#c58bff', 'A web page can hide instructions for an AI. That is prompt injection.']], draw(g) { rect(g, '#5b3a2a', -34, -54, 68, 60, 3); for (let i = 0; i < 3; i++) { rect(g, '#8a5f45', -30, -50 + i * 18, 60, 15, 2); if (i !== 1) rect(g, '#c9d5f5', -6, -45 + i * 18, 12, 3.4, 1.6); } padlock(g, 0, -21, 1, '#2ee59d'); } }
       ], folk: [{ c: '#ff8fcb', hat: 'hair', say: ['Swish and flick!', 'Say what you mean', 'It guessed again'] }] }
     ] },
-    'The Leaky Office': { color: '#ff8a4a', roof: 'flat', about: 'An ordinary office where everybody is nice, busy, and terrible at security. Nothing bad has happened yet. That is what they always say.', act: () => ['See it done right', () => enter('The Careful Office')], rooms: [
-      { name: 'RECEPTION', wall: '#4a2f1c', decor: 'window', eggs: LEAKY.slice(0, 2), folk: [{ c: '#ff8a4a', hat: 'hair', say: ['Come in, come in!', 'Badge? What badge?'] }] },
-      { name: 'THE DESKS', wall: '#4a2350', decor: 'window', eggs: LEAKY.slice(2, 4), folk: [{ c: '#38b6ff', hat: '', say: ['Ooh, a free cruise!', 'It worked fine in 2009'] }] },
-      { name: 'SERVER ROOM', wall: '#3a2a3a', decor: 'garage', eggs: LEAKY.slice(4, 6), folk: [{ c: '#5a6a9c', hat: 'mask', say: ['Hi, I am new here', 'Thanks for the Wi-Fi'] }] },
-      { name: 'IT CORNER', wall: '#5a1f3f', decor: 'shelf', eggs: LEAKY.slice(6), folk: [{ c: '#2ee59d', hat: 'cap', say: ['That light? Ignore it', 'I will fix it Monday'] }] }
+    'The Leaky Office': { color: '#ff8a4a', roof: 'flat', about: 'Everybody here is nice, busy, and terrible at security. Every door and window is a port, and red means wide open.', act: () => ['See it done right', () => enter('The Careful Office')], rooms: [
+      { name: 'RECEPTION', wall: '#4a2f1c', decor: 'window', eggs: [LEAKY_PORTS[0][0], ...LEAKY.slice(0, 2)], panes: [LEAKY_PORTS[0][1]], folk: [{ c: '#ff8a4a', hat: 'hair', say: ['Come in, come in!', 'Badge? What badge?'] }] },
+      { name: 'THE DESKS', wall: '#4a2350', decor: 'window', eggs: [LEAKY_PORTS[1][0], ...LEAKY.slice(2, 4)], panes: [LEAKY_PORTS[1][1]], folk: [{ c: '#38b6ff', hat: '', say: ['Ooh, a free cruise!', 'It worked fine in 2009'] }] },
+      { name: 'SERVER ROOM', wall: '#3a2a3a', decor: 'garage', eggs: [LEAKY_PORTS[2][0], ...LEAKY.slice(4, 6)], panes: [LEAKY_PORTS[2][1]], folk: [{ c: '#5a6a9c', hat: 'mask', say: ['Hi, I am new here', 'Thanks for the Wi-Fi'] }] },
+      { name: 'IT CORNER', wall: '#5a1f3f', decor: 'shelf', eggs: [LEAKY_PORTS[3][0], ...LEAKY.slice(6)], panes: [LEAKY_PORTS[3][1]], folk: [{ c: '#2ee59d', hat: 'cap', say: ['That light? Ignore it', 'I will fix it Monday'] }] }
     ] },
-    'The Careful Office': { color: '#2ee59d', roof: 'flat', about: 'The same kind of office, with the same eight things, done right. It is not magic, just good habits.', act: () => ['See the leaky one', () => enter('The Leaky Office')], rooms: [
-      { name: 'RECEPTION', wall: '#14452f', decor: 'window', eggs: CAREFUL.slice(0, 2), folk: [{ c: '#23306a', hat: 'guard', say: ['Good morning! Badge?', 'I will walk you there'] }] },
-      { name: 'THE DESKS', wall: '#1d3a5e', decor: 'window', eggs: CAREFUL.slice(2, 4), folk: [{ c: '#ff8fcb', hat: 'hair', say: ['Odd email. Reported!', 'Locking my screen'] }] },
-      { name: 'SERVER ROOM', wall: '#16407a', decor: 'garage', eggs: CAREFUL.slice(4, 6), folk: [{ c: '#ff8a4a', hat: 'hard', say: ['Practice day went well', 'Guests stay over there'] }] },
-      { name: 'SECURITY DESK', wall: '#24345c', decor: 'screen', eggs: CAREFUL.slice(6), folk: [{ c: '#38b6ff', hat: 'cap', say: ['New login from Paris?', 'It was really her. Good'] }] }
+    'The Careful Office': { color: '#2ee59d', roof: 'flat', about: 'The same eight things, done right. Doors and windows are ports: green ones check who you are, blue ones are locked.', act: () => ['See the leaky one', () => enter('The Leaky Office')], rooms: [
+      { name: 'RECEPTION', wall: '#14452f', decor: 'window', eggs: [CAREFUL_PORTS[0][0], ...CAREFUL.slice(0, 2)], panes: [CAREFUL_PORTS[0][1]], folk: [{ c: '#23306a', hat: 'guard', say: ['Good morning! Badge?', 'I will walk you there'] }] },
+      { name: 'THE DESKS', wall: '#1d3a5e', decor: 'window', eggs: [CAREFUL_PORTS[1][0], ...CAREFUL.slice(2, 4)], panes: [CAREFUL_PORTS[1][1]], folk: [{ c: '#ff8fcb', hat: 'hair', say: ['Odd email. Reported!', 'Locking my screen'] }] },
+      { name: 'SERVER ROOM', wall: '#16407a', decor: 'garage', eggs: [CAREFUL_PORTS[2][0], ...CAREFUL.slice(4, 6)], panes: [CAREFUL_PORTS[2][1]], folk: [{ c: '#ff8a4a', hat: 'hard', say: ['Practice day went well', 'Guests stay over there'] }] },
+      { name: 'SECURITY DESK', wall: '#24345c', decor: 'screen', eggs: [CAREFUL_PORTS[3][0], ...CAREFUL.slice(6)], panes: [CAREFUL_PORTS[3][1]], folk: [{ c: '#38b6ff', hat: 'cap', say: ['New login from Paris?', 'It was really her. Good'] }] }
     ] },
     'The Night Office': { color: '#ff9a3d', roof: 'flat', about: 'It is late. The lights are on, the door was open, and the only guard looks half asleep. You could take anything you like in here...', rooms: [
-      { name: 'RECEPTION', wall: '#2a2a55', decor: 'window', eggs: BAIT.slice(0, 2), folk: [{ c: '#23306a', hat: 'guard', say: ['Zzz...', 'So... sleepy...', 'Zzz... huh? Zzz...'] }] },
-      { name: 'THE DESKS', wall: '#33284f', decor: 'window', eggs: BAIT.slice(2, 4), folk: [] },
-      { name: 'SERVER ROOM', wall: '#22304f', decor: 'garage', eggs: BAIT.slice(4, 6), folk: [] },
-      { name: 'THE BOSS\'S ROOM', wall: '#43284a', decor: 'shelf', eggs: BAIT.slice(6), folk: [] }
+      { name: 'RECEPTION', wall: '#2a2a55', decor: 'window', eggs: [NIGHT_PORTS[0][0], ...BAIT.slice(0, 2)], panes: [NIGHT_PORTS[0][1]], folk: [{ c: '#23306a', hat: 'guard', say: ['Zzz...', 'So... sleepy...', 'Zzz... huh? Zzz...'] }] },
+      { name: 'THE DESKS', wall: '#33284f', decor: 'window', eggs: BAIT.slice(2, 4), panes: NIGHT_PORTS[1], folk: [] },
+      { name: 'SERVER ROOM', wall: '#22304f', decor: 'garage', eggs: BAIT.slice(4, 6), panes: NIGHT_PORTS[2], folk: [] },
+      { name: 'THE BOSS\'S ROOM', wall: '#43284a', decor: 'shelf', eggs: BAIT.slice(6), panes: NIGHT_PORTS[3], folk: [] }
     ] },
     'The Unlocked House': { color: '#ff5c6c', roof: 'gable', about: 'Somebody left everything open, and strangers are strolling through. Tap each red light and fix it before they take it all.', rooms: [
       { name: 'PORCH', wall: '#4a2f1c', decor: 'window', eggs: HOLES.slice(0, 2), folk: [{ c: '#5a6a9c', hat: 'mask', thief: 2, say: ['Not even locked!', 'Under the mat, as always'] }] },
@@ -2937,14 +3075,14 @@ if (c.use === 'park' || c.use === 'star') { c.color = C.grass; c.look = c.use; c
       { name: 'KITCHEN', wall: '#14452f', decor: 'window', eggs: HOLES.slice(6), folk: [{ c: '#5a9c8a', hat: 'mask', thief: 8, say: ['Thanks, fridge', 'No backup? Perfect'] }] }
     ] }
   };
-  const INDOORS = Object.values(PLACES).flatMap(p => p.rooms.flatMap(r => r.eggs));
+  const INDOORS = Object.values(PLACES).flatMap(p => p.rooms.flatMap(r => [...r.eggs, ...(r.panes || [])]));
 
   let inside = null, props = [], outsideView = null;
   function enter(name) {
     const p = PLACES[name]; if (!p) return; if (name === NIGHT) Object.assign(trap, { bag: [], sprung: false, won: false }); const wide = W > 760 && W > H * .9, n = p.rooms.length, cols = p.stage ? 1 : p.tower ? 2 : wide ? n > 4 ? 3 : n > 2 ? 2 : n : 1, floors = Math.ceil(n / cols), side = wide ? Math.max(W * .07, 40) : 12 * fit, own = p.tower && wide && W > 1150, x0 = own ? 575 : side, x1 = own ? Math.min(W - 36, 575 + 980 * fit) : W - side, most = Math.max(...Array.from({ length: floors }, (_, f) => { const row = p.rooms.slice(f * cols, f * cols + cols); return Math.max(...row.map(r => r.eggs.length)) * row.length; }));
     const k = p.tower ? Math.min((x1 - x0) / 330, 1.25 * fit) : Math.min((x1 - x0) / (most * 112 + 24), (wide ? 1.75 : 1.5) * fit, wide ? (H - (p.stage ? 344 : 215) * fit) / (floors * 124 + 74) : p.stage && H < 561 ? (H - 150) / 150 : 9), tall = 124 * k, cap = 74 * k, above = wide ? Math.max(64 * fit, (H - 74 * fit - floors * tall - cap - 44 * k) / 2 + 20 * fit) : p.stage ? (H < 561 ? -4 : H < 701 ? 258 : 322) : 236, top = bottom + H * 2; if (!inside) outsideView = { ...view };
     inside = { name, p, k, x0, x1, top, y0: top + above + cap, tall, floors, rooms: [], base: null, h: Math.max(H, above + cap + floors * tall + (p.tower ? 190 * fit : wide ? 60 * k : 170 * fit)), at: clock, wide, stars: Array.from({ length: 90 }, () => [rand(0, W), rand(0, 1), rand(.6, 1.8), pick(STAR_COLORS)]) }; props = []; chase = null;
-    p.rooms.forEach((r, i) => { const f = Math.floor(i / cols), row = p.rooms.slice(f * cols, f * cols + cols), w = (x1 - x0) / row.length, a = x0 + (i % cols) * w, y = inside.y0 + (f + 1) * tall - 22 * k, mid = p.tower ? 14 * k : 0, room = { ...r, x0: a + (i % 2 ? mid : 0), x1: a + w - (i % 2 ? 0 : mid), y, items: [] }; r.eggs.forEach((egg, q) => { const d = { u: 0, slope: 0, x: a + w * (q + .5) / r.eggs.length + (p.tower ? (i % 2 ? 13 : -13) * k : 0), y: y - 6 * k, k, egg, o: rand(0, TAU) }; props.push(d); room.items.push(d); }); room.crew = r.folk.map((q, j) => ({ ...q, o: rand(0, 5000) + j * 2600 })); inside.rooms.push(room); });
+    p.rooms.forEach((r, i) => { const f = Math.floor(i / cols), row = p.rooms.slice(f * cols, f * cols + cols), w = (x1 - x0) / row.length, a = x0 + (i % cols) * w, y = inside.y0 + (f + 1) * tall - 22 * k, mid = p.tower ? 14 * k : 0, room = { ...r, x0: a + (i % 2 ? mid : 0), x1: a + w - (i % 2 ? 0 : mid), y, items: [], glass: [] }; (r.panes || []).forEach((egg, q, all) => { const n = r.eggs.length, side = all.length > 1 ? q + 1 : Math.floor(n / 2 + (n % 2 && n > 1 ? .5 : 0)), d = { u: 0, slope: 0, x: n > 1 ? a + w * side / n : a + w * .85, y: y - 69 * k, k: .48 * k, egg, o: rand(0, TAU) }; props.push(d); room.glass.push(d); }); r.eggs.forEach((egg, q) => { const d = { u: 0, slope: 0, x: a + w * (q + .5) / r.eggs.length + (p.tower ? (i % 2 ? 13 : -13) * k : 0), y: y - 6 * k, k, egg, o: rand(0, TAU) }; props.push(d); room.items.push(d); }); room.crew = r.folk.map((q, j) => ({ ...q, o: rand(0, 5000) + j * 2600 })); inside.rooms.push(room); });
     document.body.classList.toggle('indoors', wide);     detail = null; goal = keepIn({ s: 1, x: 0, y: -top }); view = { ...goal }; $('dive').textContent = 'Go outside'; canvas.setAttribute('aria-label', 'Inside ' + name); quiet = 0; pipe = null; intro = () => { tell(name, p.about + (name === 'The Unlocked House' ? '' : name === NIGHT ? ' Tap something you like.' : ' Tap anything.'), { act: p.act && p.act() }); if (name === 'The Unlocked House') score(); atTop(); }; intro(); openStudio(name === STUDIO);
   }
   function leaveInside() { if (!inside) return; const n = inside.name; openStudio(false); document.body.classList.remove('indoors'); inside = pipe = null; props = []; detail = null; view = { ...outsideView }; goal = { ...outsideView }; zone = ''; quiet = clock + 1500; lookAround(); canvas.setAttribute('aria-label', 'A glowing city on a dark globe'); tell(n, n !== NIGHT ? 'Back on the street.' : trap.sprung ? 'Out again, and a little wiser. In real life, trying doors on computers that are not yours is a crime, even when they stand open.' : trap.bag.length ? 'You think you got away with it? That office was a honeypot. Nothing in your bag is real, and the security team has your picture.' : 'You left everything where it was. Smart: that office was a honeypot, a fake one that watches whoever touches things.', n === NIGHT ? { act: ['Try it again', () => enter(NIGHT)] } : null); }
@@ -2981,7 +3119,7 @@ if (c.use === 'park' || c.use === 'star') { c.color = C.grass; c.look = c.use; c
     if (p.tower) { const a = inside.rooms[0].x1, b = inside.rooms[1].x0, y = end - 34 * k; rect(g, wall, x0 - 6 * k, y0 - 5 * k, a - x0 + 8 * k, end - y0 + 8 * k, 3 * k); rect(g, wall, b - 2 * k, y0 - 5 * k, x1 - b + 8 * k, end - y0 + 8 * k, 3 * k); wire(g, '#38b6ff', 5 * k, [[a, y], [b, y]]); wire(g, '#e6ecff', 1.4 * k, [[a, y], [b, y]]); }
     else rect(g, wall, x0 - 6 * k, y0 - 5 * k, w + 12 * k, end - y0 + 8 * k, 3 * k);
     for (const r of inside.rooms) {
-      const a = r.x0 + 2 * k, b = r.x1 - 2 * k, t = r.y - tall + 24 * k; if (r.y + 30 * k < seen.t || t > seen.b) continue; const paper = g.createLinearGradient(0, t, 0, r.y); paper.addColorStop(0, r.wall); paper.addColorStop(1, '#0a0f24'); g.fillStyle = paper; g.fillRect(a, t, b - a, r.y - t); decorate(g, r, k);
+      const a = r.x0 + 2 * k, b = r.x1 - 2 * k, t = r.y - tall + 24 * k; if (r.y + 30 * k < seen.t || t > seen.b) continue; const paper = g.createLinearGradient(0, t, 0, r.y); paper.addColorStop(0, r.wall); paper.addColorStop(1, '#0a0f24'); g.fillStyle = paper; g.fillRect(a, t, b - a, r.y - t); if (r.glass.length) for (const d of r.glass) { g.save(); place(g, d); d.egg.draw(g); g.restore(); } else decorate(g, r, k);
       g.fillStyle = p.roof === 'tent' ? '#7a4a34' : '#3a2a4a'; g.fillRect(a, r.y - 3 * k, b - a, 22 * k); g.fillStyle = '#ffffff18'; g.fillRect(a, r.y - 3 * k, b - a, 1.4 * k);
       let px = 7.6 * k; g.font = `800 ${px}px ${SANS}`; const long = g.measureText(r.name).width; rect(g, '#050a1ccc', a + 5 * k, t + 4 * k, long + 10 * k, 13 * k, 3 * k); say(g, r.name, a + 10 * k, t + 10.8 * k, px, p.color === '#ff5c6c' ? '#ff9aa4' : p.color, SANS, 'left');
       for (const d of r.items) { oval(g, '#00000055', d.x, d.y + 6 * k, 44 * k, 4 * k); g.save(); place(g, d); d.egg.draw(g); g.restore(); let q = 7.6 * k; g.font = `800 ${q}px ${SANS}`; q *= Math.min(1, 104 * k / g.measureText(d.egg.name).width); say(g, d.egg.name, d.x, r.y + 11 * k, q, '#ffffff', SANS); }
@@ -3150,8 +3288,8 @@ if (c.use === 'park' || c.use === 'star') { c.color = C.grass; c.look = c.use; c
       for (let i = Math.ceil(from * c.N); i <= q.t * c.N; i++) p.lineTo(c.pts[i * 2], c.pts[i * 2 + 1]);
       p.lineTo(x, y); heads.push([c.color, x, y]);
     }
-    ctx.globalAlpha = .9 * show * shown.lines; ctx.lineWidth = 1.5; for (const c in tails) { ctx.strokeStyle = c; ctx.stroke(tails[c]); }
-    ctx.globalAlpha = show * shown.lines; for (const q of heads) glow(...q, 9);
+    const wires = level === 1 ? 0 : shown.lines; ctx.globalAlpha = .9 * show * wires; ctx.lineWidth = 1.5; if (wires) for (const c in tails) { ctx.strokeStyle = c; ctx.stroke(tails[c]); }
+    ctx.globalAlpha = show * wires; if (wires) for (const q of heads) glow(...q, 9);
     ctx.globalCompositeOperation = 'source-over';
     const seen = [l, t0, l + W / view.s, t0 + H / view.s];
     ctx.lineWidth = 1.3 * fit; ctx.strokeStyle = '#3f86c8'; ctx.globalAlpha = .55 * show;      // ripples on the river
@@ -3168,54 +3306,32 @@ if (c.use === 'park' || c.use === 'star') { c.color = C.grass; c.look = c.use; c
 
     drawLife(time, show, false, seen); drawStreets(time, show, false); drawRoads(time, show, false); drawPlugs(time, show * shown.big * (flow === 'ai' || (!flow && W >= 700) ? 1 : 0)); if (!exploring) scan();
 
-    ctx.globalCompositeOperation = 'lighter'; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
-    for (const l of links) {
-      const p = ease(clamp((time - l.at) / l.grow));
-      if (p <= 0) continue;
-      trace(l, 0, p); ctx.strokeStyle = l.color;
-      ctx.globalAlpha = .1 * dim * air; ctx.lineWidth = 5 * thin; ctx.stroke();
-      ctx.globalAlpha = .45 * dim * air; ctx.lineWidth = thin; ctx.stroke();
-      for (const k of l.packets) {
-        k.t = (k.t + k.v * dt + 1) % 1;
-        if (k.t <= p) { ctx.globalAlpha = dim * air; glow(l.color, ...linePoint(l, k.t), k.s * thin); }
+    /* the sky layer: dashed lines running across the map, and nothing else */
+    const fast = dim * shown.sky * clamp((time - 600) / 1600);
+    if (fast > .01) {
+      ctx.globalCompositeOperation = 'lighter'; ctx.lineCap = 'round';
+      for (const l of dashes) {
+        ctx.strokeStyle = l.color; ctx.globalAlpha = .3 * fast; ctx.lineWidth = 1.1 * thin * fit; ctx.setLineDash([4 * fit, 9 * fit]); ctx.lineDashOffset = still ? 0 : l.way * time * .012; ctx.stroke(l.path);
+        const run = still ? l.o : l.o + l.way * time * l.v; for (const [w, a] of [[7, .2], [2.6, 1]]) { ctx.globalAlpha = a * fast; ctx.lineWidth = w * thin * fit; ctx.setLineDash([13 * fit, 7 * fit, 13 * fit, 7 * fit, 13 * fit, l.gap]); ctx.lineDashOffset = run; ctx.stroke(l.path); }
       }
-    }
-    for (const n of nodes) {
-      const t = clamp((time - n.at) / 600);
-      if (t > 0) { ctx.globalAlpha = t * dim * air; glow(n.color, n.x, n.y, 22 * thin); }
+      ctx.setLineDash([]); ctx.globalCompositeOperation = 'source-over';
     }
 
-    /* lines flying at buildings */
+    /* company names switch on one after another */
     for (const s of signs) if (!s.sent && !s.on && time >= s.first - 1500) { s.sent = true; launch(time, s); }
     while (time >= nextShot) { if (shots.length < 40) launch(time, pick(signs.filter(s => s.on || s.sent)) || signs[0]); nextShot += NEW_LINE_MS * rand(.5, 1.5); }
     shots = shots.filter(l => time < l.at + l.fly + l.stay);
     for (const l of shots) {
-      const t = clamp((time - l.at) / l.fly), p = t * t * (3 - 2 * t);
-      const fade = 1 - clamp((time - l.at - l.fly) / l.stay);
+      const t = clamp((time - l.at) / l.fly);
       if (t >= 1 && !l.hit) { l.hit = true;
         if (waiting.length && !group && l.s.on && time - l.s.lit > 3500) { waiting.push(l.s.def); name(l.s, waiting.shift()); }   // next company moves in
-        l.s.on = true; l.s.lit = time; hits.push({ x: l.s.roof[0], y: l.s.roof[1], c: l.color, at: time }); }
-      ctx.strokeStyle = l.color;
-      trace(l, 0, p);
-      ctx.globalAlpha = .12 * fade * dim * air; ctx.lineWidth = 6 * thin; ctx.stroke();
-      ctx.globalAlpha = .55 * fade * dim * air; ctx.lineWidth = 1.2 * thin; ctx.stroke();
-      if (t < 1) {
-        trace(l, Math.max(0, p - .16), p); ctx.globalAlpha = .95 * dim * air; ctx.lineWidth = 2.2 * thin; ctx.stroke();
-        ctx.globalAlpha = dim * air; glow(l.color, ...linePoint(l, p), 26 * thin);
-      }
-    }
-    hits = hits.filter(h => time - h.at < 900);
-    for (const h of hits) {
-      const t = (time - h.at) / 900;
-      ctx.globalAlpha = (1 - t) * dim * air; glow(h.c, h.x, h.y, 60 * (1 - t * .5));
-      ctx.strokeStyle = h.c; ctx.lineWidth = 1.6; ctx.beginPath(); ctx.ellipse(h.x, h.y, 4 + t * 24, 2 + t * 11, 0, 0, TAU); ctx.stroke();
+        l.s.on = true; l.s.lit = time; }
     }
 
     const high = ease(clamp((time - 1800) / 2200)) * (1 - e * .25 * (1 - calm)) * shown.sky * (group && group !== 'cloud' && group.type !== 'cloud' ? .3 : 1);
-    if (high > .01) for (const c of clouds) {                      // provider clouds, swapping data with the city
+    if (high > .01) for (const c of clouds) {                      // provider clouds, each on a dashed line to the city
       const [x, y] = drift(c, time), [a, b] = [x, y + c.h * .42], [q, w] = c.roof;
-      ctx.globalCompositeOperation = 'lighter'; ctx.strokeStyle = c.color; ctx.lineWidth = thin; ctx.globalAlpha = .22 * high; ctx.setLineDash([3, 5]); ctx.beginPath(); ctx.moveTo(a, b); ctx.lineTo(q, w); ctx.stroke(); ctx.setLineDash([]);
-      for (let i = 0; i < 4; i++) { const t = (time / 3600 + i / 4 + c.o) % 1, p = i % 2 ? t : 1 - t; ctx.globalAlpha = high * .9 * Math.sin(t * Math.PI); glow(c.color, lerp(a, q, p), lerp(b, w, p), 11 * thin); }
+      ctx.globalCompositeOperation = 'lighter'; ctx.strokeStyle = c.color; ctx.lineWidth = thin; ctx.globalAlpha = .4 * high; ctx.setLineDash([4 * fit, 6 * fit]); ctx.lineDashOffset = still ? 0 : -time * .02; ctx.beginPath(); ctx.moveTo(a, b); ctx.lineTo(q, w); ctx.stroke(); ctx.setLineDash([]);
       ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = high; ctx.drawImage(c.art.c, x - c.art.w / 2, y - c.art.h / 2, c.art.w, c.art.h);
     }
 
@@ -3269,7 +3385,7 @@ if (c.use === 'park' || c.use === 'star') { c.color = C.grass; c.look = c.use; c
   function leave(page) { document.body.classList.add('leaving'); setTimeout(() => { location.href = page; }, still ? 0 : 480); }
 
   const COMMANDS = {
-    help: () => play([['nmap       scan for open ports'], ['ssh        connect to the projects'], ['ls         list the projects'], ['open 1     open a project by number'], ['explore    look around the world'], ['traffic    see every kind of traffic, or try: traffic dns'], ['ride       ride along with a packet'], ['docker     visit the container harbor'], ['circus     see the malware circus'], ['zoo        visit the operating systems'], ['ship       push code through CI/CD'], ['mcp        see how AI uses its tools'], ['osi        ride through the seven layers'], ['cloud      look inside the cloud'], ['office     walk into an office, any office'], ['wand       build things with a magic prompt'], ['house      lock up the unlocked house'], ['dive       go down to the dark web'], ['clear      clear the screen']]),
+    help: () => play([['nmap       scan for open ports'], ['ssh        connect to the projects'], ['ls         list the projects'], ['open 1     open a project by number'], ['explore    look around the world'], ['traffic    see every kind of traffic, or try: traffic dns'], ['ride       ride along with a packet'], ['docker     visit the container harbor'], ['circus     see the malware circus'], ['zoo        visit the operating systems'], ['museum     see traps, bugs and old walls'], ['cafe       try the free Wi-Fi'], ['ship       push code through CI/CD'], ['mcp        see how AI uses its tools'], ['osi        ride through the seven layers'], ['cloud      look inside the cloud'], ['office     walk into an office, any office'], ['wand       build things with a magic prompt'], ['house      lock up the unlocked house'], ['dive       go down to the dark web'], ['clear      clear the screen']]),
     nmap: () => { if (!still) sweep = { at: clock }; return play([
       ['Starting Nmap (simulated, nothing real is scanned)', 250, 'dim'], ['Scanning the world for open ports...', 350],
       ['10.11.11.11       down', 520, 'dim'], ['10.22.22.22       no open ports', 420, 'dim'], ['10.33.33.33       down', 330, 'dim'], ['10.44.44.44       no open ports', 380, 'dim'], ['10.222.222.222    filtered', 420, 'dim'],
@@ -3284,7 +3400,7 @@ if (c.use === 'park' || c.use === 'star') { c.color = C.grass; c.look = c.use; c
     explore: () => setExplore(true),
     ride: () => { setExplore(true); const c = pick(creatures.filter(c => c.kind === 'van' && c.type === 'mail' && !c.hidden)) || creatures.find(c => c.kind === 'van' && !c.hidden); if (c) ride(c); },
     circus: () => { setExplore(true); enter('The Malware Circus'); },
-    zoo: () => { setExplore(true); enter('The OS Zoo'); },
+    zoo: () => { setExplore(true); enter('The OS Zoo'); }, museum: () => { setExplore(true); enter(pick(['The Security Museum', 'The Internet Museum', 'The AI Gallery'])); }, cafe: () => { setExplore(true); enter('Free Wi-Fi Cafe'); },
     ship: () => { setExplore(true); enter('The Code Factory'); },
     mcp: () => { setExplore(true); enter('The MCP Hub'); },
     osi: () => { setExplore(true); enter('The OSI Tower'); },
@@ -3391,7 +3507,7 @@ if (c.use === 'park' || c.use === 'star') { c.color = C.grass; c.look = c.use; c
     if (kind === 'van') return ride(it); if (kind === 'mark' && it !== marks.x && !it.load.cars) return; if (it.hidden && it.load) showFlow(it.load.group, it); if (kind === 'mcp' && flow !== 'ai') { flow = 'ai'; couriers.forEach(c => { c.hidden = true; }); } endRide(); quiet = clock + 2500;                            // creatures hold still for a moment so you can look
     const load = it.load, [title, text] = load ? [load.title, load.text] : LIVES[kind] ? LIVES[kind][it.kind === 'home' ? 0 : 1] : LIFE[kind], v0 = viewOf(kind, it), s = v0 === 2 ? 2.35 : v0 === 3 ? 3.3 : Math.max(view.s, 4.5), [x, y] = it.top || [it.x, it.y];
     found.add(LIVES[kind] ? LIFE[kind][0] : title); if (!it.top) it.hold = clock + (it.load ? 2600 : 2200);
-    goal = keepIn({ s, x: W / 2 - x * s, y: H * (it.load ? .62 : .5) - y * s }); tell(title, kind === 'train' ? text + ' On the rails, everything rides inside an Ethernet frame.' : it.ip ? `${text} It lives at ${it.ip}, and its router is 10.0.${it.hood.n}.1.` : text, LIVES[kind] && it.kind !== 'home' ? { act: ['Go inside', () => enter(kind === 'locked' ? 'The Careful Office' : it.seed % 2 ? NIGHT : 'The Leaky Office')] } : it.load && (it.load.group || it.load.view) ? { load: { cars: it.load.group ? [...it.load.cars, ['More: ' + FLOWS[it.load.group][0], '#dfe6ff', '', () => showFlow(it.load.group)]] : it.load.cars }, act: it.act, set hold(t) { it.hold = t; } } : it, car);
+    goal = keepIn({ s, x: W / 2 - x * s, y: H * (it.load ? .62 : .5) - y * s }); tell(title, kind === 'train' ? text + ' On the rails, everything rides inside an Ethernet frame.' : it.ip ? `${text} It lives at ${it.ip}, and its router is 10.0.${it.hood.n}.1.` : text, LIVES[kind] && it.kind !== 'home' ? { act: ['Go inside', () => enter(kind === 'locked' ? 'The Careful Office' : it.seed % 2 ? NIGHT : 'The Leaky Office')] } : kind === 'train' ? { kind, load: { cars: [...load.cars, ['All trains', '#dfe6ff', '', trainMenu]] }, act: it.act, set hold(t) { it.hold = t; } } : it.load && (it.load.group || it.load.view) ? { load: { cars: it.load.group ? [...it.load.cars, ['More: ' + FLOWS[it.load.group][0], '#dfe6ff', '', () => showFlow(it.load.group)]] : it.load.cars }, act: it.act, set hold(t) { it.hold = t; } } : it, car);
     const who = it.van || it; if (!it.top && !it.prop) pinTo(() => who.hidden ? null : [who.x, who.y - (who.load && BIG[who.kind] ? 6 : 0) * fit], who);
   }
   function visit(m) {
@@ -3399,7 +3515,7 @@ if (c.use === 'park' || c.use === 'star') { c.color = C.grass; c.look = c.use; c
     if (m.does) return visitFirm(m); if (m.art) { found.add(m.title); const s = 1.42; goal = keepIn({ s, x: W / 2 - m.x * s, y: H * .5 - m.y * s }); return void tell(m.title, m.text, { load: { cars: PIECES[m.title] }, act: ['Go inside', () => enter('The Cloud')] }), pinTo(() => drift(m, clock)), pin.cam = false; }
     found.add(m.egg.name);
     const name = m.egg.name, done0 = mended.has(name), load = m.egg.parts && { cars: m.egg.parts }, act = PLACES[name] ? ['Go inside', () => enter(name)] : m.egg.fix && !done0 ? [m.egg.fix, () => mend(m)] : null;
-    if (inside) { pipe = null; const s = clamp(Math.min(W / (200 * m.k), H / (240 * m.k)), 1, NEAR); goal = keepIn({ s, x: W / 2 - m.x * s, y: H * (inside.wide ? .42 : .6) - (m.y - 20 * m.k) * s }); }
+    if (inside) { pipe = null; const k = m.k * (m.egg.pane ? 2 : 1), s = clamp(Math.min(W / (200 * k), H / (240 * k)), 1, NEAR); goal = keepIn({ s, x: W / 2 - m.x * s, y: H * (inside.wide ? .42 : .6) - (m.y - 20 * m.k) * s }); }
     else { const s = clamp(Math.min(W / (150 * m.k), H / (190 * m.k)), 2.4, NEAR); goal = keepIn({ s, x: W / 2 - m.x * s, y: H * .56 - (m.y - 18 * m.k) * s }); }
     if (m.egg.take) return bait(m);
     tell(name, done0 ? m.egg.fixed : m.egg.note, { load, act }); if (m.ip) note.children[3].textContent = m.ip + ' · ' + note.children[3].textContent; if (inside && inside.name === 'The Unlocked House') score();
@@ -3619,7 +3735,7 @@ if (c.use === 'park' || c.use === 'star') { c.color = C.grass; c.look = c.use; c
     if (done) return;
     done = true;
     if (clock < END) {
-      clock = END; shots = []; hits = []; nextShot = clock;
+      clock = END; shots = []; nextShot = clock;
       signs.forEach(s => { if (!s.on) { s.on = s.seen = true; s.lit = clock - 5000; } });
     }
     view = { ...rest };
