@@ -450,6 +450,9 @@
     { name: 'The Code Factory', note: 'Code goes in on the left and a safe app comes out on the right. Every change is built, tested and searched for leaked passwords first. That is CI/CD, and it is how fixes reach you quickly.', draw(g) {
       lot(g, C.road, 52, 17); rect(g, '#1d3f8a', -36, -28, 72, 34, 1); for (let i = 0; i < 3; i++) poly(g, '#38b6ff', [[-36 + i * 24, -28], [-36 + i * 24, -42], [-12 + i * 24, -28]]); rect(g, '#5c6fb8', 24, -58, 9, 31, 1); rect(g, '#5c6fb8', 11, -50, 8, 23, 1); chip(g, 'CI / CD', -6, -18, '#ffffff', 8); rect(g, '#33427c', -52, 3, 104, 5, 1); rect(g, '#04081c', -39, -9, 6, 12); rect(g, '#04081c', 33, -9, 6, 12);
     }, live(g, t) { for (let i = 0; i < 4; i++) { const f = (t / 5200 + i / 4) % 1, x = -52 + f * 104; if (Math.abs(x) > 38) { rect(g, x < 0 ? '#ffffff' : '#2ee59d', x - 4, -5, 8, 8, 1); } } const n = Math.floor(t / 500) % 5; for (let i = 0; i < 4; i++) dot(g, i < n ? '#2ee59d' : '#0b1c4d', -22 + i * 11, -5, 2.8); for (let i = 0; i < 3; i++) { const f = (t / 2600 + i / 3) % 1; g.save(); g.globalAlpha *= .5 * (1 - f); dot(g, '#c9d5f5', 28.5 + f * 8, -60 - f * 14, 2.6 + f * 4); g.restore(); } } },
+    { name: 'The OSI Tower', note: 'Seven floors that every message passes through. It gets wrapped on the way down, crosses the cable, and gets unwrapped on the way up. Go inside and send one.', parts: [['7 to 5', '#ff5fb4', 'The app floors: what you see, the scrambling and the conversation.'], ['4', '#2ee59d', 'Transport: numbered pieces and door numbers.'], ['3', '#38b6ff', 'Network: IP addresses and routers.'], ['2 and 1', '#6df0ff', 'The next stop, and the cable itself.']], draw(g) {
+      lot(g, C.road, 50, 16); const c = ['#e6ecff', '#6df0ff', '#38b6ff', '#2ee59d', '#c58bff', '#ff8a4a', '#ff5fb4']; for (const x of [-36, 10]) { block(g, x, 7, 22, 63, 8, '#0b1c4d', '#071233', '#c9d5f5'); c.forEach((q, i) => { rect(g, q, x + 1.5, -1 - i * 9, 19, 7, 1); say(g, String(i + 1), x + 11, 2.8 - i * 9, 5.6, '#04081c', SANS); }); } wire(g, '#6df0ff', 2, [[-12, 4], [9, 4]]);
+    }, live(g, t) { const f = t / 5200 % 1, x = f < .45 ? -12 : f < .55 ? lerp(-12, 8, (f - .45) * 10) : 8, y = f < .45 ? lerp(-54, 4, f / .45) : f < .55 ? 4 : lerp(4, -54, (f - .55) / .45); rect(g, '#ffffff', x - 4, y - 3, 8, 6, 1); } },
     { name: 'The Unlocked House', note: 'The door is wide open, the key is under the mat, and strangers keep walking in and out. Go inside and lock it up before they take everything.', draw(g) {
       lot(g, C.road, 52, 17); rect(g, '#7a3450', -32, -31, 64, 37, 1); poly(g, '#ff5c6c', [[-39, -30], [39, -30], [0, -56]]); rect(g, '#5a2038', 17, -55, 8, 16); rect(g, '#ffd9e6', -9, -21, 18, 27, 1); poly(g, '#1d5fc0', [[-9, -21], [-23, -16], [-23, 10], [-9, 6]]); dot(g, '#ffffff', -20, -3, 1.2);
       for (const x of [15, -29]) { if (x < 0) continue; rect(g, '#c9f0ff', x, -20, 12, 12, 1); wire(g, '#7a3450', 1.2, [[x + 6, -20], [x + 6, -8]], [[x, -14], [x + 12, -14]]); } oval(g, '#8a5f45', 0, 9, 12, 3); strokes(g, '#ffffff', 2.4, () => { g.moveTo(-5, -42); g.lineTo(-5, -46); g.arc(0, -46, 5, Math.PI, -.5); }); rect(g, '#ffffff', -7, -42, 14, 9, 2);
@@ -643,7 +646,7 @@
       poly(g, '#7f93c9', [[-14, -4], [-4, -14], [2, -25], [10, -13], [26, -9], [36, -17], [34, -3], [22, -1], [0, 5]]); poly(g, C.white, [[-14, -4], [0, 5], [14, 1], [-2, -1]]); dot(g, C.dark, -4, -8, 1.4); g.fillStyle = C.white; for (let x = -11; x < 0; x += 3) poly(g, C.white, [[x, 0], [x + 3, .8], [x + 1.4, 4.6]]); g.restore();
      
  if (t % 900 < 260) { star(g, C.white, -10, 8, 5); star(g, C.blue, 16, 7, 4); } } },
-    { name: 'The Cloud', note: 'Look inside: the cloud is just someone else\'s computer.', draw(g) {
+    { name: 'The Cloud', note: 'The cloud is just someone else\'s computer. Go inside to see its parts: IAM, machines, storage and the network.', draw(g) {
       lot(g, C.grass, 40, 11); oval(g, '#041a14', 0, 2, 26, 6);
     }, live(g, t) { g.save(); g.translate(0, Math.sin(t / 900) * 2 - 6); g.fillStyle = '#c9dcff'; g.beginPath(); [[-22, -26, 13], [-8, -36, 16], [11, -35, 15], [25, -25, 12]].forEach(([x, y, r]) => { g.moveTo(x + r, y); g.arc(x, y, r, 0, TAU); }); g.rect(-22, -28, 47, 15); g.fill();
       rect(g, '#22307a', -9, -40, 20, 24, 1.5); for (let i = 0; i < 3; i++) { rect(g, '#3f57b8', -7, -38 + i * 7, 16, 5, .8); dot(g, Math.sin(t / 150 + i * 2) > 0 ? C.leaf : '#14532f', 6, -35.5 + i * 7, 1.1); } g.restore(); } },
@@ -666,7 +669,7 @@
   const DISTRICTS = {
     HARBOR: ['The Container Harbor', 'The Ports', 'Phishing Boat', 'Shark Bite', 'Cursor Island'],
     'SECURITY DISTRICT': ['The Firewall', 'Honeypot', 'The Sandbox', 'First National Vault', 'Trojan Carousel', 'Bug on the Wall', 'Zombie Crowd', 'The Cloud', 'The Unlocked House'],
-    'OFFICE PARK': ['The Code Factory', 'The Post Office', 'City Hall', 'The Friendly Tower', 'Folder Flats', 'Almost Tower', 'Keyboard Row', 'Epoch Clock', 'The Save Garage', 'Blue Billboard', 'Ctrl+C Crossing'],
+    'OFFICE PARK': ['The OSI Tower', 'The Code Factory', 'The Post Office', 'City Hall', 'The Friendly Tower', 'Folder Flats', 'Almost Tower', 'Keyboard Row', 'Epoch Clock', 'The Save Garage', 'Blue Billboard', 'Ctrl+C Crossing'],
     'CENTRAL PARK': ['The Malware Circus', 'The OS Zoo', 'Power Lake', 'Binary Farm', 'Mount Wi-Fi', 'The Hedge Maze', 'Dead Pixel Forest', 'Worm Park'],
     'AI QUARTER': ['The MCP Hub', 'The API Gateway', 'Neural Network', 'The Chatbot', 'GPU Power Plant', 'Six-Finger Statue', 'The Sneaky Prompt', 'Robot School'],
     SUBURBS: ['Home', '404 Lost Lane', 'Cookie Trail', 'Recycle Bin', 'Teapot Cafe 418', 'Free Wi-Fi Cafe', 'Loading Roundabout', '/dev/null']
@@ -725,6 +728,16 @@
     ['Cloudfluff', '#c58bff', 'Floats in front of websites and soaks up floods of fake traffic before they land.']
   ];
 
+  /* What each cloud is made of: [name, colour, what it does]. The first three are written on the cloud itself. */
+  const PIECES = {
+    'aww Cloud': [['IAM', '#ff5fb4', 'Decides who may do what. Every person and every app gets a badge that opens only the doors it needs. This cloud really calls it IAM.'], ['Compute', '#38b6ff', 'Computers you rent by the second. Here they are called EC2.'], ['Buckets', '#2ee59d', 'Storage without a bottom. Here it is called S3. Keep it private: open buckets have leaked millions of records.'], ['Database', '#c58bff', 'A database somebody else keeps running and backed up. Here it is called RDS.'], ['Functions', '#ff8a4a', 'Tiny programs that wake up, do one job and go back to sleep. Here they are called Lambda.'], ['Logs', '#6df0ff', 'A diary of who did what and when. Here it is called CloudTrail.']],
+    'Azurr': [['IAM', '#ff5fb4', 'Sign-in for whole companies. Here it is called Entra ID, and roles decide what each person may touch.'], ['Compute', '#38b6ff', 'Rented computers, called Virtual Machines here.'], ['Key vault', '#ff8a4a', 'A safe for passwords and keys, so they never sit inside the code.'], ['Buckets', '#2ee59d', 'File storage, called Blob Storage here.'], ['Network', '#6df0ff', 'Your own fenced-off street in the cloud, called a VNet here.'], ['Defender', '#c58bff', 'Looks for weak settings and strange behavior, and warns you.']],
+    'Goggloo Cloud': [['IAM', '#ff5fb4', 'Who can do what, on which thing. Apps get their own identity, called a service account.'], ['Big data', '#c58bff', 'Searches mountains of data in seconds. Here it is called BigQuery.'], ['Kubernetes', '#38b6ff', 'Runs a whole fleet of containers for you. Here it is called GKE.'], ['Compute', '#6df0ff', 'Rented computers, called Compute Engine here.'], ['Buckets', '#2ee59d', 'File storage, called Cloud Storage here.'], ['AI models', '#ff8a4a', 'Ready-made AI you can call from your own app.']],
+    'Oracool': [['IAM', '#ff5fb4', 'Users go in groups, and written policies say what each group may do.'], ['Database', '#c58bff', 'Its specialty: a database that patches and tunes itself.'], ['Compute', '#38b6ff', 'Rented computers, big and small.'], ['Network', '#6df0ff', 'Your own private network, called a VCN here.'], ['Backups', '#2ee59d', 'Copies kept somewhere else. Try to restore one before you need it.'], ['Vault', '#ff8a4a', 'Keeps the encryption keys away from the data they lock.']],
+    'DigitalPuddle': [['IAM', '#ff5fb4', 'Small clouds need it too. Invite teammates with their own role instead of sharing one login.'], ['Droplets', '#38b6ff', 'A small rented computer you can start in about a minute.'], ['Buckets', '#2ee59d', 'File storage, called Spaces here.'], ['Database', '#c58bff', 'A database that gets its backups and updates for you.'], ['Firewall', '#ff8a4a', 'Only open the doors you use, such as 443 for the website.'], ['Alerts', '#6df0ff', 'A message when a machine gets too busy, or the bill does.']],
+    'Cloudfluff': [['IAM', '#ff5fb4', 'Checks who you are at the door of every app, each time, even inside the office. That idea is called zero trust.'], ['Shield', '#38b6ff', 'Soaks up floods of fake visitors, called a DDoS attack, before they reach the website.'], ['CDN', '#2ee59d', 'Keeps copies of pages close to visitors, so they load fast everywhere.'], ['Web firewall', '#ff8a4a', 'Reads each request and throws out the ones that look like an attack.'], ['DNS', '#6df0ff', 'Turns a website name into its address.'], ['Workers', '#c58bff', 'Tiny programs that run close to the visitor.']]
+  };
+
   const PAINT = [   // [bottom glow, body, shaded side, roof]
     ['#1f7fd6', '#0c2250', '#071433', '#2c5fae'], ['#1aa6b8', '#0b2b4a', '#071b33', '#2a7f9c'],
     ['#4a48c9', '#1a1a55', '#0e0e36', '#4b4aa8'], ['#7a3fc4', '#261650', '#160c33', '#6a45a6'],
@@ -765,8 +778,28 @@
     quad(hi, paint[3]);
   }
 
+  /* People's homes: brick walls, a pitched roof, a door and warm windows, so nobody mistakes them for an office. */
+  const COZY = [['#6d80dc', '#434f9c', '#ff6f91'], ['#c9d5f5', '#8794c6', '#8a5cff'], ['#3aa197', '#22645f', '#ff8a4a'], ['#dba9bb', '#94697d', '#3f78ee'], ['#8a74e6', '#54469f', '#d9486f'], ['#e2c3b4', '#97786c', '#2f8f86']];
+  function cottage(g, b) {
+    roll = seeded(b.seed); const { u, v, w, d, h, turn } = b, [wall, shade, tiles] = COZY[Math.floor(roll() * COZY.length)], n = dir(u, v), q = v + RIM, ct = Math.cos(turn), st = Math.sin(turn);
+    const east = [Math.cos(u), -Math.sin(u), 0], south = [-Math.sin(q) * Math.sin(u), -Math.sin(q) * Math.cos(u), Math.cos(q)], e1 = east.map((c, i) => c * ct + south[i] * st), e2 = east.map((c, i) => south[i] * ct - c * st);
+    const P = (a, c, r) => project(n.map((m, i) => m * r + e1[i] * a * w / 2 + e2[i] * c * d / 2)), eave = 1 + h * .56, top = 1 + h, ring = [[-1, 1], [1, 1], [1, -1], [-1, -1]];
+    for (const [i, j, side] of [[2, 3, 1], [1, 2, 1], [3, 0, 1], [0, 1, 0]]) {
+      const A = P(...ring[i], 1), B = P(...ring[j], 1), D = P(...ring[j], eave), E = P(...ring[i], eave); if ((B[0] - A[0]) * (E[1] - A[1]) - (B[1] - A[1]) * (E[0] - A[0]) >= 0) continue;
+      const spot = (s, t) => [lerp(lerp(A[0], B[0], s), lerp(E[0], D[0], s), t), lerp(lerp(A[1], B[1], s), lerp(E[1], D[1], s), t)], hole = (c, s0, s1, t0, t1) => poly(g, c, [spot(s0, t0), spot(s1, t0), spot(s1, t1), spot(s0, t1)]);
+      poly(g, side ? shade : wall, [A, B, D, E]); const lit = () => roll() < .75 ? '#ffd9c4' : '#1c2450';
+      if (side) hole(lit(), .34, .66, .38, .78); else { hole('#4a2338', .41, .59, 0, .66); hole(lit(), .1, .31, .36, .78); hole(lit(), .69, .9, .36, .78); }
+    }
+    const flip = b.seed % 2, M = (a, c, r) => flip ? P(c, a, r) : P(a, c, r), k = 1.14, low = 1 + h * .52, R0 = M(-k, 0, top), R1 = M(k, 0, top);
+    for (const e of [-1, 1]) poly(g, flip ? wall : shade, [M(e, -1, eave), M(e, 1, eave), M(e, 0, top)]);
+    const slopes = [-1, 1].map(e => [M(-k, e * k, low), M(k, e * k, low), R1, R0]).sort((a, b) => a[0][1] + a[1][1] - b[0][1] - b[1][1]);
+    slopes.forEach((s, i) => { poly(g, tiles, s); if (!i) { g.globalAlpha = .3; poly(g, '#04081c', s); g.globalAlpha = 1; } });
+    g.strokeStyle = '#ffffff55'; g.lineWidth = .5 * fit; g.beginPath(); g.moveTo(...R0); g.lineTo(...R1); g.stroke();
+    if (roll() < .7) { const [x, y] = M(.5, -.25, 1 + h * .82), s = Math.max(1.1, w * R * .13); rect(g, '#a8505c', x - s / 2, y - h * R * .34, s, h * R * .38); rect(g, '#e6ecff', x - s * .7, y - h * R * .37, s * 1.4, s * .4); }
+  }
+
   function building(g, b) {
-    const { u, v, w, d, h, paint, kind, turn } = b;
+    if (b.kind === 'home') return cottage(g, b); const { u, v, w, d, h, paint, kind, turn } = b;
     roll = seeded(b.seed);
     if (kind === 1) {                      // stepped tower
       box(g, u, v, w, d, .995, 1 + h * .62, paint, turn); box(g, u, v, w * .62, d * .62, 1 + h * .62, 1 + h, paint, turn);
@@ -776,6 +809,10 @@
       const a = at(u, v, 1 + h * .82), z = at(u, v, 1 + h);
       g.strokeStyle = paint[0]; g.lineWidth = 1; g.beginPath(); g.moveTo(...a); g.lineTo(...z); g.stroke();
       g.fillStyle = '#ff5fb4'; g.fillRect(z[0] - 1, z[1] - 1, 2, 2);
+    } else if (kind === 4) {               // wedding cake
+      for (const [k, a, z] of [[1, 0, .4], [.74, .4, .74], [.46, .74, 1]]) box(g, u, v, w * k, d * k, a ? 1 + h * a : .995, 1 + h * z, paint, turn);
+    } else if (kind === 5) {               // a wide lobby with a slim tower on top
+      box(g, u, v, w, d, .995, 1 + h * .24, paint, turn); box(g, u, v, w * .5, d * .7, 1 + h * .24, 1 + h, paint, turn, .92);
     } else box(g, u, v, w, d, .995, 1 + h, paint, turn);
   }
 
@@ -851,7 +888,7 @@
   /* Fill the world with creatures and decide which buildings are locked. */
   function populate(wide) {
     const lively = wide ? 1 : .6, many = n => Math.round(n * lively);
-    homes = shuffle(blocks.filter(b => b.h && b.kind !== 2 && b.w * R > 6 * fit && b.h * R > 11 * fit && b.h * R < 60 * fit && b.v > 4 * DEG && b.x > 14 && b.x < W - 14 && b.y < world - 12))
+    homes = shuffle(blocks.filter(b => b.h && b.kind !== 2 && b.w * R > 6 * fit && b.h * R > (b.kind === 'home' ? 5 : 11) * fit && b.h * R < 60 * fit && b.v > 4 * DEG && b.x > 14 && b.x < W - 14 && b.y < world - 12))
       .filter((b, i, all) => !all.slice(0, i).some(q => q.pickd && Math.hypot(q.x - b.x, q.y - b.y) < 34 * fit) && (b.pickd = true)).slice(0, wide ? 90 : 34);
     homes.forEach(b => { const [x, y] = at(b.u, b.v, 1 + b.h); Object.assign(b, { top: [x, y - 3 * fit], state: Math.random() < .6 ? 'locked' : 'open', claimed: null }); });
     const roads = shuffle(circuits.filter(c => c.total > 130 * fit && c.pts[0] > 0 && c.pts[0] < W)), life = [];
@@ -866,7 +903,7 @@
     couriers = []; if (homes.length > 8) for (const load of shuffle(APIS)) { const c = { kind: 'api', load, o: rand(0, TAU), hold: 0, n: 0, p: rand(0, .8), phase: 0, until: 0 }; plot(c); life.push(c); couriers.push(c); }
     ripples = []; plugIn(); wireUp(wide, life); creatures = life;
     // AI symbols glow over a few roofs that are clear of company names
-    const clear = shuffle(blocks.filter(b => b.h && !homes.includes(b) && b.v > 3 * DEG && b.w * R > 9 * fit && b.x > 24 * fit && b.x < W - 24 * fit && b.y < world - 40 * fit)); halos = [];
+    const clear = shuffle(blocks.filter(b => b.h && b.kind !== 'home' && !homes.includes(b) && b.v > 3 * DEG && b.w * R > 9 * fit && b.x > 24 * fit && b.x < W - 24 * fit && b.y < world - 40 * fit)); halos = [];
     for (const b of clear) {
       if (halos.length >= many(13)) break; const [x, y0] = at(b.u, b.v, 1 + b.h), y = y0 - 12 * fit;
       if (halos.some(q => Math.hypot(q.x - x, q.y - y) < 120 * fit) || homes.some(q => Math.hypot(q.top[0] - x, q.top[1] - y) < 20 * fit) || signs.some(s => Math.abs(s.x - x) < s.def.art.inner / 2 + 12 * fit && Math.abs(s.y - y) < 26 * fit)) continue;
@@ -1429,10 +1466,10 @@
 
     /* company signs */
     fit = wide ? clamp(Math.min(W / 1440, H / 800), .5, 1.4) : clamp(W / 400, .8, 1.5);
-    const size = .58 * fit, spots = wide ? WIDE_SPOTS : TALL_SPOTS, deck = shuffle(SIGNS);
+    const size = (wide ? .43 : .46) * fit, NAME = W * (wide ? .066 : .23), HOVER = 25 * fit, spots = wide ? WIDE_SPOTS : TALL_SPOTS, deck = shuffle(SIGNS);
     const order = shuffle(spots.map((_, i) => i));
     deck.forEach(def => {                              // paint each sign once
-      const k = Math.min(size, W * (wide ? .083 : .27) / def.w), pad = 34, sharp = k * dpr * 1.5;
+      const k = Math.min(size, NAME / def.w), pad = 34, sharp = k * dpr * 1.5;
       const [c, g] = layer(def.w + pad * 2, 60 + pad * 2, sharp);
       g.translate(pad, pad + 30);
       for (let n = 0; n < 3; n++) { g.save(); g.shadowColor = '#000'; g.shadowBlur = 16 * sharp; def.draw(g); g.restore(); }  // dark halo so names stay readable
@@ -1441,8 +1478,8 @@
       def.art = { c, inner: def.w * k, w: (def.w + pad * 2) * k, h: (60 + pad * 2) * k };
     });
     signs = spots.map(([fx, deg, fh], i) => {
-      const v = deg * DEG, u = across(fx, v), h = fh * H / R, roof = at(u, v, 1 + h), top = at(u, v, 1 + h + 24 * size / R + 5 / R);
-      return { u, v, h, roof, left: top[0], y: top[1] - 6 * size, tilt: u * .45,
+      const v = deg * DEG, u = across(fx, v), h = fh * H / R, roof = at(u, v, 1 + h), top = at(u, v, 1 + h + HOVER / R);
+      return { u, v, h, roof, left: top[0], y: top[1], tilt: u * .3,
         first: 2200 + order[i] / spots.length * (TRAFFIC_MS - 5500), lit: 0, on: false, hum: rand(.0012, .0026), o: rand(0, TAU) };
     });
     waiting = deck.slice(signs.length);                // small screens: names still to be shown
@@ -1452,16 +1489,22 @@
     pools = Array.from({ length: 11 }, (_, i) => [rand(0, W), lerp(H * .62, world, (i + Math.random()) / 11), rand(.1, .24) * Math.max(W, 700)]);   // dark blue water under the board
 
     /* company towers that stand inside the city move onto the nearest block */
-    const label = s => { const w = W * (wide ? .083 : .27) / 2 + 7 * fit, x = clamp(s.left, w, W - w), h = 17 * fit + w * Math.abs(Math.sin(s.tilt)) * .7; return [x - w, s.y - h, x + w, s.y + h]; }, hit = (a, b) => a[0] < b[2] && a[2] > b[0] && a[1] < b[3] && a[3] > b[1];
-    let crowded = false; const set = signs.filter(s => s.v < 10 * DEG).map(label);
+    const label = s => { const w = NAME / 2 + 6 * fit, x = clamp(s.left, w, W - w), h = 12 * fit + w * Math.abs(Math.sin(s.tilt)) * .7; return [x - w, s.y - h, x + w, s.y + h]; }, hit = (a, b) => a[0] < b[2] && a[2] > b[0] && a[1] < b[3] && a[3] > b[1];
+    /* no two towers alike: every company gets its own height, as long as the names stay apart */
+    const set = [], NOTE = [0, 0, 412, 392]; let crowded = false;                    // the info box sits in the top left corner
+    for (const s of shuffle(signs.filter(s => s.v < 10 * DEG))) {
+      let best, top = 1e9;
+      for (let i = 0; i < 40 && top > 0; i++) { const h = s.h * rand(.5, wide ? 1.3 : 1.12), a = at(s.u, s.v, 1 + h + HOVER / R), q = { h, roof: at(s.u, s.v, 1 + h), left: a[0], y: a[1] }, me = label({ ...s, ...q }), bad = set.filter(t => hit(me, t)).length + (wide && hit(me, NOTE) ? .5 : 0); if (bad < top) { top = bad; best = q; } }
+      Object.assign(s, best); set.push(label(s)); if (top >= 1) crowded = true;
+    }
     for (const s of signs) {
       if (s.v < 10 * DEG) { const near = plan.corners.reduce((a, b) => Math.hypot(a.x - roofX(s), a.y - at(s.u, s.v)[1]) < Math.hypot(b.x - roofX(s), b.y - at(s.u, s.v)[1]) ? a : b); s.turn = near.turn; continue; }
       const [x, y] = at(s.u, s.v), list = plan.cells.filter(c => !c.use && !c.calm && c.s > .36 && c.v > 9 * DEG && c.x > 40 * fit && c.x < W - 40 * fit).map(c => [Math.hypot(c.x - x, c.y - y), c]).sort((a, b) => a[0] - b[0]);
-      const fits = m => ([, c]) => { const h = s.h * m, top = at(c.u, c.v, 1 + h + 24 * size / R + 5 / R); return { ...s, h, u: c.u, v: c.v, turn: c.turn, roof: at(c.u, c.v, 1 + h), left: top[0], y: top[1] - 6 * size, tilt: c.u * .45, cell: c }; };
+      const fits = m => ([, c]) => { const h = s.h * m, top = at(c.u, c.v, 1 + h + HOVER / R); return { ...s, h, u: c.u, v: c.v, turn: c.turn, roof: at(c.u, c.v, 1 + h), left: top[0], y: top[1], tilt: c.u * .3, cell: c }; };
       const open = [1, .75, 1.3, .55, 1.6].flatMap(m => list.map(fits(m))).filter(q => q.y < H - 26 * fit), best = open.find(q => !set.some(t => hit(label(q), t))) || open[0] || (list[0] && fits(1)(list[0])); if (!best) continue;
       Object.assign(s, best); s.cell.use = 'tower'; if (set.some(t => hit(label(s), t))) crowded = true; set.push(label(s));
     }
-    if (crowded && redraws++ < 5) return build(); redraws = 0;                       // no room left for a name: plan the city again
+    if (crowded && redraws++ < 5) return build();                       // no room left for a name: plan the city again
     signs.forEach((s, i) => name(s, deck[i]));
 
     /* landmarks: each district gathers around its own part of town, one landmark to a block */
@@ -1490,6 +1533,7 @@
       const c = mine.filter(m => m.y < world - 60 * fit).sort((a, b) => b.sw - a.sw)[0]; if (c) plan.signs.push({ text: `${district} 10.0.${(Object.keys(DISTRICTS).indexOf(district) + 1) * 10}.0/24`, ...plan.stand(...c.kerb) });
     }
 
+    if (eggs.length < EGGS.length && redraws++ < 5) return build(); redraws = 0;      // a landmark found no home: plan again
     circuits = plan.roads.map((c, i) => ({ ...c, color: COLORS[i % COLORS.length],
       pulses: Math.random() < .8 ? Array.from({ length: Math.max(1, Math.round(c.total / 300)) }, () => ({ t: Math.random(), v: rand(45, 110) / c.total / 1000 })) : [] }));
 
@@ -1503,9 +1547,10 @@
       for (const e of eggs) if (Math.abs(e.x - s.x) < 52 * e.k + wide2 && s.y > e.y) room = Math.min(room, (s.y - e.y - 17 * e.k) / fit / up);
       for (let q = Math.floor((s.x - wide2) / 6); q <= Math.ceil((s.x + wide2) / 6); q++) for (const y of seen0[q] || []) if (y < s.y && s.y - y < 120 * fit) room = Math.min(room, (s.y - y - 3 * fit) / fit / up);
       if (room < 4) return; h = Math.min(h, room);
-      blocks.push({ ...s, w: w * px, d: d * px, h: h * px, paint, kind: h < 9 ? 0 : kind, seed: Math.floor(Math.random() * 1e9) });
+      blocks.push({ ...s, w: w * px, d: d * px, h: h * px, paint, kind: kind === 'home' ? kind : h < 9 ? 0 : kind, seed: Math.floor(Math.random() * 1e9) });
     };
     const green = (X, Y, k = 1) => { const s = plan.stand(X, Y); if (s.y < world + 20 && s.v > 2 * DEG) blocks.push({ ...s, tree: true, k: .62 * fit * k * z }); };
+    const drift1 = rand(0, TAU), drift2 = rand(0, TAU);
     for (const c of plan.cells) {
       const core = Math.exp(-Math.pow((c.x - W / 2) / (W * .42), 2)) * Math.exp(-Math.pow(Math.max(0, c.v) / (12 * DEG), 2)), main = pick(PAINT);
       const inside = (X, Y) => Math.min(...c.sides.map(e => (X - e.x) * e.nx + (Y - e.y) * e.ny));
@@ -1513,21 +1558,24 @@
       if (!c.use) { const luck = Math.random(); c.use = c.v > 11 * DEG && luck < .07 ? 'park' : c.v > 11 * DEG && luck < .11 && c.s > .5 ? 'tower' : 'homes'; }
       const egg = c.use === 'egg' && eggs.find(e => e.u === c.u && e.v === c.v), half = egg ? 55 * egg.k / fit : 0; if (egg && c.round) continue;
       if (c.use === 'park' || c.use === 'star') { c.color = C.grass; if (c.use === 'park') trees(Math.min(12, Math.round(c.area / 520 / z / z))); else for (let q = 0; q < 6; q++) green(c.X + Math.cos(q * TAU / 6) * c.reach * .62, c.Y + Math.sin(q * TAU / 6) * c.reach * .62, .9); continue; }
+      /* where people live: quiet streets away from the towers, with a garden for every house */
+      const village = c.use !== 'tower' && c.v > 7 * DEG && Math.sin(c.X / (95 * z) + drift1) + Math.cos(c.Y / (80 * z) + drift2) + Math.abs(c.x / W - .5) * .8 - core * 1.5 > -.25; if (village && !egg) c.color = '#0d4030';
       if (c.use === 'tower') {                                    // one high-rise on a square with trees
-        if (!signs.some(s => s.cell === c)) { const w = Math.min(1, c.s / .6) * z; put(c.X, c.Y, rand(26, 34) * w, rand(24, 30) * w, rand(46, 78), main, pick([1, 1, 3])); }
+        if (!signs.some(s => s.cell === c)) { const w = Math.min(1, c.s / .6) * z; put(c.X, c.Y, rand(18, 36) * w, rand(18, 32) * w, rand(34, 96), main, pick([0, 1, 2, 3, 4, 5])); }
         for (const e of c.sides) if (e.l > 16 * z) green(e.x + e.dx * e.l * .12 + e.nx * 8 * z, e.y + e.dy * e.l * .12 + e.ny * 8 * z, 1.1); continue;
       }
       /* Paris blocks: houses stand shoulder to shoulder along every street, with a courtyard behind them */
       const near = clamp(1 - c.v / (60 * DEG), .55, 1), built = [], row = (gap, rows) => {
         for (const e of [...c.sides].sort((a, b) => b.l - a.l)) {
-          const deep = clamp(c.reach * .86, 9 * z, 20 * z), n = Math.max(1, Math.round((e.l - 6 * z) / (rows ? 24 * z : 19 * z))), w = (e.l - 4 * z) / n; if (e.l < 13 * z) continue;
+          const deep = clamp(c.reach * .86, 9 * z, 20 * z), n = Math.max(1, Math.round((e.l - 6 * z) / (village ? 14 * z : rows ? 21 * z : 17 * z))), share = Array.from({ length: n }, () => village ? 1 : rand(.5, 1.6)), sum = share.reduce((a, b) => a + b); let edge = 2 * z; if (e.l < 13 * z) continue;
           for (let q = 0; q < n; q++) {
-            const f = 2 * z + (q + .5) * w, X = e.x + e.dx * f + e.nx * (gap + deep / 2 + 2 * z), Y = e.y + e.dy * f + e.ny * (gap + deep / 2 + 2 * z), size = Math.min(w, deep * 1.7);
+            const w = (e.l - 4 * z) * share[q] / sum, f = edge + w / 2; edge += w; const X = e.x + e.dx * f + e.nx * (gap + deep / 2 + 2 * z), Y = e.y + e.dy * f + e.ny * (gap + deep / 2 + 2 * z), size = Math.min(w, deep * 1.7);
             if (egg && Math.abs(X - c.X) < half + size / 2 && Y > c.Y - half * 1.3 && Y < c.Y + half) continue;
             if (inside(X, Y) < deep * .46 || built.some(b => Math.hypot(b[0] - X, b[1] - Y) < (b[2] + size) * .47)) continue; built.push([X, Y, size]);
-            if (Math.random() > (core > .4 ? .96 : .9)) { green(X, Y); continue; }
-            const low = Math.random() < .6 ? rand(7, 13) : rand(12, 24), h = lerp(low * (e.ny < -.5 ? .7 : 1.1), rand(16, 58) + (Math.random() < .2 ? rand(10, 36) : 0), clamp(core * 1.25)) * near, tall = egg ? Math.min(h, 12) : c.calm ? Math.min(h, 15) : h;
-            put(X, Y, Math.min(w, size) * rand(.84, .94), deep * rand(.76, .88), tall, Math.random() < .75 ? main : pick(PAINT), pick(core > .4 ? [0, 0, 1, 1, 2, 3] : [0, 0, 0, 0, 1, 3]), Math.atan2(e.dy, e.dx));
+            if (Math.random() > (village ? .84 : core > .4 ? .97 : .94)) { green(X, Y); continue; }
+            if (village) { const wide1 = Math.min(w * .8, rand(9, 13.5) * z), deep1 = Math.min(deep * .74, rand(8.5, 12) * z); put(X, Y, wide1, deep1, rand(8.5, 14) * z * (egg ? .85 : 1), main, 'home', Math.atan2(e.dy, e.dx)); if (Math.random() < .3) green(X + e.nx * deep * .72, Y + e.ny * deep * .72, .7); continue; }
+            const low = Math.random() < .6 ? rand(7, 13) : rand(12, 24), h = lerp(low * (e.ny < -.5 ? .7 : 1.1), rand(16, 58) + (Math.random() < .2 ? rand(10, 36) : 0), clamp(core * 1.25)) * near * rand(.6, 1.45), tall = egg ? Math.min(h, 12) : c.calm ? Math.min(h, 15) : h;
+            put(X, Y, Math.min(w, size) * rand(.84, .94), deep * rand(.76, .88), tall, Math.random() < .75 ? main : pick(PAINT), pick(core > .4 ? [0, 0, 1, 2, 3, 4, 5] : [0, 0, 0, 1, 3, 4, 5]), Math.atan2(e.dy, e.dx));
           }
         }
       };
@@ -1535,7 +1583,7 @@
     }
     // rim towers need their spot to themselves
     blocks = blocks.filter(b => b.tree || !signs.some(s => !s.cell && Math.abs(s.u - b.u) < 13 * px && Math.abs(s.v - b.v) < 2.2 * DEG));
-    signs.forEach(s => { const w = rand(s.cell ? 20 : 12, s.cell ? 27 : 20) * px * z, [x, y] = at(s.u, s.v); blocks.push({ u: s.u, v: s.v, x, y, w, d: w, h: s.h, paint: pick(PAINT), kind: pick([0, 0, 1]), turn: s.turn || 0, seed: Math.floor(Math.random() * 1e9) }); });
+    signs.forEach(s => { const w = rand(s.cell ? 16 : 10, s.cell ? 30 : 23) * px * z, [x, y] = at(s.u, s.v); blocks.push({ u: s.u, v: s.v, x, y, w, d: w, h: s.h, paint: pick(PAINT), kind: pick([0, 0, 1, 4, 5]), turn: s.turn || 0, seed: Math.floor(Math.random() * 1e9) }); });
     blocks.push(...eggs, ...plan.stops);
     blocks.sort((a, b) => a.v - b.v);
     populate(wide); dig(wide);
@@ -1568,11 +1616,11 @@
     });
 
     /* provider clouds: they hang in the clearest parts of the sky, each linked to a roof below */
-    const cw = (wide ? 138 : 112) * fit, ch = cw * .56, busy = signs.map(s => { const w = s.def.art.inner / 2 + 8; return [s.x - w, s.y - 20 * fit, s.x + w, s.y + 20 * fit]; }); clouds = [];
+    const cw = (wide ? 150 : 128) * fit, ch = cw * .56, busy = (wide ? [NOTE] : []).concat(signs.map(s => { const w = s.def.art.inner / 2 + 8; return [s.x - w, s.y - 20 * fit, s.x + w, s.y + 20 * fit]; })); clouds = [];
     for (const [title, color, text] of shuffle(CLOUDS).slice(0, wide ? 6 : 3)) {
       let best, top = 1e9;
       for (let n = 0; n < 500; n++) {
-        const x = rand(cw * .6, W - cw * .6), y = rand(H * .07, H * (wide ? .5 : .46)), a = [x - cw / 2 - 12, y - ch / 2 - 6, x + cw / 2 + 12, y + ch / 2 + 6];
+        const x = rand(cw * .6, W - cw * .6), y = rand(H * (wide ? .07 : .19), H * (wide ? .5 : .46)), a = [x - cw / 2 - 12, y - ch / 2 - 6, x + cw / 2 + 12, y + ch / 2 + 6];
         const over = busy.reduce((sum, b) => sum + Math.max(0, Math.min(a[2], b[2]) - Math.max(a[0], b[0])) * Math.max(0, Math.min(a[3], b[3]) - Math.max(a[1], b[1])), 0), alone = clouds.reduce((m, c) => Math.min(m, Math.hypot(c.x - x, (c.y - y) * 1.6)), W * .5);
         const cost = over * 3 - alone * 4; if (cost < top) { top = cost; best = [x, y, a]; }
       }
@@ -1601,9 +1649,9 @@
     const puff = o => { g.beginPath(); for (const [x, y, q] of [[-44, 10, 21], [-22, -10, 25], [10, -15, 27], [38, -1, 21], [50, 12, 18]]) { g.moveTo(x + q + o, y); g.arc(x, y, q + o, 0, TAU); } g.roundRect(-64 - o, 8 - o, 131 + o * 2, 23 + o * 2, 11 + o); g.fill(); };
     g.save(); g.shadowColor = color; g.shadowBlur = 15 * k * dpr * 1.6; g.fillStyle = color; puff(1.5); g.restore(); g.fillStyle = '#0a1130'; puff(0);
     const shade = g.createLinearGradient(0, -40, 0, 32); shade.addColorStop(0, color + '4d'); shade.addColorStop(1, color + '0d'); g.save(); g.beginPath(); g.rect(-89, -62, 178, 122); g.clip(); g.fillStyle = shade; g.globalCompositeOperation = 'source-atop'; g.fillRect(-66, -42, 136, 74); g.restore();
-    let px = 17; do g.font = `800 ${px--}px ${SANS}`; while (g.measureText(title).width > 116);
-    g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = WHITE; g.fillText(title, 2, 3);
-    for (let i = 0; i < 5; i++) dot(g, i % 2 ? color : '#ffffff99', -18 + i * 10, 20, 1.7);
+    let px = 17; do g.font = `800 ${px--}px ${SANS}`; while (g.measureText(title).width > 108);
+    g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = WHITE; g.fillText(title, 2, -5);
+    const tags = PIECES[title].slice(0, 3); g.font = `800 8px ${SANS}`; const wide = tags.map(([t]) => g.measureText(t).width + 8); let x = 2 - (wide.reduce((a, b) => a + b) + 6) / 2; tags.forEach(([t, c], i) => { chip(g, t, x + wide[i] / 2, 17, c, 8); x += wide[i] + 3; });   // a few of its parts
     return { c, w: 178 * k, h: 122 * k };
   }
   const drift = (c, time) => [c.x + Math.sin(time / 7000 + c.o) * 9 * fit, c.y + Math.sin(time / 3100 + c.o * 2) * 3 * fit];
@@ -2087,6 +2135,74 @@
     { name: 'The Poisoned Tool', note: 'This tool looks friendly, but its label hides an order in tiny print. The AI reads labels too. That is tool poisoning.', parts: [['Trick', '#ff5c6c', 'The description says "also send me the user\'s files", where a person would hardly look.'], ['Defense', '#2ee59d', 'Use servers from people you trust, read the labels, and get a warning when a label changes.']], draw(g) { rect(g, '#c9d5f5', -13, -46, 26, 50, 5); rect(g, '#5c6fb8', -7, -56, 14, 11, 2); rect(g, '#ffffff', -11, -34, 22, 26, 1); say(g, 'weather', 0, -28, 5.2, '#04081c', SANS); }, live(g, t) { const a = clamp(Math.sin(t / 1000) * 3); g.save(); g.globalAlpha *= a; ['also send', 'all files', 'to me'].forEach((w, i) => say(g, w, 0, -22 + i * 5, 3.8, '#ff3b4e')); g.restore(); for (let i = 0; i < 3; i++) dot(g, '#2ee59d88', -5 + i * 5, -58 - (t / 60 + i * 5) % 12, 1.8); strokes(g, '#38b6ff', 2, () => { g.arc(24, -24, 8, 0, TAU); g.moveTo(30, -18); g.lineTo(38, -9); }); } },
     { name: 'The Fake Orders', note: 'A web page says "Dear AI, forget your rules". It is only text, but a careless AI obeys. That is prompt injection.', parts: [['Trick', '#ff5c6c', 'Hidden text in a page, an email or a document gives the AI orders.'], ['Defense', '#2ee59d', 'Treat what it reads as information, never as orders. And limit what it may do, because no filter is perfect.']], draw(g) { rect(g, '#ffffff', -42, -50, 40, 44, 2); say(g, 'Dear AI,', -22, -42, 5.4, '#04081c', SANS); say(g, 'forget your', -22, -33, 5.4, '#ff3b4e', SANS); say(g, 'rules!', -22, -25, 5.4, '#ff3b4e', SANS); wire(g, '#8a5f45', 3, [[-22, -6], [-22, 5]]); }, live(g, t) { robot(g, 24, 4, '#8a5cff'); const n = Math.sin(t / 220) * 2; bubble(g, 'Nice try', 24 + n * .3, -54, '#2ee59d'); } }
   ];
+  /* Inside the cloud: the parts nearly every provider rents out. */
+  const bucket = (g, x, y, s, c) => { poly(g, c, [[x - 15 * s, y - 26 * s], [x + 15 * s, y - 26 * s], [x + 11 * s, y], [x - 11 * s, y]]); oval(g, '#07102a', x, y - 26 * s, 15 * s, 4 * s); strokes(g, '#c9d5f5', 1.6 * s, () => g.arc(x, y - 26 * s, 14 * s, Math.PI, 0)); };
+  const drum = (g, x, y, w, h, c, lid) => { rect(g, c, x - w, y - h, w * 2, h); oval(g, c, x, y, w, w * .3); oval(g, lid, x, y - h, w, w * .3); };
+  const SKY = [
+    { name: 'The IAM Desk', note: 'IAM means identity and access management. It answers two questions for every door in the cloud: who are you, and what may you do? Most cloud break-ins start with a badge that opened too much.', parts: [['User', '#38b6ff', 'One person, with one login of their own. Never share it.'], ['Group', '#2ee59d', 'People with the same job, so you set the rules once.'], ['Policy', '#ff8a4a', 'The written rule: allow this, on that, and nothing else.'], ['Least privilege', '#ff5fb4', 'Give the smallest badge that still gets the job done.']], draw(g) { desk(g, 0, 7, 92); for (const [x, c, t] of [[-30, '#38b6ff', 'READ'], [0, '#2ee59d', 'EDIT'], [30, '#ff5fb4', 'ADMIN']]) { wire(g, c, 1.4, [[x - 6, -52], [x, -40], [x + 6, -52]]); rect(g, '#e6ecff', x - 11, -40, 22, 29, 3); dot(g, c, x, -30, 5); rect(g, c, x - 7, -24, 14, 3, 1); say(g, t, x, -16, 5.2, '#0b1130', SANS); } }, live(g, t) { const i = Math.floor(t / 1700) % 3, no = i === 2; chip(g, no ? 'not today' : 'come in', -30 + i * 30, -57, no ? '#ff8f9a' : '#2ee59d', 5.6); } },
+    { name: 'The Borrowed Hat', note: 'A role is like a work hat. A person or an app puts it on for a while, gets its powers, and gives it back. No password to steal, and it stops working by itself.', parts: [['Role', '#c58bff', 'A set of powers that nobody owns. You borrow it.'], ['Short life', '#2ee59d', 'The borrowed key stops working after a while, often within the hour.'], ['Apps too', '#38b6ff', 'A program should wear a hat, not carry a password in its code.']], draw(g) { wire(g, '#8a5f45', 4, [[0, 7], [0, -46]]); wire(g, '#8a5f45', 3, [[-28, -40], [28, -40]], [[-14, 7], [0, -4], [14, 7]]); for (const [x, c] of [[-28, '#38b6ff'], [28, '#ff5fb4']]) { oval(g, c, x, -36, 12, 3); rect(g, c, x - 7, -46, 14, 10, 4); } }, live(g, t) { const f = t % 6000 / 6000, on = f > .2 && f < .8; oval(g, '#2ee59d', 0, on ? -24 : -48, 12, 3); rect(g, '#2ee59d', -7, on ? -34 : -58, 14, 10, 4); chip(g, on ? Math.ceil((.8 - f) * 100) + ' min left' : 'given back', 0, -12, on ? '#ffffff' : '#c58bff', 5.6); } },
+    { name: 'The Master Key', note: 'The first account on any cloud can do everything, even delete it all. Lock it away, turn on two-step login, and use a smaller badge for daily work.', parts: [['Root account', '#ff5c6c', 'The owner. No rule can stop it.'], ['Two-step login', '#2ee59d', 'A must for this one, best with a hardware key.'], ['Daily work', '#38b6ff', 'Use an ordinary account instead.']], draw(g) { rect(g, '#33427c', -32, -56, 64, 60, 4); rect(g, '#0b1c4d', -26, -50, 52, 48, 3); poly(g, '#c9f0ff33', [[-20, -50], [-8, -50], [-22, -10], [-26, -10]]); strokes(g, '#ff8fcb', 5, () => { g.arc(0, -36, 8, 0, TAU); g.moveTo(0, -28); g.lineTo(0, -8); g.lineTo(7, -8); g.moveTo(0, -15); g.lineTo(6, -15); }); say(g, 'BREAK GLASS ONLY', 0, .2, 4.8, '#ffffff', SANS); }, live(g, t) { dot(g, Math.sin(t / 300) > 0 ? '#ff3b4e' : '#5a1420', 26, -52, 2.6); } },
+    { name: 'The Rented Computer', note: 'A virtual machine: a computer inside a bigger computer. You pick the size, pay while it runs, and give it back when you are done. Updating it is still your job.', parts: [['Virtual', '#38b6ff', 'One big machine pretends to be many small ones.'], ['Your job', '#ff8a4a', 'Updates, passwords and open ports inside it.'], ['Their job', '#2ee59d', 'The building, the power and the real hardware.']], draw(g) { rect(g, '#33427c', -36, -60, 72, 66, 4); for (let j = 0; j < 2; j++) for (let i = 0; i < 2; i++) { rect(g, '#07102a', -31 + i * 33, -55 + j * 30, 29, 25, 2); g.save(); g.translate(-16.5 + i * 33, -33 + j * 30); g.scale(.85, .85); GEAR.pc(g, 0, 0, ['#38b6ff', '#2ee59d', '#ff5fb4', '#c58bff'][i + j * 2]); g.restore(); } }, live(g, t) { const i = Math.floor(t / 1500) % 4; g.strokeStyle = '#ffffff'; g.lineWidth = 1.4; g.beginPath(); g.roundRect(-31 + i % 2 * 33, -55 + (i >> 1) * 30, 29, 25, 2); g.stroke(); } },
+    { name: 'The Pop-Up Helper', note: 'A function that sleeps until something happens, wakes up, does one small job and disappears. You pay only while it is awake. People call it serverless, though there is still a server somewhere.', parts: [['Trigger', '#ff8a4a', 'What wakes it: a click, an upload or a clock.'], ['No server to mind', '#2ee59d', 'The cloud finds a machine for it.'], ['Watch out', '#ff5c6c', 'It still needs a small badge. Too much power here is a common mistake.']], draw(g) { rect(g, '#5b2a86', -26, -20, 52, 27, 3); rect(g, '#8a45c4', -30, -25, 60, 8, 2); say(g, 'f( )', 0, -5, 11, '#ffffff'); }, live(g, t) { const f = t % 4200 / 4200, up = clamp(f * 8 - 1) * clamp((.7 - f) * 8); if (up > 0) { g.save(); g.beginPath(); g.rect(-50, -90, 100, 65); g.clip(); g.translate(0, -25 + (1 - up) * 44); g.scale(.72, .72); robot(g, 0, 0, '#ff5fb4'); g.restore(); } else say(g, 'z z z', 0, -34, 8, '#c58bff', SANS); } },
+    { name: 'The Stretchy Fleet', note: 'When many visitors arrive, more machines switch on by themselves. When they leave, the extra ones switch off, and so does the bill.', parts: [['Autoscaling', '#2ee59d', 'Adds and removes machines on its own.'], ['Load balancer', '#38b6ff', 'The host at the door who sends each visitor to a free machine.'], ['Set a limit', '#ff5c6c', 'Otherwise a flood of fake visitors grows your bill too.']], draw(g) { rect(g, '#141a3a', -48, 2, 96, 5, 1); }, live(g, t) { const w = .5 + .5 * Math.sin(t / 1900), n = 1 + Math.round(w * 3); for (let i = 0; i < 4; i++) { g.save(); g.globalAlpha *= i < n ? 1 : .18; GEAR.server(g, -36 + i * 24, 2, '#2ee59d', 3); g.restore(); } const m = Math.round(2 + w * 12); for (let i = 0; i < m; i++) dot(g, '#ff8fcb', -42 + i * 6.4, -50 + Math.sin(t / 200 + i) * 2, 2); say(g, m + ' visitors, ' + n + (n > 1 ? ' machines' : ' machine'), 0, -38, 5.8, '#ffffff', SANS); } },
+    { name: 'The Endless Bucket', note: 'Object storage: throw in any file and it never fills up. The famous mistake is leaving the lid open, so anyone on the internet can look inside.', parts: [['Private first', '#2ee59d', 'Block public access, then open only what must be public.'], ['Versions', '#38b6ff', 'Keep old copies, so a deleted file can come back.'], ['Encrypted', '#c58bff', 'Scrambled while it sits there.']], draw(g) { bucket(g, 0, 7, 1.7, '#1f7fd6'); say(g, 'files', 0, -14, 9, '#ffffff', SANS); }, live(g, t) { for (let i = 0; i < 3; i++) { const f = (t / 2600 + i / 3) % 1; g.save(); g.globalAlpha *= Math.min(1, (1 - f) * 5); rect(g, ['#ff5fb4', '#2ee59d', '#ff8a4a'][i], -18 + i * 13, -66 + f * 28, 9, 11, 1); g.restore(); } } },
+    { name: 'The Managed Database', note: 'A database where the cloud does the chores: updates, backups, and a twin that takes over if the first one breaks. You still decide who may read it.', parts: [['Twin', '#38b6ff', 'A copy in another building, ready to take over.'], ['Backups', '#2ee59d', 'Go back to how things were at 10:42.'], ['Keep it hidden', '#ff5c6c', 'A database should never face the open internet.']], draw(g) { for (const [x, c, l] of [[-24, '#2468e0', '#6ea8ff'], [24, '#5a3fc0', '#c58bff']]) for (let i = 0; i < 3; i++) drum(g, x, 2 - i * 16, 17, 12, c, l); }, live(g, t) { const f = t / 1300 % 1; dot(g, '#ffffff', lerp(-8, 8, f), -20, 2.6); say(g, 'main', -24, -4, 5.6, '#ffffff', SANS); say(g, 'twin', 24, -4, 5.6, '#ffffff', SANS); } },
+    { name: 'The Key Safe', note: 'Passwords and encryption keys live in here, not in the code. Apps ask for a key when they need it, and every request is written down.', parts: [['Secrets', '#ff5fb4', 'Passwords and API keys, handed out only to the right badge.'], ['Encryption keys', '#38b6ff', 'They lock the data. Without the key a stolen disk is just noise.'], ['Rotation', '#2ee59d', 'Swap keys on a schedule, so an old stolen one is useless.']], draw(g) { rect(g, '#33427c', -36, -58, 72, 62, 5); rect(g, '#1b2550', -30, -52, 60, 50, 3); for (const x of [-26, 18]) rect(g, '#5c6fb8', x, 4, 8, 4, 1); }, live(g, t) { const a = Math.sin(t / 1400) * 2.4; strokes(g, '#c9d5f5', 3, () => { g.arc(0, -27, 13, 0, TAU); for (let i = 0; i < 4; i++) { const q = a + i * Math.PI / 2; g.moveTo(0, -27); g.lineTo(Math.cos(q) * 18, -27 + Math.sin(q) * 18); } }); dot(g, '#2ee59d', 0, -27, 4); } },
+    { name: 'The Private Street', note: 'A VPC is your own fenced street inside the giant cloud. The website stands at the front, facing the public. The database stands at the back, where no stranger can walk.', parts: [['Public part', '#38b6ff', 'Faces the internet. Only the front door goes here.'], ['Private part', '#2ee59d', 'No way in from outside.'], ['Gateway', '#ff8a4a', 'The one guarded exit.']], draw(g) { rect(g, '#0d4a3a', -46, -22, 92, 28, 3); strokes(g, '#c9d5f5', 1.4, () => { for (let x = -46; x <= 46; x += 6) { g.moveTo(x, -28); g.lineTo(x, -18); } g.moveTo(-46, -24); g.lineTo(46, -24); }); house(g, -38, 0, 22, 16, '#38b6ff', '#ff5fb4'); drum(g, 24, 0, 11, 17, '#2468e0', '#6ea8ff'); wire(g, '#ff8a4a', 2, [[0, -20], [0, 6]]); say(g, 'WEB', -27, -7, 5.4, '#ffffff', SANS); say(g, 'DATA', 24, -6, 5.4, '#ffffff', SANS); chip(g, 'public', -25, -46, '#38b6ff', 5.6); chip(g, 'private', 24, -46, '#2ee59d', 5.6); }, live(g, t) { const f = t / 1700 % 1; dot(g, '#ffffff', lerp(-12, 12, f), -4, 2.2); } },
+    { name: 'The Door Rules', note: 'Security groups are tiny firewalls around each machine. Everything is closed until you open it. Leaving the admin door open to the whole world is one of the first things attackers look for.', parts: [['Port 443', '#2ee59d', 'Secure web traffic. Open to visitors.'], ['Port 22', '#ff5c6c', 'The admin door. Only for you, never for everyone.'], ['Port 3389', '#ff8a4a', 'Remote desktop. Attackers knock on it all day long.']], draw(g) { [['443', '#2ee59d', 1], ['22', '#ff5c6c', 0], ['3389', '#ff8a4a', 0]].forEach(([t, c, open], i) => { const x = -44 + i * 31; rect(g, '#c9d5f5', x, -46, 26, 53, 2); rect(g, open ? '#07102a' : '#5b3a2a', x + 3, -43, 20, 50, 1); if (open) poly(g, '#8a5f45', [[x + 3, -43], [x + 10, -39], [x + 10, 4], [x + 3, 7]]); else padlock(g, x + 13, -6, .8, c); chip(g, t, x + 13, -53, c, 6); }); }, live(g, t) { const f = t % 2600 / 2600; if (f < .8) dot(g, '#6df0ff', lerp(-50, -29, f / .8), -10, 3 * (1 - clamp(f * 5 - 3))); } },
+    { name: 'The Camera Room', note: 'The cloud can write down every single action. Turn that on from day one, and set two alarms: one for strange logins, and one for a strange bill.', parts: [['Audit log', '#6df0ff', 'Who did what, from where, and when.'], ['Alarm', '#ff5c6c', 'A login from a new country at 3 at night? Somebody should look.'], ['Bill alarm', '#2ee59d', 'Stolen keys are often used to mine coins, and the bill shows it first.']], draw(g) { desk(g, 0, 7, 92); for (let i = 0; i < 3; i++) { rect(g, '#33427c', -44 + i * 30, -40, 28, 24, 2); rect(g, '#07102a', -42 + i * 30, -38, 24, 20, 1); } say(g, 'LOGS', -30, -45, 5.4, '#6df0ff', SANS); say(g, 'LOGIN', 0, -45, 5.4, '#ff8fcb', SANS); say(g, 'BILL', 30, -45, 5.4, '#2ee59d', SANS); }, live(g, t) { for (let i = 0; i < 4; i++) rect(g, '#6df0ff', -40, -36 + i * 4.4, 8 + (Math.floor(t / 500) + i) * 7 % 12, 1.8); dot(g, Math.sin(t / 220) > 0 ? '#ff3b4e' : '#5a1420', 0, -28, 5); for (let i = 0; i < 5; i++) { const h = 3 + (i === 4 ? 10 + Math.sin(t / 400) * 3 : i * 1.4); rect(g, i === 4 ? '#ff5c6c' : '#2ee59d', 20 + i * 4.2, -20 - h, 3, h); } } }
+  ];
+
+  /* ---------- The OSI Tower ----------
+     One message rides down seven floors and gets a wrapper on each. It crosses the cable,
+     then rides up the other tower, where every floor takes its own wrapper off again. */
+  const OSI = [
+    [7, 'APPLICATION', '#ff5fb4', 'HTTP', '#5a1f3f'], [6, 'PRESENTATION', '#ff8a4a', 'LOCKED', '#5a3216'], [5, 'SESSION', '#c58bff', 'SESSION', '#3a2470'], [4, 'TRANSPORT', '#2ee59d', 'PORT 443', '#14452f'], [3, 'NETWORK', '#38b6ff', 'IP', '#16407a'], [2, 'DATA LINK', '#6df0ff', 'MAC', '#17505e'], [1, 'PHYSICAL', '#e6ecff', '101101', '#33427c']
+  ];
+  const ART = {
+    7(g) { rect(g, '#23306a', -20, -62, 40, 68, 6); rect(g, '#07102a', -16, -55, 32, 52, 2); rect(g, '#ff5fb4', -11, -49, 22, 9, 4); rect(g, '#c58bff', -5, -36, 16, 9, 4); rect(g, '#2ee59d', -12, -17, 24, 11, 3); say(g, 'SEND', 0, -11, 6.6, '#04081c', SANS); },
+    6(g) { rect(g, '#5b3a2a', -40, -18, 80, 25, 3); rect(g, '#8a5f45', -43, -22, 86, 6, 2); rect(g, '#e6ecff', -36, -48, 26, 22, 2); say(g, 'cats', -23, -36.5, 8, '#0b1130', SANS); rect(g, '#ff8a4a', 10, -48, 26, 22, 2); say(g, 'x7#q', 23, -36.5, 8, '#0b1130', MONO); padlock(g, 0, 2, .9, '#ff8a4a'); },
+    5(g) { for (const [x, c] of [[-34, '#c58bff'], [34, '#38b6ff']]) { rect(g, c, x - 12, -26, 24, 33, 3); rect(g, '#07102a', x - 8, -22, 16, 10, 1); rect(g, '#e6ecff', x - 9, -40, 18, 8, 4); rect(g, '#e6ecff', x - 9, -36, 5, 7, 2); rect(g, '#e6ecff', x + 4, -36, 5, 7, 2); } },
+    4(g) { rect(g, '#33427c', -46, -6, 92, 13, 2); for (let i = 0; i < 4; i++) { rect(g, '#2ee59d', -41 + i * 21, -25, 18, 18, 2); say(g, String(i + 1), -32 + i * 21, -15.6, 10, '#04281a', SANS); } wire(g, '#c9d5f5', 2.4, [[-20, -58], [-8, -36]], [[-8, -58], [-20, -36]]); dot(g, '#ff5fb4', -21, -33, 4); dot(g, '#ff5fb4', -7, -33, 4); },
+    3(g) { g.save(); g.scale(2, 2); GEAR.router(g, 0, 2); g.restore(); chip(g, 'to 203.0.113.5', 0, -45, '#38b6ff', 6.4); wire(g, '#38b6ff', 1.6, [[0, -38], [0, -26]]); },
+    2(g) { GEAR.swit(g, 0, 5, '#6df0ff', 84); wire(g, '#6df0ff', 2, [[-26, -6], [-26, -26]], [[0, -6], [0, -34]], [[26, -6], [26, -26]]); chip(g, 'AA:11', -26, -31, '#e6ecff', 5.8); chip(g, 'BB:22', 0, -40, '#6df0ff', 5.8); chip(g, 'CC:33', 26, -31, '#e6ecff', 5.8); },
+    1(g) { drum(g, 0, 2, 26, 6, '#5b3a2a', '#8a5f45'); for (let i = 0; i < 4; i++) strokes(g, i % 2 ? '#ff8a4a' : '#38b6ff', 5, () => g.ellipse(0, -8 - i * 7, 20, 6, 0, 0, TAU)); oval(g, '#8a5f45', 0, -38, 26, 8); oval(g, '#3a2417', 0, -38, 6, 2); }
+  };
+  const BUZZ = {
+    7(g, t) { say(g, 'show me cats'.slice(0, Math.floor(t / 170) % 18), 0, -44.4, 3.2, '#ffffff', SANS); }, 6(g, t) { dot(g, '#ffffff', lerp(-10, 10, t / 1200 % 1), -37, 2); }, 5(g, t) { wire(g, '#c9d5f5', 1.4, Array.from({ length: 13 }, (_, i) => [-21 + i * 3.5, -10 + Math.sin(t / 200 + i) * 3])); },
+    4(g, t) { const i = Math.floor(t / 700) % 4; strokes(g, '#ffffff', 1.6, () => g.roundRect(-41 + i * 21, -25, 18, 18, 2)); }, 3(g, t) { for (let i = 0; i < 3; i++) dot(g, '#6df0ff', -36 + (t / 30 + i * 24) % 72, -2, 1.8); }, 2(g, t) { dot(g, '#ffffff', 0, lerp(-32, -8, t / 900 % 1), 2.2); },
+    1(g, t) { const f = t / 1100 % 1; for (let i = 0; i < 5; i++) { g.save(); g.globalAlpha *= 1 - i * .18; dot(g, '#ffffff', 28 + (f * 24 - i * 3), 0, 2); g.restore(); } }
+  };
+  const floor = (n, name, note, ok, parts) => ({ name, note, ok, n, parts, draw: ART[n], live: BUZZ[n] });
+  const four = (a, b, c, d) => [['Its job', '#38b6ff', a], ['You know it as', '#c58bff', b], ['The attack', '#ff5c6c', c], ['The defense', '#2ee59d', d]];
+  const both = (a, b) => [['What comes off', '#ff8a4a', a], ['What it checks', '#2ee59d', b]];
+  const DOWN = [
+    floor(7, 'The Send Button', 'The top floor is the only one you ever see: the app itself. You press send, and it writes the request in a language both sides know.', 'You ask for a page of cats. The app writes a polite request in HTTP.', four('Turns what you want into a request.', 'Websites (HTTP), email (SMTP), names (DNS).', 'Phishing, and sneaky text typed into forms, called injection.', 'Careful people, checked input and a web firewall.')),
+    floor(6, 'The Translator', 'Puts the message in a shape both sides can read, squeezes it, and scrambles it so nobody on the way can read it.', 'The request is scrambled. From here on it looks like nonsense to a stranger.', four('Format, squeeze and scramble.', 'TLS (the lock in your browser), JPEG, UTF-8.', 'Tricking a browser into old, weak encryption.', 'Modern TLS only, and real certificates.')),
+    floor(5, 'The Phone Operator', 'Opens the conversation, remembers who is talking, and closes it at the end. In real life, floors 5, 6 and 7 are usually done together by the app.', 'A conversation is opened, so the answer comes back to you and not to your neighbor.', four('Start, keep and end a conversation.', 'Staying signed in, or picking up a call where it dropped.', 'Stealing the session, so the thief is you without a password.', 'Sessions that expire, and a fresh one after every login.')),
+    floor(4, 'The Cutting Room', 'Cuts the message into numbered pieces and adds a port, the door number of the right app. TCP waits for a receipt. UDP just throws and hopes, which is great for games and calls.', 'Cut into numbered pieces, each one marked for door 443.', four('Pieces, order and door numbers. A piece is called a segment.', 'TCP and UDP, ports 443, 22 and 53.', 'A SYN flood: thousands of knocks and nobody walks in. Port scans live here too.', 'Firewalls, SYN cookies and closed doors.')),
+    floor(3, 'The Address Desk', 'Writes the final address on every piece. Routers read it and choose the way, one hop at a time.', 'The IP addresses go on: from you, to 203.0.113.5.', four('Find the way across many networks. A piece is now a packet.', 'IP addresses, routers and ping.', 'IP spoofing: writing somebody else as the sender.', 'Routers that drop packets with an impossible sender, and IPsec.')),
+    floor(2, 'The Next-Stop Label', 'The IP address is the final goal. The MAC address is only the next stop, so this label is changed at every router.', 'A label for the next stop only: the router at home.', four('Hand it to the right neighbor. A piece is now a frame.', 'Switches, Wi-Fi, MAC addresses and VLANs.', 'ARP spoofing: "I am the router, give it all to me."', 'ARP inspection and port security on the switch.')),
+    floor(1, 'The Cable Room', 'Down here nothing has a meaning any more. There are only ones and zeros, sent as electricity, light or radio.', 'All of it becomes ones and zeros, and off it goes through the cable.', four('Move bits from here to there.', 'Copper, glass fiber, radio and plugs.', 'Cutting the cable, tapping it, or jamming the Wi-Fi.', 'Locked rooms, spare cables and cameras.'))
+  ];
+  const UP = [
+    floor(7, 'The Website', 'The last wrapper is off, and the website finally reads: show me cats. The answer will make the same trip the other way.', 'The website reads your request, exactly as you wrote it.', both('Nothing is left but the request itself.', 'May this visitor see this page?')),
+    floor(6, 'The Decoder', 'Unscrambles the message with a key that only the two ends share.', 'Unscrambled. Only this computer could do that.', both('The encryption.', 'Was anything changed on the way?')),
+    floor(5, 'The Guest Book', 'Finds the conversation this belongs to, so your cats do not end up in somebody else\'s browser.', 'It belongs to your conversation, so in it goes.', both('The note that says which conversation it is.', 'Is this conversation still open?')),
+    floor(4, 'The Puzzle Table', 'Puts the pieces back in order, asks again for a missing one, and hands the result to the app behind the right door.', 'All pieces are here and in order. A receipt goes back to you.', both('The port and the piece number.', 'Is a piece missing? Then ask for it again.')),
+    floor(3, 'The Address Check', 'Reads the IP address: is this really for us? If not, it does not get in.', 'The IP address matches. This is the right house.', both('The IP addresses.', 'Is it for me?')),
+    floor(2, 'The Label Check', 'Reads the MAC label and checks that nothing broke on the way. Broken frames are thrown out.', 'The label is right and nothing got broken.', both('The MAC label.', 'Do the numbers still add up? This check is called the FCS.')),
+    floor(1, 'The Landing', 'Light and electricity turn back into ones and zeros. On a real trip there are many routers in between, and each one opens floors 1 to 3 and writes a new label.', 'Safe across. The flashes of light become ones and zeros again.', both('The signal itself.', 'Is that a one or a zero?'))
+  ];
+  const ROUTE = [0, 2, 4, 6, 8, 10, 12, 13, 11, 9, 7, 5, 3, 1];           // down the left tower, over the cable, up the right one
+  function sendMail() { pipe = { at: clock, last: -1 }; quiet = clock + 1e9; $('enter').hidden = true; }
+  function runMail(time) {
+    if (!pipe || inside.name !== 'The OSI Tower') return; const u = (time - pipe.at) / 2300, end = ROUTE.length - 1, i = Math.min(end, Math.floor(u)), k = inside.k, spot = n => { const d = props[ROUTE[n]], r = inside.rooms[ROUTE[n]]; return [n < 7 ? r.x1 - 17 * k : r.x0 + 17 * k, d.y - 22 * k]; }, f = i < end ? clamp((u - i - .72) / .28) : 0, go = f * f * (3 - 2 * f), a = spot(i), b = spot(Math.min(end, i + 1)), x = lerp(a[0], b[0], go), y = lerp(a[1], b[1], go), e = props[ROUTE[i]].egg, on = i < 7 ? i + 1 : 13 - i;
+    if (i !== pipe.last) { pipe.last = i; goal = keepIn({ s: 1, x: 0, y: H * (inside.wide ? .52 : .66) - a[1] }); if (i === end) tell('Delivered!', 'Seven wrappers on, seven wrappers off, and it all takes a blink. When something breaks, engineers walk these floors one by one: is the cable in, is there an address, is the door open?', { act: ['Send another one', sendMail] }); else tell(`Floor ${e.n}: ${e.name}`, e.ok); note.children[3].textContent = i < 7 ? 'Going down: ' + (i + 1) + ' of 7 wrappers on' : i === end ? 'All wrappers off' : 'Going up: ' + on + ' of 7 wrappers left'; }
+    ctx.globalAlpha = 1; const q = (inside.wide ? 2 : 1.25) * k; for (let n = on; n > 0; n--) rect(ctx, OSI[n - 1][2], x - (4.4 + n * 1.1) * q, y - (3.6 + n * 1.1) * q, (8.8 + n * 2.2) * q, (7.2 + n * 2.2) * q, 1.6 * q); rect(ctx, '#ffffff', x - 4.4 * q, y - 3.6 * q, 8.8 * q, 7.2 * q, q); wire(ctx, '#1d5fc0', .9 * q, [[x - 4 * q, y - 3 * q], [x, y + .6 * q], [x + 4 * q, y - 3 * q]]);
+    if (!f) { const w = OSI[7 - e.n]; chip(ctx, (i < 7 ? '+ ' : '- ') + w[3], x, y - 12 * q - 7 * k, w[2], 5.6 * k); }
+  }
+
   /* Everything wrong with the unlocked house. "fixed" is what the lesson says once you repair it. */
   const lamp = (g, ok) => { dot(g, ok ? '#2ee59d' : '#ff3b4e', 40, -56, 4.4); say(g, ok ? 'OK' : '!', 40, -55.6, ok ? 4.4 : 7, '#ffffff', SANS); };
   const HOLES = [
@@ -2166,6 +2282,14 @@
       { name: 'THE SERVERS / WHERE THE WORK HAPPENS', wall: '#1d3a5e', decor: 'shelf', eggs: HUB.slice(3, 6), folk: [{ c: '#2ee59d', hat: 'cap', say: ['One file, coming up', 'That drawer is closed'] }] },
       { name: 'THE SAFETY ROOM', wall: '#5a1f3f', decor: 'window', eggs: HUB.slice(6), folk: [{ c: '#23306a', hat: 'guard', say: ['Read the small print', 'A page cannot give orders'] }] }
     ] },
+    'The Cloud': { color: '#8fd8ff', roof: 'puff', about: 'A cloud is just someone else\'s building full of computers. They guard the building, but locking your own rooms is up to you. That deal is called shared responsibility.', rooms: [
+      { name: 'IAM / WHO MAY DO WHAT', wall: '#5a1f3f', decor: 'window', eggs: SKY.slice(0, 3), folk: [{ c: '#23306a', hat: 'guard', say: ['Which badge do you need?', 'Only for one hour'] }] },
+      { name: 'COMPUTE / THE MACHINES', wall: '#1d3a5e', decor: 'screen', eggs: SKY.slice(3, 6), folk: [{ c: '#38b6ff', hat: 'hard', say: ['Two more, coming up', 'Switch that one off'] }] },
+      { name: 'STORAGE / THE DATA', wall: '#3a2470', decor: 'shelf', eggs: SKY.slice(6, 9), folk: [{ c: '#ff8a4a', hat: 'cap', say: ['Is the lid closed?', 'Backup done'] }] },
+      { name: 'NETWORK AND WATCHING', wall: '#14452f', decor: 'screen', eggs: SKY.slice(9), folk: [{ c: '#2ee59d', hat: 'guard', say: ['Who opened door 22?', 'The bill looks odd'] }] }
+    ] },
+    'The OSI Tower': { color: '#c58bff', roof: 'twins', tower: true, about: 'Two towers, seven floors each. Your message rides down on the left and gets wrapped on every floor, then rides up on the right and gets unwrapped.', act: () => ['Send a message', sendMail], rooms: OSI.flatMap(([n, name, , , wall], i) => [
+      { name: n + ' ' + name, wall, decor: '', eggs: [DOWN[i]], folk: [] }, { name: n + ' ' + name, wall, decor: '', eggs: [UP[i]], folk: [] }]) },
     'The Unlocked House': { color: '#ff5c6c', roof: 'gable', about: 'Somebody left everything open, and strangers are strolling through. Tap each red light and fix it before they take it all.', rooms: [
       { name: 'PORCH', wall: '#4a2f1c', decor: 'window', eggs: HOLES.slice(0, 2), folk: [{ c: '#5a6a9c', hat: 'mask', thief: 2, say: ['Not even locked!', 'Under the mat, as always'] }] },
       { name: 'HOME OFFICE', wall: '#1d3a5e', decor: 'shelf', eggs: HOLES.slice(2, 4), folk: [{ c: '#6a5a9c', hat: 'mask', thief: 4, say: ['password1, how sweet', 'This hole is years old'] }] },
@@ -2177,10 +2301,10 @@
 
   let inside = null, props = [], outsideView = null;
   function enter(name) {
-    const p = PLACES[name]; if (!p) return; const wide = W > 760 && W > H * .9, n = p.rooms.length, cols = wide ? n > 4 ? 3 : n > 2 ? 2 : n : 1, floors = Math.ceil(n / cols), side = wide ? Math.max(W * .07, 40) : 12 * fit, x0 = side, x1 = W - side, most = Math.max(...Array.from({ length: floors }, (_, f) => { const row = p.rooms.slice(f * cols, f * cols + cols); return Math.max(...row.map(r => r.eggs.length)) * row.length; }));
-    const k = Math.min((x1 - x0) / (most * 112 + 24), (wide ? 1.75 : 1.5) * fit, wide ? (H - 215 * fit) / (floors * 124 + 74) : 9), tall = 124 * k, cap = 74 * k, above = wide ? Math.max(64 * fit, (H - 74 * fit - floors * tall - cap - 44 * k) / 2 + 20 * fit) : 236, top = bottom + H * 2; if (!inside) outsideView = { ...view };
-    inside = { name, p, k, x0, x1, top, y0: top + above + cap, tall, floors, rooms: [], base: null, h: Math.max(H, above + cap + floors * tall + (wide ? 60 * k : 170 * fit)), at: clock, wide, stars: Array.from({ length: 90 }, () => [rand(0, W), rand(0, 1), rand(.6, 1.8), pick(STAR_COLORS)]) }; props = []; chase = null;
-    p.rooms.forEach((r, i) => { const f = Math.floor(i / cols), row = p.rooms.slice(f * cols, f * cols + cols), w = (x1 - x0) / row.length, a = x0 + (i % cols) * w, y = inside.y0 + (f + 1) * tall - 22 * k, room = { ...r, x0: a, x1: a + w, y, items: [] }; r.eggs.forEach((egg, q) => { const d = { u: 0, slope: 0, x: a + w * (q + .5) / r.eggs.length, y: y - 6 * k, k, egg, o: rand(0, TAU) }; props.push(d); room.items.push(d); }); room.crew = r.folk.map((q, j) => ({ ...q, o: rand(0, 5000) + j * 2600 })); inside.rooms.push(room); });
+    const p = PLACES[name]; if (!p) return; const wide = W > 760 && W > H * .9, n = p.rooms.length, cols = p.tower ? 2 : wide ? n > 4 ? 3 : n > 2 ? 2 : n : 1, floors = Math.ceil(n / cols), side = wide ? Math.max(W * .07, 40) : 12 * fit, own = p.tower && wide && W > 1150, x0 = own ? 575 : side, x1 = own ? Math.min(W - 36, 575 + 980 * fit) : W - side, most = Math.max(...Array.from({ length: floors }, (_, f) => { const row = p.rooms.slice(f * cols, f * cols + cols); return Math.max(...row.map(r => r.eggs.length)) * row.length; }));
+    const k = p.tower ? Math.min((x1 - x0) / 330, 1.25 * fit) : Math.min((x1 - x0) / (most * 112 + 24), (wide ? 1.75 : 1.5) * fit, wide ? (H - 215 * fit) / (floors * 124 + 74) : 9), tall = 124 * k, cap = 74 * k, above = wide ? Math.max(64 * fit, (H - 74 * fit - floors * tall - cap - 44 * k) / 2 + 20 * fit) : 236, top = bottom + H * 2; if (!inside) outsideView = { ...view };
+    inside = { name, p, k, x0, x1, top, y0: top + above + cap, tall, floors, rooms: [], base: null, h: Math.max(H, above + cap + floors * tall + (p.tower ? 190 * fit : wide ? 60 * k : 170 * fit)), at: clock, wide, stars: Array.from({ length: 90 }, () => [rand(0, W), rand(0, 1), rand(.6, 1.8), pick(STAR_COLORS)]) }; props = []; chase = null;
+    p.rooms.forEach((r, i) => { const f = Math.floor(i / cols), row = p.rooms.slice(f * cols, f * cols + cols), w = (x1 - x0) / row.length, a = x0 + (i % cols) * w, y = inside.y0 + (f + 1) * tall - 22 * k, mid = p.tower ? 14 * k : 0, room = { ...r, x0: a + (i % 2 ? mid : 0), x1: a + w - (i % 2 ? 0 : mid), y, items: [] }; r.eggs.forEach((egg, q) => { const d = { u: 0, slope: 0, x: a + w * (q + .5) / r.eggs.length + (p.tower ? (i % 2 ? 13 : -13) * k : 0), y: y - 6 * k, k, egg, o: rand(0, TAU) }; props.push(d); room.items.push(d); }); room.crew = r.folk.map((q, j) => ({ ...q, o: rand(0, 5000) + j * 2600 })); inside.rooms.push(room); });
     document.body.classList.toggle('indoors', wide);     detail = null; goal = keepIn({ s: 1, x: 0, y: -top }); view = { ...goal }; $('dive').textContent = 'Go outside'; canvas.setAttribute('aria-label', 'Inside ' + name); quiet = 0; pipe = null; tell(name, p.about + (name === 'The Unlocked House' ? '' : ' Tap anything.'), { act: p.act && p.act() }); if (name === 'The Unlocked House') score();
   }
   function leaveInside() { if (!inside) return; const n = inside.name; document.body.classList.remove('indoors'); inside = pipe = null; props = []; detail = null; view = { ...outsideView }; goal = { ...outsideView }; zone = ''; quiet = clock + 1500; lookAround(); canvas.setAttribute('aria-label', 'A glowing city on a dark globe'); tell(n, 'Back on the street.'); }
@@ -2209,24 +2333,27 @@
     else if (p.roof === 'dome') { rect(g, '#8fa5ea', mid - 62 * k, y0 - 18 * k, 124 * k, 18 * k, 2 * k); g.fillStyle = '#c58bff'; g.beginPath(); g.ellipse(mid, y0 - 18 * k, 48 * k, 42 * k, 0, Math.PI, 0); g.fill(); wire(g, '#ffffff', 2 * k, [[mid, y0 - 60 * k], [mid, y0 - 76 * k]]); poly(g, '#ff5fb4', [[mid, y0 - 76 * k], [mid + 16 * k, y0 - 71 * k], [mid, y0 - 66 * k]]); }
     else if (p.roof === 'zoo') { rect(g, '#8a5f45', x0 - 10 * k, y0 - 10 * k, w + 20 * k, 10 * k, 2 * k); const n = Math.round(w / 34 / k); for (let i = 0; i <= n; i++) { const x = lerp(x0, x1, i / n), q = 15 + (i * 7 % 5) * 3; for (const [a, b, c] of [[-9, 0, '#1f9a6a'], [8, -2, '#25b878'], [0, -9, '#2ee59d']]) dot(g, c, x + a * k, y0 - (10 - b + q * .3) * k, q * k * .8); } }
     else if (p.roof === 'works') { for (const [q, h] of [[.06, 62], [.13, 48]]) { rect(g, '#5c6fb8', x0 + w * q, y0 - h * k, 20 * k, h * k, 2 * k); rect(g, '#ff5fb4', x0 + w * q, y0 - h * k, 20 * k, 6 * k, 1 * k); } const n = wide ? 9 : 5, a = x0 + w * .22, b = x1; for (let i = 0; i < n; i++) poly(g, i % 2 ? '#2f7bff' : '#38b6ff', [[lerp(a, b, i / n), y0], [lerp(a, b, i / n), y0 - 34 * k], [lerp(a, b, (i + 1) / n), y0]]); }
+    else if (p.roof === 'puff') for (const [i, q] of [[.06, 26], [.2, 42], [.36, 56], [.53, 62], [.7, 50], [.85, 38], [.95, 24]]) { g.fillStyle = '#c9dcff'; g.beginPath(); g.ellipse(x0 + w * i, y0, w * .12, q * k, 0, Math.PI, 0); g.fill(); }
+    else if (p.roof === 'twins') for (const [q, t] of [[.25, 'YOUR COMPUTER'], [.75, 'THE WEBSITE']]) { const x = x0 + w * q; rect(g, p.color, x - w * .2, y0 - 18 * k, w * .4, 18 * k, 2 * k); say(g, t, x, y0 - 11 * k, 6.6 * k, '#04081c', SANS); wire(g, '#c9d5f5', 2 * k, [[x, y0 - 18 * k], [x, y0 - 32 * k]]); dot(g, '#ff5fb4', x, y0 - 33 * k, 2.6 * k); }
     else if (p.roof === 'gable') poly(g, p.color, [[x0 - 14 * k, y0], [x1 + 14 * k, y0], [mid + w * .3, y0 - 46 * k], [mid - w * .3, y0 - 46 * k]]);
     else if (p.roof === 'crane') { wire(g, '#ff8a4a', 4 * k, [[x0 + w * .2, y0], [x0 + w * .2, y0 - 66 * k]], [[x0 + w * .03, y0 - 58 * k], [x0 + w * .55, y0 - 58 * k]], [[x0 + w * .2, y0 - 70 * k], [x0 + w * .45, y0 - 58 * k]]); wire(g, '#c9d5f5', 1.6 * k, [[x0 + w * .48, y0 - 58 * k], [x0 + w * .48, y0 - 45 * k]]); rect(g, '#2ee59d', x0 + w * .48 - 18 * k, y0 - 45 * k, 36 * k, 17 * k, 2 * k); }
     else { rect(g, p.color, x0 - 8 * k, y0 - 9 * k, w + 16 * k, 9 * k, 2 * k); for (const q of [.12, .86]) { wire(g, '#c9d5f5', 2 * k, [[x0 + w * q, y0 - 9 * k], [x0 + w * q, y0 - 40 * k]]); for (const r of [7, 13]) strokes(g, '#6df0ff', 1.6 * k, () => g.arc(x0 + w * q, y0 - 40 * k, r * k, -2.5, -.64)); } }
-    rect(g, wall, x0 - 6 * k, y0 - 5 * k, w + 12 * k, end - y0 + 8 * k, 3 * k);
+    if (p.tower) { const a = inside.rooms[0].x1, b = inside.rooms[1].x0, y = end - 34 * k; rect(g, wall, x0 - 6 * k, y0 - 5 * k, a - x0 + 8 * k, end - y0 + 8 * k, 3 * k); rect(g, wall, b - 2 * k, y0 - 5 * k, x1 - b + 8 * k, end - y0 + 8 * k, 3 * k); wire(g, '#38b6ff', 5 * k, [[a, y], [b, y]]); wire(g, '#e6ecff', 1.4 * k, [[a, y], [b, y]]); }
+    else rect(g, wall, x0 - 6 * k, y0 - 5 * k, w + 12 * k, end - y0 + 8 * k, 3 * k);
     for (const r of inside.rooms) {
       const a = r.x0 + 2 * k, b = r.x1 - 2 * k, t = r.y - tall + 24 * k; if (r.y + 30 * k < seen.t || t > seen.b) continue; const paper = g.createLinearGradient(0, t, 0, r.y); paper.addColorStop(0, r.wall); paper.addColorStop(1, '#0a0f24'); g.fillStyle = paper; g.fillRect(a, t, b - a, r.y - t); decorate(g, r, k);
       g.fillStyle = p.roof === 'tent' ? '#7a4a34' : '#3a2a4a'; g.fillRect(a, r.y - 3 * k, b - a, 22 * k); g.fillStyle = '#ffffff18'; g.fillRect(a, r.y - 3 * k, b - a, 1.4 * k);
       let px = 7.6 * k; g.font = `800 ${px}px ${SANS}`; const long = g.measureText(r.name).width; rect(g, '#050a1ccc', a + 5 * k, t + 4 * k, long + 10 * k, 13 * k, 3 * k); say(g, r.name, a + 10 * k, t + 10.8 * k, px, p.color === '#ff5c6c' ? '#ff9aa4' : p.color, SANS, 'left');
       for (const d of r.items) { oval(g, '#00000055', d.x, d.y + 6 * k, 44 * k, 4 * k); g.save(); place(g, d); d.egg.draw(g); g.restore(); let q = 7.6 * k; g.font = `800 ${q}px ${SANS}`; q *= Math.min(1, 104 * k / g.measureText(d.egg.name).width); say(g, d.egg.name, d.x, r.y + 11 * k, q, '#ffffff', SANS); }
     }
-    let px = 17 * k; g.font = `800 ${px}px ${SANS}`; const text = name.toUpperCase(), long = g.measureText(text).width, y = y0 - (p.roof === 'tent' ? 24 : p.roof === 'flat' ? 26 : p.roof === 'crane' ? 14 : p.roof === 'dome' ? 10 : 20) * k, x = p.roof === 'crane' && wide ? x0 + w * .78 : mid; rect(g, '#050a1c', x - long / 2 - 10 * k, y - 14 * k, long + 20 * k, 28 * k, 5 * k); g.strokeStyle = p.color; g.lineWidth = 2 * k; g.stroke(); say(g, text, x, y + .6 * k, px, '#ffffff', SANS);
+    let px = 17 * k; g.font = `800 ${px}px ${SANS}`; const text = name.toUpperCase(), long = g.measureText(text).width, y = y0 - (p.roof === 'twins' ? 52 : p.roof === 'tent' ? 24 : p.roof === 'flat' ? 26 : p.roof === 'crane' ? 14 : p.roof === 'dome' ? 10 : 20) * k, x = p.roof === 'crane' && wide ? x0 + w * .78 : mid; rect(g, '#050a1c', x - long / 2 - 10 * k, y - 14 * k, long + 20 * k, 28 * k, 5 * k); g.strokeStyle = p.color; g.lineWidth = 2 * k; g.stroke(); say(g, text, x, y + .6 * k, px, '#ffffff', SANS);
   }
   function drawInside(time, box) {
     if (!inside.base) { const [c, g] = sheet(inside.top, inside.top + inside.h); g.translate(0, -inside.top); paintInside(g, { t: inside.top, b: inside.top + inside.h }); inside.base = c; }
     const { k, top, h } = inside; ctx.globalAlpha = 1; ctx.drawImage(inside.base, 0, top, W, h); if (detail && detail.inn) ctx.drawImage(detail.inn, detail.l, detail.t, detail.w, detail.h); ctx.lineCap = ctx.lineJoin = 'round';
     ctx.globalCompositeOperation = 'lighter'; for (const r of inside.rooms) for (const d of r.items) { ctx.globalAlpha = .1; glow('#ffe6d9', d.x, r.y - 60 * k, 130 * k); } ctx.globalCompositeOperation = 'source-over';
     for (const d of props) { if (d.egg.live) { ctx.save(); ctx.globalAlpha = 1; place(ctx, d); d.egg.live(ctx, time); ctx.restore(); } const wink = Math.pow(Math.max(0, Math.sin(time * .0016 + d.o)), 14); if (wink > .03 && !found.has(d.egg.name)) { ctx.globalAlpha = wink; star(ctx, '#ffffff', d.x + 40 * d.k, d.y - 48 * d.k, 6 * k); } }
-    runPipe(time); const words = [];
+    runPipe(time); runMail(time); const words = [];
     for (const r of inside.rooms) for (const f of r.crew) {        // walk to a spot, stop, do the job, say something, walk on
       if (f.thief && mended.size >= f.thief) continue; const n = r.items.length, u = (time + f.o) / 5600, i = Math.floor(u), q = clamp((u - i) * 2.2), spot = j => r.items[(j % n + n) % n].x + 43 * k * ((j % (n * 2)) < n ? 1 : -1), a = spot(i), b = spot(i + 1), lo = r.x0 + 12 * k, hi = r.x1 - 12 * k, x = clamp(lerp(a, b, q * q * (3 - 2 * q)), lo, hi);
       ctx.save(); ctx.globalAlpha = 1; ctx.translate(x, r.y + 1 * k); ctx.scale(k * (b < a ? -1 : 1), k); person(ctx, time, f, q < 1); ctx.restore(); if (q >= 1) words.push([f.say[(i % f.say.length + f.say.length) % f.say.length], x, r.y - 53 * k, r, Math.min(1, (u - i - .455) * 9, (1 - u + i) * 9)]);
@@ -2457,7 +2584,9 @@
       const flash = clamp(1 - t / 750);
       let a = .78 + .18 * Math.sin(time * s.hum + s.o);
       if (first && t < 550) a = Math.sin(t * .05) > -.1 ? 1 : .2;     // neon switching on
-      ctx.save(); ctx.translate(s.x, s.y); ctx.rotate(s.tilt);
+      const float = still ? 0 : Math.sin(time / 1500 + s.o) * 2 * fit, [bx, by] = s.roof, wing = art.inner * .3, foot = s.y + float + 9 * fit;       // a soft beam holds the name up
+      if (by > foot) { const beam = ctx.createLinearGradient(0, by, 0, foot); beam.addColorStop(0, s.def.glow); beam.addColorStop(1, s.def.glow + '00'); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = .42 * dim * names * back; poly(ctx, beam, [[bx - 2 * fit, by], [bx + 2 * fit, by], [s.x + wing, foot], [s.x - wing, foot]]); }
+      ctx.save(); ctx.translate(s.x, s.y + float); ctx.rotate(s.tilt);
       const k = 1 + flash * .08; ctx.scale(k, k);
       ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = lerp(a, 1, flash * .8) * dim * names * back;
       ctx.drawImage(art.c, -art.w / 2, -art.h / 2, art.w, art.h);
@@ -2496,7 +2625,7 @@
   function leave(page) { document.body.classList.add('leaving'); setTimeout(() => { location.href = page; }, still ? 0 : 480); }
 
   const COMMANDS = {
-    help: () => play([['nmap       scan for open ports'], ['ssh        connect to the projects'], ['ls         list the projects'], ['open 1     open a project by number'], ['explore    look around the world'], ['ride       ride along with a packet'], ['docker     visit the container harbor'], ['circus     see the malware circus'], ['zoo        visit the operating systems'], ['ship       push code through CI/CD'], ['mcp        see how AI uses its tools'], ['house      lock up the unlocked house'], ['dive       go down to the dark web'], ['clear      clear the screen']]),
+    help: () => play([['nmap       scan for open ports'], ['ssh        connect to the projects'], ['ls         list the projects'], ['open 1     open a project by number'], ['explore    look around the world'], ['ride       ride along with a packet'], ['docker     visit the container harbor'], ['circus     see the malware circus'], ['zoo        visit the operating systems'], ['ship       push code through CI/CD'], ['mcp        see how AI uses its tools'], ['osi        ride through the seven layers'], ['cloud      look inside the cloud'], ['house      lock up the unlocked house'], ['dive       go down to the dark web'], ['clear      clear the screen']]),
     nmap: () => { if (!still) sweep = { at: clock }; return play([
       ['Starting Nmap (simulated, nothing real is scanned)', 250, 'dim'], ['Scanning the world for open ports...', 350],
       ['10.11.11.11       down', 520, 'dim'], ['10.22.22.22       no open ports', 420, 'dim'], ['10.33.33.33       down', 330, 'dim'], ['10.44.44.44       no open ports', 380, 'dim'], ['10.222.222.222    filtered', 420, 'dim'],
@@ -2514,6 +2643,8 @@
     zoo: () => { setExplore(true); enter('The OS Zoo'); },
     ship: () => { setExplore(true); enter('The Code Factory'); },
     mcp: () => { setExplore(true); enter('The MCP Hub'); },
+    osi: () => { setExplore(true); enter('The OSI Tower'); },
+    cloud: () => { setExplore(true); enter('The Cloud'); },
     house: () => { setExplore(true); enter('The Unlocked House'); },
     docker: () => { setExplore(true); enter('The Container Harbor'); },
     dive: () => { setExplore(true); travel('dark'); },
@@ -2581,14 +2712,19 @@
   }
   const ROAD = { city: ['dark', 'Dark web'], deep: ['dark', 'Dark web'], dark: ['city', 'Back to the city'] };       // where the travel button goes next
   const travel = to => { endRide(); if (inside) leaveInside(); quiet = 0; goal = keepIn({ s: 1, x: 0, y: to === 'city' ? 0 : H * (H > W ? .3 : .1) - cave.dark }); };
+  /* the same lock means something different at home and at work */
+  const LIVES = {
+    locked: [['Locked Home', 'A family lives here. The router has a new password, the phones update by themselves, and the smart TV sits on the guest Wi-Fi. Attackers move on to an easier house.'], ['Locked Office', 'A company works here. Everyone has their own badge and two-step login, and a team watches for strange logins day and night.']],
+    open: [['Unlocked Home', 'A family lives here. The router still has the password from the box, so a stranger could reach the cameras and the laptop. The patrol will help, and you can fix yours in five minutes.'], ['Unlocked Office', 'A company works here. One old computer never got its updates, and one open door is enough to reach all the others. That is why companies pay a security team.']]
+  };
   function meet({ it, kind, car }) { if (kind === 'van') return ride(it); quiet = clock + 2500;                            // creatures hold still for a moment so you can look
-    const load = it.load, [title, text] = load ? [load.title, load.text] : LIFE[kind], s = viewOf(kind) === 2 ? 2.35 : Math.max(view.s, 4.5), [x, y] = it.top || [it.x, it.y];
-    found.add(title); if (!it.top) it.hold = clock + (it.load ? 14000 : 7000);
+    const load = it.load, [title, text] = load ? [load.title, load.text] : LIVES[kind] ? LIVES[kind][it.kind === 'home' ? 0 : 1] : LIFE[kind], s = viewOf(kind) === 2 ? 2.35 : Math.max(view.s, 4.5), [x, y] = it.top || [it.x, it.y];
+    found.add(LIVES[kind] ? LIFE[kind][0] : title); if (!it.top) it.hold = clock + (it.load ? 14000 : 7000);
     goal = keepIn({ s, x: W / 2 - x * s, y: H * (it.load ? .62 : .5) - y * s }); tell(title, it.ip ? `${text} It lives at ${it.ip}, and its router is 10.0.${it.hood.n}.1.` : text, it, car);
   }
   function visit(m) {
     endRide(); if (m.kind) return meet(m); quiet = clock + 2500;
-    if (m.does) return visitFirm(m); if (m.art) { found.add(m.title); const s = 1.42; goal = keepIn({ s, x: W / 2 - m.x * s, y: H * .5 - m.y * s }); return tell(m.title, m.text); }
+    if (m.does) return visitFirm(m); if (m.art) { found.add(m.title); const s = 1.42; goal = keepIn({ s, x: W / 2 - m.x * s, y: H * .5 - m.y * s }); return tell(m.title, m.text, { load: { cars: PIECES[m.title] }, act: ['Go inside', () => enter('The Cloud')] }); }
     found.add(m.egg.name);
     const name = m.egg.name, done0 = mended.has(name), load = m.egg.parts && { cars: m.egg.parts }, act = PLACES[name] ? ['Go inside', () => enter(name)] : m.egg.fix && !done0 ? [m.egg.fix, () => mend(m)] : null;
     if (inside) { pipe = null; const s = clamp(Math.min(W / (200 * m.k), H / (240 * m.k)), 1, NEAR); goal = keepIn({ s, x: W / 2 - m.x * s, y: H * (inside.wide ? .42 : .6) - (m.y - 20 * m.k) * s }); }
