@@ -21,7 +21,7 @@
   }
   button:hover { border-color: #ff5fb4; }
   button:focus-visible { outline: 2px solid #ff5fb4; outline-offset: 3px; }
-  #skip, #explore, #tools { position: fixed; right: 20px; bottom: 20px; }
+  #tools { position: fixed; right: 20px; bottom: 20px; }
   #tools { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; max-width: calc(100vw - 40px); }
   #view { display: grid; place-items: center; min-width: 104px; min-height: 42px; padding: 0 10px; font: 14px ui-monospace, Menlo, Consolas, monospace; color: #04081c; background: #ff8fcb; border-radius: 6px; }
   #note {
@@ -76,42 +76,56 @@
   @media (max-width: 600px) { #note .cars.row { flex-wrap: nowrap; overflow-x: auto; margin-right: -16px; padding-right: 16px; scrollbar-width: none; } #note .cars.row button { flex: none; } }
   @media (max-width: 600px) and (max-height: 700px) { body:not(.indoors) #note { font-size: 14px; line-height: 1.4; } body:not(.indoors) #note .cars { flex-wrap: nowrap; overflow-x: auto; margin-right: -16px; padding-right: 16px; scrollbar-width: none; } body:not(.indoors) #note .cars button { flex: none; } }
   @media (max-height: 560px) and (min-width: 601px) { body:not(.indoors) #note { left: 10px; top: 10px; width: 300px; padding: 10px 12px; font-size: 13px; line-height: 1.35; } body:not(.indoors) #note .cars { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; } body:not(.indoors) #note .cars button { flex: none; } }
+  #start { position: fixed; inset: 0; z-index: 3; display: grid; align-content: center; justify-items: center; gap: 6px; padding: 20px; text-align: center; pointer-events: none; background: radial-gradient(ellipse min(560px, 74vw) 260px at center, rgba(0, 0, 0, .94) 45%, rgba(0, 0, 0, .75) 72%, transparent); font: 16px/1.5 ui-monospace, Menlo, Consolas, monospace; color: #ffd3ea; animation: appear .7s .9s both; }
+  #start h1 { margin: 0; font-size: clamp(34px, 7vw, 60px); line-height: 1.1; color: #fff; text-wrap: balance; } #start p { margin: 0 0 16px; text-wrap: balance; }
+  #start div { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; } #start button { width: min(320px, 86vw); padding: 14px 18px; pointer-events: auto; text-align: left; background: rgba(0, 0, 0, .9); }
+  #start b { display: block; font-size: 18px; color: #fff; } #start span { font-size: 14px; } #startTerm { border-color: #ff5fb4; } #startWorld { color: #7ff0c4; border-color: #2ee59d; } #startWorld:hover { border-color: #aef7dc; }
+  @keyframes appear { from { opacity: 0; } }
   #terminal {
-    position: fixed; left: 50%; top: 50%;
-    width: min(880px, 92vw); height: min(540px, 72vh); height: min(540px, 72svh);
-    padding: 22px 24px; overflow-y: auto; scrollbar-width: thin; scrollbar-color: #7a2f57 #000;
-    background: #000; color: #ff5fb4; caret-color: #ff5fb4;
-    border: 1px solid #ff5fb4; border-radius: 8px;
+    position: fixed; left: 50%; top: 50%; display: flex; flex-direction: column;
+    width: min(920px, 94vw); height: min(680px, 86vh); height: min(680px, 86svh); overflow: hidden;
+    background: #000; color: #ffb3d9; caret-color: #ff5fb4;
+    border: 1px solid #ff5fb4; border-radius: 10px;
     box-shadow: 0 0 50px rgba(255, 60, 160, .28);
-    font: 16px/1.6 ui-monospace, "SF Mono", Menlo, Consolas, monospace;
-    transform: translate(calc(-50% + var(--dx, 0px)), calc(-50% + var(--dy, 0px))) scale(.004); opacity: 0; visibility: hidden; cursor: text;
+    font: 15px/1.55 ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+    transform: translate(calc(-50% + var(--dx, 0px)), calc(-50% + var(--dy, 0px))) scale(.004); opacity: 0; visibility: hidden;
   }
-  #terminal.open {
-    transform: translate(-50%, -50%); opacity: 1; visibility: visible;
-    transition: transform .75s cubic-bezier(.16, 1, .3, 1), opacity .15s;
-  }
-  #log div { white-space: pre-wrap; overflow-wrap: anywhere; min-height: 1.6em; }
-  #line { display: flex; }
-  #line label { white-space: pre; }
-  #cmd {
-    flex: 1; min-width: 0; padding: 0; border: 0; outline: 0;
-    background: none; color: inherit; font: inherit;
-  }
-  #log .dim { color: #b8628f; }
-  #log .open { color: #2ee59d; }
-  #log button, #connect { margin: 10px 0 4px; }
+  #terminal.open { transform: translate(-50%, -50%); opacity: 1; visibility: visible; transition: transform .75s cubic-bezier(.16, 1, .3, 1), opacity .15s; }
+  #terminal > header { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 8px 10px 8px 20px; border-bottom: 1px solid #4a1d38; } #terminal > header strong { color: #ff5fb4; }
+  #explore { min-height: 38px; padding: 6px 12px; color: #7ff0c4; border-color: #1c7a56; } #explore:hover { border-color: #2ee59d; }
+  #pane { position: relative; flex: 1; min-height: 0; padding: 14px 20px 18px; overflow-y: auto; scrollbar-width: thin; scrollbar-color: #7a2f57 #000; cursor: text; }
+  #keys { display: flex; gap: 8px; padding: 10px; overflow-x: auto; scrollbar-width: none; border-top: 1px solid #4a1d38; } #keys button { flex: none; min-height: 40px; padding: 6px 12px; }
+  #log > div { overflow-wrap: anywhere; } #log .dim { color: #b8729a; } #log .open { color: #2ee59d; } #log .typed { margin-top: 16px; color: #ff5fb4; font-weight: 700; }
+  #log h2 { margin: 14px 0 6px; font-size: 18px; line-height: 1.3; color: #fff; } #log h2 b { display: inline-block; margin-right: 10px; padding: 2px 8px; font-size: 13px; color: #04081c; background: #ff8fcb; border-radius: 5px; vertical-align: 2px; }
+  #log .row { display: grid; grid-template-columns: 9ch 10ch 1fr; gap: 0 2ch; padding: 1px 0; } #log .row.two { grid-template-columns: 16ch 1fr; } #log .row.top { color: #ff8fcb; border-bottom: 1px solid #4a1d38; margin-bottom: 3px; } #log .row.open { font-weight: 700; }
+  #log .box { max-width: 70ch; margin: 14px 0 6px; padding: 12px 14px; color: #ffd3ea; background: #160a18; border: 1px solid #4a1d38; border-radius: 8px; } #log .box strong { color: #6df0ff; } #log .box p { margin: 6px 0 0; }
+  #log .picks { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0 6px; } #log .main { color: #04081c; background: #2ee59d; border-color: #2ee59d; font-weight: 700; }
+  #log .guide { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); gap: 14px 24px; margin: 8px 0; } #log .guide.one { grid-template-columns: 1fr; gap: 0; } #log .guide h3 { margin: 0 0 4px; padding-bottom: 3px; font-size: 14px; color: var(--c); border-bottom: 1px solid var(--c); }
+  #log .guide button { display: flex; gap: 1.5ch; width: 100%; min-height: 34px; padding: 5px 6px; text-align: left; color: #ffd3ea; background: none; border-color: transparent; } #log .guide button:hover { background: #1f0d1c; } #log .guide b { flex: 0 0 16ch; color: var(--c, #2ee59d); } #log .guide.one b { flex-basis: 3ch; } #log .guide span { flex: 1; min-width: 0; }
+  #log .step { display: grid; grid-template-columns: 30px 1fr; gap: 2px 10px; padding: 6px 0; color: #b8729a; } #log .step > b { grid-row: 1; width: 26px; height: 26px; line-height: 24px; text-align: center; border: 1px solid; border-radius: 50%; } #log .step > * { grid-column: 2; margin: 0; } #log .step > b { grid-column: 1; }
+  #log .step.ok { color: #2ee59d; } #log .step.now { color: #ffd3ea; } #log .step.now > b { color: #04081c; background: #ff8fcb; border-color: #ff8fcb; } #log code { justify-self: start; margin-top: 4px; padding: 4px 8px; font: inherit; color: #c58bff; background: #160a18; border-radius: 5px; }
+  #log .hops { display: flex; flex-wrap: wrap; gap: 6px 26px; margin: 12px 0; } #log .hops div { position: relative; flex: 1 1 110px; padding: 8px 10px; font-size: 13px; line-height: 1.35; color: #ffd3ea; background: #1c0f33; border: 1px solid #6a3fa8; border-radius: 8px; } #log .hops b { display: block; font-size: 15px; color: #c58bff; } #log .hops div + div::before { content: '\2192'; position: absolute; left: -20px; top: 50%; translate: 0 -50%; font-size: 16px; color: #c58bff; }
+  #log ol { max-width: 70ch; margin: 8px 0; padding-left: 26px; color: #ffd3ea; } #log li { margin: 6px 0; } #log a { color: #6df0ff; }
+  #line { display: flex; margin-top: 14px; color: #ff5fb4; } #line label { white-space: pre; } #cmd { flex: 1; min-width: 0; padding: 0; border: 0; outline: 0; background: none; color: #fff; font: inherit; }
   #terminal ::selection { background: #ff5fb4; color: #000; }
+  @media (max-width: 600px) { #terminal { font-size: 14px; } #terminal > header { padding-left: 14px; } #pane { padding: 10px 14px 14px; } #cmd { font-size: 16px; } #log h2 { font-size: 17px; } #log .hops { flex-direction: column; gap: 18px; } #log .hops div { flex: none; } #log .hops div + div::before { content: '\2193'; left: 50%; top: -11px; translate: -50% -50%; } #line label { font-size: 0; } #line label::after { content: '$ '; font-size: 16px; } }
+  @media (max-height: 480px) { #start h1 { font-size: 30px; } #start p { margin-bottom: 6px; } #start button { padding: 10px 14px; width: min(300px, 44vw); } #terminal { height: 94svh; } #keys { padding: 5px 8px; } #terminal > header { padding-block: 4px; } }
   [hidden] { display: none !important; }
-  @media (max-width: 600px) { #terminal { padding: 16px; font-size: 14px; } #cmd { font-size: 16px; } }
   body.leaving::after { content: ''; position: fixed; inset: 0; background: #000; animation: leave .5s forwards; }
   @keyframes leave { from { opacity: 0; } }
-  @media (prefers-reduced-motion: reduce) { #terminal.open { transition: none; } body.crashing #scene, body.crashing #note, body.crashing #tools, body.crashing #terminal { animation: none; } }
+  @media (prefers-reduced-motion: reduce) { #terminal.open { transition: none; } #start { animation: none; } body.crashing #scene, body.crashing #note, body.crashing #tools, body.crashing #terminal { animation: none; } }
 </style>
 </head>
 <body>
 <canvas id="scene" role="img" aria-label="Colorful lines of data travelling between glowing cities on a dark globe"></canvas>
-<button id="skip" type="button">Skip intro</button>
-<button id="explore" type="button" hidden>Explore the world</button>
+<section id="start" aria-label="Welcome" hidden>
+  <h1>Andreea Iban</h1>
+  <p>This is the internet, drawn as a city.</p>
+  <div>
+    <button id="startTerm" type="button"><b>Open the terminal</b><span>Scan the network and find my projects</span></button>
+    <button id="startWorld" type="button"><b>Explore the world</b><span>Walk around and see how it all works</span></button>
+  </div>
+</section>
 <div id="tools" hidden>
   <button id="out" type="button" aria-label="Zoom out">&minus;</button>
   <button id="view" type="button" title="Show the options for this view">1/4 Sky</button>
@@ -126,12 +140,15 @@
   <button id="all" type="button" hidden>Back to all options</button><button id="shut" type="button" aria-label="Close this box">&#10005;</button></div>
 
 <main id="terminal" aria-label="Terminal">
-  <div id="log" aria-live="polite"></div>
-  <form id="line" autocomplete="off">
-    <label for="cmd">guest@andreea:~$ </label>
-    <input id="cmd" type="text" aria-label="Terminal input" autocapitalize="off" autocorrect="off" spellcheck="false">
-  </form>
-  <button id="connect" type="button" hidden>Connect</button>
+  <header><strong>Andreea's terminal</strong><button id="explore" type="button">Explore the world</button></header>
+  <div id="pane">
+    <div id="log" aria-live="polite"></div>
+    <form id="line" autocomplete="off">
+      <label for="cmd">guest@andreea:~$ </label>
+      <input id="cmd" type="text" aria-label="Terminal input" autocapitalize="off" autocorrect="off" spellcheck="false">
+    </form>
+  </div>
+  <nav id="keys" aria-label="Quick commands"></nav>
 </main>
 
 <section id="crash" role="alertdialog" aria-modal="true" aria-labelledby="crashTitle" aria-describedby="crashText" hidden>
@@ -149,8 +166,8 @@
   'use strict';
 
   /* ---------- Settings you may want to change ---------- */
-  const TRAFFIC_MS = 18000;   // how long data travels before it stops at a dot
-  const ZOOM_MS    = 2400;    // how long the zoom into that dot takes
+  const SIGNS_MS   = 4200;    // how long it takes until every company name is lit
+  const ZOOM_MS    = 1500;    // how long the zoom to the terminal takes
   const ZOOM       = 1.7;
   const NEW_LINE_MS = 230;    // a new line launches this often (lower = busier)
   const COLORS = [            // dealt out evenly: mostly blue, no yellow
@@ -296,7 +313,7 @@
      A spot on the globe is u (left-right), v (0 = horizon, bigger = toward you)
      and r (1 = ground). project() turns it into a place on the screen. */
   let W, H, dpr, R, cx, cy, stars, sparkles, nodes, roofs, dashes, shots, signs, waiting, target, blocks, eggs, circuits, river, homes, creatures, ripples, board, pools, plan, clouds = [], halos = [], sweep = null, edgeR, maxV, couriers = [], world, bottom, base, detail, fit, shotCount, nextShot;
-  let clock = 0, done = false, exploring = false, calm = 0, view = { s: 1, x: 0, y: 0 }, rest, goal = null;
+  let clock = matchMedia("(prefers-reduced-motion: reduce)").matches ? 20000 : 0, done = false, diving = false, dropAt = Infinity, from, exploring = false, calm = 0, view = { s: 1, x: 0, y: 0 }, rest, goal = null;
   const found = new Set(), still = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const EYE = 3.2, RIM = Math.asin(1 / EYE);   // how far away we are, and where that puts the horizon
   const dir = (u, v) => { v += RIM; return [Math.cos(v) * Math.sin(u), Math.cos(v) * Math.cos(u), Math.sin(v)]; };
@@ -1422,7 +1439,7 @@
      Far away you see who runs the internet, closer you see the traffic, and on the street the small things that live there.
      Everything fades, so there is never too much moving at once. */
   const VIEWS = [null,
-    ['Sky', 'View 1 of 4: Who runs the internet', 'From up here you only see the clouds and the companies. Tap a sign, or pick a group to see why it is different.'],
+    ['Sky', 'View 1 of 4: Who runs the internet', 'Providers bring the internet home, satellites carry it over your head, and big companies keep it running. Tap anything, or pick a group.'],
     ['Traffic', 'View 2 of 4: The traffic', 'This is what programs say to each other. Helicopters are API calls, and everything else has its own way to travel. Pick a group.'],
     ['Transport', 'View 3 of 4: The delivery', 'Trucks, motorbikes, signs and routers: this is how things get there. Pick one, or tap a truck to ride along.'],
     ['Street', 'View 4 of 4: The street', 'Six kinds of trains run on the cables: HTTP Request, HTTP Response, DNS Query, TCP Segment, IP Packet and Ethernet Frame. Pick one to find it, or meet the cookies, the Wi-Fi and the shouting neighbors. Tap any house to visit it.']];
@@ -1441,7 +1458,7 @@
     for (const c of list) { const seen = {}; let n = 0; for (const q of list) if (Math.abs(q.x - c.x) < w && Math.abs(q.y - c.y) < h) { n += seen[q.kind] ? .4 : 1.4; seen[q.kind] = 1; } n -= Math.hypot(c.x - x0, c.y - y0) / Math.max(W, H) * 5; if (n > most) { most = n; best = c; } }
     if (!best) return zoomAt(W / 2, H / 2, to / v.s); endRide(); goal = keepIn({ s: to, x: (W < 700 ? W / 2 : W / 2 + 190) - best.x * to, y: H * (H > W ? .62 : .5) - best.y * to });
   }
-  const groups = () => Object.entries(TYPES).map(([key, [name, color]]) => [name, color, '', () => showGroup(key)]);
+  const groups = () => airGroups().concat(Object.entries(TYPES).map(([key, [name, color]]) => [name, color, '', () => showGroup(key)]));
   function tellView() { group = null; road = null; const [, title, text] = VIEWS[level]; tell(title, text, level === 1 ? { load: { cars: [...groups(), ['Go inside', '#ffffff', '', () => placeMenu()]] }, plain: true } : level === 2 ? flowChips() : roadChips(level)); unpin(); atTop(); }
   /* ---------- Who is on stage in view 2 ----------
      Thirty kinds of traffic at once would be a mess, so there are only a few places on stage and the kinds take turns.
@@ -1637,6 +1654,7 @@
     for (const [name, p] of Object.entries(PLACES)) { add(name, p.about, () => enter(name)); for (const e of p.rooms.flatMap(r => [...r.eggs, ...(r.panes || [])])) add(e.name, e.note + ' ' + flat(e.parts), () => { enter(name); const m = props.find(q => q.egg === e); if (m) visit(m); }); }
     for (const e of eggs) if (!PLACES[e.egg.name]) add(e.egg.name, e.egg.note, () => { if (inside) leaveInside(); const m = eggs.find(q => q.egg.name === e.egg.name); if (m) visit(m); });
     for (const c of COOKIES) add(c.title, c.text + ' ' + flat(c.cars), () => showCookie(c.title)); for (const p of PACKETS) add(p.title, p.text + ' ' + flat(p.cars), () => showTrain(p.title)); for (const [key, r] of Object.entries(ROADS)) if (key !== 'eth') add(r.title, r.text + ' ' + flat(r.cars), () => showRoad(key));
+    for (const d of AIR) add(d.title, d.real + ' ' + d.text + ' ' + flat(d.cars), () => visitAir(d));
     for (const d of SIGNS) add(d.title, d.does + ' ' + d.why, () => { if (inside) leaveInside(); visitFirm(d); });
     const cards = new Map(); docs.forEach((d, i) => { const title = new Set(wordsOf(d.title).filter(w => !DULL.has(w))), count = new Map(); for (const w of [...title, ...wordsOf(d.text)]) if (w.length > 1 && !DULL.has(w)) count.set(w, (count.get(w) || 0) + 1); for (const [w, n] of count) { if (!cards.has(w)) cards.set(w, []); cards.get(w).push([i, (title.has(w) ? 4 + 5 / title.size : 0) + Math.min(3, n) * .5]); } });
     return { docs, cards };
@@ -1727,6 +1745,93 @@
     const [name, color, , traffic] = TYPES[d.type], on = signs.find(s => s.def === d); endRide(); quiet = clock + 2500; found.add(d.title); const s = 1.42;
     goal = on ? keepIn({ s, x: W / 2 - on.x * s, y: H * (H > W ? .62 : .5) - on.y * s }) : keepIn({ s: 1, x: 0, y: H });
     tell(d.title, d.does, { load: { cars: [['Why it is useful', '#2ee59d', d.why], ['Its traffic', '#38b6ff', traffic], ['More: ' + name, color, '', () => showGroup(d.type)]] } }); group = d;
+  }
+
+  /* ---------- Providers and satellites ----------
+     Satellites are always up there. The providers' airships come out when you ask for them, so the sky stays calm.
+     orbits.py works out these numbers: heights in km, laps in minutes, the pace seen from the ground, and round trips in milliseconds. */
+  const ORBITS = {"low": {"km": 550, "lap": 96, "pace": 1.0}, "middle": {"km": 20200, "lap": 718, "pace": 0.071}, "high": {"km": 35786, "lap": 1436, "pace": 0.0}, "race": {"cable": 55, "low": 48, "high": 487}};
+  const AIR = [
+    { air: 'isp', title: 'Comcat', color: '#ff8a4a', line: 'cable', real: 'internet over the TV cable', text: 'Brings the internet through the old television cable. The cable was already in the wall, so nobody had to dig.', cars: [['How it works', '#38b6ff', 'A box called a modem turns the signal on the TV cable into internet. The rulebook for that is called DOCSIS.'], ['The catch', '#ff5c6c', 'Neighbors share one cable, so it can slow down in the evening. Sending is often much slower than receiving.'], ['Good for', '#2ee59d', 'Homes that already have TV cable, which is a lot of cities and suburbs.']] },
+    { air: 'isp', title: 'AT&Tea', color: '#38b6ff', line: 'fiber', real: 'fiber to the home', text: 'Brings light to your door. A glass thread as thin as a hair blinks billions of times a second.', cars: [['How it works', '#38b6ff', 'A laser blinks on one end, and a sensor reads the blinks on the other.'], ['The catch', '#ff5c6c', 'Somebody has to bring the glass to every single house. That is slow and expensive.'], ['Good for', '#2ee59d', 'Everything. Sending can be as fast as receiving, which helps with video calls and backups.']] },
+    { air: 'isp', title: 'Verizoom', color: '#ff5c6c', line: 'phone', real: 'a mobile phone network', text: 'Brings the internet to your pocket. Your phone talks by radio to the nearest tower, and the tower has a cable in the ground.', cars: [['How it works', '#38b6ff', 'The map is cut into cells, one for each antenna. When you walk or drive, one cell hands you to the next.'], ['The catch', '#ff5c6c', 'Only the first bit is wireless. In a full stadium, everybody shares the same few antennas.'], ['Good for', '#2ee59d', 'Being anywhere. It is also a nice spare for when the cable at home breaks.']] },
+    { air: 'isp', title: 'T-Noble', color: '#ff5fb4', line: 'home', real: '5G home internet', text: 'Brings the internet through the window. A box in your home listens to a phone tower and turns it into Wi-Fi.', cars: [['How it works', '#38b6ff', 'It is called fixed wireless. It works like a phone, but it stays in one place.'], ['The catch', '#ff5c6c', 'It depends on how close the tower is, and on how many people use it right now.'], ['Good for', '#2ee59d', 'Homes where nobody wants to dig, and people who move often. You plug it in and you are done.']] },
+    { air: 'sat', orbit: 'low', title: 'Starblink', color: '#6df0ff', real: 'internet from low satellites', text: 'Thousands of small satellites, about 550 km up. Each one crosses your sky in a few minutes, so your dish keeps switching to the next.', cars: [['How many?', '#38b6ff', 'About 11,150 were in orbit in December 2026. No other company has come close.'], ['Why so low?', '#2ee59d', 'The way up is short, so answers come back quickly. But a low satellite only sees a small piece of Earth, so you need thousands.'], ['Space lasers', '#c58bff', 'They pass messages to each other with lasers, so a ship in the middle of the ocean can get online.'], ['The catch', '#ff5c6c', 'They last about five years and then burn up in the air. Astronomers find them in their pictures, too.']] },
+    { air: 'sat', orbit: 'low', title: 'aww Leo', color: '#ff8a4a', real: 'a new network of low satellites', text: 'The newcomer. A big online shop wants its own internet in space. LEO is short for low Earth orbit.', cars: [['How far along?', '#38b6ff', 'About 450 satellites were up at the end of 2026, and more than 3,200 are planned.'], ['Can I buy it?', '#ff5c6c', 'Not when this was written, in December 2026. The company said the first service was coming soon.'], ['Why bother?', '#2ee59d', 'With two networks in the sky, people far from any cable get a choice, and prices can fall.']] },
+    { air: 'sat', orbit: 'middle', title: 'The Timekeeper', color: '#2ee59d', real: 'GPS satellites', text: 'It does not bring you internet. It only calls out the exact time, all day long, and that is how your phone knows where you are.', cars: [['How it works', '#38b6ff', 'Your phone hears at least four of these clocks. The calls arrive a tiny bit apart, and that tells it how far away each one is.'], ['Does it see me?', '#c58bff', 'No. It only talks and never listens. It is your apps that pass on where you are.'], ['Why it matters', '#ff8a4a', 'Phone networks, banks and power grids set their clocks by it. Jamming it causes trouble far beyond maps.']] },
+    { air: 'sat', orbit: 'high', title: 'ViaSatchel', color: '#c58bff', real: 'internet from one high satellite', text: 'One big satellite, 35,786 km up. It goes around exactly as fast as the Earth turns, so it seems to hang still.', cars: [['Why so high?', '#38b6ff', 'From there, one satellite sees about a third of the Earth. Your dish points at one spot and never has to move.'], ['The catch', '#ff5c6c', 'Even light needs about half a second to go up, down and back again. You notice it in every video call.'], ['Good for', '#2ee59d', 'Television, planes, ships and villages where no cable goes.']] }
+  ];
+  const FACTS = {
+    isp: ['Internet providers', '#2ee59d', 'They own the last road to your door. You pay one of them, and it carries everything you do to the rest of the internet. Each airship hangs down a different kind of line.', [['Who is above them?', '#c9d5f5', 'Your provider often pays a bigger one to reach the whole world. The very biggest, called tier 1, trade traffic with each other for free. Many meet in one building, an internet exchange.'], ['What can they see?', '#c9d5f5', 'Which sites you visit and when, but not what is on the page if it uses HTTPS. A VPN hides the sites from them, and then the VPN company can see them instead.']]],
+    sat: ['Satellites', '#6df0ff', 'Three kinds of paths go around the Earth. Low ones rush by, middle ones take half a day, and high ones hang still. The speeds you see here are true to each other.', [['Low, middle, high', '#c9d5f5', `Low: ${ORBITS.low.km} km up, one lap in ${ORBITS.low.lap} minutes. Middle: 20,200 km, one lap in 12 hours. High: 35,786 km, one lap a day, so it stays above the same spot.`]]]
+  };
+  const PATHS = [['low', 'LOW'], ['middle', 'MIDDLE'], ['high', 'HIGH']]; let race = null, ufo = null;
+  const skyAt = o => cy - H * (H > W ? { low: .45, middle: .355, high: .265 } : { low: .45, middle: .3, high: .15 })[o];     // how big each path is on the screen
+  const airGroups = () => ['isp', 'sat'].map(k => [FACTS[k][0], FACTS[k][1], '', () => showAir(k)]);
+  /* where one thing is right now; low satellites come in a row, so n says which one */
+  function airSpot(d, time, n = 0) {
+    if (d.air === 'isp') { const i = AIR.indexOf(d), tall = H > W, x = tall ? W * (W < 700 ? [.18, .62, .42, .84][i] : i % 2 ? .87 : .62) : lerp(W < 1000 ? 430 : 520, W - 110, i / 3), y = tall ? H * (i < 2 ? .275 : .4) : H * (i % 2 ? .2 : .32); return [x, y + (still ? 0 : Math.sin(time / 2600 + i * 2) * 4 * fit)]; }
+    const r = skyAt(d.orbit), most = Math.asin(Math.min(.98, (W / 2 + 60) / r)), start = { 'Starblink': 0, 'aww Leo': .5, 'The Timekeeper': .62, 'ViaSatchel': .66 }[d.title], q = (start + n * .25 + (still ? .12 : time / 42000 * ORBITS[d.orbit].pace)) % 1, a = lerp(-most, most, q); return [cx + Math.sin(a) * r, cy - Math.cos(a) * r, a];
+  }
+  const airOn = d => d.air === 'sat' || group === 'isp' || group === d;
+  const airCount = d => d.title === 'Starblink' ? 4 : 1;
+  function airHit(x, y) {
+    if (race) return null; const reach = Math.max(24 * fit, 20 / view.s); for (const d of AIR) if (airOn(d)) for (let n = 0; n < airCount(d); n++) { const [a, b] = airSpot(d, clock, n); if (d.air === 'isp' ? Math.abs(a - x) < 58 * fit && Math.abs(b - y) < 26 * fit : Math.hypot(a - x, b - y) < reach) return { ...d, sky: d, n }; } return null;
+  }
+  function toSky() { endRide(); if (inside) leaveInside(); race = null; ufo = null; quiet = clock + 2500; if (zone !== 'city' || viewAt((goal || view).s) !== 1 || view.s > 1.05) goal = keepIn({ s: 1, x: 0, y: H }); }
+  function showAir(kind) {
+    toSky(); const [title, color, text, extra] = FACTS[kind]; unpin(); road = null;
+    tell(title, text, { load: { cars: [...AIR.filter(d => d.air === kind).map(d => [d.title, d.color, '', () => visitAir(d)]), ...extra, ['Race them', '#ffffff', '', startRace]] }, plain: true }); group = kind;
+  }
+  function visitAir(d, n = 0) {
+    toSky(); found.add(d.title); const more = FACTS[d.air];
+    if (d.air === 'sat' && !still) { let best = 9; for (let i = 0; i < airCount(d); i++) { const [x, y] = airSpot(d, clock, i), off = Math.abs(x / W - .6); if (off < best && !(W >= 700 && x < 420 && y < 380)) { best = off; n = i; } } }
+    tell(d.title, d.text, { real: d.real, load: { cars: [...d.cars, ['More: ' + more[0], more[1], '', () => showAir(d.air)]] }, plain: true }); group = d; ufo = { d, n };
+  }
+
+  /* The race: the same question goes to a website far away and back, in three ways. One second here is about 0.07 seconds in real life. */
+  const LANES = [['cable', 'Sea cable', '#2ee59d'], ['low', 'Low satellites', '#6df0ff'], ['high', 'High satellite', '#c58bff']], SLOW = 14;
+  function startRace() {
+    toSky(); unpin(); const r = ORBITS.race;
+    tell('The Sky Race', `You are in New York and ask a website in London. Best case, there and back: ${r.low} milliseconds through low satellites with lasers, ${r.cable} through the sea cable, ${r.high} through one high satellite.`, { real: 'latency: how long an answer takes', load: { cars: [['Why is glass slower?', '#2ee59d', 'Light is about a third slower inside glass than in empty space. That is why low satellites can win over long distances.'], ['And in real life?', '#ff8a4a', 'Everybody is slower than this, because of waiting lines and detours. Cables still carry almost all traffic between continents, because they fit so much more.'], ['Again', '#ffffff', '', startRace], ['More: Satellites', '#6df0ff', '', () => showAir('sat')]] }, plain: true }); group = 'race'; race = { at: clock };
+  }
+  function drawRace(time, thin) {
+    const tall = H > W, x0 = W * (tall ? .12 : .36), x1 = W * (tall ? .88 : .94), y0 = H * (tall ? .465 : .64), top = { cable: y0 + 16 * fit, low: H * (tall ? .385 : .42), high: H * (tall ? .285 : .1) }, age = still ? 1e9 : time - race.at - 500; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+    const path = key => key === 'cable' ? [[x0, y0], [lerp(x0, x1, .12), top.cable], [lerp(x0, x1, .88), top.cable], [x1, y0]] : key === 'low' ? [[x0, y0], ...[.12, .37, .63, .88].map(q => [lerp(x0, x1, q), top.low + Math.abs(q - .5) * 34 * fit]), [x1, y0]] : [[x0, y0], [(x0 + x1) / 2, top.high], [x1, y0]];
+    ctx.globalAlpha = .62; ctx.fillStyle = '#04081c'; ctx.beginPath(); ctx.roundRect(x0 - 46 * fit, top.high - 34 * fit, x1 - x0 + 92 * fit, y0 + 46 * fit - top.high + 34 * fit, 14 * fit); ctx.fill();
+    LANES.forEach(([key, name, color], i) => {
+      const pts = path(key), lens = pts.slice(1).map((p, j) => Math.hypot(p[0] - pts[j][0], p[1] - pts[j][1])), all = lens.reduce((a, b) => a + b), total = ORBITS.race[key] * SLOW, over = age >= total, f = clamp(age / total), way = f < .5 ? f * 2 : 2 - f * 2;
+      ctx.globalAlpha = .55; ctx.strokeStyle = color; ctx.lineWidth = 2 * thin; ctx.setLineDash([5 * fit, 6 * fit]); ctx.beginPath(); pts.forEach(p => ctx.lineTo(...p)); ctx.stroke(); ctx.setLineDash([]); ctx.globalAlpha = 1;
+      if (key !== 'cable') pts.slice(1, -1).forEach(p => satellite(p[0], p[1], color, .8 * fit));
+      let d = way * all, j = 0; while (j < lens.length - 1 && d > lens[j]) d -= lens[j++]; const q = d / lens[j], x = lerp(pts[j][0], pts[j + 1][0], q), y = lerp(pts[j][1], pts[j + 1][1], q);
+      if (!over && age > 0) { ctx.globalCompositeOperation = 'lighter'; glow(color, x, y, 40 * fit); ctx.globalCompositeOperation = 'source-over'; dot(ctx, '#ffffff', x, y, 4 * fit); }
+      const mx = (x0 + x1) / 2, my = key === 'cable' ? top.cable + 15 * fit : key === 'low' ? top.low + 26 * fit : top.high + 30 * fit; chip(ctx, name + (over ? ': ' + ORBITS.race[key] + ' ms' : ''), mx, my, over ? color : '#c9d5f5', 11 * fit);
+    });
+    for (const [x, name] of [[x0, 'You'], [x1, 'Website']]) { rect(ctx, '#33427c', x - 13 * fit, y0 - 12 * fit, 26 * fit, 18 * fit, 3); poly(ctx, '#ff8fcb', [[x - 17 * fit, y0 - 11 * fit], [x + 17 * fit, y0 - 11 * fit], [x, y0 - 24 * fit]]); say(ctx, name, x, y0 + 15 * fit, 10 * fit, '#ffffff', SANS); }
+  }
+
+  function satellite(x, y, color, k, tilt = 0) {
+    ctx.save(); ctx.translate(x, y); ctx.rotate(tilt); ctx.scale(k, k); for (const e of [-1, 1]) { rect(ctx, '#1d4a9a', e < 0 ? -23 : 8, -5, 15, 10, 1); ctx.strokeStyle = '#8fc3ff'; ctx.lineWidth = .8; ctx.stroke(); ctx.beginPath(); for (const q of [5, 10]) { const a = e * (8 + q); ctx.moveTo(a, -5); ctx.lineTo(a, 5); } ctx.stroke(); }
+    rect(ctx, '#dfe6ff', -7, -6, 14, 12, 2); rect(ctx, color, -7, -1.5, 14, 3); ctx.strokeStyle = '#dfe6ff'; ctx.lineWidth = 1.3; ctx.beginPath(); ctx.arc(0, 11, 5, Math.PI, 0); ctx.moveTo(0, 6); ctx.lineTo(0, 11); ctx.stroke(); ctx.restore();
+  }
+  function airship(d, x, y, time) {
+    const [hx, hy] = [clamp(x + (x < W / 2 ? 18 : -18) * fit, 20, W - 20), H * (H > W ? .52 : .69)], t = still ? 0 : time;
+    ctx.lineCap = 'round'; ctx.strokeStyle = d.color; const top = y + 26 * fit;
+    if (d.line === 'cable' || d.line === 'fiber') { ctx.lineWidth = (d.line === 'cable' ? 4 : 1.6) * fit; ctx.globalAlpha *= .9; ctx.beginPath(); ctx.moveTo(x, top); ctx.quadraticCurveTo(x, (top + hy) / 2, hx, hy); ctx.stroke(); const n = d.line === 'cable' ? 2 : 5, pace = d.line === 'cable' ? 2600 : 900; for (let i = 0; i < n; i++) { const q = (t / pace + i / n) % 1, a = (1 - q) * (1 - q), b = 2 * q * (1 - q), px = a * x + b * x + q * q * hx, py = a * top + b * (top + hy) / 2 + q * q * hy; glow(d.color, px, py, 22 * fit); dot(ctx, '#ffffff', px, py, 2.4 * fit); } }
+    else { const a0 = ctx.globalAlpha; ctx.lineWidth = 2 * fit; for (let i = 0; i < 4; i++) { const q = (t / 2400 + i / 4) % 1, r = lerp(8, 34, q) * fit; ctx.globalAlpha = a0 * (1 - q); ctx.beginPath(); ctx.arc(lerp(x, hx, q), lerp(top, hy, q), r, .3 * Math.PI, .7 * Math.PI); ctx.stroke(); } ctx.globalAlpha = a0; }
+    ctx.save(); ctx.translate(hx, hy); ctx.scale(fit, fit);
+    if (d.line === 'phone') { rect(ctx, '#04081c', -7, -13, 14, 25, 3); ctx.strokeStyle = d.color; ctx.lineWidth = 1.6; ctx.stroke(); rect(ctx, '#8fd8ff', -4.5, -9, 9, 14, 1); } else { rect(ctx, '#33427c', -13, -8, 26, 19, 2); poly(ctx, d.color, [[-17, -7], [17, -7], [0, -21]]); rect(ctx, '#ffd9c4', -4, 1, 8, 10, 1); } ctx.restore();
+    ctx.save(); ctx.translate(x, y); ctx.scale(fit, fit); poly(ctx, '#33427c', [[44, 0], [62, -17], [62, 17]]); oval(ctx, d.color, 0, 0, 55, 20); oval(ctx, '#0a1130', 0, 0, 52.5, 17.5); rect(ctx, d.color, -12, 18, 24, 8, 3); say(ctx, d.title, 0, .5, 17, '#ffffff', SANS); ctx.restore();
+  }
+  function drawAir(time, show, thin) {
+    const only = group && group.air ? group.air : group === 'isp' || group === 'sat' ? group : null, far = race ? 0 : only === 'isp' ? .2 : !group || only === 'sat' ? 1 : .3; ctx.globalCompositeOperation = 'source-over';
+    if (far) for (const [o] of PATHS) { const r = skyAt(o); ctx.globalAlpha = (only === 'sat' ? .6 : .2) * far * show; ctx.strokeStyle = '#8fa8ff'; ctx.lineWidth = thin; ctx.setLineDash([2 * fit, 7 * fit]); ctx.beginPath(); ctx.arc(cx, cy, r, -Math.PI * .85, -Math.PI * .15); ctx.stroke(); ctx.setLineDash([]); }
+    for (const d of AIR) {
+      if (d.air === 'isp') { const a = race ? 0 : only !== 'isp' ? 0 : group.air && group !== d ? .3 : 1; if (a) { ctx.globalAlpha = a * show; airship(d, ...airSpot(d, time), time); } continue; }
+      if (!far) continue; for (let n = 0; n < airCount(d); n++) { const [x, y, a] = airSpot(d, time, n), mine = group === d; ctx.globalAlpha = far * show * (group && group.air && !mine ? .35 : 1); satellite(x, y, d.color, (only === 'sat' ? 1.25 : .85) * fit, a); if (only === 'sat' && !n && !mine) say(ctx, d.title, x, y + 25 * fit, 11 * fit, d.color, SANS); if (mine && ufo && ufo.n === n) { ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 1.5 * thin; ctx.beginPath(); ctx.arc(x, y, 34 * fit, 0, TAU); ctx.stroke(); say(ctx, d.title, x, y + 46 * fit, 13 * fit, d.color, SANS); } }
+    }
+    if (only === 'sat' && far) for (const [o, word1] of PATHS) { const r = skyAt(o); ctx.globalAlpha = show; const a = Math.asin(Math.min(.95, (W / 2 - 52 * fit) / r)); chip(ctx, `${word1} ${ORBITS[o].km.toLocaleString('en-US')} km`, cx + Math.sin(a) * r - 14 * fit, cy - Math.cos(a) * r - 16 * fit, '#c9d5f5', 9 * fit);  }
+    if (race) { if (group === 'race') { ctx.globalAlpha = 1; drawRace(time, thin); } else race = null; } ctx.globalAlpha = 1;
   }
 
   /* ---------- MCP servers ----------
@@ -2121,7 +2226,7 @@
     signs = spots.map(([fx, deg, fh], i) => {
       const v = deg * DEG, u = across(fx, v), h = fh * H / R, roof = at(u, v, 1 + h), top = at(u, v, 1 + h + HOVER / R);
       return { u, v, h, roof, left: top[0], y: top[1], tilt: u * .3,
-        first: 2200 + order[i] / spots.length * (TRAFFIC_MS - 5500), lit: 0, on: false, hum: rand(.0012, .0026), o: rand(0, TAU) };
+        first: 700 + order[i] / spots.length * (SIGNS_MS - 1200), lit: 0, on: false, hum: rand(.0012, .0026), o: rand(0, TAU) };
     });
     waiting = deck.slice(signs.length);                // small screens: names still to be shown
 
@@ -2330,6 +2435,10 @@ if (c.use === 'park' || c.use === 'star') { c.color = C.grass; c.look = c.use; c
     shots = []; shotCount = 0; nextShot = clock + 700;
     if (clock > 0) signs.forEach(s => { s.on = true; s.lit = clock - 5000; });
 
+    aim(); goal = null; view = done && !exploring ? { ...rest } : { s: 1, x: 0, y: 0 };
+  }
+
+  function aim() {
     // the random dot where the view stops
     const safe = nodes.filter(n => n.x > W * .2 && n.x < W * .8 && n.y < H * .93);
     target = pick(safe.length ? safe : nodes);
@@ -2339,7 +2448,6 @@ if (c.use === 'park' || c.use === 'star') { c.color = C.grass; c.look = c.use; c
     terminal.style.setProperty('--dx', target.sx - W / 2 + 'px');
     terminal.style.setProperty('--dy', target.sy - H / 2 + 'px');
     rest = { s: ZOOM, x: target.sx - target.x * ZOOM, y: target.sy - target.y * ZOOM };
-    goal = null; view = clock >= TRAFFIC_MS + ZOOM_MS ? { ...rest } : { s: 1, x: 0, y: 0 };
   }
 
   function cloudArt(title, color, w) {
@@ -2423,7 +2531,7 @@ if (c.use === 'park' || c.use === 'star') { c.color = C.grass; c.look = c.use; c
   const ZONES = {
     show: ['The Road Down', 'Two true stories: how stolen data ends up on the dark web, and how Tor hides people. Follow the belt, and tap each stop.'],
     deep: ['The Deep Web', 'Everything search engines cannot see: your email, bank pages, school portals. It is most of the internet, and mostly boring. Keep scrolling down.'],
-    dark: ['The Dark Web', 'A small hidden corner that needs special software to reach. Nothing here is real, it is all drawings. Tap around to learn how people stay safe from it.', { get load() { return { cars: [['How do people find addresses?', '#2ee59d', '', laneMenu], ...LANE.slice(5).map(e => ['Game: twin doors', '#ff8fcb', '', () => toDen(e.name)])] }; }, plain: true }]
+    dark: ['The Dark Web', 'A small hidden corner that needs special software to reach. Nothing here is real, it is all drawings. Tap around to learn how people stay safe from it.', { get load() { return { cars: [['How do people get in?', '#c58bff', '', () => { takeOver(); openTerminal(); run('tor lesson'); }], ['How do people find addresses?', '#2ee59d', '', laneMenu], ...LANE.slice(5).map(e => ['Game: twin doors', '#ff8fcb', '', () => toDen(e.name)])] }; }, plain: true }]
   };
 
   let cave, dens = [], dwellers = [];
@@ -4540,8 +4648,8 @@ if (c.use === 'park' || c.use === 'star') { c.color = C.grass; c.look = c.use; c
   /* ---------- Draw one frame ---------- */
   function draw(time, dt) {
     fadeViews(dt);
-    const z = clamp((time - TRAFFIC_MS) / ZOOM_MS), e = ease(z);
-    if (!goal && !done) view = { s: lerp(1, ZOOM, e), x: rest.x * e, y: rest.y * e };
+    const z = clamp((time - dropAt) / ZOOM_MS), e = ease(z);
+    if (diving) view = { s: lerp(from.s, rest.s, e), x: lerp(from.x, rest.x, e), y: lerp(from.y, rest.y, e) };
     const free = exploring ? 1 : 0; calm += (free - calm) * (still ? 1 : Math.min(1, dt / 350));
     const dim = 1 - e * .4 * (1 - calm), air = (1 - calm * .4) * shown.lines, thin = 1 / Math.sqrt(view.s);   // calm: quieter sky while exploring
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -4637,7 +4745,8 @@ if (c.use === 'park' || c.use === 'star') { c.color = C.grass; c.look = c.use; c
         l.s.on = true; l.s.lit = time; }
     }
 
-    const high = ease(clamp((time - 1800) / 2200)) * (1 - e * .25 * (1 - calm)) * shown.sky * (group && group !== 'cloud' && group.type !== 'cloud' ? .3 : 1);
+    if (shown.sky > .01) drawAir(time, clamp((time - 900) / 1500) * (1 - e * .4 * (1 - calm)) * shown.sky, thin);
+    const high = (race ? .12 : group === 'isp' || (group && group.air === 'isp') ? .4 : 1) * ease(clamp((time - 900) / 1500)) * (1 - e * .25 * (1 - calm)) * shown.sky * (group && group !== 'cloud' && group.type !== 'cloud' ? .3 : 1);
     if (high > .01) for (const c of clouds) {                      // provider clouds, each on a dashed line to the city
       const [x, y] = drift(c, time), [a, b] = [x, y + c.h * .42], [q, w] = c.roof;
       ctx.globalCompositeOperation = 'lighter'; ctx.strokeStyle = c.color; ctx.lineWidth = thin; ctx.globalAlpha = .4 * high; ctx.setLineDash([4 * fit, 6 * fit]); ctx.lineDashOffset = still ? 0 : -time * .02; ctx.beginPath(); ctx.moveTo(a, b); ctx.lineTo(q, w); ctx.stroke(); ctx.setLineDash([]);
@@ -4676,42 +4785,127 @@ if (c.use === 'park' || c.use === 'star') { c.color = C.grass; c.look = c.use; c
   }
 
   /* ---------- Terminal ---------- */
-  const terminal = document.getElementById('terminal'), log = document.getElementById('log');
+  const terminal = document.getElementById('terminal'), scroller = document.getElementById('pane'), log = document.getElementById('log');
   const form = document.getElementById('line'), cmd = document.getElementById('cmd');
-  const skip = document.getElementById('skip');
   const prompt = form.querySelector('label').textContent;
 
-  const connect = document.getElementById('connect');
   const RANGE = '10.0.0.0/8', HOST = '10.111.111.111', PAGES = ['stranger-things-retro-game', 'index-replication', 'mips-decoder', 'race-condition', 'password-cracker', 'rewards-store', 'algorithm-race', 'pascal-analyzer', 'grocery-go'];
-  let script = 0, linked = false, auto;                    // script: goes up when a visitor takes over, which stops the autopilot
+  const ONION = 'http://' + 'lanternlane'.padEnd(56, 'pretend2address7') + '.onion', CHECK = 'https://check.torproject.org/api/ip';
+  let script = 0, linked = false;                          // script: goes up when a visitor takes over, which stops the autopilot
 
   const nap = ms => new Promise(go => setTimeout(go, still ? 0 : ms));
-  function print(text, kind) {
-    const row = document.createElement('div'); row.textContent = text; if (kind) row.className = kind;
-    log.append(row); terminal.scrollTop = terminal.scrollHeight;
-  }
-  async function play(lines) { const mine = script; for (const [text, wait = 90, kind] of lines) { await nap(wait); if (mine !== script) return false; print(text, kind); } return true; }
+  const toEnd = () => { scroller.scrollTop = scroller.scrollHeight; };
+  const el = (tag, kind, text) => { const e = document.createElement(tag); if (kind) e.className = kind; if (text) e.textContent = text; return e; };
+  const put = e => { log.append(e); toEnd(); return e; };
+  const print = (text, kind) => put(el('div', kind, text));
+  const head = (text, step) => { const e = el('h2'); if (step) e.append(el('b', '', step)); e.append(text); return put(e); };
+  const row = (cells, kind = '') => { const e = el('div', 'row ' + kind); cells.forEach(t => e.append(el('span', '', t))); return put(e); };
+  const infoBox = (title, ...lines) => { const e = el('div', 'box'); e.append(el('strong', '', title)); lines.forEach(t => e.append(el('p', '', t))); return put(e); };
+  const press = (label, line, kind) => { const b = el('button', kind, label); b.type = 'button'; b.addEventListener('click', () => { takeOver(); run(line); }); return b; };
+  const picks = (...list) => { const e = el('div', 'picks'); list.forEach(([label, line], i) => e.append(press(label, line, i ? '' : 'main'))); return put(e); };
+  const link = (text, url) => { const a = el('a', '', text); a.href = url; a.target = '_blank'; a.rel = 'noopener noreferrer'; return a; };
+  /* Plays a list of steps with pauses. A step is a function that prints something. */
+  async function play(steps) { const mine = script; for (const [step, wait = 90] of steps) { await nap(wait); if (mine !== script) return false; step(); } return true; }
   function leave(page) { document.body.classList.add('leaving'); setTimeout(() => { location.href = page; }, still ? 0 : 480); }
 
   const SOURCES = [
     { org: 'NIST', year: '2024', color: '#6df0ff', what: 'The first finalized post-quantum encryption standards: FIPS 203, 204 and 205.', url: 'https://www.nist.gov/news-events/news/2024/08/nist-releases-first-3-finalized-post-quantum-encryption-standards' },
     { org: 'CISA', year: '2023', color: '#ff5c6c', what: 'Ransomware 101: how ransomware and data extortion work, plus the #StopRansomware guide.', url: 'https://www.cisa.gov/stopransomware/ransomware-101' },
-    { org: 'Pew Research Center', year: '2023', color: '#ff8fcb', what: 'How Americans view data privacy: passwords, privacy policies and breaches.', url: 'https://www.pewresearch.org/internet/2023/10/18/how-americans-view-data-privacy/' }
+    { org: 'Pew Research Center', year: '2023', color: '#ff8fcb', what: 'How Americans view data privacy: passwords, privacy policies and breaches.', url: 'https://www.pewresearch.org/internet/2023/10/18/how-americans-view-data-privacy/' },
+    { org: 'Nmap', year: 'guide', color: '#2ee59d', what: 'The Nmap reference guide: finding computers, and what open, closed and filtered mean.', url: 'https://nmap.org/man/' },
+    { org: 'Torsocks', year: 'manual', color: '#c58bff', what: 'The torsocks manual: sending a program through Tor, and the check used in the Tor lesson.', url: 'https://manpages.debian.org/trixie/torsocks/torsocks.1.en.html' },
+    { org: 'Satellite counts', year: '2026', color: '#38b6ff', what: 'Satellite internet statistics, with the December 2026 count of Starlink satellites.', url: 'https://axis-intelligence.com/satellite-internet-statistics/' },
+    { org: 'Amazon Leo', year: '2026', color: '#ff8a4a', what: 'Where Amazon\'s satellite internet stood at the end of 2026.', url: 'https://thenextweb.com/news/amazon-leo-launches-2026-half-planned-behind-starlink' }
   ];
-  function showSources() { if (!exploring) setExplore(true); tell('Sources', 'Every fact in this world comes from a source we actually read. These are the ones behind this update. In the terminal, type sources for links you can click.', { load: { cars: SOURCES.map(s => [s.org, s.color, s.what + '  (' + s.org + ', ' + s.year + ')']) }, plain: true }); }
+  function showSources() { if (!exploring) setExplore(true); tell('Sources', 'Want to check something? These are the pages behind the newest parts of this world. In the terminal, type sources for links you can click.', { load: { cars: SOURCES.map(s => [s.org, s.color, s.what + '  (' + s.org + ', ' + s.year + ')']) }, plain: true }); }
+
+  /* Everything the terminal understands, sorted by what you might want. */
+  const GUIDE = [
+    ['Start here', '#2ee59d', [['nmap', 'find my computer'], ['ssh', 'connect and open my projects'], ['ls', 'list my projects'], ['open 1', 'open one by its number'], ['ports', 'what open and closed mean']]],
+    ['The world', '#38b6ff', [['explore', 'look around the city'], ['places', 'everything you can walk into'], ['search password', 'search this world'], ['traffic dns', 'see one kind of traffic'], ['ride', 'ride along with a packet'], ['visit', 'knock on any door']]],
+    ['The sky', '#6df0ff', [['providers', 'who brings the internet home'], ['satellites', 'internet from space'], ['race', 'sea cable against satellites'], ['cloud', 'look inside the cloud'], ['datacenter', 'where the cloud lives'], ['blackout', 'cut its power']]],
+    ['Security', '#ff5c6c', [['cases', 'nine mysteries to solve'], ['stack', 'build a security stack'], ['house', 'lock up an unlocked house'], ['circus', 'the malware circus'], ['museum', 'traps, bugs and old walls'], ['cafe', 'try the free Wi-Fi']]],
+    ['How things work', '#ff8a4a', [['2026', 'what is new this year'], ['osi', 'ride the seven layers'], ['office', 'walk through a company'], ['vpn', 'connect from home'], ['mcp', 'how AI uses its tools'], ['wand', 'build with a magic prompt'], ['cookies', 'every kind of cookie'], ['airport', 'follow a packet to its gate'], ['docker', 'the container harbor'], ['ship', 'push code through CI/CD'], ['zoo', 'the operating systems']]],
+    ['Dark web', '#c58bff', [['tor', 'learn how people get in'], ['tor real', 'do it on your own computer'], ['dive', 'go down and look around'], ['lanterns', 'how people find addresses']]],
+    ['This terminal', '#ff8fcb', [['help', 'show this list'], ['sources', 'where the facts come from'], ['clear', 'clear the screen']]]
+  ];
+  function help() {
+    const top = head('What you can type'), all = el('div', 'guide'); print('Type a command, or tap it.', 'dim');
+    for (const [title, color, list] of GUIDE) { const part = el('section'); part.style.setProperty('--c', color); part.append(el('h3', '', title)); for (const [line, about] of list) { const b = press('', line); b.append(el('b', '', line), el('span', '', about)); part.append(b); } all.append(part); }
+    put(all); scroller.scrollTop = top.offsetTop - scroller.offsetTop - 8;
+  }
+
+  /* ---------- Finding my computer ---------- */
+  const STATES = [['open', 'A program is listening. You can knock and it answers.'], ['closed', 'The computer is there, but nobody uses this door.'], ['filtered', 'A firewall stands in front, so you cannot tell.']];
+  function scanNet(words) {
+    const targets = words.filter((w, i) => !w.startsWith('-') && !/^-[pT]$/.test(words[i - 1] || '')), one = targets[0], deep = words.includes('-sV'), ping = words.includes('-sn');
+    if (one && !/^10\.|^andreea$/.test(one)) return play([[() => infoBox('Only the pretend network', 'This terminal scans a made-up network and nothing else, so ' + one + ' is safe from us.', 'In real life, only scan computers that are yours, or that you have permission to test.')]]);
+    if (one && one !== HOST && one !== 'andreea' && !one.includes('/')) return play([[() => print('Nmap scan report for ' + one + ' [host down]', 'dim'), 500], [() => print('No answer. Try the whole network: nmap', ''), 200]]);
+    if (!still) sweep = { at: clock };
+    const doors = [[() => head('Which doors are open?', one && !one.includes('/') ? '' : 'Step 2'), 500], [() => row(['PORT', 'STATE', deep ? 'VERSION' : 'SERVICE'], 'top'), 200], [() => row(['21/tcp', 'closed', 'ftp'], 'dim'), 160], [() => row(['22/tcp', 'open', deep ? 'OpenSSH, with ' + PAGES.length + ' projects behind it' : 'ssh'], 'open'), 380], [() => row(['80/tcp', 'filtered', 'http'], 'dim'), 160], [() => row(['443/tcp', 'filtered', 'https'], 'dim'), 160]];
+    const why = [[() => infoBox('How nmap found my projects', 'An address is a building, and a port is a door. Nmap knocks on the doors and writes down which ones answer. One computer answered, and its door 22 (ssh) is open. My projects are behind that door.', 'Why it matters: security teams scan their own networks, because you cannot lock a door you forgot you had. Attackers look for the same doors.'), 450], [() => picks(['Connect to my projects', 'ssh guest@' + HOST], ['What do open and closed mean?', 'ports'], ...(deep ? [] : [['Look closer', 'nmap -sV ' + HOST]])), 150]];
+    if (one && !one.includes('/')) return play([[() => print('Nmap scan report for andreea (' + HOST + ')'), 350], ...doors, ...why]);
+    return play([[() => print('Starting Nmap (pretend: nothing real is scanned)', 'dim'), 200], [() => head('Which computers are there?', 'Step 1'), 250], [() => row(['ADDRESS', 'ANSWER'], 'two top'), 150],
+      ...['10.11.11.11', '10.22.22.22', '10.33.33.33', '10.222.222.222'].map((a, i) => [() => row([a, 'nobody home'], 'two dim'), 170 + i * 40]), [() => row([HOST, 'found: andreea'], 'two open'), 500],
+      ...(ping ? [[() => print('That was a ping scan: it finds computers and leaves the doors alone.', 'dim'), 300], [() => picks(['Now try its doors', 'nmap ' + HOST]), 100]] : [...doors, ...why])]);
+  }
+
+  /* ---------- The Tor lesson ----------
+     A pretend setup with the real commands. The dark web is open either way: this is how you would really get in. */
+  const tor = { there: false, on: false, seen: false, done: false };
+  const TORSTEPS = [
+    ['Install it', 'sudo apt install tor torsocks', 'Tor finds the hidden path. Torsocks sends other programs through it.', () => tor.there],
+    ['Start it', 'tor', 'It picks three helpers around the world and wraps your messages in layers, like an onion.', () => tor.on],
+    ['Check it', 'torsocks curl ' + CHECK, 'Ask a website which address it sees. It should not be yours.', () => tor.seen],
+    ['Visit an onion address', 'torsocks curl ' + ONION, 'A normal browser cannot open an address that ends in .onion. Now you can.', () => tor.done]
+  ];
+  function lesson() {
+    const next = TORSTEPS.findIndex(s => !s[3]()); head('Set up Tor, in four steps'); if (next < 1) print('Pretend: nothing is installed. The commands are real ones.', 'dim');
+    TORSTEPS.forEach(([name, line, why, ok], i) => { const e = el('div', 'step' + (ok() ? ' ok' : i === next ? ' now' : '')); e.append(el('b', '', ok() ? '\u2713' : i + 1), el('strong', '', name)); if (i === next) e.append(el('p', '', why), el('code', '', line)); put(e); });
+    if (next < 0) picks(['Go down to the dark web', 'dive'], ['Do it for real', 'tor real']); else picks([['Install Tor', 'Start Tor', 'Check the connection', 'Open the onion address'][next], TORSTEPS[next][1]], ...(next ? [] : [['Do it for real', 'tor real'], ['Skip to the dark web', 'dive']]));
+  }
+  function installTor(words) {
+    if (!words.includes('tor')) return print('Only tor is in this pretend shop. Try: sudo apt install tor torsocks');
+    if (tor.there) { print('tor is already installed.', 'dim'); return lesson(); }
+    return play([[() => print('Reading package lists... Done', 'dim'), 250], [() => print('Unpacking tor ...', 'dim'), 350], [() => print('Unpacking torsocks ...', 'dim'), 250], [() => { tor.there = true; print('Installed.', 'open'); }, 350], [lesson, 350]]);
+  }
+  async function startTor(sub, text) {
+    if (sub === 'real') return realTor(); if (sub === 'stop') { tor.on = tor.seen = tor.done = false; return print('Tor stopped. You are using your normal connection again.'); }
+    if (sub || !tor.there) { if (!sub) print('tor: not installed yet.', 'dim'); return lesson(); } if (tor.on) { print('Tor is already running.', 'dim'); return lesson(); }
+    const say1 = (n, tag, what, wait) => [() => print(`Bootstrapped ${n}% (${tag}): ${what}`, n === 100 ? 'open' : 'dim'), wait];
+    await play([say1(0, 'starting', 'Starting', 250), say1(10, 'conn_done', 'Connected to a relay', 400), say1(50, 'loading_descriptors', 'Loading relay descriptors', 450), say1(95, 'circuit_create', 'Establishing a Tor circuit', 600), say1(100, 'done', 'Done', 500), [() => { tor.on = true; const e = el('div', 'hops'); [['You', 'knows both ends'], ['Guard', 'knows you, not the site'], ['Middle', 'knows neither'], ['Exit', 'knows the site, not you'], ['Website', 'sees only the exit']].forEach(([n, w]) => { const h = el('div'); h.append(el('b', '', n), el('span', '', w)); e.append(h); }); put(e); }, 350], [() => print('No helper knows both who you are and where you go. Leave Tor running.'), 300], [lesson, 500]]);
+  }
+  function fetchUrl(url, hidden) {
+    url = url.trim(); if (!url) return print('Which address? Try: ' + (hidden ? 'torsocks ' : '') + 'curl ' + CHECK);
+    if (hidden && !tor.there) { print('torsocks: not installed yet.', 'dim'); return lesson(); } if (hidden && !tor.on) { print('Tor is not running, so there is no hidden path to use yet.', 'dim'); return lesson(); }
+    if (/\.onion\b/.test(url)) {
+      if (!hidden) return play([[() => print('curl: could not find that host.', 'dim'), 400], [() => infoBox('Why it failed', 'The phone book of the internet, DNS, has no .onion names in it. Only Tor knows how to reach them.'), 250], [() => picks(['Set up Tor', 'tor']), 100]]);
+      return play([[() => print('Building a path: your three helpers meet the site\'s three helpers...', 'dim'), 700], [() => { tor.seen = tor.done = true; print('Welcome to Lantern Lane.', 'open'); }, 900], [() => infoBox('You are in', 'You do not know where this site is, and it does not know where you are. That is what makes it the dark web: hidden on purpose, and only reachable with software like Tor.'), 300], [lesson, 300]]);
+    }
+    if (url.includes('check.torproject.org')) return play([[() => print(hidden ? '{"IsTor":true,"IP":"10.222.222.222"}' : '{"IsTor":false,"IP":"10.0.0.7"}', hidden ? 'open' : ''), 700], [() => { if (hidden) tor.seen = true; print(hidden ? 'The website sees the last helper, not you.' : 'The website sees your own address. (Both addresses here are made up.)'); }, 300], [lesson, 400]]);
+    print('This pretend terminal only knows two addresses: the Tor check and the .onion one.');
+  }
+  function realTor() {
+    head('On your own computer'); const list = el('ol');
+    const li = (...parts) => { const e = el('li'); e.append(...parts); list.append(e); };
+    li('Get Tor Browser from ', link('torproject.org/download', 'https://www.torproject.org/download/'), ' and nowhere else. Fake copies exist.');
+    li('Open it and press Connect. It does steps 1 to 3 of the lesson for you.');
+    li('Visit ', link('check.torproject.org', 'https://check.torproject.org/'), ' in Tor Browser. It tells you if Tor is working.');
+    li('Paste an onion address you got from a source you trust. Many normal news sites have one.'); put(list);
+    infoBox('Prefer a real terminal?', 'On Debian or Ubuntu Linux: sudo apt install tor torsocks. It usually starts by itself. On a Mac with Homebrew: brew install tor torsocks, then tor.', 'Then: torsocks curl ' + CHECK);
+    infoBox('Stay safe', 'Do not log in with your real name, do not open files you download, and keep Tor Browser up to date. Tor is legal in most countries, but not all. Crime is still crime.');
+    const more = print(''); more.append('Official help: ', link('support.torproject.org', 'https://support.torproject.org/')); picks(['Try the pretend setup', 'tor lesson'], ['See the dark web', 'dive']);
+  }
   const COMMANDS = {
-    help: () => play([['nmap       scan for open ports'], ['ssh        connect to the projects'], ['ls         list the projects'], ['open 1     open a project by number'], ['explore    look around the world'], ['traffic    see every kind of traffic, or try: traffic dns'], ['ride       ride along with a packet'], ['docker     visit the container harbor'], ['circus     see the malware circus'], ['zoo        visit the operating systems'], ['museum     see traps, bugs and old walls'], ['cafe       try the free Wi-Fi'], ['airport    follow a packet to its gate'], ['places     list everything you can walk into'], ['cookies    meet every kind of cookie'], ['search     search this world, like: search password'], ['2026       what is new on the internet this year'], ['stack      build a security stack and test it'], ['cases      nine mysteries to solve'], ['office     walk through a whole company'], ['vpn        connect to the office from home'], ['datacenter see where the cloud lives'], ['blackout   cut the power of a data center'], ['lanterns   see how people find dark web addresses'], ['ship       push code through CI/CD'], ['mcp        see how AI uses its tools'], ['osi        ride through the seven layers'], ['cloud      look inside the cloud'], ['office     walk into an office, any office'], ['wand       build things with a magic prompt'], ['house      lock up the unlocked house'], ['visit      knock on any door in the street'], ['dive       go down to the dark web'], ['sources    where every fact here comes from'], ['clear      clear the screen']]),
-    nmap: () => { if (!still) sweep = { at: clock }; return play([
-      ['Starting Nmap (simulated, nothing real is scanned)', 250, 'dim'], ['Scanning the world for open ports...', 350],
-      ['10.11.11.11       down', 520, 'dim'], ['10.22.22.22       no open ports', 420, 'dim'], ['10.33.33.33       down', 330, 'dim'], ['10.44.44.44       no open ports', 380, 'dim'], ['10.222.222.222    filtered', 420, 'dim'],
-      [HOST + '    HOST FOUND', 800, 'open'], ['', 250],
-      ['Report for andreea (' + HOST + ')', 350], ['PORT      STATE     SERVICE', 250], ['21/tcp    closed    ftp', 200, 'dim'], ['22/tcp    open      ssh', 420, 'open'], ['80/tcp    filtered  http', 220, 'dim'], ['443/tcp   filtered  https', 200, 'dim'], ['', 100],
-      ['Done: 1 host with an open port, 22 (ssh)', 450]]); },
+    help, nmap: (_, text) => scanNet((text || '').split(/\s+/).filter(Boolean)),
+    ports: () => { head('Three answers a door can give'); STATES.forEach(([a, b]) => row([a, b], 'two ' + (a === 'open' ? 'open' : ''))); infoBox('A few doors worth knowing', '22 is ssh, for controlling a computer from far away. 80 and 443 are websites, and 443 is the encrypted one. 53 is DNS, the phone book.', 'An open door is not bad by itself. It is bad when nobody knows it is open.'); picks(['Scan again', 'nmap'], ['Connect to my projects', 'ssh guest@' + HOST]); },
     ssh: async () => {
-      if (await play([['Connecting to ' + HOST + ' port 22...', 200], ['Connection established.', 600], ['Host key accepted (ED25519).', 650, 'dim'], ['Logged in as guest.', 550, 'open'], ['Welcome! ' + PAGES.length + ' projects found. Opening...', 450]])) { linked = true; await nap(700); leave('projects/'); }
+      if (await play([[() => head('Walk in through door 22', 'Step 3'), 150], [() => print('Connecting to ' + HOST + ' port 22...', 'dim'), 200], [() => print('Host key accepted. The line is encrypted now.', 'dim'), 600], [() => print('Logged in as guest. ' + PAGES.length + ' projects found. Opening...', 'open'), 600]])) { linked = true; await nap(700); leave('projects/'); }
     },
-    ls: () => play(PAGES.map((p, i) => [i + 1 + '  ' + p, 50])),
+    ls: () => { head('My projects'); const list = el('div', 'guide one'); PAGES.forEach((p, i) => { const b = press('', 'open ' + (i + 1)); b.append(el('b', '', String(i + 1)), el('span', '', p)); list.append(b); }); put(list); },
     open: which => { const p = PAGES[which - 1] || PAGES.find(q => q === which); if (p) leave('projects/' + p + '.html'); else print('Try a number from 1 to ' + PAGES.length + ', like: open 1'); },
+    tor: startTor, apt: (_, text) => installTor((text || '').split(/\s+/)), brew: (_, text) => installTor((text || '').split(/\s+/)), curl: (_, text) => fetchUrl(text || '', false), torsocks: (_, text) => fetchUrl((text || '').replace(/^curl\s*/, ''), true),
+    providers: () => { setExplore(true); showAir('isp'); }, satellites: () => { setExplore(true); showAir('sat'); }, race: () => { setExplore(true); startRace(); },
     explore: () => setExplore(true),
     ride: () => { setExplore(true); const c = pick(creatures.filter(c => c.kind === 'van' && c.type === 'mail' && !c.hidden)) || creatures.find(c => c.kind === 'van' && !c.hidden); if (c) ride(c); },
     circus: () => { setExplore(true); enter('The Malware Circus'); },
@@ -4719,7 +4913,7 @@ if (c.use === 'park' || c.use === 'star') { c.color = C.grass; c.look = c.use; c
     ship: () => { setExplore(true); enter('The Code Factory'); },
     mcp: () => { setExplore(true); enter('The MCP Hub'); },
     stack: () => { setExplore(true); goTo('Build Your Stack'); }, embassy: () => { setExplore(true); enter('The Robot Embassy'); }, upgrades: () => { setExplore(true); enter('The Upgrade Garage'); }, 2026: () => { setExplore(true); placeMenu(0); },
-    detective: () => { setExplore(true); caseMenu(); }, cases: () => { CASES.forEach((c, i) => print((closed.has(c.key) ? '\u2713 ' : '  ') + c.title)); print('Type case and a number, like: case 7'); }, case: n => { const c = CASES[n - 1]; if (!c) return COMMANDS.cases(); setExplore(true); openCase(c.key); },
+    detective: () => { setExplore(true); caseMenu(); }, cases: () => { head('Nine mysteries'); const list = el('div', 'guide one'); CASES.forEach((c, i) => { const b = press('', 'case ' + (i + 1)); b.append(el('b', '', closed.has(c.key) ? '\u2713' : String(i + 1)), el('span', '', c.title)); list.append(b); }); put(list); }, case: n => { const c = CASES[n - 1]; if (!c) return COMMANDS.cases(); setExplore(true); openCase(c.key); },
     office: () => { setExplore(true); enter('The Headquarters'); }, hq: () => COMMANDS.office(), vpn: () => { setExplore(true); startWalk('login'); }, datacenter: () => { setExplore(true); enter('The Data Center'); }, blackout: () => { setExplore(true); startWalk('dark'); }, soc: () => { setExplore(true); goTo('The SOC Control Room'); }, hermes: () => { setExplore(true); enter('Hermes House'); }, skills: () => { setExplore(true); enter('The Recipe Market'); },
     osi: () => { setExplore(true); enter('The OSI Tower'); },
     cloud: () => { setExplore(true); enter('The Cloud'); },
@@ -4731,46 +4925,41 @@ if (c.use === 'park' || c.use === 'star') { c.color = C.grass; c.look = c.use; c
     house: () => { setExplore(true); enter('The Unlocked House'); }, visit: () => { setExplore(true); enter(pick(Object.keys(HOUSES))); },
     docker: () => { setExplore(true); enter('The Container Harbor'); },
     dive: () => { setExplore(true); travel('dark'); },
-    sources: () => { print('Sources \u2014 every fact in this world comes from one of these:'); SOURCES.forEach(s => { const row = document.createElement('div'); const a = document.createElement('a'); a.href = s.url; a.target = '_blank'; a.rel = 'noopener noreferrer'; a.textContent = s.org + ' (' + s.year + '): ' + s.what; a.style.color = s.color; a.style.textDecoration = 'underline'; row.append(a); log.append(row); }); terminal.scrollTop = terminal.scrollHeight; if (exploring) showSources(); },
+    sources: () => { head('Where the newest facts come from'); SOURCES.forEach(s => { const e = print(''); e.append(link(s.org + ' (' + s.year + ')', s.url), ' ' + s.what); }); },
     clear: () => { log.textContent = ''; }
   };
   const cmdLev = (a, b) => { const d = [...Array(b.length + 1).keys()]; for (let i = 1; i <= a.length; i++) { let p = d[0]; d[0] = i; for (let j = 1; j <= b.length; j++) { const t = d[j]; d[j] = Math.min(d[j] + 1, d[j - 1] + 1, p + (a[i - 1] === b[j - 1] ? 0 : 1)); p = t; } } return d[b.length]; };
   const cmdNear = w => { let best = null, bd = 3; for (const k of Object.keys(COMMANDS)) { const dd = cmdLev(w, k); if (dd < bd) { bd = dd; best = k; } } return best; };
   async function run(text) {
-    connect.hidden = true; clearTimeout(auto); cmd.value = ''; print(prompt + text);
-    const [name, ...rest] = text.trim().split(/\s+/);
-    if (!name) return;
+    met = true; cmd.value = ''; print(prompt + text, 'typed');
+    let words = text.trim().split(/\s+/); if (words[0] === 'sudo') words = words.slice(1);
+    const [name, ...rest] = words; if (!name) return;
     const known = Object.hasOwn(COMMANDS, name.toLowerCase()) && COMMANDS[name.toLowerCase()];
-    if (known) await known(rest[0], rest.join(' ')); else { const near = cmdNear(name.toLowerCase()); print(name + ': command not found.' + (near ? ' Did you mean ' + near + '?' : '') + ' Type help to see what works.'); }
-    terminal.scrollTop = terminal.scrollHeight;
+    if (known) await known(rest[0], rest.join(' ')); else { const near = cmdNear(name.toLowerCase()); print(name + ': I do not know that one.' + (near ? ' Did you mean ' + near + '?' : '')); picks(...(near ? [['Yes, ' + near, near]] : []), ['Show me what works', 'help']); }
   }
   async function type(text) {
     const mine = script; cmd.value = '';
-    for (const c of text) { await nap(rand(28, 75)); if (mine !== script) return false; cmd.value += c; }
-    await nap(350); return mine === script;
+    for (const c of text) { await nap(rand(24, 60)); if (mine !== script) return false; cmd.value += c; }
+    await nap(300); return mine === script;
   }
-  /* The opening scene: scan, find the open port, offer the connection. It connects by itself after a few seconds. */
+  /* The first time the terminal opens, it types the scan by itself. Nothing connects until you say so. */
+  let met = false;
   async function autopilot() {
-    const mine = script;
-    if (!await type('nmap --open ' + RANGE)) return;
-    await run('nmap --open ' + RANGE); await nap(500); if (mine !== script) return;
-    if (await type('ssh guest@' + HOST)) offer(true);
+    met = true; const mine = script; head('Hi, I am Andreea. Come find my projects.');
+    print('They live on one computer somewhere in this city. You do not know which one, so ask nmap, the tool that finds computers on a network.');
+    await nap(900); if (mine !== script || !await type('nmap ' + RANGE)) return; await run('nmap ' + RANGE);
   }
-  function offer(soon) {
-    cmd.value = 'ssh guest@' + HOST; connect.hidden = false; terminal.scrollTop = terminal.scrollHeight;
-    if (soon && !still) auto = setTimeout(() => { if (!exploring) run(cmd.value); }, 6000);
-  }
-  function takeOver() { script++; clearTimeout(auto); connect.hidden = true; }
+  function takeOver() { script++; }
 
   let hist = [], hi = 0;
   form.addEventListener('submit', e => { e.preventDefault(); const text = cmd.value; if (text.trim()) { hist.push(text); if (hist.length > 60) hist.shift(); } hi = hist.length; takeOver(); run(text); });
   cmd.addEventListener('keydown', e => { if (!hist.length) return; if (e.key === 'ArrowUp' && hi > 0) { hi--; cmd.value = hist[hi]; e.preventDefault(); } else if (e.key === 'ArrowDown' && hi < hist.length) { hi++; cmd.value = hi < hist.length ? hist[hi] : ''; e.preventDefault(); } });
-  connect.addEventListener('click', () => { takeOver(); run('ssh guest@' + HOST); });
+  document.getElementById('keys').append(...[['Find my projects', 'nmap'], ['Connect', 'ssh'], ['Project list', 'ls'], ['Tor lesson', 'tor lesson'], ['All commands', 'help']].map(([a, b]) => press(a, b)));
   cmd.addEventListener('input', e => { if (script === 0 && !linked) cmd.value = e.data || ''; takeOver(); });
   // coming back from a project: straight to the prompt, ready to reconnect
-  function welcomeBack() { takeOver(); document.body.classList.remove('leaving'); log.textContent = ''; print('Connection to ' + HOST + ' closed.', 'dim'); print('Type help to see what works.', 'dim'); offer(false); }
+  function welcomeBack() { met = true; takeOver(); document.body.classList.remove('leaving'); log.textContent = ''; print('Connection to ' + HOST + ' closed.', 'dim'); head('Welcome back'); picks(['Connect again', 'ssh guest@' + HOST], ['Explore the world', 'explore'], ['All commands', 'help']); }
   window.addEventListener('pageshow', e => { if (e.persisted) welcomeBack(); });
-  terminal.addEventListener('click', () => { if (!String(getSelection())) cmd.focus(); });
+  scroller.addEventListener('click', e => { if (!String(getSelection()) && !e.target.closest('button, a') && matchMedia('(hover: hover)').matches) cmd.focus(); });
 
   /* ---------- Explore mode: drag, zoom, and find the landmarks ---------- */
   const $ = id => document.getElementById(id);
@@ -4810,7 +4999,7 @@ if (c.use === 'park' || c.use === 'star') { c.color = C.grass; c.look = c.use; c
     });
     const door = $('enter'), act = it && it.act; door.hidden = !act; if (act) { door.textContent = act[0]; door.onclick = act[1]; }
     if (load && car === undefined && !it.plain) b.textContent = text + (it.kind === 'train' ? ' Tap a car to see what it carries.' : ' Tap a part to learn more.');
-    c.textContent = found.size + ' of ' + (eggs.length + dens.length + Object.keys(LIFE).length + clouds.length + SIGNS.length + plugs.length + INDOORS.length + Object.keys(ROADS).length + COOKIES.length + new Set(creatures.filter(q => q.load && q.kind !== 'cookie').map(q => q.load.title)).size) + ' found'; note.hidden = false;
+    c.textContent = found.size + ' of ' + (eggs.length + dens.length + Object.keys(LIFE).length + clouds.length + AIR.length + SIGNS.length + plugs.length + INDOORS.length + Object.keys(ROADS).length + COOKIES.length + new Set(creatures.filter(q => q.load && q.kind !== 'cookie').map(q => q.load.title)).size) + ' found'; note.hidden = false;
   }
   const kinds = () => decor.filter(d => d.y < world - 12).map(d => ({ it: d, kind: d.prop })).concat(creatures.filter(c => !c.hidden).map(c => ({ it: c, kind: c.kind })), flow === 'ai' || (!flow && W >= 700) ? plugs.map(p => ({ it: p, kind: 'mcp' })) : [], Object.values(marks).filter(m => m.x && !m.load.van).map(m => ({ it: m, kind: 'mark' })), dwellers.map(c => ({ it: c, kind: c.kind })), homes.map(b => ({ it: b, kind: b.state })));
   /* Say where you are when you travel between the city, the deep web and the dark web. */
@@ -4836,7 +5025,7 @@ if (c.use === 'park' || c.use === 'star') { c.color = C.grass; c.look = c.use; c
     const who = it.van || it; if (!it.top && !it.prop) pinTo(() => who.hidden ? null : [who.x, who.y - (who.load && BIG[who.kind] ? 6 : STREET[who.kind] ? 15 : 0) * fit], who);
   }
   function visit(m) {
-    if (m.stage) return tapStage(m); tour = null; asked1.from = asked1.to = null; endRide(); if (m.kind) return meet(m); quiet = clock + 2500;
+    if (m.sky) return visitAir(m.sky, m.n); if (m.stage) return tapStage(m); tour = null; asked1.from = asked1.to = null; endRide(); if (m.kind) return meet(m); quiet = clock + 2500;
     if (m.does) return visitFirm(m); if (m.art) { found.add(m.title); const s = 1.42; goal = keepIn({ s, x: W / 2 - m.x * s, y: H * .5 - m.y * s }); return void tell(m.title, m.text, { load: { cars: PIECES[m.title] }, act: ['Go inside', () => enter('The Cloud')] }), pinTo(() => drift(m, clock)), pin.cam = false; }
     found.add(m.egg.name);
     const name = m.egg.name, done0 = mended.has(name), load = m.egg.parts && { cars: m.egg.parts }, act = PLACES[name] ? ['Go inside', () => enter(name)] : m.egg.act ? [m.egg.act[0], () => m.egg.act[1](m)] : m.egg.fix && !done0 ? [m.egg.fix, () => mend(m)] : null;
@@ -4846,15 +5035,17 @@ if (c.use === 'park' || c.use === 'star') { c.color = C.grass; c.look = c.use; c
     tell(name, done0 ? m.egg.fixed : m.egg.note, { load, act, plain: m.egg.plain, real: m.egg.real }); if (m.ip) note.children[3].textContent = m.ip + ' · ' + note.children[3].textContent; if (inside && inside.name === 'The Unlocked House') score();
   }
   function setExplore(on) {
-    endRide(); if (inside) leaveInside(); exploring = on; zone = 'city'; $('dive').dataset.at = zone; $('dive').textContent = 'Dark web'; explore.hidden = on; tools.hidden = !on; canvas.classList.toggle('explore', on);
+    if (!on) return openTerminal(); done = true; diving = false; dropAt = Infinity; $('start').hidden = true;
+    endRide(); if (inside) leaveInside(); exploring = on; zone = 'city'; $('dive').dataset.at = zone; $('dive').textContent = 'Dark web'; tools.hidden = !on; canvas.classList.toggle('explore', on);
     terminal.classList.toggle('open', !on);
     if (on) {
       takeOver();
       canvas.tabIndex = 0; canvas.focus({ preventScroll: true });
       goal = keepIn({ s: 1, x: 0, y: H });
-      tell('Explore the world', 'There are four views. From up here you see the clouds and companies. Zoom in for the traffic, then the delivery trucks, then the street. Tap a company, or pick a group.', { load: { cars: [...groups(), ['Sources', '#8fe9ff', '', showSources], ['Go inside', '#ffffff', '', () => placeMenu()]] }, plain: true }); atTop();
-    } else { canvas.removeAttribute('tabindex'); note.hidden = true; goal = { ...rest }; offer(false); cmd.focus({ preventScroll: true }); }
+      tell('Explore the world', 'There are four views. From up here you see who runs the internet. Zoom in for the traffic, then the delivery trucks, then the street. Tap anything, or pick a group.', { load: { cars: [...groups(), ['Sources', '#8fe9ff', '', showSources], ['Go inside', '#ffffff', '', () => placeMenu()]] }, plain: true }); atTop();
+    }
   }
+  function stepOut() { endRide(); if (inside) leaveInside(); exploring = false; race = null; group = null; zone = 'city'; canvas.classList.remove('explore'); canvas.removeAttribute('tabindex'); tools.hidden = note.hidden = true; }
   explore.addEventListener('click', () => setExplore(true));
   $('back').addEventListener('click', () => setExplore(false));
   $('shut').addEventListener('click', shutNote); $('view').addEventListener('click', options);
@@ -4862,7 +5053,7 @@ if (c.use === 'park' || c.use === 'star') { c.color = C.grass; c.look = c.use; c
   $('in').addEventListener('click', () => stepZoom(1));
   $('out').addEventListener('click', () => stepZoom(-1));
   $('next').addEventListener('click', () => {
-    const below = ($('dive').dataset.at || 'city') !== 'city', spots = inside ? props : below ? dens : eggs, left = spots.filter(m => !found.has(m.egg.name)).concat(inside || below ? [] : SIGNS.filter(d => !found.has(d.title)), inside ? [] : below ? [] : clouds.filter(c => !found.has(c.title)), inside || below ? [] : kinds().filter(q => q.it.load && !found.has(q.it.load.title) && q.it.x > 30 && q.it.x < W - 30 && q.it.y < world - 30), inside || below ? [] : couriers.filter(c => c.hidden && !found.has(c.load.title)).map(c => ({ it: c, kind: c.kind })), (inside ? [] : Object.keys(LIFE)).filter(k => !found.has(LIFE[k][0])).map(k => pick(kinds().filter(q => q.kind === k && !below === !q.it.cave && q.it.x > 20 && q.it.x < W - 20 && (q.it.cave || q.it.y < world - 20)))).filter(Boolean));
+    const below = ($('dive').dataset.at || 'city') !== 'city', spots = inside ? props : below ? dens : eggs, left = spots.filter(m => !found.has(m.egg.name)).concat(inside || below ? [] : AIR.filter(d => !found.has(d.title)).map(d => ({ ...d, sky: d, n: 0 })), inside || below ? [] : SIGNS.filter(d => !found.has(d.title)), inside ? [] : below ? [] : clouds.filter(c => !found.has(c.title)), inside || below ? [] : kinds().filter(q => q.it.load && !found.has(q.it.load.title) && q.it.x > 30 && q.it.x < W - 30 && q.it.y < world - 30), inside || below ? [] : couriers.filter(c => c.hidden && !found.has(c.load.title)).map(c => ({ it: c, kind: c.kind })), (inside ? [] : Object.keys(LIFE)).filter(k => !found.has(LIFE[k][0])).map(k => pick(kinds().filter(q => q.kind === k && !below === !q.it.cave && q.it.x > 20 && q.it.x < W - 20 && (q.it.cave || q.it.y < world - 20)))).filter(Boolean));
     const m = pick(left) || pick(spots); if (m.kind === 'mark') return showRoad(m.it.key); visit(m);
   });
 
@@ -4997,7 +5188,7 @@ if (c.use === 'park' || c.use === 'star') { c.color = C.grass; c.look = c.use; c
   const under = e => {
     const x = (e.clientX - view.x) / view.s, y = (e.clientY - view.y) / view.s;
     if (inside) return onStage(x, y) || props.find(m => Math.abs(x - m.x) < 50 * m.k && y > m.y - 66 * m.k && y < m.y + 28 * m.k);
-    if (level === 1) { const on = signs.find(s => s.on && Math.abs(x - s.x) < s.def.art.inner / 2 + 4 && Math.abs(y - s.y) < 17 * fit); if (on) return on.def; }
+    if (level === 1) { const up1 = airHit(x, y); if (up1) return up1; const on = signs.find(s => s.on && Math.abs(x - s.x) < s.def.art.inner / 2 + 4 && Math.abs(y - s.y) < 17 * fit); if (on) return on.def; }
     const reach = Math.max(8 * fit, 13 / view.s), close = kinds().filter(q => !q.it.prop).filter(q => q.it.cave || seenAt(q.kind, q.it, level)).map(q => { const [a, b] = q.it.top || [q.it.x, q.it.y]; return [Math.hypot(a - x, b - (q.it.top ? 3 * fit : 0) - y), q]; }).filter(q => q[0] < reach).sort((a, b) => a[0] - b[0])[0];
     if (level === 4) for (const c of creatures) if (c.kind === 'train') for (const [a, b, n] of c.cars || []) if (Math.hypot(a - x, b - y) < 12 * fit * plan.size) return { it: c, kind: 'train', car: n };
     if (close) return close[1];
@@ -5031,7 +5222,7 @@ if (c.use === 'park' || c.use === 'star') { c.color = C.grass; c.look = c.use; c
   canvas.addEventListener('pointerup', lift); canvas.addEventListener('pointercancel', lift);
   canvas.addEventListener('wheel', e => { if (exploring) { e.preventDefault(); const step = e.deltaMode === 1 ? 30 : e.deltaMode === 2 ? H : 1; if (e.ctrlKey || e.metaKey) zoomAt(e.clientX, e.clientY, Math.exp(-clamp(e.deltaY, -60, 60) * .012)); else slide(-e.deltaX * step, -e.deltaY * step); } }, { passive: false });
   window.addEventListener('wheel', e => {                  // scrolling down from the terminal steps out into the world
-    if (exploring || !done || e.deltaY < 8 || e.ctrlKey || (terminal.contains(e.target) && terminal.scrollTop + terminal.clientHeight < terminal.scrollHeight - 3)) return; setExplore(true);
+    if (exploring || !done || e.deltaY < 8 || e.ctrlKey || (terminal.contains(e.target) && scroller.scrollTop + scroller.clientHeight < scroller.scrollHeight - 3)) return; setExplore(true);
   }, { passive: true });
   $('dive').addEventListener('click', () => inside ? leaveInside() : travel(ROAD[zone === 'show' ? 'deep' : zone][0]));
   canvas.addEventListener('keydown', e => {
@@ -5047,27 +5238,23 @@ if (c.use === 'park' || c.use === 'star') { c.color = C.grass; c.look = c.use; c
       view = near || k === 1 ? { ...goal } : { s: lerp(view.s, goal.s, k), x: lerp(view.x, goal.x, k), y: lerp(view.y, goal.y, k) };
     }
     const same = detail && detail.cam.s === view.s && detail.cam.x === view.x && detail.cam.y === view.y;
-    if (same || view.s < 1.05 || clock < TRAFFIC_MS + ZOOM_MS) { settled = 0; return; }
+    if (same || view.s < 1.05) { settled = 0; return; }
     settled += dt || 16;
     if (settled > (exploring ? 160 : 900) && !fingers.size) { detail = paint(view, W, H, dpr); settled = 0; }
   }
 
   /* ---------- Run ---------- */
-  const END = TRAFFIC_MS + ZOOM_MS;
   let last = 0;
 
-  function finish() {                     // open the terminal; the city keeps moving behind it
-    if (done) return;
-    done = true;
-    if (clock < END) {
-      clock = END; shots = []; nextShot = clock;
-      signs.forEach(s => { if (!s.on) { s.on = s.seen = true; s.lit = clock - 5000; } });
-    }
-    view = { ...rest };
-    skip.hidden = true; explore.hidden = false;
-    terminal.classList.add('open');
-    cmd.focus({ preventScroll: true });
-    if (returning) welcomeBack(); else setTimeout(autopilot, still ? 0 : 700);
+  /* Zoom in on a random spot of the city, and open the terminal there. */
+  function openTerminal(now) {
+    if (diving || (done && !exploring)) return; if (exploring) stepOut(); $('start').hidden = true; aim();
+    for (const s of signs) if (!s.on) { s.sent = s.on = true; s.lit = clock; }
+    from = { ...view }; goal = null; diving = !now && !still; dropAt = diving ? clock : clock - ZOOM_MS; if (!diving) landed();
+  }
+  function landed() {
+    diving = false; done = true; view = { ...rest }; terminal.classList.add('open');
+    if (matchMedia('(hover: hover)').matches) cmd.focus({ preventScroll: true }); if (returning) { if (!met) welcomeBack(); } else if (!met) setTimeout(autopilot, still ? 0 : 500);
   }
   function frame(now) {
     if (document.body.classList.contains('crashed')) { last = 0; return requestAnimationFrame(frame); }
@@ -5075,7 +5262,7 @@ if (c.use === 'park' || c.use === 'star') { c.color = C.grass; c.look = c.use; c
     last = now; if (!still) clock += dt;  // with reduced motion on, nothing moves by itself
     moveCamera(dt); lookAround();
     draw(clock, still ? 0 : dt);
-    if (clock >= END) finish();
+    if (diving && clock >= dropAt + ZOOM_MS) landed();
     requestAnimationFrame(frame);
   }
 
@@ -5088,12 +5275,12 @@ if (c.use === 'park' || c.use === 'star') { c.color = C.grass; c.look = c.use; c
       build(); builtW = W; if (room) enter(room);
     }, 150);
   });
-  skip.addEventListener('click', finish);
-  window.addEventListener('keydown', e => { if (e.key === 'Escape') { if (inside) leaveInside(); else if (exploring && !note.hidden) shutNote(); else if (exploring) setExplore(false); else finish(); } });
+  $('startTerm').addEventListener('click', () => openTerminal()); $('startWorld').addEventListener('click', () => setExplore(true));
+  window.addEventListener('keydown', e => { if (e.key === 'Escape') { if (inside) leaveInside(); else if (exploring && !note.hidden) shutNote(); else if (exploring) { stepOut(); goal = keepIn({ s: 1, x: 0, y: H }); done = false; $('start').hidden = false; $('startWorld').focus({ preventScroll: true }); } } });
 
   build(); builtW = W;
   const returning = location.hash === '#terminal' || (performance.getEntriesByType('navigation')[0] || {}).type === 'back_forward';
-  if (still || returning) finish();
+  if (returning) openTerminal(true); else $('start').hidden = false;
   requestAnimationFrame(frame);
 })();
 </script>
