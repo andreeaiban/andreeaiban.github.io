@@ -76,8 +76,7 @@
   @media (max-width: 600px) { #note .cars.row { flex-wrap: nowrap; overflow-x: auto; margin-right: -16px; padding-right: 16px; scrollbar-width: none; } #note .cars.row button { flex: none; } }
   @media (max-width: 600px) and (max-height: 700px) { body:not(.indoors) #note { font-size: 14px; line-height: 1.4; } body:not(.indoors) #note .cars { flex-wrap: nowrap; overflow-x: auto; margin-right: -16px; padding-right: 16px; scrollbar-width: none; } body:not(.indoors) #note .cars button { flex: none; } }
   @media (max-height: 560px) and (min-width: 601px) { body:not(.indoors) #note { left: 10px; top: 10px; width: 300px; padding: 10px 12px; font-size: 13px; line-height: 1.35; } body:not(.indoors) #note .cars { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; } body:not(.indoors) #note .cars button { flex: none; } }
-  #start { position: fixed; inset: 0; z-index: 3; display: grid; align-content: center; justify-items: center; gap: 6px; padding: 20px; text-align: center; pointer-events: none; background: radial-gradient(ellipse min(560px, 74vw) 260px at center, rgba(0, 0, 0, .94) 45%, rgba(0, 0, 0, .75) 72%, transparent); font: 16px/1.5 ui-monospace, Menlo, Consolas, monospace; color: #ffd3ea; animation: appear .7s .9s both; }
-  #start h1 { margin: 0; font-size: clamp(34px, 7vw, 60px); line-height: 1.1; color: #fff; text-wrap: balance; } #start p { margin: 0 0 16px; text-wrap: balance; }
+  #start { position: fixed; inset: 0; z-index: 3; display: grid; align-content: center; justify-items: center; gap: 6px; padding: 20px; text-align: center; pointer-events: none; font: 16px/1.5 ui-monospace, Menlo, Consolas, monospace; color: #ffd3ea; animation: appear .7s .9s both; }
   #start div { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; } #start button { width: min(320px, 86vw); padding: 14px 18px; pointer-events: auto; text-align: left; background: rgba(0, 0, 0, .9); }
   #start b { display: block; font-size: 18px; color: #fff; } #start span { font-size: 14px; } #startTerm { border-color: #ff5fb4; } #startWorld { color: #7ff0c4; border-color: #2ee59d; } #startWorld:hover { border-color: #aef7dc; }
   @keyframes appear { from { opacity: 0; } }
@@ -109,7 +108,7 @@
   #line { display: flex; margin-top: 14px; color: #ff5fb4; } #line label { white-space: pre; } #cmd { flex: 1; min-width: 0; padding: 0; border: 0; outline: 0; background: none; color: #fff; font: inherit; }
   #terminal ::selection { background: #ff5fb4; color: #000; }
   @media (max-width: 600px) { #terminal { font-size: 14px; } #terminal > header { padding-left: 14px; } #pane { padding: 10px 14px 14px; } #cmd { font-size: 16px; } #log h2 { font-size: 17px; } #log .hops { flex-direction: column; gap: 18px; } #log .hops div { flex: none; } #log .hops div + div::before { content: '\2193'; left: 50%; top: -11px; translate: -50% -50%; } #line label { font-size: 0; } #line label::after { content: '$ '; font-size: 16px; } }
-  @media (max-height: 480px) { #start h1 { font-size: 30px; } #start p { margin-bottom: 6px; } #start button { padding: 10px 14px; width: min(300px, 44vw); } #terminal { height: 94svh; } #keys { padding: 5px 8px; } #terminal > header { padding-block: 4px; } }
+  @media (max-height: 480px) { #start button { padding: 10px 14px; width: min(300px, 44vw); } #terminal { height: 94svh; } #keys { padding: 5px 8px; } #terminal > header { padding-block: 4px; } }
   [hidden] { display: none !important; }
   body.leaving::after { content: ''; position: fixed; inset: 0; background: #000; animation: leave .5s forwards; }
   @keyframes leave { from { opacity: 0; } }
@@ -119,8 +118,6 @@
 <body>
 <canvas id="scene" role="img" aria-label="Colorful lines of data travelling between glowing cities on a dark globe"></canvas>
 <section id="start" aria-label="Welcome" hidden>
-  <h1>Andreea Iban</h1>
-  <p>This is the internet, drawn as a city.</p>
   <div>
     <button id="startTerm" type="button"><b>Open the terminal</b><span>Scan the network and find my projects</span></button>
     <button id="startWorld" type="button"><b>Explore the world</b><span>Walk around and see how it all works</span></button>
