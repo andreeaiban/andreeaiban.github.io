@@ -133,7 +133,7 @@
 </div>
 <div id="note" role="status" hidden><strong></strong><span></span><div class="cars" hidden></div><small></small><button id="enter" type="button" hidden>Go inside</button>
   <form id="spell" autocomplete="off" hidden><input id="wish" type="text" maxlength="90" aria-label="Your prompt for the wand" placeholder="3 big blue castles" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="go"><button type="submit">Cast</button></form>
-  <form id="seek" autocomplete="off" role="search" hidden><input id="query" type="text" maxlength="40" aria-label="Search this world" placeholder="Search this world" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="search"><button type="submit">Search</button></form>
+  <form id="seek" autocomplete="off" role="search" hidden><input id="query" type="text" maxlength="40" aria-label="Search this world" aria-keyshortcuts="/" placeholder="Search this world" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="search"><button type="submit">Search</button></form>
   <button id="all" type="button" hidden>Back to all options</button><button id="shut" type="button" aria-label="Close this box">&#10005;</button></div>
 
 <main id="terminal" aria-label="Terminal">
@@ -311,7 +311,10 @@
      and r (1 = ground). project() turns it into a place on the screen. */
   let W, H, dpr, R, cx, cy, stars, sparkles, nodes, roofs, dashes, shots, signs, waiting, target, blocks, eggs, circuits, river, homes, creatures, ripples, board, pools, plan, clouds = [], halos = [], sweep = null, edgeR, maxV, couriers = [], world, bottom, base, detail, fit, shotCount, nextShot;
   let clock = matchMedia("(prefers-reduced-motion: reduce)").matches ? 20000 : 0, done = false, diving = false, dropAt = Infinity, from, exploring = false, calm = 0, view = { s: 1, x: 0, y: 0 }, rest, goal = null;
-  const found = new Set(), still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  /* What you found stays in this browser, so you can go on next time. Only names of places are kept, and nothing is sent anywhere. */
+  const SAVE = 'internet-city', saved = (() => { try { const q = JSON.parse(localStorage.getItem(SAVE)) || {}, list = a => Array.isArray(a) ? a.filter(w => typeof w === 'string') : []; return { found: list(q.found), closed: list(q.closed) }; } catch { return { found: [], closed: [] }; } })();
+  let saving = 0; const keep = () => { clearTimeout(saving); saving = setTimeout(() => { try { localStorage.setItem(SAVE, JSON.stringify({ found: [...found], closed: [...closed] })); } catch {} }, 300); };
+  const found = new Set(saved.found), still = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const EYE = 3.2, RIM = Math.asin(1 / EYE);   // how far away we are, and where that puts the horizon
   const dir = (u, v) => { v += RIM; return [Math.cos(v) * Math.sin(u), Math.cos(v) * Math.cos(u), Math.sin(v)]; };
   function project([x, y, z]) {
@@ -1456,7 +1459,7 @@
     if (!best) return zoomAt(W / 2, H / 2, to / v.s); endRide(); goal = keepIn({ s: to, x: (W < 700 ? W / 2 : W / 2 + 190) - best.x * to, y: H * (H > W ? .62 : .5) - best.y * to });
   }
   const groups = () => airGroups().concat(Object.entries(TYPES).map(([key, [name, color]]) => [name, color, '', () => showGroup(key)]));
-  function tellView() { group = null; road = null; const [, title, text] = VIEWS[level]; tell(title, text, level === 1 ? { load: { cars: [...groups(), ['Go inside', '#ffffff', '', () => placeMenu()]] }, plain: true } : level === 2 ? flowChips() : roadChips(level)); unpin(); atTop(); }
+  function tellView() { group = null; road = null; const [, title, text] = VIEWS[level]; tell(title, text, level === 1 ? { load: { cars: [...groups(), ['Go inside', '#ffffff', '', () => placeMenu()], ['Search', '#ff8a4a', '', () => askBox()]] }, plain: true } : level === 2 ? flowChips() : roadChips(level)); unpin(); atTop(); }
   /* ---------- Who is on stage in view 2 ----------
      Thirty kinds of traffic at once would be a mess, so there are only a few places on stage and the kinds take turns.
      Nothing picked: a calm mix. A group picked: that group only, lined up next to the note. */
@@ -1657,15 +1660,19 @@
     return { docs, cards };
   }
   function lookUp(text) {
-    CARDS = CARDS || fileCards(); const { docs, cards } = CARDS, asked = [...new Set(wordsOf(text))], words = asked.filter(w => !DULL.has(w)), score = new Map();
-    for (const w of words) { const keys = cards.has(w) ? [w] : w.length > 2 ? [...cards.keys()].filter(k => k.startsWith(w)).slice(0, 8) : [], best = new Map(); for (const key of keys) { const card = cards.get(key), rare = Math.log(1 + docs.length / card.length); for (const [i, n] of card) best.set(i, Math.max(best.get(i) || 0, n * rare)); } for (const [i, n] of best) score.set(i, (score.get(i) || 0) + n + 20); }
-    const hits = [...score].sort((a, b) => b[1] - a[1]).map(([i]) => docs[i]), below1 = DENS.filter(d => words.some(w => w.length > 2 && wordsOf(d.name).includes(w))); return { hits, below1, cards: cards.size };
+    CARDS = CARDS || fileCards(); const { docs, cards } = CARDS, asked = [...new Set(wordsOf(text))], words = asked.filter(w => !DULL.has(w)), score = new Map(), fixed = [];
+    for (const w0 of words) { let w = w0; if (w.length > 3 && !cards.has(w) && ![...cards.keys()].some(k => k.startsWith(w)) && !DENS.some(d => wordsOf(d.name).includes(w))) { const near = nearCard(w, cards); if (near) { w = near; fixed.push([w0, asWritten(near, docs)]); } }
+      const keys = cards.has(w) ? [w] : w.length > 2 ? [...cards.keys()].filter(k => k.startsWith(w)).slice(0, 8) : [], best = new Map(); for (const key of keys) { const card = cards.get(key), rare = Math.log(1 + docs.length / card.length); for (const [i, n] of card) best.set(i, Math.max(best.get(i) || 0, n * rare)); } for (const [i, n] of best) score.set(i, (score.get(i) || 0) + n + 20); }
+    const hits = [...score].sort((a, b) => b[1] - a[1]).map(([i]) => docs[i]), below1 = DENS.filter(d => words.some(w => w.length > 2 && wordsOf(d.name).includes(w))); return { hits, below1, cards: cards.size, fixed };
   }
+  /* A typing mistake: take the closest word that is on a card. It must start with the same letter. */
+  function nearCard(w, cards) { let best = '', low = w.length > 7 ? 2.9 : 1.9; for (const [k, list] of cards) if (k[0] === w[0] && Math.abs(k.length - w.length) < 3) { const d = cmdLev(w, k) - Math.min(.5, list.length / 100); if (d < low) { low = d; best = k; } } return best; }
+  const asWritten = (k, docs) => { for (const d of docs) for (const q of (d.title + ' ' + d.text).toLowerCase().match(/[a-z0-9]+/g) || []) if (wordsOf(q)[0] === k) return q; return k; };
   function askBox(text = '') {
     endRide(); quiet = clock + 1e9; const q = text.trim().slice(0, 40); found.add('The Library');
     if (!q) { tell(ASK, 'A real little search engine for this whole world. Type a word. It checks its cards, not the city, and puts the best match first.', { load: { cars: ['cookies', 'password', 'pizza', 'backup', 'onion'].map(w => [w, '#ff8a4a', '', () => askBox(w)]) }, plain: true }); }
-    else { const { hits, below1, cards } = lookUp(q), n = hits.length, chips = hits.slice(0, W < 700 ? below1.length ? 3 : 4 : 6).map((d, i) => [`${i + 1} ${d.title}`, ['#2ee59d', '#38b6ff', '#c58bff'][i] || '#c9d5f5', '', () => { quiet = clock + 2500; d.go(); }]); if (below1.length) chips.push(['Not on any card: ' + below1[0].name, '#8a5cff', '', () => { quiet = clock + 2500; toDen(below1[0].name); }]);
-      tell(ASK, (n ? `"${q}" is in ${n} ${n === 1 ? 'place' : 'places'}. I looked through ${cards} cards and never left my chair.` : `No card says "${q}".${below1.length ? '' : ' Maybe no spider ever found that road. Try cookies, port or backup.'}`) + (below1.length ? ' There is something in the dark web, but my spiders do not go down there.' : '') + (n ? ' Best match first:' : ''), chips.length ? { load: { cars: chips }, plain: true } : null); }
+    else { const { hits, below1, cards, fixed } = lookUp(q), n = hits.length, chips = hits.slice(0, W < 700 ? below1.length ? 3 : 4 : 6).map((d, i) => [`${i + 1} ${d.title}`, ['#2ee59d', '#38b6ff', '#c58bff'][i] || '#c9d5f5', '', () => { quiet = clock + 2500; d.go(); }]); if (below1.length) chips.push(['Not on any card: ' + below1[0].name, '#8a5cff', '', () => { quiet = clock + 2500; toDen(below1[0].name); }]);
+      tell(ASK, (n && fixed.length ? `No card says "${fixed.map(f => f[0]).join(' ')}", so I looked for "${fixed.map(f => f[1]).join(' ')}". It is in ${n} ${n === 1 ? 'place' : 'places'}.` : n ? `"${q}" is in ${n} ${n === 1 ? 'place' : 'places'}. I looked through ${cards} cards and never left my chair.` : `No card says "${q}".${below1.length ? '' : ' Maybe no spider ever found that road. Try cookies, port or backup.'}`) + (below1.length ? ' There is something in the dark web, but my spiders do not go down there.' : '') + (n ? ' Best match first:' : ''), chips.length ? { load: { cars: chips }, plain: true } : null); }
     unpin(); if (matchMedia('(hover: hover)').matches) query.focus({ preventScroll: true });
   }
   seekbox.addEventListener('submit', e => { e.preventDefault(); const text = query.value; query.value = ''; if (text.trim()) { askBox(text); if (!matchMedia('(hover: hover)').matches) query.blur(); } });
@@ -1679,7 +1686,7 @@
   }
   function trainMenu() { endRide(); group = null; road = 'eth'; tell('All the trains', 'Six kinds of trains run on the cables, and every car is one part of the message. An HTTP Request asks for a page and an HTTP Response answers. A DNS Query looks up a name. A TCP Segment keeps the pieces in order, an IP Packet crosses the world and an Ethernet Frame crosses one cable.', { load: { cars: trainChips() }, plain: true }); unpin(); atTop(); }
   /* The buttons in views 3 and 4: go to the nearest one of its kind */
-  const roadChips = v => ({ load: { cars: [...(v === 4 ? trainChips() : []), ...Object.entries(ROADS).filter(([key, r]) => r.view === v && key !== 'eth').map(([key, r]) => [r.title, r.color, '', () => showRoad(key)]), ...(v === 3 ? [['Trains', '#dfe6ff', '', trainMenu], ['Search engine', '#ff8a4a', '', () => showHunt(0)]] : [['Cookies', '#ffb48a', '', cookieMenu]]), ['Go inside', '#ffffff', '', () => placeMenu()]] }, plain: true });
+  const roadChips = v => ({ load: { cars: [...(v === 4 ? trainChips() : []), ...Object.entries(ROADS).filter(([key, r]) => r.view === v && key !== 'eth').map(([key, r]) => [r.title, r.color, '', () => showRoad(key)]), ...(v === 3 ? [['Trains', '#dfe6ff', '', trainMenu], ['Search engine', '#ff8a4a', '', () => showHunt(0)]] : [['Cookies', '#ffb48a', '', cookieMenu]]), ['Go inside', '#ffffff', '', () => placeMenu()], ['Search', '#ff8a4a', '', () => askBox()]] }, plain: true });
   function showRoad(key) {
     const m = marks[key], r = ROADS[key], go = (x, y) => { m.x = x; m.y = y; }; if (inside) leaveInside(); if (!m) return; m.act = null; m.van = null; road = key;
     if (key === 'eth') return showTrain('Ethernet Frame');
@@ -3871,7 +3878,7 @@ if (c.use === 'park' || c.use === 'star') { c.color = C.grass; c.look = c.use; c
       { at: 'The New Lock Set', when: 'Monday, 18:30', t: 'The laptop will be wiped. Nobody can prove that anything was stolen.', ask: ['What must you not forget?', ['Nothing. The wipe fixes it', 0, 'A wipe cleans the laptop. It does not call back a key that was copied before the bubble closed.'], ['The admin\'s cloud keys', 1, 'Yes! They were on that laptop, so treat them as stolen. This is the step that most teams forget.']] }
     ] }
   ];
-  const closed = new Set(), PLACE_OF = {}; for (const [n, p] of Object.entries(PLACES)) for (const q of p.rooms) for (const e of q.eggs) PLACE_OF[e.name] ||= n;
+  const closed = new Set(saved.closed.filter(k => CASES.some(c => c.key === k))), PLACE_OF = {}; for (const [n, p] of Object.entries(PLACES)) for (const q of p.rooms) for (const e of q.eggs) PLACE_OF[e.name] ||= n;
   const CLUE_FOR = { worm: 'worm', mover: 'truck', smuggler: 'order', hacker: 'crack' };
   const rankNow = () => closed.size === 9 ? 'All nine are closed. The city calls you Chief Detective now.' : closed.size ? `${closed.size} of 9 closed. ${closed.size > 5 ? 'The thieves are getting nervous.' : closed.size > 2 ? 'You are getting good at this.' : 'A good start.'}` : 'Which one do you want to solve?';
   /* All nine files. On the wall itself the camera is already there. */
@@ -4067,6 +4074,8 @@ if (c.use === 'park' || c.use === 'star') { c.color = C.grass; c.look = c.use; c
     ] }
   };
   Object.assign(CORP, YEAR26); Object.assign(PLACES, YEAR26);
+  /* At the front desk of the data center: a map with a lamp for every city, and some go out */
+  PLACES['The Data Center'].rooms[0].eggs.push(corp('The Dark Map', 'internet outages', 'A map hangs at the front desk, with a lamp for every city that is online. Sometimes a whole corner goes dark. The first question is always the same: is it us, or is it them?', [['Why it happens', '#ff8a4a', 'Cloudflare counted 137 outages in 2026. Power cuts, conflicts and governments switching the internet off caused 102 of them.'], ['Switched off', '#ff5c6c', 'In 40 of them, a government turned the internet off on purpose. Most often it was during school exams.'], ['Is it only me?', '#2ee59d', 'Try your phone without Wi-Fi. If that works, the problem is close to home. Restart the router, and then ask your provider.']], g => { rect(g, '#33427c', -44, -58, 88, 52, 2); rect(g, '#0b1130', -41, -55, 82, 46, 1); poly(g, '#1d5a50', [[-36, -46], [-18, -51], [-8, -42], [-14, -30], [-24, -26], [-33, -34]]); poly(g, '#1d5a50', [[2, -48], [24, -52], [37, -42], [32, -26], [16, -15], [6, -24], [8, -36]]); rect(g, '#5c6fb8', -30, -6, 3, 12); rect(g, '#5c6fb8', 27, -6, 3, 12); }, (g, t) => { const n = Math.floor(t / 2600) % 3; [[-29, -41, 0], [-20, -44, 0], [-20, -33, 0], [9, -44, 1], [18, -46, 1], [16, -36, 1], [30, -41, 2], [27, -31, 2], [18, -22, 2]].forEach(([x, y, c]) => { const off = c === n; dot(g, off ? '#ff5c6c' : '#2ee59d', x, y, off ? 1.5 : 2.4); }); }));
   Object.assign(WALKS, {
     page: { place: 'The Upgrade Garage', icon: 'web', title: 'One web page in 2026', steps: [
       ['The Sky Antenna', 'You sit on a farm and tap a link. The question goes up to a satellite and comes down at a big host.'],
@@ -4492,14 +4501,17 @@ if (c.use === 'park' || c.use === 'star') { c.color = C.grass; c.look = c.use; c
   const INDOORS = Object.values(PLACES).flatMap(p => p.rooms.flatMap(r => [...r.eggs, ...(r.panes || [])]));
 
   let inside = null, props = [], outsideView = null;
+  /* Every place has its own link, like #data-center. It is in the address bar while you are inside, so you can share it. */
+  const slug = name => name.toLowerCase().replace(/^the /, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, ''), linkTo = () => Object.keys(PLACES).find(n => slug(n) === location.hash.slice(1)), showLink = tag => { try { history.replaceState(history.state, '', tag || location.pathname + location.search); } catch {} };
+  function openLink() { const n = linkTo(); if (n && !(inside && inside.name === n)) { setExplore(true); enter(n); } return !!n; }
   function enter(name) {
-    const p = PLACES[name]; if (!p) return; if (name === NIGHT) Object.assign(trap, { bag: [], sprung: false, won: false }); const wide = W > 760 && W > H * .9, n = p.rooms.length, cols = p.stage || p.house ? 1 : p.tower ? 2 : wide ? n > 4 ? 3 : n > 2 ? 2 : n : 1, floors = Math.ceil(n / cols), side = wide ? Math.max(W * .07, 40) : 12 * fit, own = p.tower && wide && W > 1150; let x0 = own ? 575 : side, x1 = own ? Math.min(W - 36, 575 + 980 * fit) : W - side, most0 = Math.max(...Array.from({ length: floors }, (_, f) => { const row = p.rooms.slice(f * cols, f * cols + cols); return Math.max(...row.map(r => r.eggs.length)) * row.length; }));
+    const p = PLACES[name]; if (!p) return; showLink('#' + slug(name)); if (name === NIGHT) Object.assign(trap, { bag: [], sprung: false, won: false }); const wide = W > 760 && W > H * .9, n = p.rooms.length, cols = p.stage || p.house ? 1 : p.tower ? 2 : wide ? n > 4 ? 3 : n > 2 ? 2 : n : 1, floors = Math.ceil(n / cols), side = wide ? Math.max(W * .07, 40) : 12 * fit, own = p.tower && wide && W > 1150; let x0 = own ? 575 : side, x1 = own ? Math.min(W - 36, 575 + 980 * fit) : W - side, most0 = Math.max(...Array.from({ length: floors }, (_, f) => { const row = p.rooms.slice(f * cols, f * cols + cols); return Math.max(...row.map(r => r.eggs.length)) * row.length; }));
     const most = most0, tight = p.house && wide, k = tight ? Math.min(1.75 * fit, (H - 215 * fit) / (floors * 124 + 74), (x1 - x0) / (most * 112 + 24)) : p.tower ? Math.min((x1 - x0) / 330, 1.25 * fit) : Math.min((x1 - x0) / (most * 112 + 24), (wide ? 1.75 : 1.5) * fit, wide ? (H - (p.stage ? 344 : 215) * fit) / (floors * 124 + 74) : p.stage && H < 561 ? (H - 150) / 150 : 9); if (tight) { const w = (most * 112 + 24) * k, a = clamp(Math.max(W * .58 - w / 2, Math.min(570, W - w - 24)), x0, Math.max(x0, x1 - w)); x0 = a; x1 = a + w; } const tall = 124 * k, cap = 74 * k, above = wide && CORP[name] ? 12 * fit : wide ? Math.max(64 * fit, (H - 74 * fit - floors * tall - cap - 44 * k) / 2 + 20 * fit) : p.stage ? (H < 561 ? -4 : H < 701 ? 258 : 322) : 236, top = bottom + H * 2; if (!inside) outsideView = { ...view };
     inside = { name, p, k, x0, x1, top, y0: top + above + cap, tall, floors, rooms: [], base: null, h: Math.max(H, above + cap + floors * tall + (p.tower ? 190 * fit : wide ? 60 * k : 170 * fit)), at: clock, wide, stars: Array.from({ length: 90 }, () => [rand(0, W), rand(0, 1), rand(.6, 1.8), pick(STAR_COLORS)]) }; props = []; chase = null;
     p.rooms.forEach((r, i) => { const f = Math.floor(i / cols), row = p.rooms.slice(f * cols, f * cols + cols), w = (x1 - x0) / row.length, a = x0 + (i % cols) * w, y = inside.y0 + (f + 1) * tall - 22 * k, mid = p.tower ? 14 * k : 0, room = { ...r, x0: a + (i % 2 ? mid : 0), x1: a + w - (i % 2 ? 0 : mid), y, items: [], glass: [] }; (r.panes || []).forEach((egg, q, all) => { const n = r.eggs.length, side = all.length > 1 ? q + 1 : Math.floor(n / 2 + (n % 2 && n > 1 ? .5 : 0)), d = { u: 0, slope: 0, x: n > 1 ? a + w * side / n : a + w * .85, y: y - 69 * k, k: .48 * k, egg, o: rand(0, TAU) }; props.push(d); room.glass.push(d); }); r.eggs.forEach((egg, q) => { const d = { u: 0, slope: 0, x: a + w * (q + .5) / r.eggs.length + (p.tower ? (i % 2 ? 13 : -13) * k : 0), y: y - 6 * k, k, egg, o: rand(0, TAU) }; props.push(d); room.items.push(d); }); room.crew = r.folk.map((q, j) => ({ ...q, o: rand(0, 5000) + j * 2600 })); inside.rooms.push(room); });
     document.body.classList.toggle('indoors', wide);     detail = null; goal = keepIn({ s: 1, x: 0, y: -top }); view = { ...goal }; $('dive').textContent = 'Go outside'; canvas.setAttribute('aria-label', 'Inside ' + name); quiet = 0; pipe = tour = null; asked1.from = asked1.to = null; intro = () => { tell(name, p.about + (name === 'The Unlocked House' ? '' : name === NIGHT ? ' Tap something you like.' : ' Tap anything.'), { act: p.act && p.act() }); if (name === 'The Unlocked House') score(); atTop(); }; intro(); openStudio(name === STUDIO);
   }
-  function leaveInside() { if (!inside) return; const n = inside.name; openStudio(false); document.body.classList.remove('indoors'); inside = pipe = tour = null; asked1.from = asked1.to = null; props = []; detail = null; view = { ...outsideView }; goal = { ...outsideView }; zone = ''; quiet = clock + 1500; lookAround(); canvas.setAttribute('aria-label', 'A glowing city on a dark globe'); tell(n, n !== NIGHT ? 'Back on the street.' : trap.sprung ? 'Out again, and a little wiser. In real life, trying doors on computers that are not yours is a crime, even when they stand open.' : trap.bag.length ? 'You think you got away with it? That office was a honeypot. Nothing in your bag is real, and the security team has your picture.' : 'You left everything where it was. Smart: that office was a honeypot, a fake one that watches whoever touches things.', n === NIGHT ? { act: ['Try it again', () => enter(NIGHT)] } : null); }
+  function leaveInside() { if (!inside) return; showLink(''); const n = inside.name; openStudio(false); document.body.classList.remove('indoors'); inside = pipe = tour = null; asked1.from = asked1.to = null; props = []; detail = null; view = { ...outsideView }; goal = { ...outsideView }; zone = ''; quiet = clock + 1500; lookAround(); canvas.setAttribute('aria-label', 'A glowing city on a dark globe'); tell(n, n !== NIGHT ? 'Back on the street.' : trap.sprung ? 'Out again, and a little wiser. In real life, trying doors on computers that are not yours is a crime, even when they stand open.' : trap.bag.length ? 'You think you got away with it? That office was a honeypot. Nothing in your bag is real, and the security team has your picture.' : 'You left everything where it was. Smart: that office was a honeypot, a fake one that watches whoever touches things.', n === NIGHT ? { act: ['Try it again', () => enter(NIGHT)] } : null); }
   function score() { const left = HOLES.length - mended.size, small0 = note.children[3]; small0.textContent = left ? `${mended.size} of ${HOLES.length} fixed` : 'All fixed. The burglars gave up!'; }
   function mend(m) { mended.add(m.egg.name); inside.base = null; detail = null; visit(m); if (mended.size === HOLES.length) { note.children[0].textContent = 'House secured!'; note.children[1].textContent = 'Every light is green and the burglars are gone. Do these eight things at home and you are ahead of most people.'; } }
 
@@ -4812,7 +4824,8 @@ if (c.use === 'park' || c.use === 'star') { c.color = C.grass; c.look = c.use; c
     { org: 'Nmap', year: 'guide', color: '#2ee59d', what: 'The Nmap reference guide: finding computers, and what open, closed and filtered mean.', url: 'https://nmap.org/man/' },
     { org: 'Torsocks', year: 'manual', color: '#c58bff', what: 'The torsocks manual: sending a program through Tor, and the check used in the Tor lesson.', url: 'https://manpages.debian.org/trixie/torsocks/torsocks.1.en.html' },
     { org: 'Satellite counts', year: '2026', color: '#38b6ff', what: 'Satellite internet statistics, with the December 2026 count of Starlink satellites.', url: 'https://axis-intelligence.com/satellite-internet-statistics/' },
-    { org: 'Amazon Leo', year: '2026', color: '#ff8a4a', what: 'Where Amazon\'s satellite internet stood at the end of 2026.', url: 'https://thenextweb.com/news/amazon-leo-launches-2026-half-planned-behind-starlink' }
+    { org: 'Amazon Leo', year: '2026', color: '#ff8a4a', what: 'Where Amazon\'s satellite internet stood at the end of 2026.', url: 'https://thenextweb.com/news/amazon-leo-launches-2026-half-planned-behind-starlink' },
+    { org: 'Cloudflare Radar', year: '2026', color: '#ff8a4a', what: 'The year in review: how many internet outages there were in 2026, and why.', url: 'https://blog.cloudflare.com/radar-2026-year-in-review/' }
   ];
   function showSources() { if (!exploring) setExplore(true); tell('Sources', 'Want to check something? These are the pages behind the newest parts of this world. In the terminal, type sources for links you can click.', { load: { cars: SOURCES.map(s => [s.org, s.color, s.what + '  (' + s.org + ', ' + s.year + ')']) }, plain: true }); }
 
@@ -4820,11 +4833,11 @@ if (c.use === 'park' || c.use === 'star') { c.color = C.grass; c.look = c.use; c
   const GUIDE = [
     ['Start here', '#2ee59d', [['nmap', 'find my computer'], ['ssh', 'connect and open my projects'], ['ls', 'list my projects'], ['open 1', 'open one by its number'], ['ports', 'what open and closed mean']]],
     ['The world', '#38b6ff', [['explore', 'look around the city'], ['places', 'everything you can walk into'], ['search password', 'search this world'], ['traffic dns', 'see one kind of traffic'], ['ride', 'ride along with a packet'], ['visit', 'knock on any door']]],
-    ['The sky', '#6df0ff', [['providers', 'who brings the internet home'], ['satellites', 'internet from space'], ['race', 'sea cable against satellites'], ['cloud', 'look inside the cloud'], ['datacenter', 'where the cloud lives'], ['blackout', 'cut its power']]],
+    ['The sky', '#6df0ff', [['providers', 'who brings the internet home'], ['satellites', 'internet from space'], ['race', 'sea cable against satellites'], ['cloud', 'look inside the cloud'], ['datacenter', 'where the cloud lives'], ['blackout', 'cut its power'], ['outages', 'why the internet goes out']]],
     ['Security', '#ff5c6c', [['cases', 'nine mysteries to solve'], ['stack', 'build a security stack'], ['house', 'lock up an unlocked house'], ['circus', 'the malware circus'], ['museum', 'traps, bugs and old walls'], ['cafe', 'try the free Wi-Fi']]],
     ['How things work', '#ff8a4a', [['2026', 'what is new this year'], ['osi', 'ride the seven layers'], ['office', 'walk through a company'], ['vpn', 'connect from home'], ['mcp', 'how AI uses its tools'], ['wand', 'build with a magic prompt'], ['cookies', 'every kind of cookie'], ['airport', 'follow a packet to its gate'], ['docker', 'the container harbor'], ['ship', 'push code through CI/CD'], ['zoo', 'the operating systems']]],
     ['Dark web', '#c58bff', [['tor', 'learn how people get in'], ['tor real', 'do it on your own computer'], ['dive', 'go down and look around'], ['lanterns', 'how people find addresses']]],
-    ['This terminal', '#ff8fcb', [['help', 'show this list'], ['sources', 'where the facts come from'], ['clear', 'clear the screen']]]
+    ['This terminal', '#ff8fcb', [['help', 'show this list'], ['sources', 'where the facts come from'], ['forget', 'forget what I found, start over'], ['clear', 'clear the screen']]]
   ];
   function help() {
     const top = head('What you can type'), all = el('div', 'guide'); print('Type a command, or tap it.', 'dim');
@@ -4911,7 +4924,7 @@ if (c.use === 'park' || c.use === 'star') { c.color = C.grass; c.look = c.use; c
     mcp: () => { setExplore(true); enter('The MCP Hub'); },
     stack: () => { setExplore(true); goTo('Build Your Stack'); }, embassy: () => { setExplore(true); enter('The Robot Embassy'); }, upgrades: () => { setExplore(true); enter('The Upgrade Garage'); }, 2026: () => { setExplore(true); placeMenu(0); },
     detective: () => { setExplore(true); caseMenu(); }, cases: () => { head('Nine mysteries'); const list = el('div', 'guide one'); CASES.forEach((c, i) => { const b = press('', 'case ' + (i + 1)); b.append(el('b', '', closed.has(c.key) ? '\u2713' : String(i + 1)), el('span', '', c.title)); list.append(b); }); put(list); }, case: n => { const c = CASES[n - 1]; if (!c) return COMMANDS.cases(); setExplore(true); openCase(c.key); },
-    office: () => { setExplore(true); enter('The Headquarters'); }, hq: () => COMMANDS.office(), vpn: () => { setExplore(true); startWalk('login'); }, datacenter: () => { setExplore(true); enter('The Data Center'); }, blackout: () => { setExplore(true); startWalk('dark'); }, soc: () => { setExplore(true); goTo('The SOC Control Room'); }, hermes: () => { setExplore(true); enter('Hermes House'); }, skills: () => { setExplore(true); enter('The Recipe Market'); },
+    office: () => { setExplore(true); enter('The Headquarters'); }, hq: () => COMMANDS.office(), vpn: () => { setExplore(true); startWalk('login'); }, datacenter: () => { setExplore(true); enter('The Data Center'); }, blackout: () => { setExplore(true); startWalk('dark'); }, outages: () => { setExplore(true); enter('The Data Center'); const m = props.find(p => p.egg.name === 'The Dark Map'); if (m) visit(m); }, soc: () => { setExplore(true); goTo('The SOC Control Room'); }, hermes: () => { setExplore(true); enter('Hermes House'); }, skills: () => { setExplore(true); enter('The Recipe Market'); },
     osi: () => { setExplore(true); enter('The OSI Tower'); },
     cloud: () => { setExplore(true); enter('The Cloud'); },
     traffic: which => { const q = (which || '').toLowerCase(), c = q && couriers.find(k => k.load.short.toLowerCase() === q), road = q && Object.keys(ROADS).find(k => k === q || ROADS[k].title.toLowerCase() === q), g = q && Object.keys(FLOWS).find(k => k === q || FLOWS[k][0].toLowerCase() === q); if (q && !c && !road && !g) return print('I do not know that one. Try: traffic dns, traffic email or traffic vpn'); setExplore(true); if (c) meet({ it: c, kind: c.kind }); else if (road) showRoad(road); else showFlow(g || 'web'); },
@@ -4923,6 +4936,7 @@ if (c.use === 'park' || c.use === 'star') { c.color = C.grass; c.look = c.use; c
     docker: () => { setExplore(true); enter('The Container Harbor'); },
     dive: () => { setExplore(true); travel('dark'); },
     sources: () => { head('Where the newest facts come from'); SOURCES.forEach(s => { const e = print(''); e.append(link(s.org + ' (' + s.year + ')', s.url), ' ' + s.what); }); },
+    forget: () => { found.clear(); closed.clear(); saved.found = []; keep(); print('Done. Everything you found is forgotten, and you can start fresh.', 'open'); picks(['Explore the world', 'explore']); },
     clear: () => { log.textContent = ''; }
   };
   const cmdLev = (a, b) => { const d = [...Array(b.length + 1).keys()]; for (let i = 1; i <= a.length; i++) { let p = d[0]; d[0] = i; for (let j = 1; j <= b.length; j++) { const t = d[j]; d[j] = Math.min(d[j] + 1, d[j - 1] + 1, p + (a[i - 1] === b[j - 1] ? 0 : 1)); p = t; } } return d[b.length]; };
@@ -4996,7 +5010,7 @@ if (c.use === 'park' || c.use === 'star') { c.color = C.grass; c.look = c.use; c
     });
     const door = $('enter'), act = it && it.act; door.hidden = !act; if (act) { door.textContent = act[0]; door.onclick = act[1]; }
     if (load && car === undefined && !it.plain) b.textContent = text + (it.kind === 'train' ? ' Tap a car to see what it carries.' : ' Tap a part to learn more.');
-    c.textContent = found.size + ' of ' + (eggs.length + dens.length + Object.keys(LIFE).length + clouds.length + AIR.length + SIGNS.length + plugs.length + INDOORS.length + Object.keys(ROADS).length + COOKIES.length + new Set(creatures.filter(q => q.load && q.kind !== 'cookie').map(q => q.load.title)).size) + ' found'; note.hidden = false;
+    c.textContent = found.size + ' of ' + (eggs.length + dens.length + Object.keys(LIFE).length + clouds.length + AIR.length + SIGNS.length + plugs.length + INDOORS.length + Object.keys(ROADS).length + COOKIES.length + new Set(creatures.filter(q => q.load && q.kind !== 'cookie').map(q => q.load.title)).size) + ' found'; note.hidden = false; keep();
   }
   const kinds = () => decor.filter(d => d.y < world - 12).map(d => ({ it: d, kind: d.prop })).concat(creatures.filter(c => !c.hidden).map(c => ({ it: c, kind: c.kind })), flow === 'ai' || (!flow && W >= 700) ? plugs.map(p => ({ it: p, kind: 'mcp' })) : [], Object.values(marks).filter(m => m.x && !m.load.van).map(m => ({ it: m, kind: 'mark' })), dwellers.map(c => ({ it: c, kind: c.kind })), homes.map(b => ({ it: b, kind: b.state })));
   /* Say where you are when you travel between the city, the deep web and the dark web. */
@@ -5039,7 +5053,8 @@ if (c.use === 'park' || c.use === 'star') { c.color = C.grass; c.look = c.use; c
       takeOver();
       canvas.tabIndex = 0; canvas.focus({ preventScroll: true });
       goal = keepIn({ s: 1, x: 0, y: H });
-      tell('Explore the world', 'There are four views. From up here you see who runs the internet. Zoom in for the traffic, then the delivery trucks, then the street. Tap anything, or pick a group.', { load: { cars: [...groups(), ['Sources', '#8fe9ff', '', showSources], ['Go inside', '#ffffff', '', () => placeMenu()]] }, plain: true }); atTop();
+      const before = saved.found.length; saved.found = [];
+      tell('Explore the world', before ? `Welcome back! You already found ${before} ${before === 1 ? 'thing' : 'things'}. Only this browser remembers that. To start over, type forget in the terminal. Tap anything, or pick a group.` : 'There are four views. From up here you see who runs the internet. Zoom in for the traffic, then the delivery trucks, then the street. Tap anything, or pick a group.', { load: { cars: [...groups(), ['Sources', '#8fe9ff', '', showSources], ['Go inside', '#ffffff', '', () => placeMenu()], ['Search', '#ff8a4a', '', () => askBox()]] }, plain: true }); atTop();
     }
   }
   function stepOut() { endRide(); if (inside) leaveInside(); exploring = false; race = null; group = null; zone = 'city'; canvas.classList.remove('explore'); canvas.removeAttribute('tabindex'); tools.hidden = note.hidden = true; }
@@ -5222,6 +5237,7 @@ if (c.use === 'park' || c.use === 'star') { c.color = C.grass; c.look = c.use; c
     if (exploring || !done || e.deltaY < 8 || e.ctrlKey || (terminal.contains(e.target) && scroller.scrollTop + scroller.clientHeight < scroller.scrollHeight - 3)) return; setExplore(true);
   }, { passive: true });
   $('dive').addEventListener('click', () => inside ? leaveInside() : travel(ROAD[zone === 'show' ? 'deep' : zone][0]));
+  window.addEventListener('keydown', e => { if (e.key !== '/' || !exploring || fallen || e.ctrlKey || e.metaKey || e.altKey || e.target.closest('input')) return; e.preventDefault(); askBox(); query.focus({ preventScroll: true }); });   // press / to search
   canvas.addEventListener('keydown', e => {
     const step = { ArrowLeft: [90, 0], ArrowRight: [-90, 0], ArrowUp: [0, 90], ArrowDown: [0, -90] }[e.key];
     if (step) { e.preventDefault(); slide(...step); } else if (e.key === '+' || e.key === '=') stepZoom(1); else if (e.key === '-') stepZoom(-1);
@@ -5277,7 +5293,8 @@ if (c.use === 'park' || c.use === 'star') { c.color = C.grass; c.look = c.use; c
 
   build(); builtW = W;
   const returning = location.hash === '#terminal' || (performance.getEntriesByType('navigation')[0] || {}).type === 'back_forward';
-  if (returning) openTerminal(true); else $('start').hidden = false;
+  if (returning) openTerminal(true); else if (!openLink()) $('start').hidden = false;
+  window.addEventListener('hashchange', () => { if (!fallen) openLink(); });
   requestAnimationFrame(frame);
 })();
 </script>
