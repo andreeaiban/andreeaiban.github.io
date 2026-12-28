@@ -313,8 +313,8 @@
   let W, H, dpr, R, cx, cy, stars, sparkles, nodes, roofs, shots, signs, waiting, target, blocks, eggs, circuits, river, homes, creatures, ripples, board, pools, plan, clouds = [], halos = [], sweep = null, edgeR, maxV, couriers = [], world, bottom, base, detail, fit, shotCount, nextShot;
   let clock = matchMedia("(prefers-reduced-motion: reduce)").matches ? 20000 : 0, done = false, diving = false, dropAt = Infinity, from, exploring = false, calm = 0, view = { s: 1, x: 0, y: 0 }, rest, goal = null;
   /* What you found stays in this browser, so you can go on next time. Only names of places are kept, and nothing is sent anywhere. */
-  const SAVE = 'internet-city', saved = (() => { try { const q = JSON.parse(localStorage.getItem(SAVE)) || {}, list = a => Array.isArray(a) ? a.filter(w => typeof w === 'string') : []; return { found: list(q.found), closed: list(q.closed) }; } catch { return { found: [], closed: [] }; } })();
-  let saving = 0; const keep = () => { clearTimeout(saving); saving = setTimeout(() => { try { localStorage.setItem(SAVE, JSON.stringify({ found: [...found], closed: [...closed] })); } catch {} }, 300); };
+  const SAVE = 'internet-city', saved = (() => { try { const q = JSON.parse(localStorage.getItem(SAVE)) || {}, list = a => Array.isArray(a) ? a.filter(w => typeof w === 'string') : []; return { found: list(q.found), closed: list(q.closed), tested: q.tested && typeof q.tested === 'object' ? q.tested : {} }; } catch { return { found: [], closed: [], tested: {} }; } })();
+  let saving = 0; const keep = () => { clearTimeout(saving); saving = setTimeout(() => { try { localStorage.setItem(SAVE, JSON.stringify({ found: [...found], closed: [...closed], tested: lab.right })); } catch {} }, 300); };
   const found = new Set(saved.found), still = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const EYE = 3.2, RIM = Math.asin(1 / EYE);   // how far away we are, and where that puts the horizon
   const dir = (u, v) => { v += RIM; return [Math.cos(v) * Math.sin(u), Math.cos(v) * Math.cos(u), Math.sin(v)]; };
@@ -466,6 +466,13 @@
       }
       poly(g, '#1a0a30', [[-10, 5.4], [10, 5.4], [5, -13], [0, -17], [-5, -13]]); poly(g, '#ff8fcb', [[-10, 5.4], [-5, -13], [0, -17], [-7, -8], [-14, 5]]); wire(g, '#c9d5f5', 1.4, [[0, -60], [0, -69]]); chip(g, 'CIRCUS', 0, -31, '#38b6ff', 8);
     }, live(g, t) { const w = Math.sin(t / 260) * 1.6; poly(g, '#38b6ff', [[0, -69], [14, -66 + w], [0, -62]]); for (let i = 0; i < 9; i++) { const a = -1.3 + i * .325; dot(g, ['#ff5fb4', '#38b6ff', '#2ee59d'][(i + Math.floor(t / 300)) % 3], Math.sin(a) * 45, -20 + Math.cos(a) * 9, 1.5); } for (let i = 0; i < 3; i++) { const a = t / 520 + i * 2.1; dot(g, ['#ff8a4a', '#6df0ff', '#ffffff'][i], 34 + Math.cos(a) * 7, -48 + Math.sin(a) * 9, 2); } } },
+    { name: 'The Glass Arcade', note: 'Strange files are let loose in here, behind glass, while somebody writes down what they do. That is a malware sandbox. Three cabinets are empty. Look out for what got away.', draw(g) {
+      lot(g, '#101d4a', 52, 17); solid(g, '#2b2f8f', -42, 6, 66, 36, 16); rect(g, '#050a20', -39, -25, 48, 28, 1);
+      for (const [x, c] of [[-36, '#ff5fb4'], [-24, '#38b6ff'], [-12, '#2ee59d'], [0, '#c58bff']]) { solid(g, c, x, 3, 7, 15, 3); rect(g, '#04081c', x + 1, -10, 5, 6, .5); }
+      g.save(); g.globalAlpha *= .2; rect(g, '#9fe8ff', -39, -25, 48, 28, 1); g.restore(); strokes(g, '#9fe8ff', 1, () => { g.rect(-39, -25, 48, 28); g.moveTo(-23, -25); g.lineTo(-23, 3); g.moveTo(-7, -25); g.lineTo(-7, 3); }); wire(g, '#ffffff99', 1.4, [[-35, -9], [-27, -22]], [[-18, -4], [-11, -16]]);
+      rect(g, '#04081c', 13, -13, 9, 19, .6); poly(g, '#7a4f42', [[22, -13], [28, -10], [28, 9], [22, 6]]); dot(g, '#c9d5f5', 26.4, 0, .9);
+      solid(g, '#ff4fa3', -38, -36, 58, 13, 6); say(g, 'ARCADE', -9, -42.3, 10, '#ffffff', SANS);
+    }, live(g, t) { for (let i = 0; i < 4; i++) { const y = -7 + Math.sin(t / 260 + i * 1.8) * 1.5; dot(g, ['#ff5fb4', '#38b6ff', '#2ee59d', '#c58bff'][i], -32.5 + i * 12, y, 1.3); } if (t % 5200 < 2600) { const f = t % 5200 / 2600; g.save(); g.globalAlpha *= Math.sin(f * Math.PI); g.translate(18 + f * 20, 6 + f * 5); g.scale(.7, .7); SHAPES.toy(g, t, { o: 0 }); g.restore(); } } },
     { name: 'The OS Zoo', note: 'Windows is a bear, Linux a penguin, Unix a very old tortoise. See what each is good at, how to keep it healthy, and where its logs are.', parts: [['Tell them apart', '#38b6ff', 'A packet hints at who sent it. Windows usually starts its TTL at 128, Linux and macOS at 64, and every router on the way takes off one. So 116 is probably Windows, 12 hops away. It is only a hint: the number can be changed.'], ['Windows logs', '#ff5fb4', 'The Security log. 4624 is a login that worked, 4625 one that failed, 4688 a new program that started. Many 4625 and then a 4624 for the same account can be a guessed password. Check where it came from. 4688 has to be switched on first, and so does the command line inside it.'], ['Linux logs', '#2ee59d', 'Logins are in /var/log/auth.log on Debian and Ubuntu, and in /var/log/secure on Red Hat. No such file? Newer Debian keeps them in the journal, so ask journalctl. "Failed password" lines on an SSH port that is open to the internet are everyday noise. "Accepted password" from an address nobody knows is not.'], ['macOS logs', '#c58bff', 'One big unified log, read with the Console app or the log command. It is very chatty and old lines get thrown away, so teams usually collect from Macs with an endpoint tool.']], draw(g) {
       lot(g, C.lawn, 52, 17); const brick = '#b5573f', arch = (c, x, y, r, h) => { g.fillStyle = c; g.beginPath(); g.moveTo(x - r, y); g.lineTo(x - r, y - h); g.arc(x, y - h, r, Math.PI, 0); g.lineTo(x + r, y); g.fill(); };
       tree(g, -47, -5, 1.5); tree(g, 45, -10, 1.6); solid(g, brick, -44, -1, 76, 21, 14); solid(g, '#e0b49a', -45, -21, 78, 2.4, 15);      // the brick arcade
@@ -829,7 +836,7 @@
     HARBOR: ['The Container Harbor', 'The Airport', 'The Package Yard'],
     'SECURITY DISTRICT': ['The Security Museum', 'First National Vault', 'The Unlocked House', 'The Lock Shop', 'The Fire Station', 'The Detective Agency', 'The Code Vault'],
     'OFFICE PARK': ['The Leaky Office', 'The Careful Office', 'The OSI Tower', 'The Code Factory', 'The Post Office', 'City Hall', 'The Friendly Tower', 'Folder Flats', 'The Headquarters', 'The Rented Offices', 'The Cracked Storefront', 'The Stack Diner', 'The Library', 'The Virtual Hotel'],
-    'CENTRAL PARK': ['The Malware Circus', 'The OS Zoo', 'The Pixel Greenhouse', 'The Hospital'],
+    'CENTRAL PARK': ['The Malware Circus', 'The Glass Arcade', 'The OS Zoo', 'The Pixel Greenhouse', 'The Hospital'],
     'AI QUARTER': ['The Cursor Office', 'The MCP Hub', 'The AI Gallery', 'The Data Center', 'Hermes House', 'The Recipe Market', 'The Automation Factory', 'The Robot Embassy'],
     SUBURBS: ['The Upgrade Garage', 'Copycat Corner', 'The Night Office', 'Home', 'Free Wi-Fi Cafe', 'The Internet Museum', 'The Code School', 'The Pizza Kitchen']
   };
@@ -862,16 +869,16 @@
      One entry per protocol. say: [on the way there, on the way back]. place: the landmark it visits.
      line: a connection that stays open instead of a trip. stand: what waits at the far end. */
   const FLOWS = {   // the groups you can pick in view 2: [name, colour, what to know, landmark to look at]
-    api: ['APIs', '#38b6ff', 'Helicopters are API calls: one program asking another for something. Most fly a trip for each question. Some keep a line open instead.'],
-    web: ['Web', '#2ee59d', 'Web pages travel as packages. HTTP packages are open, so everyone on the way can read them. HTTPS packages are locked.'],
-    names: ['Names', '#c58bff', 'You type a name, but networks need a number. Somebody has to look it up, like in a phone book.'],
-    remote: ['Remote access', '#2ee59d', 'Three ways to use a computer from far away. Look at the walls of each tunnel: can you see what is inside?'],
-    mail: ['Email', '#ff8fcb', 'One protocol sends mail, and two others fetch it. That is why mail apps ask for two servers.'],
-    files: ['Files', '#ff8a4a', 'Boxes on the move, and a filing cabinet that a whole office shares. Check which boxes have a lock.'],
-    calls: ['Calls', '#6df0ff', 'A call needs two helpers: SIP makes the phone ring, and RTP carries the voices.'],
-    login: ['Logins', '#ff5fb4', 'Before a door opens, somebody checks who you are. Big companies use these three every day.'],
-    service: ['Services', '#8fa5ff', 'Quiet jobs that keep a network alive. When one of them stops, everything else gets strange.'],
-    ai: ['AI tools', '#c58bff', 'These cables are MCP: an AI app asks a tool to do something, and the answer comes back.', 'The MCP Hub']
+    api: ['APIs', '#38b6ff', 'One program calls another, mostly over HTTPS on port 443. Most make one trip per request, some keep a connection open. In the logs: who holds the key or token, which endpoint, which status code. A run of 401 and 403, or one client walking through IDs one by one, deserves a look.'],
+    web: ['Web', '#2ee59d', 'HTTP on port 80 can be read and changed on the way. HTTPS on 443 is encrypted, but the address, the size, the timing and usually the server name (SNI) still show. That is what you work with when you cannot decrypt.'],
+    names: ['Names', '#c58bff', 'Nearly every connection starts with a DNS question, and so does most malware. That makes resolver logs some of the best evidence you can keep: which host asked for which name, when, and what came back.'],
+    remote: ['Remote access', '#2ee59d', 'SSH on 22, RDP on 3389, Telnet on 23. Admins use them, and so do intruders who move from host to host. Know which machines may start such a session. A workstation that opens RDP to another workstation is rarely normal.'],
+    mail: ['Email', '#ff8fcb', 'SMTP moves mail, IMAP and POP3 fetch it. The old way of logging in to them knows no MFA, so attackers like to try stolen passwords there. Look for those logins, and for new forwarding rules.'],
+    files: ['Files', '#ff8a4a', 'SMB on 445 is the shared drive, and also a favorite road for worms and ransomware. One host that opens or renames thousands of files in minutes is an alarm. FTP and TFTP send everything in clear text.'],
+    calls: ['Calls', '#6df0ff', 'SIP sets up the call, RTP carries the voice on ports they agree on each time. Firewalls have to follow along. Many failed REGISTER requests mean somebody is guessing phone accounts to sell calls on your bill.'],
+    login: ['Logins', '#ff5fb4', 'Kerberos hands out tickets, LDAP answers who is who, RADIUS guards Wi-Fi and VPN. On a domain controller, start with 4768 and 4769 for tickets and 4771 for failed pre-authentication. One user asking for tickets to many services can be Kerberoasting.'],
+    service: ['Services', '#8fa5ff', 'DHCP tells you which host had an address at a certain time. NTP makes timestamps comparable. SNMP reports health, and Syslog brings it all together. Without the first two, you cannot trust a timeline.'],
+    ai: ['AI tools', '#c58bff', 'MCP connects an AI app to tools: it lists what a tool can do, calls it, and reads the answer. Every answer is untrusted input, because it can carry hidden instructions. Log each call with the identity behind it.', 'The MCP Hub']
   };
   const APPS = [
     { group: 'web', title: 'HTTP', color: '#ff8a4a', icon: 'open', port: '80', rides: 'TCP', text: 'The language of web pages, in an open package. Anyone along the road can read it or change it.', safe: 'Never type a password on a page without HTTPS.', say: [['GET /home', '200 OK']] },
@@ -1048,6 +1055,9 @@
     mover: ['Moving Resident', 'A real key, a real name, and far too many boxes. Every door opened, so no lock complained. Only the amount looks wrong.'],
     smuggler: ['Smuggler Van', 'It looks like a normal trip to a normal address. Read the address slowly: the stolen words are written in it.'],
     hacker: ['Friendly Hacker', 'Tries your doors and climbs in at the window, just like a burglar. Then comes back out, knocks, and hands you a report.'],
+    sleeper: ['The Sleeper Map', 'It escaped from the Glass Arcade. It looks like a cute game level and does nothing at first. It only leaves a small file where Windows looks at the next login, and then it wakes up.'],
+    drip: ['The Memory Drip', 'It escaped from the Glass Arcade. Ask it a normal question and it answers, but it also spills a bit of whatever lay next to it in memory. Sometimes that is a key.'],
+    toy: ['The Poisoned Toy', 'It escaped from the Glass Arcade. Everybody trusts this toy. Somebody stole the key of one toymaker and sent out a new version, with something extra inside.'],
     bug: ['Loose Bug', 'A mistake in the code that got away. Somebody should file a ticket.'],
     crawler: ['Web Crawler', 'It works for the Library. All day it follows links from page to page, and brings home a copy of what it reads.'],
     cookie: ['Rolling Cookie', 'Websites hand these out to remember you. Some of them follow you around.'],
@@ -1081,6 +1091,19 @@
       const flap = Math.sin(t / 80) * 2.4;
       for (const s of [-1, 1]) { g.fillStyle = '#ffffffcc'; g.beginPath(); g.ellipse(-1.4 + s * 1.2, -3 - flap * .5, 1.5, 3.6, s * .6, 0, TAU); g.fill(); }
       strokes(g, '#ff9dd2', 1.7, () => { g.arc(-4, 0, 2.4, 0, TAU); g.moveTo(-1.6, 0); g.lineTo(6.6, 0); g.moveTo(6.4, 0); g.lineTo(6.4, 2.6); g.moveTo(3.9, 0); g.lineTo(3.9, 2.1); });
+    },
+    sleeper(g, t, me) {                          // a folded map on two feet, asleep most of the time
+      const up = Math.sin(t / 1900 + me.o) > .55, s = Math.sin(t / 130 + me.o) * 1.4; for (const e of [-1, 1]) rect(g, '#04081c', e * 3 - 1.4 + s * e * .5, -2, 3.2, 2, .8);
+      ['#2ee59d', '#8ff5cb', '#2ee59d', '#8ff5cb'].forEach((c, i) => { const x = -8 + i * 4, d = i % 2 ? 1.6 : 0; poly(g, c, [[x, -15 + d], [x + 4, -15 + 1.6 - d], [x + 4, -2.6 + 1.6 - d], [x, -2.6 + d]]); }); wire(g, '#7a4f42', 1.2, [[-6, -5], [-3, -7], [0, -4], [5, -6]]); wire(g, '#ff3b4e', 1.2, [[4, -13], [6.6, -10.6]], [[6.6, -13], [4, -10.6]]);
+      for (const x of [-3, 1.6]) if (up) { dot(g, '#ffffff', x, -10, 1.7); dot(g, '#ff3b4e', x + .4, -10, .9); } else wire(g, '#04081c', .9, [[x - 1.4, -10], [x + 1.4, -10]]); if (!up) { const f = (t / 1800 + me.o) % 1; g.globalAlpha *= 1 - f; wire(g, '#ffffff', .8, [[-9 - f * 3, -17 - f * 5], [-6.4 - f * 3, -17 - f * 5], [-9 - f * 3, -14.4 - f * 5], [-6.4 - f * 3, -14.4 - f * 5]]); }
+    },
+    drip(g, t, me) {                             // a bent pipe that walks and leaks
+      const s = Math.sin(t / 120 + me.o) * 1.4; for (const e of [-1, 1]) rect(g, '#04081c', e * 3 - 3 + s * e * .5, -2, 3.2, 2, .8); wire(g, '#33427c', 7.4, [[-3, -3], [-3, -12], [7, -12]]); wire(g, '#8fa5ea', 5.4, [[-3, -3], [-3, -12], [7, -12]]); wire(g, '#dbe3ff', 1.2, [[-4.4, -4], [-4.4, -13.4], [6, -13.4]]); rect(g, '#5c6fb8', 6, -15.6, 2.8, 7.4, .6); rect(g, '#5c6fb8', -6.6, -5, 7.4, 2.6, .6);
+      for (const x of [-3.4, .4]) { dot(g, '#ffffff', x, -11.4, 1.5); dot(g, '#04081c', x + .5, -11.2, .8); } for (let i = 0; i < 2; i++) { const f = (t / 1500 + me.o + i / 2) % 1; g.save(); g.globalAlpha *= 1 - f * f; const y = -7 + f * 7.4; if (i) { strokes(g, '#ff9dd2', .8, () => { g.arc(8, y, 1.1, 0, TAU); g.moveTo(8, y + 1.1); g.lineTo(8, y + 3.6); g.lineTo(9.2, y + 3.6); }); } else { dot(g, '#6df0ff', 8, y, 1.4); poly(g, '#6df0ff', [[6.8, y - .6], [9.2, y - .6], [8, y - 3]]); } g.restore(); }
+    },
+    toy(g, t, me) {                              // a wind-up duck with a box in its back that does not belong there
+      const s = Math.sin(t / 110 + me.o) * .9; g.translate(0, s * .4); for (const x of [-4, 4]) { dot(g, '#04081c', x, -1.6, 2.1); dot(g, '#c9d5f5', x, -1.6, .9); } oval(g, '#ff8fcb', 0, -6, 7.6, 4.4); poly(g, '#ff8fcb', [[-6, -8], [-10, -11], [-7, -4]]); dot(g, '#ff8fcb', 5, -12, 3.9); poly(g, '#ff8a4a', [[8, -13], [12, -11.6], [8, -10.4]]); dot(g, '#04081c', 6, -13, .9);
+      rect(g, '#1a0a30', -5, -13, 6, 5, .8); rect(g, '#ff3b4e', -4, -12, 4, 1, .3); if (Math.sin(t / 240) > 0) dot(g, '#ff3b4e', -2, -14.4, 1.1); g.save(); g.translate(-11, -6); g.scale(1, Math.cos(t / 260)); wire(g, '#c9d5f5', 1.1, [[4, 0], [0, 0]]); strokes(g, '#c9d5f5', 1.2, () => { g.moveTo(1.7, -2); g.arc(0, -2, 1.7, 0, TAU); g.moveTo(1.7, 2); g.arc(0, 2, 1.7, 0, TAU); }); g.restore();
     },
     mover(g, t) {                                // a small truck, piled up much too high
       const b = Math.sin(t / 110) * .3; for (const [x, y, c] of [[-9, -12, '#d9ab8a'], [-4, -12, '#b8835e'], [1, -12, '#d9ab8a'], [-7, -17, '#b8835e'], [-2, -17, '#d9ab8a'], [-5, -22, '#c58bff']]) rect(g, c, x - 1, y + b, 4.8, 4.8, .5);
@@ -1196,7 +1219,7 @@
   }
 
   /* Glowing AI symbols: sparkles, an AI chip, a chat bubble and a tiny neural network. */
-  const STREET = { mover: 1, smuggler: 1, hacker: 1 };
+  const STREET = { mover: 1, smuggler: 1, hacker: 1, sleeper: 1, drip: 1, toy: 1 };
   const HALOS = [
     ['#c58bff', g => { star(g, '#c58bff', -1, 1, 8, 4, .26); star(g, '#ffffff', 6, -6, 3.6, 4, .28); star(g, '#ff8fd0', 6, 6, 2.6, 4, .3); }],
     ['#38b6ff', g => { strokes(g, '#38b6ff', 1, () => [-3.4, 0, 3.4].forEach(q => { for (const e of [-1, 1]) { g.moveTo(q, e * 6); g.lineTo(q, e * 8.6); g.moveTo(e * 6, q); g.lineTo(e * 8.6, q); } })); rect(g, '#0b1c4d', -6, -6, 12, 12, 2); g.strokeStyle = '#38b6ff'; g.lineWidth = 1.2; g.stroke(); say(g, 'AI', 0, .4, 7.4, '#ffffff', SANS); }],
@@ -1219,7 +1242,7 @@
     const roads = shuffle(circuits.filter(c => c.total > 130 * fit && c.pts[0] > 0 && c.pts[0] < W)), life = [];
     const add = (kind, more) => life.push({ kind, o: rand(0, TAU), x: 0, y: 0, hold: 0, ...more });
     let road = 0; const walk = (kind, n, slow, fast) => { for (let i = 0; i < many(n) && roads.length; i++) { const c = roads[road++ % roads.length]; add(kind, { path: c, t: Math.random(), way: Math.random() < .5 ? 1 : -1, v: rand(slow, fast) * fit / c.total / 1000, roll: 0 }); } };
-    walk('worm', 6, 7, 13); walk('bug', 5, 14, 26); walk('crawler', 5, 16, 26); walk('cookie', 7, 14, 24); walk('mover', 2, 7, 10); walk('smuggler', 2, 12, 18); walk('hacker', 2, 9, 14); { const mix = shuffle(COOKIES); life.filter(c => c.kind === 'cookie').forEach((c, i) => { c.load = mix[i % mix.length]; }); }
+    walk('worm', 6, 7, 13); walk('bug', 5, 14, 26); walk('crawler', 5, 16, 26); walk('cookie', 7, 14, 24); walk('mover', 2, 7, 10); walk('smuggler', 2, 12, 18); walk('hacker', 2, 9, 14); for (const kind of ['sleeper', 'drip', 'toy']) walk(kind, 1, 7, 10); { const mix = shuffle(COOKIES); life.filter(c => c.kind === 'cookie').forEach((c, i) => { c.load = mix[i % mix.length]; }); }
     for (let i = 0; i < many(13); i++) add('fish', { path: river, t: Math.random(), way: i % 4 ? 1 : -1, v: rand(12, 26) * fit / river.total / 1000, side: rand(-3.4, 3.4) * fit, phish: i % 4 === 0, color: pick(['#ff5fb4', '#ff8a4a', '#8fe9ff', '#c58bff', '#2ee59d']) });
     for (const [kind, n, big] of wide ? [['ferry', 2, .82], ['ship', 2, .86], ['sail', 3, .74], ['shark', 1, .6], ['phisher', 1, .6]] : [['ferry', 1, .6], ['ship', 1, .62], ['sail', 1, .56], ['shark', 1, .46], ['phisher', 1, .46]]) for (let i = 0; i < n; i++) add(kind, { path: river, t: (i + Math.random() * .6 + (kind === 'ship' ? .1 : kind === 'ferry' ? .45 : kind === 'shark' ? .66 : kind === 'phisher' ? .34 : .25)) / n % 1, way: i % 2 ? 1 : -1, v: rand(5, 9) * fit / river.total / 1000, side: (i % 2 ? 1 : -1) * 4 * fit * plan.size, big, color: pick(['#ff5fb4', '#38b6ff', '#2ee59d', '#c58bff']) });
     const loads = shuffle(PACKETS); let loaded = 0;
@@ -1256,7 +1279,7 @@
   }
   function courier(c, time, show) {
     const { color, line, short, say: words } = c.load, close = view.s > 1.86, k = fit * (close ? .8 : 1.1) * (short === 'gRPC' ? .78 : 1), ends = line === 'many' ? [c.b, ...c.others] : [c.b]; ctx.strokeStyle = color; ctx.lineWidth = (line ? 1.3 : 1) * fit;
-    for (const b of ends) { ctx.globalAlpha = show * (line ? .6 : .4); if (!line) ctx.setLineDash([2.5 * fit, 4 * fit]); ctx.beginPath(); for (let i = 0; i <= 16; i++) ctx.lineTo(...arc(c, b, i / 16)); ctx.stroke(); ctx.setLineDash([]); }
+    for (const b of ends) { ctx.globalAlpha = show * .7; if (!line) { ctx.setLineDash([4 * fit, 5 * fit]); ctx.lineDashOffset = still ? 0 : (c.phase ? 1 : -1) * (time / 55 % 9) * fit; } ctx.beginPath(); for (let i = 0; i <= 16; i++) ctx.lineTo(...arc(c, b, i / 16)); ctx.stroke(); ctx.setLineDash([]); }
     if (line) for (const [n, b] of ends.entries()) for (let i = 0; i < 3; i++) { const t = (time / 2300 + i / 3 + n * .13) % 1, back = line === 'both' && i % 2; ctx.globalAlpha = show * Math.sin(t * Math.PI); dot(ctx, back ? '#ffffff' : color, ...arc(c, b, back ? 1 - t : t), 2.3 * fit); }
     ctx.globalAlpha = show; ctx.translate(c.x, c.y); ctx.scale(k, k); const to = c.phase ? c.a : c.b, from = c.phase ? c.b : c.a, d = to.top[0] < from.top[0] ? -1 : 1, tilt = line ? 0 : .1;
     ctx.font = `800 7px ${SANS}`; const w = ctx.measureText(short).width + 9, wave = i => Math.sin(time / 210 + i * 1.5 + c.o) * 1.3, near0 = -21 * d, far0 = near0 - w * d;   // the banner flies behind on a rope
@@ -1494,10 +1517,10 @@
      Far away you see who runs the internet, closer you see the traffic, and on the street the small things that live there.
      Everything fades, so there is never too much moving at once. */
   const VIEWS = [null,
-    ['Sky', 'View 1 of 4: Who runs the internet', 'Providers bring the internet in, companies and clouds run the services, satellites fill the gaps. Each moving line is one kind of connection. Tap a line, a cloud or a name.'],
-    ['Traffic', 'View 2 of 4: The traffic', 'This is what programs say to each other. Helicopters are API calls, and everything else has its own way to travel. Pick a group.'],
-    ['Transport', 'View 3 of 4: The delivery', 'Trucks, motorbikes, signs and routers: this is how things get there. Pick one, or tap a truck to ride along.'],
-    ['Street', 'View 4 of 4: The street', 'Six kinds of trains run on the cables: HTTP Request, HTTP Response, DNS Query, TCP Segment, IP Packet and Ethernet Frame. Pick one to find it, or meet the cookies, the Wi-Fi and the shouting neighbors. Tap any house to visit it.']];
+    ['Sky', 'View 1 of 4: Who runs the internet', 'Providers carry the traffic, clouds and companies run the services. Each line is one real kind of connection, with its baseline, its warning signs and the first thing to check. Tap a line, a cloud or a name.'],
+    ['Traffic', 'View 2 of 4: The traffic', 'Protocols at work: what they carry, on which port, and what an analyst sees of them. Helicopters are API calls, tubes are tunnels, dashes run toward the receiver. Pick a group.'],
+    ['Transport', 'View 3 of 4: The delivery', 'Routing, TTL, NAT, QoS and handshakes: how packets really get there, and how they get lost. Tap a truck to ride along and read its header.'],
+    ['Street', 'View 4 of 4: The street', 'Trains are real frames, car by car. Around them walk cookies, crawlers, a pentester, and three pieces of malware that got out of the sandbox. Tap one to see what it leaves in the logs.']];
   const stops = () => [1, 1.9, W < 700 ? 2.9 : 3.3, 5.2, 7], viewAt = s => s < 1.5 ? 1 : s < 2.6 ? 2 : s < 4.3 ? 3 : 4;
   const shown = { sky: 1, lines: 1, big: 0, mid: 0, small: 0 }; let level = 1, group = null, plugs = [];
   const BIG = { api: 1, app: 1, mcp: 1 }, viewOf = (kind, it) => BIG[kind] ? 2 : kind === 'mark' ? it.load.view : kind === 'van' ? 3 : 4, seenAt = (kind, it, v) => viewOf(kind, it) === v || (kind === 'van' && v === 4) || (kind === 'train' && v === 3) || (FLOATS[kind] && v > 1);
@@ -1514,7 +1537,17 @@
     if (!best) return zoomAt(W / 2, H / 2, to / v.s); endRide(); goal = keepIn({ s: to, x: (W < 700 ? W / 2 : W / 2 + 190) - best.x * to, y: H * (H > W ? .62 : .5) - best.y * to });
   }
   const groups = () => airGroups().concat(Object.entries(TYPES).map(([key, [name, color]]) => [name, color, '', () => showGroup(key)]), [['Connections', '#dfe6ff', '', showLinks]]);
-  function tellView() { group = null; road = null; const [, title, text] = VIEWS[level]; tell(title, text, level === 1 ? { load: { cars: [...groups(), ['Go inside', '#ffffff', '', () => placeMenu()], ['Search', '#ff8a4a', '', () => askBox()]] }, plain: true } : level === 2 ? flowChips() : roadChips(level)); unpin(); atTop(); }
+  /* Six ways in, with a count of how far you are. The first unfinished one becomes the green button. */
+  const MISSIONS = () => { const have = list => list.filter(n => found.has(n)).length, loose = Object.values(CABINET), lines = linksUp().filter(l => found.has(l.title) || linkPath(l, clock)).map(l => l.title), tested = Object.keys(lab.right).length; return [
+    ['Solve a case', '#ff5c6c', closed.size, CASES.length, () => caseMenu(), 'cases solved'], ['Test malware', '#ff5fb4', tested, SAMPLES.length, () => goTo('Run It And Watch'), 'files tested'], ['Read the lines', '#6df0ff', have(lines), lines.length, showLinks, 'connections read'],
+    ['Hunt the escaped', '#2ee59d', have(loose), loose.length, () => findLoose(Object.keys(CABINET).find(k => !found.has(CABINET[k])) || pick(Object.keys(CABINET))), 'escaped malware found'], ['Ride a packet', '#38b6ff', 0, 0, () => { COMMANDS.ride(); if (!chase) showRoad(Object.keys(ROADS)[0]); }], ['Sit in the SOC', '#c58bff', 0, 0, () => goTo('The SOC Control Room')]]; };
+  function tellStart(back) {
+    const all = MISSIONS(), open = all.filter(m => m[2] < m[3]), next = open.find(m => m[2]) || open[0];
+    tell('Explore the world', back ? `Welcome back. So far: ${all.filter(m => m[3]).map(m => `${m[2]}/${m[3]} ${m[5]}`).join(', ')}. ${next ? 'Pick up where you left off, or choose something else.' : 'Everything on this list is done. The rest of the city is not.'}` : 'A working model of the internet for people who read logs. Four zoom levels: who runs it, the protocols, the routing, the hosts. Most cards say what normal looks like, what is suspicious, and what to check first.',
+      { load: { cars: [...all.map(([t, c, , , go]) => [t, c, '', go]), ['All topics', '#dfe6ff', '', () => tellView()], ['Go inside', '#ffffff', '', () => placeMenu()], ['Search', '#ff8a4a', '', () => askBox()]] }, plain: true, act: back && next ? ['Continue: ' + next[0].toLowerCase(), next[4]] : null }); atTop();
+    if (back) note.children[3].textContent += ' \u00b7 saved in this browser only';
+  }
+  function tellView() { group = null; road = null; const [, title, text] = VIEWS[level]; tell(title, text, level === 1 ? { load: { cars: [...groups(), ['Sources', '#8fe9ff', '', showSources], ['Go inside', '#ffffff', '', () => placeMenu()], ['Search', '#ff8a4a', '', () => askBox()], ['Missions', '#ff8fcb', '', () => tellStart(found.size)]] }, plain: true } : level === 2 ? flowChips() : roadChips(level)); unpin(); atTop(); }
   /* ---------- Who is on stage in view 2 ----------
      Thirty kinds of traffic at once would be a mess, so there are only a few places on stage and the kinds take turns.
      Nothing picked: a calm mix. A group picked: that group only, lined up next to the note. */
@@ -1523,7 +1556,7 @@
   function start(c, slot) { c.slot = slot; c.hidden = false; c.born = clock; c.until = clock + rand(0, 900); c.hold = 0; c.n = 0; plot(c); if (still) { c.p = .45; [c.x, c.y] = arc(c, c.b, c.load.line ? .5 : .45); } }
   function setStage(key, box, first) {
     couriers.forEach(c => { c.hidden = true; c.slot = null; }); stage = []; flow = key; const wide = W >= 700, of = g => shuffle(couriers.filter(c => c.load.group === g));
-    if (!key) { const apis = of('api'), n = wide ? 4 : 3; for (let i = 0; i < n; i++) stage.push({ list: apis.filter((_, k) => k % n === i) }); for (const g in FLOWS) if (g !== 'api' && g !== 'ai') stage.push({ list: of(g) }); if (!wide) stage = shuffle(stage).slice(0, 8); }
+    if (!key) { const apis = of('api'), n = wide ? 5 : 3; for (let i = 0; i < n; i++) stage.push({ list: apis.filter((_, k) => k % n === i) }); for (const g in FLOWS) if (g !== 'api' && g !== 'ai') stage.push({ list: of(g) }); if (!wide) stage = shuffle(stage).slice(0, 8); }
     else if (box) {
       const all = couriers.filter(c => c.load.group === key).sort((a, b) => (b === first) - (a === first)), w = box[2] - box[0], h = box[3] - box[1], cols = w > 330 * fit && all.length > 3 ? 2 : 1, n = clamp(Math.floor(h / (56 * fit)), 1, Math.ceil(all.length / cols)) * cols, roofs0 = blocks.filter(b => b.h && b.u !== undefined).map(b => ({ top: at(b.u, b.v, 1 + b.h) })), used = new Set();
       const total = Math.min(n, all.length), rows1 = Math.ceil(total / cols), roofs1 = roofs0.filter(b => b.top[0] > box[0] + 12 * fit && b.top[0] < box[2] - 12 * fit && b.top[1] > box[1] + 10 * fit && b.top[1] < box[3] - 6 * fit);
@@ -1591,7 +1624,7 @@
     } else if (line === 'voice') {
       for (const s of [-1, 1]) { ctx.globalAlpha = show * .9; ctx.strokeStyle = s > 0 ? color : '#ff8fcb'; ctx.lineWidth = 1.6 * fit; ctx.beginPath(); for (let i = 0; i <= 60; i++) { const t = i / 60, [x, y] = arc(c, c.b, t); ctx.lineTo(x, y + s * 2 * fit + Math.sin(i * .9 - s * time / 130) * 5 * fit * Math.sin(t * Math.PI) * (.5 + .5 * Math.sin(time / 420 + i * .15 + s))); } ctx.stroke(); }
       ctx.globalAlpha = show; for (const [x, y] of [c.a.top, c.b.top]) { ctx.save(); ctx.translate(x, y); ctx.scale(k * .8, k * .8); rect(ctx, '#04081c', -7, -24, 14, 24, 3); rect(ctx, '#0f4a6b', -5.6, -21.6, 11.2, 17.6, 1.4); dot(ctx, '#d9b7a0', 0, -14, 3); rect(ctx, color, -4, -10, 8, 5, 2); ctx.restore(); }
-    } else { path(); ctx.globalAlpha = show * .45; ctx.strokeStyle = color; ctx.lineWidth = fit; ctx.setLineDash([2.5 * fit, 4 * fit]); ctx.stroke(); ctx.setLineDash([]); }
+    } else { path(); ctx.globalAlpha = show * .2; ctx.strokeStyle = color; ctx.lineWidth = 5 * fit; ctx.stroke(); ctx.globalAlpha = show * .8; ctx.lineWidth = 1.3 * fit; ctx.setLineDash([4 * fit, 5 * fit]); ctx.lineDashOffset = still ? 0 : (back ? 1 : -1) * (time / 55 % 9) * fit; ctx.stroke(); ctx.setLineDash([]); ctx.lineDashOffset = 0; }
     ctx.globalAlpha = show; if (stand) { ctx.save(); ctx.translate(x1, y1); ctx.scale(k * .9, k * .9); STANDS[stand](ctx, color, time); ctx.restore(); }
     if (icon) { ctx.save(); ctx.translate(c.x, c.y); ctx.scale(k, k); ICONS[icon](ctx, color, time, back); ctx.restore(); }
     ctx.globalAlpha = show; tag(short, c.x, c.y + 15 * fit, 6 * fit, color); if (line !== 'tube' && focus) { const w = (words[c.n] || words[0])[back ? 1 : 0]; if (w) tag(w, c.x, c.y - (icon === 'open' || icon === 'badge' || icon === 'read' ? 20 : 16) * fit, 5.4 * fit, back ? '#2ee59d' : '#dfe6ff'); }
@@ -1713,6 +1746,7 @@
     for (const d of AIR) add(d.title, d.real + ' ' + d.text + ' ' + flat(d.cars), () => visitAir(d));
     for (const [title, , text] of CLOUDS) add(title, text + ' ' + flat(PIECES[title]), () => { if (inside) leaveInside(); const c = clouds.find(q => q.title === title); if (c) { toSky(); visit(c); } else { found.add(title); tell(title, text, { load: { cars: PIECES[title] }, act: ['Go inside', () => enter('The Cloud')] }); } });
     for (const d of SIGNS) add(d.title, d.does + ' ' + d.why, () => { if (inside) leaveInside(); visitFirm(d); });
+    for (const k of Object.keys(LOGGED)) add(LIFE[k][0], LIFE[k][1] + ' ' + flat(LOGGED[k]), () => findLoose(k)); add('Run It And Watch', SAMPLES.map(q => q.file + ' ' + q.about + ' ' + flat(q.log.map(l => ['', '', l[1]])) + ' ' + q.why).join(' '), () => goTo('Run It And Watch'));
     const cards = new Map(); docs.forEach((d, i) => { const title = new Set(wordsOf(d.title).filter(w => !DULL.has(w))), count = new Map(); for (const w of [...title, ...wordsOf(d.text)]) if (w.length > 1 && !DULL.has(w)) count.set(w, (count.get(w) || 0) + 1); for (const [w, n] of count) { if (!cards.has(w)) cards.set(w, []); cards.get(w).push([i, (title.has(w) ? 4 + 5 / title.size : 0) + Math.min(3, n) * .5]); } });
     return { docs, cards };
   }
@@ -1842,7 +1876,7 @@
   function toSky() { endRide(); if (inside) leaveInside(); race = null; ufo = null; quiet = clock + 2500; if (zone !== 'city' || viewAt((goal || view).s) !== 1 || view.s > 1.05) goal = keepIn({ s: 1, x: 0, y: H }); }
   /* ---------- Connections ----------
      Every line in the sky is one real kind of connection, from a sender (a) to a receiver (b). 'roof' is an office below.
-     way 1: it flows from a to b. way 0: a question goes there and an answer comes back. Small screens show the first four. */
+     way 1: it flows from a to b. way 0: a question goes there and an answer comes back. Small screens show the ones in FEW. */
   const LINKS = [
     { key: 'edr', title: 'Endpoint Telemetry', color: '#ff5c6c', a: ['roof'], b: ['CrowdStork', 'palosalto'], way: 1, real: 'a security agent reporting home', text: 'An agent on an office computer sends what it sees to the security vendor: new processes, file changes, connections. It uses TLS on port 443, and the computer always starts the conversation.',
       cars: [['Normal', '#2ee59d', 'A small, steady stream from every host, day and night.'], ['Suspicious', '#ff5c6c', 'One host goes silent while it is still on the network. Somebody may have switched the agent off (ATT&CK T1685).'], ['What to check', '#38b6ff', 'When was it last seen? Does it still get an address from DHCP? Who logged in just before it stopped?']] },
@@ -1857,12 +1891,28 @@
     { key: 'origin', title: 'Origin Fetch', color: '#c58bff', a: ['Cloudfluff'], b: ['DigitalPuddle', 'Oracool', 'Goggloo Cloud', 'Azurr', 'aww Cloud'], way: 0, real: 'a CDN asking the real server', text: 'The CDN answers visitors from its cache. When a page is missing or too old, it fetches a fresh copy from the origin, the server where the site really lives.',
       cars: [['Normal', '#2ee59d', 'Requests to the origin come from the CDN\'s published addresses, and from nowhere else.'], ['Suspicious', '#ff5c6c', 'Visitors who reach the origin directly. They found its address and walk around the web firewall and the DDoS shield.'], ['What to check', '#38b6ff', 'The origin logs the CDN as the client. The visitor is in a header like CF-Connecting-IP. Trust it only if the request really came from the CDN.']] },
     { key: 'model', title: 'AI Request', color: '#ff8a4a', a: ['roof'], b: ['Clawed'], way: 0, real: 'a prompt sent to a model over an API', text: 'Somebody asks a model to summarize a document. The document leaves with the prompt, inside an ordinary HTTPS request, and the answer streams back.',
-      cars: [['Normal', '#2ee59d', 'An approved tool and a company account.'], ['Suspicious', '#ff5c6c', 'A personal account, or a big paste out of a system with customer data. Rarely bad intent, but the data is outside.'], ['What to check', '#38b6ff', 'Proxy or DLP logs show the domain and the size. Then follow the data policy, because customer data may have to be reported.']] }
+      cars: [['Normal', '#2ee59d', 'An approved tool and a company account.'], ['Suspicious', '#ff5c6c', 'A personal account, or a big paste out of a system with customer data. Rarely bad intent, but the data is outside.'], ['What to check', '#38b6ff', 'Proxy or DLP logs show the domain and the size. Then follow the data policy, because customer data may have to be reported.']] },
+    { key: 'dns', title: 'DNS Resolution', color: '#c58bff', a: ['roof'], b: ['Goggloo'], way: 0, real: 'a recursive lookup at a public resolver', text: 'Before almost every connection there is a question: which address has this name? The classic way is UDP port 53 in clear text. DNS over HTTPS hides the same question inside port 443.',
+      cars: [['Normal', '#2ee59d', 'Hosts ask the company resolver, and only the resolver asks the internet. Most names repeat all day.'], ['Suspicious', '#ff5c6c', 'A burst of NXDOMAIN answers for random names: malware trying out generated domains (T1568.002). Or a host that skips your resolver.'], ['What to check', '#38b6ff', 'Find the host and the process, for example with Sysmon event 22. Then look at the one name that did resolve, and who else asked for it.']] },
+    { key: 'vpn', title: 'Remote Access VPN', color: '#2ee59d', a: ['roof'], b: ['FRISCO'], way: 0, real: 'a VPN gateway at the edge of a network', text: 'A laptop builds an encrypted tunnel to a gateway, gets an inside address, and from then on looks like a computer in the office. The gateway has to face the internet, so everybody can knock on it.',
+      cars: [['Normal', '#2ee59d', 'One session per person, MFA, a known device, and an internet provider that fits the user.'], ['Suspicious', '#ff5c6c', 'A login from a hosting company, an old account without MFA, or a gateway that restarts for no reason (T1133).'], ['What to check', '#38b6ff', 'Match the assigned inside address to everything it touched. Check the firmware against the CISA KEV list: after an exploit, there may be no login in the log at all.']] },
+    { key: 'mail', title: 'Mail Relay', color: '#ff8fcb', a: ['Macrosoft', 'Azurr', 'Oracool'], b: ['Goggloo', 'Goggloo Cloud'], way: 1, real: 'SMTP between two mail servers', text: 'One company\'s mail server looks up the MX record of the other and delivers on TCP port 25, today usually with STARTTLS. The receiver then checks SPF, DKIM and DMARC.',
+      cars: [['Normal', '#2ee59d', 'SPF or DKIM passes, and it matches the domain in the From line. That match is what DMARC asks for.'], ['Suspicious', '#ff5c6c', 'All checks pass, but the domain is one letter off. Or a new inbox rule quietly forwards mail outside (T1114.003).'], ['What to check', '#38b6ff', 'Read the Received headers from the bottom up, and trust only the ones your own servers added. Then list the inbox rules of the user.']] },
+    { key: 'audit', title: 'Cloud Audit Trail', color: '#6df0ff', a: ['aww Cloud', 'Goggloo Cloud', 'Azurr'], b: ['Macrosoft', 'CrowdStork', 'palosalto'], way: 1, real: 'cloud API logs on their way to a SIEM', text: 'Every call to a cloud API leaves a record: who, what, from where, and whether it was allowed. The records are copied to a SIEM in another account, where an intruder cannot delete them.',
+      cars: [['Normal', '#2ee59d', 'A constant flow that arrives some minutes late. Machine identities make most of the calls.'], ['Suspicious', '#ff5c6c', 'The flow stops, or somebody changes a logging setting (T1685.002). Also many "access denied" errors from one identity: it is trying doors.'], ['What to check', '#38b6ff', 'What was the last event before the gap, and which identity made it? Reading objects in storage is often not logged by default, so check what you do not see.']] },
+    { key: 'replica', title: 'Database Replication', color: '#8fa5ff', a: ['Oracool'], b: ['Azurr', 'aww Cloud', 'Goggloo Cloud'], way: 1, real: 'a copy kept in a second cloud', text: 'Every change in the main database is sent on to a copy somewhere else. If the first one fails, the copy takes over. A delete is copied too, so this is not a backup.',
+      cars: [['Normal', '#2ee59d', 'A steady stream between two known addresses, with a small delay called replication lag.'], ['Suspicious', '#ff5c6c', 'A new replica nobody planned, or a snapshot shared with an unknown account. The data leaves without one big download (T1537).'], ['What to check', '#38b6ff', 'Who created it, with which role, and which account owns the target? Compare with the change ticket.']] },
+    { key: 'update', title: 'Software Update', color: '#e6ecff', a: ['Pear', 'Macrosoft'], b: ['roof'], way: 1, real: 'signed updates from a vendor', text: 'A computer asks for news, downloads a package and checks its signature before it installs it. Updaters run with high rights, so a poisoned one is worth a lot to an attacker.',
+      cars: [['Normal', '#2ee59d', 'The vendor\'s own domains or CDN, a valid signature, and many hosts within the same hours.'], ['Suspicious', '#ff5c6c', 'The updater starts a shell, or calls a domain it never used before. That is how a supply chain attack looks from inside (T1195.002).'], ['What to check', '#38b6ff', 'Compare the file hash with the vendor and with other hosts. Then look at the child processes of the updater.']] },
+    { key: 'pixel', title: 'Tracking Pixel', color: '#4d8dff', a: ['roof'], b: ['Metta'], way: 1, real: 'a third-party script on a web page', text: 'A shop loads a small script from an ad network. The browser of every visitor then reports the page, and sometimes the form, to somebody who is not the shop.',
+      cars: [['Normal', '#2ee59d', 'Short requests right after a page loads, to well-known ad and analytics domains.'], ['Suspicious', '#ff5c6c', 'A new script domain on the payment page. Card skimmers hide among the trackers, because nobody reads that list.'], ['What to check', '#38b6ff', 'Which third-party scripts run on login and payment pages? A Content Security Policy limits them, and its reports show new ones.']] },
+    { key: 'backup', title: 'Offsite Backup', color: '#ff8a4a', a: ['roof'], b: ['DigitalPuddle', 'Oracool', 'Azurr'], way: 1, real: 'an encrypted copy in object storage', text: 'Every night the changed blocks are encrypted and copied to storage in another place. With object lock switched on, nobody can delete them before a set date, not even an administrator.',
+      cars: [['Normal', '#2ee59d', 'The same hours, about the same size, from the backup server only.'], ['Suspicious', '#ff5c6c', 'The size suddenly explodes: files that ransomware encrypted all look new. Or somebody deletes backups and shadow copies (T1490).'], ['What to check', '#38b6ff', 'When was the last good restore test? Use separate accounts for backups, so a stolen domain admin cannot reach them.']] }
   ];
-  const linksUp = () => W < 700 ? LINKS.slice(0, 4) : LINKS;
+  const FEW = ['edr', 'login', 'sat', 'dns', 'deploy', 'audit', 'mail', 'vpn'], linksUp = () => W < 700 ? LINKS.filter(l => FEW.includes(l.key)) : LINKS;
   /* where one end is right now, or null when that company is not in the sky */
   function linkEnd(names, l, time, other) {
-    if (other && other.name !== 'roof' && names.length > 1) names = names.map(n => [n, clouds.find(c => c.title === n)]).filter(q => q[1]).sort((p, q) => Math.hypot(p[1].x - other.x, p[1].y - other.y) - Math.hypot(q[1].x - other.x, q[1].y - other.y)).map(q => q[0]);   // between two clouds: the closest one, so lines stay short
+    if (other && other.name !== 'roof' && names.length > 1) names = names.map(n => [n, clouds.find(c => c.title === n)]).filter(q => q[1]).sort((p, q) => Math.hypot(p[1].x - other.x, p[1].y - other.y) - Math.hypot(q[1].x - other.x, q[1].y - other.y)).map(q => q[0]).concat(names);   // between two clouds: the closest one, so lines stay short
     for (const name of names) {
       const s = signs.find(q => q.on && q.def.title === name); if (s) return { name, x: s.x, y: s.y + 15 * fit };
       const c = clouds.find(q => q.title === name); if (c) { const [x, y] = drift(c, time); return { name, x, y: y + c.h * .4 }; }
@@ -1877,7 +1927,7 @@
   }
   function linkPath(l, time) {
     const up = l.a[0] === 'roof'; let a, b; if (up) { b = linkEnd(l.b, l, time); a = b && linkEnd(l.a, l, time, b); } else { a = linkEnd(l.a, l, time); b = a && linkEnd(l.b, l, time, a); } if (!a || !b) return null;
-    const roof = Math.abs(a.y - b.y) > H * .16 || a.name === 'roof' || b.name === 'roof' ? (a.y > b.y ? a : b) : null, sky = roof === a ? b : a, far = Math.hypot(a.x - b.x, a.y - b.y), mid = roof ? [lerp(roof.x, sky.x, .12), lerp(roof.y, sky.y, .62)] : [(a.x + b.x) / 2, Math.max(a.y, b.y) + far * .2];   // up from the lower end like a fountain, or hanging between two of the same height
+    const roof = Math.abs(a.y - b.y) > H * .16 || a.name === 'roof' || b.name === 'roof' ? (a.y > b.y ? a : b) : null, sky = roof === a ? b : a, far = Math.hypot(a.x - b.x, a.y - b.y), lean = LINKS.indexOf(l) % 3 - 1, mid = roof ? [lerp(roof.x, sky.x, .12 + lean * .1), lerp(roof.y, sky.y, .62 + lean * .08)] : [(a.x + b.x) / 2 + lean * far * .05, Math.max(a.y, b.y) + far * (.2 + lean * .06)];   // up from the lower end like a fountain, or hanging between two of the same height
     return { a, b, far, on: t => { const u = 1 - t; return [u * u * a.x + 2 * u * t * mid[0] + t * t * b.x, u * u * a.y + 2 * u * t * mid[1] + t * t * b.y]; }, mid };
   }
   /* how bright a line is, depending on what the visitor is looking at */
@@ -1887,12 +1937,13 @@
   }
   const linked1 = name => { if (!group || !group.conn) return false; const p = linkPath(group.conn, clock); return !!p && (p.a.name === name || p.b.name === name); };
   function drawLinks(time, show, thin) {
-    ctx.lineCap = 'round';
+    ctx.lineCap = 'round'; const tags = [];
     for (const l of linksUp()) {
       const p = linkPath(l, time); if (!p) continue; const k = show * linkGlow(l, p); if (k < .02) continue; const mine = group && group.conn === l, { a, b } = p;
       const ink = ctx.createLinearGradient(a.x, a.y, b.x, b.y); ink.addColorStop(0, l.color + 'e0'); ink.addColorStop(.5, l.color + '66'); ink.addColorStop(1, l.color + 'e0');
       ctx.globalCompositeOperation = 'lighter'; ctx.strokeStyle = ink; ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.quadraticCurveTo(...p.mid, b.x, b.y);
-      ctx.globalAlpha = .16 * k; ctx.lineWidth = 6 * thin * fit; ctx.stroke(); ctx.globalAlpha = (mine ? .95 : .7) * k; ctx.lineWidth = (mine ? 2 : 1.3) * thin * fit; ctx.stroke();
+      ctx.globalAlpha = .16 * k; ctx.lineWidth = 6 * thin * fit; ctx.stroke(); ctx.globalAlpha = (mine ? .95 : .7) * k; ctx.lineWidth = (mine ? 2 : 1.1) * thin * fit; ctx.stroke();
+      { const u = thin * fit, way1 = l.way ? 1 : Math.sin(time / 1900 + LINKS.indexOf(l)) > 0 ? 1 : -1; ctx.globalAlpha = (mine ? .9 : .5) * k; ctx.lineWidth = 1.9 * u; ctx.setLineDash([1.2 * u, 11 * u]); ctx.lineDashOffset = still ? 0 : -way1 * (time / 46 % 12.2) * u; ctx.stroke(); ctx.setLineDash([]); ctx.lineDashOffset = 0; }   // small packets run toward the receiver
       const trip = Math.max(1700, p.far * 7.5 / fit), rest1 = 900, lap = l.way ? trip + rest1 : (trip + rest1) * 2, now = still ? trip * .55 : (time + LINKS.indexOf(l) * 1370) % lap, back = now >= trip + rest1, f = (back ? now - trip - rest1 : now) / trip, end = back ? a : b;
       if (f <= 1) {                                             // one message with a soft tail
         const long = back || l.key === 'media' ? .3 : .17, spot = q => p.on(back ? 1 - q : q); ctx.strokeStyle = l.color; let last = spot(Math.max(0, f - long));
@@ -1900,7 +1951,7 @@
         ctx.globalAlpha = k; glow(l.color, last[0], last[1], 22 * thin * fit); ctx.globalCompositeOperation = 'source-over'; dot(ctx, '#ffffff', last[0], last[1], 2.3 * thin * fit);
       } else { const q = (f - 1) * trip / rest1; ctx.globalAlpha = (1 - q) * .8 * k; ctx.strokeStyle = l.color; ctx.lineWidth = 1.5 * thin * fit; ctx.beginPath(); ctx.arc(end.x, end.y, lerp(3, 17, q) * thin * fit, 0, TAU); ctx.stroke(); }   // it arrived
       ctx.globalCompositeOperation = 'source-over'; for (const e of [a, b]) { ctx.globalAlpha = k; dot(ctx, l.color, e.x, e.y, 3.4 * thin * fit); dot(ctx, '#ffffff', e.x, e.y, 1.5 * thin * fit); }
-      if (mine || (group === 'links' && W >= 700)) { const [x, y] = p.on(.5); ctx.globalAlpha = k; chip(ctx, l.title, clamp(x, 60 * fit, W - 60 * fit), y, l.color, (W < 700 ? 8 : 9.5) * fit); }
+      if (mine || (group === 'links' && W >= 700)) { const near1 = ([x, y]) => tags.some(q => Math.abs(q[0] - x) < 124 * fit && Math.abs(q[1] - y) < 19 * fit), t0 = [l.tag || .5, .5, .4, .6, .32, .68, .25, .75].find(t => !near1(p.on(t))) || .5, [x, y] = p.on(t0); l.tag = t0; tags.push([x, y]); ctx.globalAlpha = k; chip(ctx, l.title, clamp(x, 60 * fit, W - 60 * fit), y, l.color, (W < 700 ? 8 : 9.5) * fit); }
     }
     ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';
   }
@@ -1908,7 +1959,7 @@
     let best = null, near = 11 * fit; for (const l of linksUp()) { const p = linkPath(l, clock); if (!p || linkGlow(l, p) < .2) continue; for (let i = 0; i <= 24; i++) { const [a, b] = p.on(i / 24), d = Math.hypot(a - x, b - y); if (d < near) { near = d; best = l; } } } return best && { conn: best };
   }
   function showLinks() {
-    toSky(); unpin(); road = null; tell('Connections', 'Each line is a kind of traffic you will meet in the logs. The bright dot is a message on its way from sender to receiver. Learn the normal shape first, and the strange one will stand out.', { load: { cars: linksUp().filter(l => linkPath(l, clock)).map(l => [l.title, l.color, '', () => visitLink(l)]) }, plain: true }); group = 'links';
+    toSky(); unpin(); road = null; tell('Connections', 'Each line is one kind of traffic from real logs. The small dots run toward the receiver, and where a line answers, they turn around. For each one: the baseline, what breaks it, and where to look next.', { load: { cars: linksUp().filter(l => linkPath(l, clock)).map(l => [l.title, l.color, '', () => visitLink(l)]) }, plain: true }); group = 'links';
   }
   function visitLink(l) {
     toSky(); unpin(); road = null; found.add(l.title);
@@ -4010,6 +4061,22 @@ if (c.use === 'park' || c.use === 'star') { c.color = C.grass; c.look = c.use; c
     ] }
   ];
   const closed = new Set(saved.closed.filter(k => CASES.some(c => c.key === k))), PLACE_OF = {}; for (const [n, p] of Object.entries(PLACES)) for (const q of p.rooms) for (const e of q.eggs) PLACE_OF[e.name] ||= n;
+  /* What an analyst sees when one of these walks by. Three short parts for each. */
+  const seen3 = (a, b, c) => [['Normal', '#2ee59d', a], ['Suspicious', '#ff5c6c', b], ['What to check', '#38b6ff', c]];
+  const LOGGED = {
+    sleeper: [['In the logs', '#38b6ff', 'Sysmon event 11: a game writes a program or a script into a Startup folder. Then event 1: a new process, right after somebody logs in. In MITRE ATT&CK this is T1547.001.'], ['True story', '#c58bff', 'In August 2026, researchers at Aikido showed that a map for the game MECCHA CHAMELEON could do this. They tested it privately and told the maker. It is fixed in version 4.0.0.'], ['What to check', '#2ee59d', 'Which program wrote the file? A game has no business in a Startup folder. Look there, and in the registry Run keys, on every machine that had the same map.']],
+    drip: [['In the logs', '#38b6ff', 'The leak itself may show nothing. Look for what comes after: w3wp.exe, the IIS web server process, starts cmd.exe or powershell.exe, or a new file appears in the website folder.'], ['True story', '#c58bff', 'IIS2Bleed, CVE-2026-145705, reads too far in the Windows driver HTTP.sys. Patched on 8 December 2026. In a lab, researchers got a machine key out and then ran their own code.'], ['What to check', '#2ee59d', 'Patch first. If the server may have leaked, also change its machine keys and passwords, because a patch does not take back a stolen key. CISA lists this bug as used in real attacks.']],
+    toy: [['In the logs', '#38b6ff', 'Often no alarm at all, because the file comes from a trusted place. The hint is timing: a package got a new version, and right after that your site or build server talks to a new address.'], ['True story', '#c58bff', 'In October 2024, a stolen access token was used to publish three bad versions of Lottie Player on npm. Websites that always load the latest version showed visitors a fake crypto wallet window.'], ['What to check', '#2ee59d', 'Which version is really running, and since when? Pin versions, use a lockfile, and add an integrity hash to scripts from a CDN. Then the browser refuses a changed file.']],
+    worm: seen3('A laptop talks to a few servers, and hardly ever to other laptops.', 'One machine tries the same port, such as 445, on hundreds of others within minutes. Then one of those starts doing it too.', 'Isolate the first machine before you study it. Then find the hole it used, and patch every machine that has it.'),
+    mover: seen3('Uploads that match the job: a designer sends big files, a cashier does not.', 'Much more data going out than on other days, to a place nobody used before, often at night.', 'Who logged in, from where, and which files were opened? Ask the owner of the account through a channel you already trust.'),
+    smuggler: seen3('Short names that people can read, and answers that are often repeated.', 'Hundreds of long, random-looking names under one domain. This is DNS tunneling: the data is in the question.', 'Which process asks? Sysmon event 22 names it. Then see when it began, and block the domain, not just one address.'),
+    hacker: seen3('A penetration test has a contract, dates, a list of targets, and known source addresses.', 'The same tools outside those dates or targets. "It is probably the test" is a guess, not a finding.', 'Call the contact on the contract and compare times and addresses. Close the alert only when they match.'),
+    bug: seen3('A program crashes once, and the error report explains why.', 'The same crash again and again, just after requests from one address. Somebody may be trying out an exploit.', 'Which version is running, and does it have a known CVE? CISA keeps a list of bugs that are used in real attacks.'),
+    crawler: seen3('It says its name in the User-Agent and follows robots.txt.', 'It claims to be a famous search engine, but its address belongs to somebody else. A User-Agent is only text, and anybody can type it.', 'Look up the name of the address, then the address of that name. Both must match and belong to the search engine.'),
+    key: seen3('One login from the usual device, at the usual time.', 'Many failed logins (event 4625) and then one that works (4624). Or one address that tries one password on many names: password spraying.', 'If it worked: end the sessions, reset the password, and see whether a new MFA device was added.'),
+    fish: seen3('The sender, the reply address and the links all belong to the same company.', 'The reply goes somewhere else, SPF, DKIM or DMARC fails, or a link leads to a login page on a new domain.', 'Who else got it, who clicked, and who typed a password? Remove it from every mailbox, not just from one.'),
+    agent: seen3('It has its own account, uses a few known tools, and works at a steady pace.', 'Thousands of tries in minutes, most of them failed, or a tool it never used before.', 'Do not count the failures. Find the tries that worked, and in what order. Then take away its key.')
+  };
   const CLUE_FOR = { worm: 'worm', mover: 'truck', smuggler: 'order', hacker: 'crack' };
   const rankNow = () => closed.size === 9 ? 'All nine are closed. The city calls you Chief Detective now.' : closed.size ? `${closed.size} of 9 closed. ${closed.size > 5 ? 'The thieves are getting nervous.' : closed.size > 2 ? 'You are getting good at this.' : 'A good start.'}` : 'Which one do you want to solve?';
   /* All nine files. On the wall itself the camera is already there. */
@@ -4205,6 +4272,58 @@ if (c.use === 'park' || c.use === 'star') { c.color = C.grass; c.look = c.use; c
     ] }
   };
   Object.assign(CORP, YEAR26); Object.assign(PLACES, YEAR26);
+  /* ---------- The Glass Arcade ----------
+     A malware sandbox. Run a file, read what it does, and decide. Three cabinets are empty: those walk around in the street. */
+  const CABINET = { sleeper: 'The Sleeper Map', drip: 'The Memory Drip', toy: 'The Poisoned Toy' };
+  const SAMPLES = [
+    { file: 'party-map.zip', color: '#2ee59d', bad: true, about: 'A new level for a game. A player sent it in: "It works fine, but my antivirus blinked."', log: [
+      ['0:05', 'The game loads the level and saves some sounds in its own folder. Event 11, file created. Normal for a game.'], ['0:40', 'Event 11 again: the game writes a program, an .exe, into the Startup folder. It does not run it.'], ['After a restart', 'Event 1, new process: that .exe starts by itself, seconds after the login.']],
+      why: 'The .exe in the Startup folder gives it away. A game never needs that. It is persistence, T1547.001: a way to come back after every restart. So always restart the test machine and look again.' },
+    { file: 'printer-setup.exe', color: '#38b6ff', bad: false, about: 'A new printer came in on Monday. The help desk wants to know if this file is safe.', log: [
+      ['0:03', 'Event 1: it asks for admin rights and starts msiexec.exe. The signature is valid and names the printer maker.'], ['0:30', 'Event 11: many new files in Program Files. Event 7045 in the System log: a new service was installed.'], ['1:10', 'Event 22, one DNS question: the update address of the printer maker. Then one short connection on port 443.']],
+      why: 'It is noisy, but every step fits the job: a printer needs a driver and a service. Admin rights and a new service are not proof of evil. A signature is not proof of good either, because signing keys get stolen. The whole story has to fit.' },
+    { file: 'invoice.docm', color: '#ff8a4a', bad: true, about: 'A letter from "accounting". Finance got it eleven times this morning.', log: [
+      ['0:04', 'Word opens it. The page says: "Click Enable Content to see the invoice."'], ['0:09', 'Event 1: WINWORD.EXE starts powershell.exe with a very long, encoded command.'], ['0:15 and on', 'Events 22 and 3: PowerShell calls the same new domain every 60 seconds, and sends very little.']],
+      why: 'Word starting PowerShell is the alarm: look at parent and child process together. The call every 60 seconds is a beacon, a program asking its boss for orders. Next, search for that domain in the logs of all other machines.' },
+    { file: 'salary-list.exe', color: '#c58bff', bad: true, about: 'It ran for two seconds and closed. Another tool already said: "Nothing found."', log: [
+      ['0:01', 'It starts, asks for the model of the computer and the number of processors, and waits for the mouse to move.'], ['0:02', 'Nobody moves the mouse. It stops. No new files, no connections.'], ['Again, with a person', 'On a test machine where somebody moves the mouse, it stays, and downloads a second program.']],
+      why: 'It looked around, saw a sandbox and played dead. That is sandbox evasion, T1497. "Nothing happened" is not the same as "harmless". And who calls a salary list .exe?' }
+  ];
+  const lab = { n: 0, seen: 0, right: {}, m: null }; SAMPLES.forEach((q, i) => { if (typeof saved.tested[i] === 'boolean') lab.right[i] = saved.tested[i]; });
+  function labMenu(m) {
+    lab.m = m; const done = Object.keys(lab.right).length, good = Object.values(lab.right).filter(Boolean).length;
+    tell(m.egg.name, done === SAMPLES.length ? `All four files are done, and you got ${good} of 4 right. In a real SOC, write down why, not only what.` : 'You are the analyst. Pick a file and run it behind the glass. Read what it does, as often as you like, and then decide.', { plain: true, real: m.egg.real, load: { cars: SAMPLES.map((q, i) => [(i in lab.right ? '\u2713 ' : '') + q.file, q.color, '', () => runSample(i, 0)]) }, act: done === SAMPLES.length ? ['Start over', () => { lab.right = {}; lab.seen = 0; labMenu(m); }] : null });
+  }
+  function runSample(i, step) {
+    const q = SAMPLES[i], m = lab.m, last = step === q.log.length; lab.n = i; lab.seen = step; const [when, what] = step ? q.log[step - 1] : ['Before you run it', q.about];
+    tell(m.egg.name, `${q.file}\n${when}: ${what}`, { plain: true, real: m.egg.real, load: { cars: [...(step ? [['Harmless', '#2ee59d', '', () => judge(i, false)], ['Malicious', '#ff5c6c', '', () => judge(i, true)]] : []), ['All files', '#dfe6ff', '', () => labMenu(m)]] }, act: last ? ['Watch again', () => runSample(i, 1)] : [step ? 'Keep watching' : 'Run it', () => runSample(i, step + 1)] });
+  }
+  function judge(i, bad) {
+    const q = SAMPLES[i], ok = bad === q.bad, early = lab.seen < q.log.length; if (!(i in lab.right)) lab.right[i] = ok; lab.seen = q.log.length;
+    tell(lab.m.egg.name, `${ok ? 'Right' : 'Not this time'}: ${q.file} is ${q.bad ? 'malicious' : 'harmless'}.${early ? ' You decided before the report was finished.' : ''}\n${q.why}`, { plain: true, real: lab.m.egg.real, load: { cars: [['Read the report', '#38b6ff', '', () => runSample(i, 1)], ['All files', '#dfe6ff', '', () => labMenu(lab.m)]] } });
+  }
+  function findLoose(kind) { if (inside) leaveInside(); const c = creatures.find(q => q.kind === kind); if (c) meet({ it: c, kind }); }
+  /* one cabinet, seen from the front; the back stays open to drawing on its screen */
+  const cabinet = (g, c, title) => { solid(g, c, -24, 6, 40, 14, 10); solid(g, c, -24, -8, 40, 36, 10); rect(g, '#050a20', -20, -40, 32, 26, 1.6); solid(g, '#ffffff', -26, -44, 44, 9, 11); say(g, title, -4, -48.2, 6, '#1a0a30', SANS); dot(g, '#ff3b4e', -14, -4, 2.2); dot(g, '#38b6ff', -7, -4, 2.2); wire(g, '#c9d5f5', 1.6, [[5, -1], [5, -8]]); dot(g, '#ffffff', 5, -9, 2.2); };
+  const empty1 = (kind, name, c, note, parts) => corp(name, 'one that got away', note, parts, g => { cabinet(g, c, 'EMPTY'); wire(g, '#9fe8ff', 1.1, [[-4, -28], [-17, -37]], [[-4, -28], [9, -38]], [[-4, -28], [-15, -17]], [[-4, -28], [8, -16]]); poly(g, '#04081c', [[-10, -30], [-3, -35], [3, -29], [0, -22], [-8, -22]]); strokes(g, '#9fe8ff', .9, () => { g.moveTo(-10, -30); g.lineTo(-3, -35); g.lineTo(3, -29); g.lineTo(0, -22); g.lineTo(-8, -22); g.closePath(); }); rect(g, '#ffffff', 24, -36, 21, 28, 1); say(g, 'MISSING', 34.5, -32.4, 4.2, '#ff3b4e', SANS); g.save(); g.translate(34, -13); g.scale(.72, .72); SHAPES[kind](g, 0, { o: 0 }); g.restore(); }, null, { act: ['Find it in the city', () => findLoose(kind)] });
+  const ARCADE = {
+    'The Glass Arcade': { color: '#ff5fb4', roof: 'works', act: () => ['Test a file', () => goTo('Run It And Watch')], about: 'A malware sandbox: a sealed computer where a strange file may do what it wants, while every step is written down. Test four files yourself, and find out how three others got away.', rooms: [
+      { name: 'THE CABINETS / RUN IT AND WATCH', wall: '#3a1a66', decor: 'spot', eggs: [
+        corp('Run It And Watch', 'dynamic analysis: run a file and record what it does', 'Four files came in today.', null, g => cabinet(g, '#ff5fb4', 'TEST ME'), (g, t) => { const q = SAMPLES[lab.n]; say(g, q.file, -4, -36, 3.8, q.color, SANS); for (let i = 0; i < 3; i++) { const on = i < lab.seen; rect(g, on ? q.color : '#24345c', -17, -31 + i * 5, on ? [24, 18, 26][i] : 6, 2, .6); } if (Math.sin(t / 300) > 0) rect(g, '#ffffff', -17, -31 + Math.min(3, lab.seen) * 5, 2, 2.4); }, { play: labMenu, plain: true }),
+        corp('The Reset Button', 'a snapshot of a virtual machine', 'Whatever happened in the cabinet, one push and it is this morning again. Nobody cleans up after malware by hand. The whole machine is thrown away and a fresh copy takes its place.', why3('A snapshot is a saved state of a virtual machine. The test starts from it and goes back to it.', 'Every file gets the same clean start, so what you see really comes from that file.', 'Resetting before the report and the memory are saved. The proof is gone with the machine.'), g => { solid(g, '#33427c', -26, 6, 44, 18, 14); oval(g, '#8f1424', 0, -16, 16, 6); say(g, 'RESET', -4, -3, 9, '#ffffff', SANS); }, (g, t) => { const d = t % 4000 < 400 ? 3 : 0; g.fillStyle = '#c21f35'; g.beginPath(); g.ellipse(0, -17, 14, 5, 0, 0, Math.PI); g.lineTo(-14, -23 + d); g.ellipse(0, -23 + d, 14, 5, 0, Math.PI, 0, true); g.fill(); oval(g, '#ff5c6c', 0, -23 + d, 14, 5); if (t % 4000 < 1500) { g.globalAlpha *= 1 - t % 4000 / 1500; chip(g, 'like new', 0, -42 - t % 4000 / 200, '#8ff5cb', 6); } })
+      ], folk: [{ c: '#38b6ff', hat: 'hair', say: ['Restart it, look again', 'What did it write?'] }] },
+      { name: 'THE GLASS / HOW IT HOLDS', wall: '#1d3a5e', decor: '', eggs: [
+        corp('The Pretend Internet', 'a simulated network inside the sandbox', 'The file wants to phone home. So behind the glass there is a small painted internet that picks up every call and says "yes, hello?". The file talks. Nobody outside hears it.', why3('Fake DNS, web and mail servers that answer everything.', 'You learn which addresses it calls, and you can search for those in your own logs. Meanwhile it cannot attack anybody.', 'Some malware notices that the answers are fake and keeps quiet. A quiet report is a hint, not an all-clear.'), g => { rect(g, '#8a5f45', -44, -56, 88, 60, 2); rect(g, '#2a6fb0', -41, -53, 82, 40); rect(g, '#1c9a6c', -41, -19, 82, 20); for (const [x, h, c] of [[-34, 22, '#ff8fcb'], [-20, 30, '#c58bff'], [-6, 18, '#6df0ff']]) { rect(g, c, x, -15 - h, 11, h); for (let i = 0; i < 3; i++) rect(g, '#04081c55', x + 2, -12 - h + i * 6, 7, 2.4); } chip(g, 'www', 22, -44, '#ffffff', 6); wire(g, '#5b3a2a', 3, [[-38, 4], [-42, 9]], [[38, 4], [42, 9]]); }, (g, t) => { const f = t % 3600 / 3600; if (f < .45) dot(g, '#ff3b4e', lerp(40, 14, f / .45), -8 - Math.sin(f / .45 * Math.PI) * 12, 2.4); else if (f < .9) chip(g, 'yes, hello?', 12, -24, '#8ff5cb', 5.6); }),
+        corp('The Dusty Side Door', 'old code that runs outside the isolation', 'Thick glass in front, three locks, a guard. And in the corner an old door that nobody uses anymore. It is not on the plan, but it still opens. That is how they got out.', [['True story', '#c58bff', 'n8n, a tool that automates work, runs its users\' code in a separate, closed process. But three old code blocks were only hidden from the menu, and still ran in the main process. A logged-in user could run code there: CVE-2026-119408.'], ['The lesson', '#ff8a4a', 'Hidden is not the same as gone. A sandbox is only as strong as the oldest thing that is still allowed around it.'], ['What to check', '#2ee59d', 'Does anything still run outside the isolation? Remove what is out of date, limit who may add code, and update. n8n fixed this in 2.42.6, 2.43.3 and 3.0.1.']], g => { rect(g, '#9fe8ff33', -46, -56, 46, 62, 1); strokes(g, '#9fe8ff', 1.4, () => g.rect(-46, -56, 46, 62)); for (const y of [-40, -26, -12]) padlock(g, -23, y, .62, '#2ee59d'); rect(g, '#04081c', 12, -40, 24, 46, 1); poly(g, '#7a4f42', [[36, -40], [47, -34], [47, 12], [36, 6]]); dot(g, '#c9d5f5', 44, -12, 1.4); strokes(g, '#c9d5f588', .7, () => { g.moveTo(12, -40); g.lineTo(22, -30); g.moveTo(12, -32); g.quadraticCurveTo(17, -33, 20, -40); g.moveTo(12, -27); g.quadraticCurveTo(21, -29, 25, -40); }); }, (g, t) => { const f = t % 5000 / 5000; if (f < .5) { g.save(); g.beginPath(); g.rect(12, -40, 40, 60); g.clip(); g.translate(lerp(6, 48, f * 2), 6); g.scale(.9, .9); SHAPES.toy(g, t, { o: 0 }); g.restore(); } })
+      ], folk: [{ c: '#23306a', hat: 'guard', say: ['Nobody passes the glass', 'Which side door?'] }] },
+      { name: 'THE EMPTY ONES / THEY GOT OUT', wall: '#5a1f3f', decor: '', eggs: [
+        empty1('sleeper', 'The Map Cabinet', '#2ee59d', 'Here lived the Sleeper Map. The first report said "harmless", because nobody restarted the machine. It walks through the streets now, and it looks sleepy.', [['Why it got past', '#ff8a4a', 'It did its work in two halves. The first half only puts a file in the right place. The second half needs a new login.'], ['Do it better', '#2ee59d', 'Let the test run longer, restart, log in again, and compare the machine before and after.']]),
+        empty1('drip', 'The Water Cabinet', '#38b6ff', 'Here lived the Memory Drip. It is not a program somebody sends you. It is a mistake in a web server that spills secrets when it is asked in the right way.', [['Why it got past', '#ff8a4a', 'There was no strange file to test. The server ran as always and only answered questions.'], ['Do it better', '#2ee59d', 'A sandbox cannot help here. Patch quickly, know which servers face the internet, and change the keys after a leak.']]),
+        empty1('toy', 'The Toy Cabinet', '#c58bff', 'Here lived the Poisoned Toy. The old version passed the test last year, so nobody tested the new one.', [['Why it got past', '#ff8a4a', 'People trusted the name. But an update is a new file, and it can come from somebody who stole the maker\'s key.'], ['Do it better', '#2ee59d', 'Pin the version you tested. Wait a few days before you take a new one, unless it fixes a security hole.']])
+      ], folk: [{ c: '#ff5fb4', hat: 'cap', say: ['It was here yesterday!', 'Has anyone seen a duck?'] }] }
+    ] }
+  };
+  Object.assign(CORP, ARCADE); Object.assign(PLACES, ARCADE); ROOMS_IN['Run It And Watch'] = ['The Glass Arcade', 'Run It And Watch'];
   /* At the front desk of the data center: a map with a lamp for every city, and some go out */
   PLACES['The Data Center'].rooms[0].eggs.push(corp('The Dark Map', 'internet outages', 'A map hangs at the front desk, with a lamp for every city that is online. Sometimes a whole corner goes dark. The first question is always the same: is it us, or is it them?', [['Why it happens', '#ff8a4a', 'Cloudflare counted 137 outages in 2026. Power cuts, conflicts and governments switching the internet off caused 102 of them.'], ['Switched off', '#ff5c6c', 'In 40 of them, a government turned the internet off on purpose. Most often it was during school exams.'], ['Is it only me?', '#2ee59d', 'Try your phone without Wi-Fi. If that works, the problem is close to home. Restart the router, and then ask your provider.']], g => { rect(g, '#33427c', -44, -58, 88, 52, 2); rect(g, '#0b1130', -41, -55, 82, 46, 1); poly(g, '#1d5a50', [[-36, -46], [-18, -51], [-8, -42], [-14, -30], [-24, -26], [-33, -34]]); poly(g, '#1d5a50', [[2, -48], [24, -52], [37, -42], [32, -26], [16, -15], [6, -24], [8, -36]]); rect(g, '#5c6fb8', -30, -6, 3, 12); rect(g, '#5c6fb8', 27, -6, 3, 12); }, (g, t) => { const n = Math.floor(t / 2600) % 3; [[-29, -41, 0], [-20, -44, 0], [-20, -33, 0], [9, -44, 1], [18, -46, 1], [16, -36, 1], [30, -41, 2], [27, -31, 2], [18, -22, 2]].forEach(([x, y, c]) => { const off = c === n; dot(g, off ? '#ff5c6c' : '#2ee59d', x, y, off ? 1.5 : 2.4); }); }));
   Object.assign(WALKS, {
@@ -4267,7 +4386,7 @@ if (c.use === 'park' || c.use === 'star') { c.color = C.grass; c.look = c.use; c
     ['Houses', '#ff8fcb', 'Six families, six ways to live with computers. Every door and window is a port.', [...Object.keys(HOUSES), 'The Unlocked House', 'Home']],
     ['Offices', '#38b6ff', 'Look at the doors and windows. Which ports did they leave open?', ['The Leaky Office', 'The Careful Office', 'The Night Office', 'The Cursor Office', 'The Code Factory', 'The MCP Hub']],
     ['City buildings', '#2ee59d', 'Each building explains one big idea.', [...Object.keys(TEACH), 'The Post Office', 'City Hall', 'First National Vault', 'Folder Flats', 'The Container Harbor', 'The OSI Tower', 'The Cloud']],
-    ['Days out', '#c58bff', 'Museums, animals, a circus and good coffee.', ['The Malware Circus', 'The OS Zoo', 'Free Wi-Fi Cafe', 'The Internet Museum', 'The Security Museum', 'The AI Gallery', 'The Pixel Greenhouse']]
+    ['Days out', '#c58bff', 'Museums, animals, a circus and good coffee.', ['The Malware Circus', 'The Glass Arcade', 'The OS Zoo', 'Free Wi-Fi Cafe', 'The Internet Museum', 'The Security Museum', 'The AI Gallery', 'The Pixel Greenhouse']]
   ];
   /* What each picture stands for in the real world. Shown on the first line of every card. */
   const REAL = {"The Logic Gate": "an AND gate in a chip",
@@ -4291,6 +4410,10 @@ if (c.use === 'park' || c.use === 'star') { c.color = C.grass; c.look = c.use; c
     "The Post Office": "DNS, NAT and switching",
     "The OS Zoo": "operating systems",
     "The Malware Circus": "types of malware",
+    "The Glass Arcade": "a malware sandbox",
+    "The Sleeper Map": "malware that waits for the next login",
+    "The Memory Drip": "a memory leak in a web server",
+    "The Poisoned Toy": "a supply chain attack",
     "The Pixel Greenhouse": "pixels, bits and codes",
     "The Hospital": "patching and recovery",
     "The MCP Hub": "MCP, the plug between AI and tools",
@@ -4939,6 +5062,13 @@ if (c.use === 'park' || c.use === 'star') { c.color = C.grass; c.look = c.use; c
   function leave(page) { document.body.classList.add('leaving'); setTimeout(() => { location.href = page; }, still ? 0 : 480); }
 
   const SOURCES = [
+    { org: 'MITRE ATT&CK', year: 'reference', color: '#ff5c6c', what: 'T1497, how malware notices a sandbox and plays dead. Used in the Glass Arcade.', url: 'https://attack.mitre.org/techniques/T1497/' },
+    { org: 'Microsoft Sysmon', year: 'reference', color: '#38b6ff', what: 'What Sysmon events 1, 3, 11 and 22 record. Event 3, connections, is off by default.', url: 'https://learn.microsoft.com/en-us/sysinternals/downloads/sysmon' },
+    { org: 'Aikido', year: '2026', color: '#2ee59d', what: 'How a map for a game could write a program into the Startup folder.', url: 'https://www.aikido.dev/blog/meccha-chameleon-rce' },
+    { org: 'OffSec', year: '2026', color: '#ff8a4a', what: 'IIS2Bleed explained: what leaks, what to look for, and why to change the keys.', url: 'https://www.offsec.com/blog/iis2bleed-when-an-http-sys-memory-leak-exposes-iis-secrets/' },
+    { org: 'CISA', year: '2026', color: '#ff5c6c', what: 'The list of security holes that are used in real attacks. IIS2Bleed is on it since 16 December 2026.', url: 'https://www.cisa.gov/known-exploited-vulnerabilities-catalog' },
+    { org: 'The Hacker News', year: '2024', color: '#c58bff', what: 'The Lottie Player attack, with the statement of its makers.', url: 'https://thehackernews.com/2024/10/lottiefiles-issues-warning-about.html' },
+    { org: 'NIST NVD', year: '2026', color: '#6df0ff', what: 'CVE-2026-119408: old code blocks in n8n that ran outside the isolation.', url: 'https://nvd.nist.gov/vuln/detail/CVE-2026-119408' },
     { org: 'Microsoft', year: 'reference', color: '#38b6ff', what: 'Windows event 4625, a login that failed: every field, and what to watch for. Used at the OS Zoo.', url: 'https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-10/security/threat-protection/auditing/event-4625' },
     { org: 'Microsoft', year: 'reference', color: '#38b6ff', what: 'How to switch on event 4688 and the command line inside it, which are off by default.', url: 'https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/manage/component-updates/command-line-process-auditing' },
     { org: 'Red Hat', year: 'manual', color: '#2ee59d', what: 'Which file in /var/log holds what, with logins in /var/log/secure.', url: 'https://docs.redhat.com/en/documentation/red_hat_enterprise_linux/9/html/configuring_basic_system_settings/assembly_troubleshooting-problems-using-log-files_configuring-basic-system-settings' },
@@ -4961,7 +5091,7 @@ if (c.use === 'park' || c.use === 'star') { c.color = C.grass; c.look = c.use; c
     ['Start here', '#2ee59d', [['nmap', 'find my computer'], ['ssh', 'connect and open my projects'], ['ls', 'list my projects'], ['open 1', 'open one by its number'], ['ports', 'what open and closed mean']]],
     ['The world', '#38b6ff', [['explore', 'look around the city'], ['places', 'everything you can walk into'], ['search password', 'search this world'], ['traffic dns', 'see one kind of traffic'], ['ride', 'ride along with a packet'], ['visit', 'knock on any door']]],
     ['The sky', '#6df0ff', [['providers', 'who brings the internet home'], ['satellites', 'internet from space'], ['race', 'sea cable against satellites'], ['connections', 'what each line in the sky is'], ['cloud', 'look inside the cloud'], ['datacenter', 'where the cloud lives'], ['blackout', 'cut its power'], ['outages', 'why the internet goes out']]],
-    ['Security', '#ff5c6c', [['cases', 'nine mysteries to solve'], ['stack', 'build a security stack'], ['house', 'lock up an unlocked house'], ['circus', 'the malware circus'], ['museum', 'traps, bugs and old walls'], ['cafe', 'try the free Wi-Fi']]],
+    ['Security', '#ff5c6c', [['cases', 'nine mysteries to solve'], ['stack', 'build a security stack'], ['house', 'lock up an unlocked house'], ['circus', 'the malware circus'], ['sandbox', 'test four strange files'], ['escapees', 'what got out of the sandbox'], ['museum', 'traps, bugs and old walls'], ['cafe', 'try the free Wi-Fi']]],
     ['How things work', '#ff8a4a', [['2026', 'what is new this year'], ['osi', 'ride the seven layers'], ['office', 'walk through a company'], ['vpn', 'connect from home'], ['mcp', 'how AI uses its tools'], ['wand', 'build with a magic prompt'], ['cookies', 'every kind of cookie'], ['airport', 'follow a packet to its gate'], ['docker', 'the container harbor'], ['ship', 'push code through CI/CD'], ['zoo', 'the operating systems']]],
     ['Dark web', '#c58bff', [['tor', 'learn how people get in'], ['tor real', 'do it on your own computer'], ['dive', 'go down and look around'], ['lanterns', 'how people find addresses']]],
     ['This terminal', '#ff8fcb', [['help', 'show this list'], ['sources', 'where the facts come from'], ['forget', 'forget what I found, start over'], ['clear', 'clear the screen']]]
@@ -5045,7 +5175,7 @@ if (c.use === 'park' || c.use === 'star') { c.color = C.grass; c.look = c.use; c
     connections: () => { setExplore(true); showLinks(); }, providers: () => { setExplore(true); showAir('isp'); }, satellites: () => { setExplore(true); showAir('sat'); }, race: () => { setExplore(true); startRace(); },
     explore: () => setExplore(true),
     ride: () => { setExplore(true); const c = pick(creatures.filter(c => c.kind === 'van' && c.type === 'mail' && !c.hidden)) || creatures.find(c => c.kind === 'van' && !c.hidden); if (c) ride(c); },
-    circus: () => { setExplore(true); enter('The Malware Circus'); },
+    circus: () => { setExplore(true); enter('The Malware Circus'); }, sandbox: () => { setExplore(true); goTo('Run It And Watch'); }, escapees: () => { setExplore(true); findLoose(pick(Object.keys(CABINET))); },
     zoo: () => { setExplore(true); enter('The OS Zoo'); }, airport: () => { setExplore(true); enter('The Airport'); }, places: () => { setExplore(true); placeMenu(); }, cookies: () => { setExplore(true); cookieMenu(); }, search: (_, text) => { setExplore(true); if (text) askBox(text); else showHunt(0); }, lanterns: () => { setExplore(true); laneMenu(); }, museum: () => { setExplore(true); enter(pick(['The Security Museum', 'The Internet Museum', 'The AI Gallery'])); }, cafe: () => { setExplore(true); enter('Free Wi-Fi Cafe'); },
     ship: () => { setExplore(true); enter('The Code Factory'); },
     mcp: () => { setExplore(true); enter('The MCP Hub'); },
@@ -5063,7 +5193,7 @@ if (c.use === 'park' || c.use === 'star') { c.color = C.grass; c.look = c.use; c
     docker: () => { setExplore(true); enter('The Container Harbor'); },
     dive: () => { setExplore(true); travel('dark'); },
     sources: () => { head('Where the newest facts come from'); SOURCES.forEach(s => { const e = print(''); e.append(link(s.org + ' (' + s.year + ')', s.url), ' ' + s.what); }); },
-    forget: () => { found.clear(); closed.clear(); saved.found = []; keep(); print('Done. Everything you found is forgotten, and you can start fresh.', 'open'); picks(['Explore the world', 'explore']); },
+    forget: () => { found.clear(); closed.clear(); lab.right = {}; lab.seen = 0; saved.found = []; keep(); print('Done. Everything you found is forgotten, and you can start fresh.', 'open'); picks(['Explore the world', 'explore']); },
     clear: () => { log.textContent = ''; }
   };
   const cmdLev = (a, b) => { const d = [...Array(b.length + 1).keys()]; for (let i = 1; i <= a.length; i++) { let p = d[0]; d[0] = i; for (let j = 1; j <= b.length; j++) { const t = d[j]; d[j] = Math.min(d[j] + 1, d[j - 1] + 1, p + (a[i - 1] === b[j - 1] ? 0 : 1)); p = t; } } return d[b.length]; };
@@ -5159,7 +5289,7 @@ if (c.use === 'park' || c.use === 'star') { c.color = C.grass; c.look = c.use; c
     if (kind === 'van') return ride(it); if (kind === 'mark' && it !== marks.x && !it.load.cars) return; if (it.hidden && it.load) showFlow(it.load.group, it); if (kind === 'mcp' && flow !== 'ai') { flow = 'ai'; couriers.forEach(c => { c.hidden = true; }); } endRide(); quiet = clock + 2500;                            // creatures hold still for a moment so you can look
     const load = it.load, [title, text] = load ? [load.title, load.text] : LIVES[kind] ? LIVES[kind][it.kind === 'home' ? 0 : 1] : LIFE[kind], v0 = viewOf(kind, it), s = v0 === 2 ? 2.35 : v0 === 3 ? 3.3 : Math.max(view.s, 4.5), [x, y] = it.top || [it.x, it.y];
     found.add(LIVES[kind] || kind === 'cookie' ? LIFE[kind][0] : title); if (kind === 'cookie') found.add(title); if (!it.top) it.hold = clock + (it.load ? 2600 : 2200);
-    goal = keepIn({ s, x: W / 2 - x * s, y: H * (it.load ? .62 : .5) - y * s }); tell(title, kind === 'train' ? text + ' On the rails, everything rides inside an Ethernet frame.' : it.ip ? `${text} It lives at ${it.ip}, and its router is 10.0.${it.hood.n}.1.` : text, LIVES[kind] ? { act: it.kind === 'home' ? ['Visit ' + houseOf(it, kind).replace(/^The/, 'the'), () => enter(houseOf(it, kind))] : ['Go inside', () => enter(kind === 'locked' ? 'The Careful Office' : it.seed % 2 ? NIGHT : 'The Leaky Office')] } : kind === 'train' || kind === 'cookie' ? { kind, load: { cars: [...load.cars, kind === 'train' ? ['All trains', '#dfe6ff', '', trainMenu] : ['All cookies', '#dfe6ff', '', cookieMenu]] }, act: it.act, set hold(t) { it.hold = t; } } : kind === 'crawler' ? { act: ['See where it works', () => showHunt(0)], set hold(t) { it.hold = t; } } : CLUE_FOR[kind] ? { act: ['Open the case', () => openCase(CLUE_FOR[kind])] } : it.load && (it.load.group || it.load.view) ? { load: { cars: it.load.group ? [...it.load.cars, ['More: ' + FLOWS[it.load.group][0], '#dfe6ff', '', () => showFlow(it.load.group)]] : it.load.cars }, act: it.act, set hold(t) { it.hold = t; } } : it, car);
+    goal = keepIn({ s, x: W / 2 - x * s, y: H * (it.load ? .62 : .5) - y * s }); tell(title, kind === 'train' ? text + ' On the rails, everything rides inside an Ethernet frame.' : it.ip ? `${text} It lives at ${it.ip}, and its router is 10.0.${it.hood.n}.1.` : text, LIVES[kind] ? { act: it.kind === 'home' ? ['Visit ' + houseOf(it, kind).replace(/^The/, 'the'), () => enter(houseOf(it, kind))] : ['Go inside', () => enter(kind === 'locked' ? 'The Careful Office' : it.seed % 2 ? NIGHT : 'The Leaky Office')] } : kind === 'train' || kind === 'cookie' ? { kind, load: { cars: [...load.cars, kind === 'train' ? ['All trains', '#dfe6ff', '', trainMenu] : ['All cookies', '#dfe6ff', '', cookieMenu]] }, act: it.act, set hold(t) { it.hold = t; } } : kind === 'crawler' ? { load: { cars: LOGGED.crawler }, act: ['See where it works', () => showHunt(0)], set hold(t) { it.hold = t; } } : LOGGED[kind] ? { load: { cars: LOGGED[kind] }, act: CLUE_FOR[kind] ? ['Open the case', () => openCase(CLUE_FOR[kind])] : CABINET[kind] ? ['Where it came from', () => enter('The Glass Arcade')] : null, set hold(t) { it.hold = t; } } : it.load && (it.load.group || it.load.view) ? { load: { cars: it.load.group ? [...it.load.cars, ['More: ' + FLOWS[it.load.group][0], '#dfe6ff', '', () => showFlow(it.load.group)]] : it.load.cars }, act: it.act, set hold(t) { it.hold = t; } } : it, car);
     const who = it.van || it; if (!it.top && !it.prop) pinTo(() => who.hidden ? null : [who.x, who.y - (who.load && BIG[who.kind] ? 6 : STREET[who.kind] ? 15 : 0) * fit], who);
   }
   function visit(m) {
@@ -5181,7 +5311,7 @@ if (c.use === 'park' || c.use === 'star') { c.color = C.grass; c.look = c.use; c
       canvas.tabIndex = 0; canvas.focus({ preventScroll: true });
       goal = keepIn({ s: 1, x: 0, y: H });
       const before = saved.found.length; saved.found = [];
-      tell('Explore the world', before ? `Welcome back! You already found ${before} ${before === 1 ? 'thing' : 'things'}. Only this browser remembers that. To start over, type forget in the terminal. Tap anything, or pick a group.` : 'There are four views. The sky shows who runs the internet and how they connect. Zoom in for the protocols, then the delivery, then the street. Tap anything, or pick a group.', { load: { cars: [...groups(), ['Sources', '#8fe9ff', '', showSources], ['Go inside', '#ffffff', '', () => placeMenu()], ['Search', '#ff8a4a', '', () => askBox()]] }, plain: true }); atTop();
+      tellStart(before || found.size);
     }
   }
   function stepOut() { endRide(); if (inside) leaveInside(); exploring = false; race = null; group = null; zone = 'city'; canvas.classList.remove('explore'); canvas.removeAttribute('tabindex'); tools.hidden = note.hidden = true; }
