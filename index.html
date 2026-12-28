@@ -272,26 +272,27 @@
 
   /* What kind of company each sign is, and why its traffic looks different. */
   const TYPES = {
-    guard: ['Cybersecurity', '#ff5c6c', 'They protect everybody else. A shop only watches its own door, but a security company sees attacks on thousands of customers, so a trick used on one can be blocked for all.', 'It mostly receives. Thousands of computers send it small reports all day long, and it sends back warnings.'],
-    cloud: ['Clouds and big tech', '#38b6ff', 'They own the computers other companies run on. That is handy, but it also means one mistake or one outage here can be felt everywhere.', 'Huge and steady, in every direction. Copies of the same data sit in many cities, so one can fail without anybody noticing.'],
-    code: ['Code and building', '#2ee59d', 'This is where software gets written and put together. If an attacker sneaks in here, the bad code travels to everyone who uses it. That is a supply chain attack.', 'Small but precious. A few lines of text go up, and whole programs come down. Every change is signed and remembered.'],
-    stream: ['Streaming', '#c58bff', 'A web page is sent once and then it is done. A stream never stops arriving, so being on time matters more than being perfect.', 'Almost all of it flows one way, to you. Copies wait in a building near your home, called a CDN. Your player keeps a few seconds in reserve, the buffer, and drops to a blurrier picture when the road is busy.'],
-    ai: ['AI', '#ff8a4a', 'You send a question and it writes the answer one word at a time. The hard part is the thinking, not the sending.', 'Tiny messages, but enormous work on the other end. Never paste passwords or private files into it.'],
+    guard: ['Cybersecurity', '#ff5c6c', 'Their sensors run on customers\' machines and at network edges, and report to one place. That shared view is the product: a file or domain seen in one attack can be blocked for every customer.', 'Many small uploads over TLS on port 443, around the clock, from every protected host. Learn this baseline: a host that suddenly stops reporting is a finding, not a quiet day.'],
+    cloud: ['Clouds', '#38b6ff', 'Most of them rent out infrastructure, and one runs giant social networks. If you rent, responsibility is shared: the provider secures the hardware, and you secure identities, settings and data.', 'API calls to a few big domains, plus steady copying between regions. The destination tells you little, because attackers rent here too. Look at the account, the tenant and the volume.'],
+    gear: ['Hardware', '#8fa8ff', 'They make what sits at both ends and in the middle: laptops, phones, routers, VPN gateways. Edge devices are a favorite way in, because they face the internet and usually cannot run EDR.', 'Management protocols like SSH and SNMP, syslog on its way to the SIEM, and updates from the maker. Management traffic from a normal user network deserves a ticket.'],
+    code: ['Code', '#2ee59d', 'Where software is written, tested and shipped. Whoever controls the pipeline reaches every machine that installs the result. That is a supply chain compromise (ATT&CK T1195.002).', 'Git over HTTPS or SSH, package downloads and webhooks. Watch for secrets in code, new deploy keys, and a build server that talks to a domain it never used before.'],
+    stream: ['Streaming', '#c58bff', 'Media is cut into segments of a few seconds. The player fetches them one by one over HTTPS and picks the quality that fits the connection. Most come from a CDN cache near the viewer.', 'Long, heavy and nearly all inbound. That is the normal shape. The same volume going out from one laptop is the opposite, and possibly exfiltration.'],
+    ai: ['AI', '#ff8a4a', 'A model behind an API. The prompt and any attached files leave the network, and the answer streams back. Ask three things: which data goes out, under whose account, and what may the AI do?', 'Small HTTPS requests and long streamed answers. Unapproved tools look exactly the same, so compare the domains with the list your company allows.']
   };
   /* In the same order as the signs: [name, type, what it does, why it is useful] */
   [
-    ['Goggloo', 'cloud', 'Finds web pages. Its crawlers read the web all day and build a giant index, like the one at the back of a book.', 'Without search you would need to know every address by heart. It also warns you before you open a dangerous page.'],
-    ['CrowdStork', 'guard', 'Puts a small guard on every laptop and server. That is called endpoint detection and response, or EDR.', 'It watches what programs do, not just what they look like, so it can catch an attack nobody has seen before.'],
-    ['Spotifry', 'stream', 'Streams music. Songs arrive in little pieces while you are already listening.', 'It showed that people prefer easy and legal over risky free downloads, which are a favorite hiding place for malware.'],
-    ['Clawed', 'ai', 'An AI assistant that can write, explain and work with code.', 'It helps defenders read logs and long reports faster. A person should still check the important parts.'],
-    ['GitHug', 'code', 'Keeps code and every change ever made to it. Millions of projects live here, and robots test each change.', 'Much of the internet is built from free code that people share here. You can even see who changed what, and undo it.'],
-    ['palosalto', 'guard', 'Builds smart firewalls that know which app is talking, not just which door it uses.', 'It stands at the border of a network and stops bad traffic before it reaches anyone.'],
-    ['aww', 'cloud', 'Rents out computers, storage and databases by the second.', 'A student and a giant company can use the same strong machines. You still have to lock your own part.'],
-    ['Macrosoft', 'cloud', 'Makes the system on most office computers, plus email, documents and a cloud. Its security team tracks attacker groups.', 'It sees so many computers that it often spots new attacks early.'],
-    ['Metta', 'cloud', 'Runs giant social networks where billions of people share things.', 'It keeps friends close, and it is also where many scams start. Be careful with messages that rush you.'],
-    ['FRISCO', 'cloud', 'Makes the routers and switches that carry the internet. The roundabouts in this city are its kind of thing.', 'Without routers, no message could find its way. It also runs the CCNA, the exam this city is built on.'],
-    ['Pear', 'cloud', 'Makes phones and laptops where the machine and the system come from the same maker.', 'Apps get checked before they reach the store, and a lost phone stays locked.'],
-    ['Flickflix', 'stream', 'Streams films and shows that were recorded earlier.', 'It can send popular shows to nearby buildings at night, before anyone presses play. That keeps the internet from clogging up in the evening.']
+    ['Goggloo', 'cloud', 'Search, mail, a browser and a cloud. Crawlers fetch public pages, an index maps words to pages, and ranking decides the order.', 'Attackers buy ads and tune pages so that fake downloads rank above the real ones. When an infection starts with a search, pull the browser history and look for a sponsored link.'],
+    ['CrowdStork', 'guard', 'Endpoint detection and response, EDR. A sensor on each host records processes, files and connections, and flags chains of behavior, not only known bad files.', 'Often your first stop. Open the process tree and ask what started what: a Word document that launches PowerShell is a classic bad sign. You can also isolate the host from here.'],
+    ['Spotifry', 'stream', 'Streams audio in small encrypted chunks and keeps some songs on the device.', 'Mostly harmless noise in the logs. Knowing your harmless noise is a skill: filter it out, and what is left gets easier to read.'],
+    ['Clawed', 'ai', 'A large language model, used through a chat, an API or an agent that can run tools.', 'Good at summarizing logs, explaining scripts and drafting queries. Check the result against the raw events. A log line can also contain text written to trick the model.'],
+    ['GitHug', 'code', 'Hosts Git repositories, reviews and automated builds. Every change has an author, a time and a hash.', 'Bots scan public code for leaked keys all the time. Deleting the line does not help, because the history keeps it. Revoke the key first, then clean up.'],
+    ['palosalto', 'guard', 'Next-generation firewalls. They identify the application and the user behind a connection, not only the address and the port.', 'Firewall logs answer who talked to whom, when, and how much. Know the limit: without TLS inspection they show the destination, but not the content.'],
+    ['aww', 'cloud', 'A huge toolbox of rented infrastructure: servers, storage, databases and functions, all controlled through one API.', 'Every change is an API call, and CloudTrail writes it down. Look for new access keys, logging that gets switched off, and calls from a place or tool you never see.'],
+    ['Macrosoft', 'cloud', 'Windows, office apps, company email, a cloud, and the directory behind a great many corporate logins.', 'Learn two Windows events early: 4624 is a successful logon, 4625 a failed one. The cloud sign-in log adds the location, the device and whether MFA was passed.'],
+    ['Metta', 'cloud', 'Social networks and messaging for billions of people.', 'A place to collect facts about your staff and to approach them. Fake recruiters and cloned profiles start here, outside your mail filter, and end on a work laptop.'],
+    ['FRISCO', 'gear', 'Routers, switches, firewalls and VPN gateways. The routers at the roundabouts of this city are its kind of thing.', 'Patch edge devices first: they are exposed, and a hole in one opens the network behind it. Send their logs to the SIEM, because an attacker on the box can erase the local copy.'],
+    ['Pear', 'gear', 'Phones and laptops whose hardware and system come from one maker. Apps run in a sandbox and must ask for things like the camera.', 'Macs get malware too, often infostealers that talk the user into typing a password or pasting a command. Check that your EDR really covers them.'],
+    ['Flickflix', 'stream', 'Streams recorded video. Popular titles are copied to servers in or near internet providers before the evening rush.', 'A good baseline to remember: gigabytes in, almost nothing out. Compare that with a laptop that uploads 20 GB at 3 a.m. to a storage site nobody approved.']
   ].forEach(([title, type, does, why], i) => Object.assign(SIGNS[i], { title, type, does, why }));
 
   /* Where company buildings stand: [left-right, degrees toward you, height].
@@ -309,7 +310,7 @@
   /* ---------- Globe ----------
      A spot on the globe is u (left-right), v (0 = horizon, bigger = toward you)
      and r (1 = ground). project() turns it into a place on the screen. */
-  let W, H, dpr, R, cx, cy, stars, sparkles, nodes, roofs, dashes, shots, signs, waiting, target, blocks, eggs, circuits, river, homes, creatures, ripples, board, pools, plan, clouds = [], halos = [], sweep = null, edgeR, maxV, couriers = [], world, bottom, base, detail, fit, shotCount, nextShot;
+  let W, H, dpr, R, cx, cy, stars, sparkles, nodes, roofs, shots, signs, waiting, target, blocks, eggs, circuits, river, homes, creatures, ripples, board, pools, plan, clouds = [], halos = [], sweep = null, edgeR, maxV, couriers = [], world, bottom, base, detail, fit, shotCount, nextShot;
   let clock = matchMedia("(prefers-reduced-motion: reduce)").matches ? 20000 : 0, done = false, diving = false, dropAt = Infinity, from, exploring = false, calm = 0, view = { s: 1, x: 0, y: 0 }, rest, goal = null;
   /* What you found stays in this browser, so you can go on next time. Only names of places are kept, and nothing is sent anywhere. */
   const SAVE = 'internet-city', saved = (() => { try { const q = JSON.parse(localStorage.getItem(SAVE)) || {}, list = a => Array.isArray(a) ? a.filter(w => typeof w === 'string') : []; return { found: list(q.found), closed: list(q.closed) }; } catch { return { found: [], closed: [] }; } })();
@@ -884,22 +885,22 @@
       ['ID', '#c58bff', 'Matches the answer to the question. Hard to guess, so nobody can fake a reply.'], ['Flags', '#ff8a4a', 'Is this a question or an answer?'], ['Name', '#ff5fb4', 'The website name you are looking for.'], ['Type', '#38b6ff', 'A asks for an IPv4 address, AAAA for IPv6, MX for mail.']] }
   ];
   const CLOUDS = [   // the cloud providers: [name, colour, what to know]
-    ['aww Cloud', '#ff8a4a', 'Rents out computers by the second. The classic mistake here is leaving a storage bucket open to the whole internet.'],
-    ['Azurr', '#2f9bff', 'Many offices log in through this one. One stolen password can open many doors, so turn on two-step login.'],
-    ['Goggloo Cloud', '#2ee59d', 'Good at sorting huge piles of data. Give each app only the access it really needs.'],
-    ['Oracool', '#ff4b5c', 'Known for its databases. Keep backups, and test that they really work.'],
-    ['DigitalPuddle', '#38b6ff', 'A small, friendly cloud for small projects. They still need updates, just like the big ones.'],
-    ['Cloudfluff', '#c58bff', 'Floats in front of websites and soaks up floods of fake traffic before they land.']
+    ['aww Cloud', '#ff8a4a', 'Servers, storage and databases for rent. Storage is private by default now, so a leak usually means that somebody opened it or lost a key. ATT&CK lists that theft as T1530.'],
+    ['Azurr', '#2f9bff', 'Cloud and identity in one. Many companies sign in to everything through it, so one stolen session can open mail, files and servers. Its sign-in log is an early stop in most account cases.'],
+    ['Goggloo Cloud', '#2ee59d', 'Strong in data analysis and containers. Programs log in with service accounts. Their downloaded keys do not expire by default, so forgotten ones are worth hunting for.'],
+    ['Oracool', '#ff4b5c', 'Known for databases, in its cloud and in company basements. Watch for bulk exports and admin logins at odd hours. You only see them if auditing is switched on.'],
+    ['DigitalPuddle', '#38b6ff', 'Simple servers for small teams, quick and cheap to start. Attackers rent them too. A login from here comes from a hosting provider, not from an employee at home.'],
+    ['Cloudfluff', '#c58bff', 'A reverse proxy in front of websites. It filters attacks and serves cached pages. The server behind it sees the proxy\'s address, not the visitor\'s, unless you log the right header.']
   ];
 
   /* What each cloud is made of: [name, colour, what it does]. The first three are written on the cloud itself. */
   const PIECES = {
-    'aww Cloud': [['IAM', '#ff5fb4', 'Decides who may do what. Every person and every app gets a badge that opens only the doors it needs. This cloud really calls it IAM.'], ['Compute', '#38b6ff', 'Computers you rent by the second. Here they are called EC2.'], ['Buckets', '#2ee59d', 'Storage without a bottom. Here it is called S3. Keep it private: open buckets have leaked millions of records.'], ['Database', '#c58bff', 'A database somebody else keeps running and backed up. Here it is called RDS.'], ['Functions', '#ff8a4a', 'Tiny programs that wake up, do one job and go back to sleep. Here they are called Lambda.'], ['Logs', '#6df0ff', 'A diary of who did what and when. Here it is called CloudTrail.']],
-    'Azurr': [['IAM', '#ff5fb4', 'Sign-in for whole companies. Here it is called Entra ID, and roles decide what each person may touch.'], ['Compute', '#38b6ff', 'Rented computers, called Virtual Machines here.'], ['Key vault', '#ff8a4a', 'A safe for passwords and keys, so they never sit inside the code.'], ['Buckets', '#2ee59d', 'File storage, called Blob Storage here.'], ['Network', '#6df0ff', 'Your own fenced-off street in the cloud, called a VNet here.'], ['Defender', '#c58bff', 'Looks for weak settings and strange behavior, and warns you.']],
-    'Goggloo Cloud': [['IAM', '#ff5fb4', 'Who can do what, on which thing. Apps get their own identity, called a service account.'], ['Big data', '#c58bff', 'Searches mountains of data in seconds. Here it is called BigQuery.'], ['Kubernetes', '#38b6ff', 'Runs a whole fleet of containers for you. Here it is called GKE.'], ['Compute', '#6df0ff', 'Rented computers, called Compute Engine here.'], ['Buckets', '#2ee59d', 'File storage, called Cloud Storage here.'], ['AI models', '#ff8a4a', 'Ready-made AI you can call from your own app.']],
+    'aww Cloud': [['IAM', '#ff5fb4', 'Decides who may do what. Prefer roles with short-lived credentials over access keys that live forever, and do not work as the root user.'], ['Compute', '#38b6ff', 'Rented servers, called EC2. Each can ask 169.254.169.254 for its own credentials. A web app that can be tricked into asking leaks them (T1552.005), so require IMDSv2.'], ['Buckets', '#2ee59d', 'Object storage, called S3. Block public access for the whole account, and turn on data events if you want to see who read which file.'], ['Database', '#c58bff', 'A database somebody else keeps running and backed up. Here it is called RDS.'], ['Functions', '#ff8a4a', 'Tiny programs that wake up, do one job and go back to sleep. Here they are called Lambda.'], ['Logs', '#6df0ff', 'CloudTrail records API calls: who, what, when and from where. If somebody switches it off, treat that as an alert.']],
+    'Azurr': [['IAM', '#ff5fb4', 'Identity, called Entra ID. Conditional access decides by user, device and place. MFA prompts that nobody asked for mean that the password is probably known already (T1621).'], ['Compute', '#38b6ff', 'Rented computers, called Virtual Machines here.'], ['Key vault', '#ff8a4a', 'A safe for passwords and keys, so they never sit inside the code.'], ['Buckets', '#2ee59d', 'File storage, called Blob Storage here.'], ['Network', '#6df0ff', 'Your own fenced-off street in the cloud, called a VNet here.'], ['Defender', '#c58bff', 'Finds weak settings and raises alerts. Teams usually forward those to the SIEM, so analysts work through one queue.']],
+    'Goggloo Cloud': [['IAM', '#ff5fb4', 'Who can do what, on which resource. Programs get their own identity, a service account. Give it one job, and avoid downloaded keys.'], ['Big data', '#c58bff', 'Searches mountains of data in seconds. Here it is called BigQuery.'], ['Kubernetes', '#38b6ff', 'Runs a whole fleet of containers for you. Here it is called GKE.'], ['Compute', '#6df0ff', 'Rented computers, called Compute Engine here.'], ['Buckets', '#2ee59d', 'File storage, called Cloud Storage here.'], ['AI models', '#ff8a4a', 'Ready-made AI you can call from your own app.']],
     'Oracool': [['IAM', '#ff5fb4', 'Users go in groups, and written policies say what each group may do.'], ['Database', '#c58bff', 'Its specialty: a database that patches and tunes itself.'], ['Compute', '#38b6ff', 'Rented computers, big and small.'], ['Network', '#6df0ff', 'Your own private network, called a VCN here.'], ['Backups', '#2ee59d', 'Copies kept somewhere else. Try to restore one before you need it.'], ['Vault', '#ff8a4a', 'Keeps the encryption keys away from the data they lock.']],
-    'DigitalPuddle': [['IAM', '#ff5fb4', 'Small clouds need it too. Invite teammates with their own role instead of sharing one login.'], ['Droplets', '#38b6ff', 'A small rented computer you can start in about a minute.'], ['Buckets', '#2ee59d', 'File storage, called Spaces here.'], ['Database', '#c58bff', 'A database that gets its backups and updates for you.'], ['Firewall', '#ff8a4a', 'Only open the doors you use, such as 443 for the website.'], ['Alerts', '#6df0ff', 'A message when a machine gets too busy, or the bill does.']],
-    'Cloudfluff': [['IAM', '#ff5fb4', 'Checks who you are at the door of every app, each time, even inside the office. That idea is called zero trust.'], ['Shield', '#38b6ff', 'Soaks up floods of fake visitors, called a DDoS attack, before they reach the website.'], ['CDN', '#2ee59d', 'Keeps copies of pages close to visitors, so they load fast everywhere.'], ['Web firewall', '#ff8a4a', 'Reads each request and throws out the ones that look like an attack.'], ['DNS', '#6df0ff', 'Turns a website name into its address.'], ['Workers', '#c58bff', 'Tiny programs that run close to the visitor.']]
+    'DigitalPuddle': [['IAM', '#ff5fb4', 'Teams and roles. Even a small project should not share one login, because then the log cannot tell you who did it.'], ['Droplets', '#38b6ff', 'A small rented computer you can start in about a minute.'], ['Buckets', '#2ee59d', 'File storage, called Spaces here.'], ['Database', '#c58bff', 'A database that gets its backups and updates for you.'], ['Firewall', '#ff8a4a', 'Only open the doors you use, such as 443 for the website.'], ['Alerts', '#6df0ff', 'A message when a machine gets too busy, or the bill does.']],
+    'Cloudfluff': [['Zero trust', '#ff5fb4', 'Checks user and device for every app and every request, also inside the office. Being on the network no longer means being trusted.'], ['Shield', '#38b6ff', 'Soaks up floods of fake visitors, called a DDoS attack, before they reach the website.'], ['CDN', '#2ee59d', 'Keeps copies of pages close to visitors, so they load fast everywhere.'], ['Web firewall', '#ff8a4a', 'Reads each request and throws out the ones that look like an attack.'], ['DNS', '#6df0ff', 'Turns a website name into its address.'], ['Workers', '#c58bff', 'Tiny programs that run close to the visitor.']]
   };
 
   const PAINT = [   // [bottom glow, body, shaded side, roof]
@@ -1439,7 +1440,7 @@
      Far away you see who runs the internet, closer you see the traffic, and on the street the small things that live there.
      Everything fades, so there is never too much moving at once. */
   const VIEWS = [null,
-    ['Sky', 'View 1 of 4: Who runs the internet', 'Providers bring the internet home, satellites carry it over your head, and big companies keep it running. Tap anything, or pick a group.'],
+    ['Sky', 'View 1 of 4: Who runs the internet', 'Providers bring the internet in, companies and clouds run the services, satellites fill the gaps. Each moving line is one kind of connection. Tap a line, a cloud or a name.'],
     ['Traffic', 'View 2 of 4: The traffic', 'This is what programs say to each other. Helicopters are API calls, and everything else has its own way to travel. Pick a group.'],
     ['Transport', 'View 3 of 4: The delivery', 'Trucks, motorbikes, signs and routers: this is how things get there. Pick one, or tap a truck to ride along.'],
     ['Street', 'View 4 of 4: The street', 'Six kinds of trains run on the cables: HTTP Request, HTTP Response, DNS Query, TCP Segment, IP Packet and Ethernet Frame. Pick one to find it, or meet the cookies, the Wi-Fi and the shouting neighbors. Tap any house to visit it.']];
@@ -1458,7 +1459,7 @@
     for (const c of list) { const seen = {}; let n = 0; for (const q of list) if (Math.abs(q.x - c.x) < w && Math.abs(q.y - c.y) < h) { n += seen[q.kind] ? .4 : 1.4; seen[q.kind] = 1; } n -= Math.hypot(c.x - x0, c.y - y0) / Math.max(W, H) * 5; if (n > most) { most = n; best = c; } }
     if (!best) return zoomAt(W / 2, H / 2, to / v.s); endRide(); goal = keepIn({ s: to, x: (W < 700 ? W / 2 : W / 2 + 190) - best.x * to, y: H * (H > W ? .62 : .5) - best.y * to });
   }
-  const groups = () => airGroups().concat(Object.entries(TYPES).map(([key, [name, color]]) => [name, color, '', () => showGroup(key)]));
+  const groups = () => airGroups().concat(Object.entries(TYPES).map(([key, [name, color]]) => [name, color, '', () => showGroup(key)]), [['Connections', '#dfe6ff', '', showLinks]]);
   function tellView() { group = null; road = null; const [, title, text] = VIEWS[level]; tell(title, text, level === 1 ? { load: { cars: [...groups(), ['Go inside', '#ffffff', '', () => placeMenu()], ['Search', '#ff8a4a', '', () => askBox()]] }, plain: true } : level === 2 ? flowChips() : roadChips(level)); unpin(); atTop(); }
   /* ---------- Who is on stage in view 2 ----------
      Thirty kinds of traffic at once would be a mess, so there are only a few places on stage and the kinds take turns.
@@ -1654,7 +1655,9 @@
     for (const [name, p] of Object.entries(PLACES)) { add(name, p.about, () => enter(name)); for (const e of p.rooms.flatMap(r => [...r.eggs, ...(r.panes || [])])) add(e.name, e.note + ' ' + flat(e.parts), () => { enter(name); const m = props.find(q => q.egg === e); if (m) visit(m); }); }
     for (const e of eggs) if (!PLACES[e.egg.name]) add(e.egg.name, e.egg.note, () => { if (inside) leaveInside(); const m = eggs.find(q => q.egg.name === e.egg.name); if (m) visit(m); });
     for (const c of COOKIES) add(c.title, c.text + ' ' + flat(c.cars), () => showCookie(c.title)); for (const p of PACKETS) add(p.title, p.text + ' ' + flat(p.cars), () => showTrain(p.title)); for (const [key, r] of Object.entries(ROADS)) if (key !== 'eth') add(r.title, r.text + ' ' + flat(r.cars), () => showRoad(key));
+    for (const l of LINKS) add(l.title, l.real + ' ' + l.text + ' ' + flat(l.cars), () => visitLink(l));
     for (const d of AIR) add(d.title, d.real + ' ' + d.text + ' ' + flat(d.cars), () => visitAir(d));
+    for (const [title, , text] of CLOUDS) add(title, text + ' ' + flat(PIECES[title]), () => { if (inside) leaveInside(); const c = clouds.find(q => q.title === title); if (c) { toSky(); visit(c); } else { found.add(title); tell(title, text, { load: { cars: PIECES[title] }, act: ['Go inside', () => enter('The Cloud')] }); } });
     for (const d of SIGNS) add(d.title, d.does + ' ' + d.why, () => { if (inside) leaveInside(); visitFirm(d); });
     const cards = new Map(); docs.forEach((d, i) => { const title = new Set(wordsOf(d.title).filter(w => !DULL.has(w))), count = new Map(); for (const w of [...title, ...wordsOf(d.text)]) if (w.length > 1 && !DULL.has(w)) count.set(w, (count.get(w) || 0) + 1); for (const [w, n] of count) { if (!cards.has(w)) cards.set(w, []); cards.get(w).push([i, (title.has(w) ? 4 + 5 / title.size : 0) + Math.min(3, n) * .5]); } });
     return { docs, cards };
@@ -1748,7 +1751,7 @@
     moveIn(d);
     const [name, color, , traffic] = TYPES[d.type], on = signs.find(s => s.def === d); endRide(); quiet = clock + 2500; found.add(d.title); const s = 1.42;
     goal = on ? keepIn({ s, x: W / 2 - on.x * s, y: H * (H > W ? .62 : .5) - on.y * s }) : keepIn({ s: 1, x: 0, y: H });
-    tell(d.title, d.does, { load: { cars: [['Why it is useful', '#2ee59d', d.why], ['Its traffic', '#38b6ff', traffic], ['More: ' + name, color, '', () => showGroup(d.type)]] } }); group = d;
+    tell(d.title, d.does, { load: { cars: [['In the SOC', '#2ee59d', d.why], ['Its traffic', '#38b6ff', traffic], ['More: ' + name, color, '', () => showGroup(d.type)]] } }); group = d;
   }
 
   /* ---------- Providers and satellites ----------
@@ -1756,17 +1759,17 @@
      orbits.py works out these numbers: heights in km, laps in minutes, the pace seen from the ground, and round trips in milliseconds. */
   const ORBITS = {"low": {"km": 550, "lap": 96, "pace": 1.0}, "middle": {"km": 20200, "lap": 718, "pace": 0.071}, "high": {"km": 35786, "lap": 1436, "pace": 0.0}, "race": {"cable": 55, "low": 48, "high": 487}};
   const AIR = [
-    { air: 'isp', title: 'Comcat', color: '#ff8a4a', line: 'cable', real: 'internet over the TV cable', text: 'Brings the internet through the old television cable. The cable was already in the wall, so nobody had to dig.', cars: [['How it works', '#38b6ff', 'A box called a modem turns the signal on the TV cable into internet. The rulebook for that is called DOCSIS.'], ['The catch', '#ff5c6c', 'Neighbors share one cable, so it can slow down in the evening. Sending is often much slower than receiving.'], ['Good for', '#2ee59d', 'Homes that already have TV cable, which is a lot of cities and suburbs.']] },
-    { air: 'isp', title: 'AT&Tea', color: '#38b6ff', line: 'fiber', real: 'fiber to the home', text: 'Brings light to your door. A glass thread as thin as a hair blinks billions of times a second.', cars: [['How it works', '#38b6ff', 'A laser blinks on one end, and a sensor reads the blinks on the other.'], ['The catch', '#ff5c6c', 'Somebody has to bring the glass to every single house. That is slow and expensive.'], ['Good for', '#2ee59d', 'Everything. Sending can be as fast as receiving, which helps with video calls and backups.']] },
-    { air: 'isp', title: 'Verizoom', color: '#ff5c6c', line: 'phone', real: 'a mobile phone network', text: 'Brings the internet to your pocket. Your phone talks by radio to the nearest tower, and the tower has a cable in the ground.', cars: [['How it works', '#38b6ff', 'The map is cut into cells, one for each antenna. When you walk or drive, one cell hands you to the next.'], ['The catch', '#ff5c6c', 'Only the first bit is wireless. In a full stadium, everybody shares the same few antennas.'], ['Good for', '#2ee59d', 'Being anywhere. It is also a nice spare for when the cable at home breaks.']] },
-    { air: 'isp', title: 'T-Noble', color: '#ff5fb4', line: 'home', real: '5G home internet', text: 'Brings the internet through the window. A box in your home listens to a phone tower and turns it into Wi-Fi.', cars: [['How it works', '#38b6ff', 'It is called fixed wireless. It works like a phone, but it stays in one place.'], ['The catch', '#ff5c6c', 'It depends on how close the tower is, and on how many people use it right now.'], ['Good for', '#2ee59d', 'Homes where nobody wants to dig, and people who move often. You plug it in and you are done.']] },
-    { air: 'sat', orbit: 'low', title: 'Starblink', color: '#6df0ff', real: 'internet from low satellites', text: 'Thousands of small satellites, about 550 km up. Each one crosses your sky in a few minutes, so your dish keeps switching to the next.', cars: [['How many?', '#38b6ff', 'About 11,150 were in orbit in December 2026. No other company has come close.'], ['Why so low?', '#2ee59d', 'The way up is short, so answers come back quickly. But a low satellite only sees a small piece of Earth, so you need thousands.'], ['Space lasers', '#c58bff', 'They pass messages to each other with lasers, so a ship in the middle of the ocean can get online.'], ['The catch', '#ff5c6c', 'They last about five years and then burn up in the air. Astronomers find them in their pictures, too.']] },
+    { air: 'isp', title: 'Comcat', color: '#ff8a4a', line: 'cable', real: 'internet over the TV cable', text: 'Brings the internet through the old television cable. The cable was already in the wall, so nobody had to dig.', cars: [['How it works', '#38b6ff', 'A box called a modem turns the signal on the TV cable into internet. The rulebook for that is called DOCSIS.'], ['The catch', '#ff5c6c', 'Neighbors share one cable, so it can slow down in the evening. Sending is often much slower than receiving.'], ['In the SOC', '#2ee59d', 'A home address in a login log is normal for remote staff. But criminals also rent hacked home devices as residential proxies, so the address alone proves nothing.']] },
+    { air: 'isp', title: 'AT&Tea', color: '#38b6ff', line: 'fiber', real: 'fiber to the home', text: 'Brings light to your door. A glass thread as thin as a hair blinks billions of times a second.', cars: [['How it works', '#38b6ff', 'A laser blinks on one end, and a sensor reads the blinks on the other.'], ['The catch', '#ff5c6c', 'Somebody has to bring the glass to every single house. That is slow and expensive.'], ['In the SOC', '#2ee59d', 'Often the main line of an office. Two providers are only a backup if the cables take two different paths. One digger can cut both in the same trench.']] },
+    { air: 'isp', title: 'Verizoom', color: '#ff5c6c', line: 'phone', real: 'a mobile phone network', text: 'Brings the internet to your pocket. Your phone talks by radio to the nearest tower, and the tower has a cable in the ground.', cars: [['How it works', '#38b6ff', 'The map is cut into cells, one for each antenna. When you walk or drive, one cell hands you to the next.'], ['The catch', '#ff5c6c', 'Only the first bit is wireless. In a full stadium, everybody shares the same few antennas.'], ['In the SOC', '#2ee59d', 'Many phones share one public address (carrier-grade NAT). Think twice before you block it, and expect the address to change while somebody travels.']] },
+    { air: 'isp', title: 'T-Noble', color: '#ff5fb4', line: 'home', real: '5G home internet', text: 'Brings the internet through the window. A box in your home listens to a phone tower and turns it into Wi-Fi.', cars: [['How it works', '#38b6ff', 'It is called fixed wireless. It works like a phone, but it stays in one place.'], ['The catch', '#ff5c6c', 'It depends on how close the tower is, and on how many people use it right now.'], ['In the SOC', '#2ee59d', 'For the company this is one more home network it does not manage. The laptop has to protect itself: encryption, EDR, and a VPN or zero trust access.']] },
+    { air: 'sat', orbit: 'low', title: 'Starblink', color: '#6df0ff', real: 'internet from low satellites', text: 'Thousands of small satellites, about 550 km up. Each one crosses your sky in a few minutes, so your dish keeps switching to the next.', cars: [['How many?', '#38b6ff', 'About 11,150 were in orbit in December 2026. No other company has come close.'], ['Why so low?', '#2ee59d', 'The way up is short, so answers come back quickly. But a low satellite only sees a small piece of Earth, so you need thousands.'], ['Space lasers', '#c58bff', 'They pass messages to each other with lasers, so a ship in the middle of the ocean can get online.'], ['In the SOC', '#2ee59d', 'By default, customers share public addresses, and the map shows the network, not the dish. A user can seem to be in the wrong region with nothing wrong.']] },
     { air: 'sat', orbit: 'low', title: 'aww Leo', color: '#ff8a4a', real: 'a new network of low satellites', text: 'The newcomer. A big online shop wants its own internet in space. LEO is short for low Earth orbit.', cars: [['How far along?', '#38b6ff', 'About 450 satellites were up at the end of 2026, and more than 3,200 are planned.'], ['Can I buy it?', '#ff5c6c', 'Not when this was written, in December 2026. The company said the first service was coming soon.'], ['Why bother?', '#2ee59d', 'With two networks in the sky, people far from any cable get a choice, and prices can fall.']] },
-    { air: 'sat', orbit: 'middle', title: 'The Timekeeper', color: '#2ee59d', real: 'GPS satellites', text: 'It does not bring you internet. It only calls out the exact time, all day long, and that is how your phone knows where you are.', cars: [['How it works', '#38b6ff', 'Your phone hears at least four of these clocks. The calls arrive a tiny bit apart, and that tells it how far away each one is.'], ['Does it see me?', '#c58bff', 'No. It only talks and never listens. It is your apps that pass on where you are.'], ['Why it matters', '#ff8a4a', 'Phone networks, banks and power grids set their clocks by it. Jamming it causes trouble far beyond maps.']] },
+    { air: 'sat', orbit: 'middle', title: 'The Timekeeper', color: '#2ee59d', real: 'GPS satellites', text: 'It does not bring you internet. It only calls out the exact time, all day long, and that is how your phone knows where you are.', cars: [['How it works', '#38b6ff', 'Your phone hears at least four of these clocks. The calls arrive a tiny bit apart, and that tells it how far away each one is.'], ['Does it see me?', '#c58bff', 'No. It only talks and never listens. It is your apps that pass on where you are.'], ['In the SOC', '#2ee59d', 'A timeline needs clocks that agree. Many time servers take their time from GPS and pass it on with NTP. Compare events in UTC, and look for clock drift first.']] },
     { air: 'sat', orbit: 'high', title: 'ViaSatchel', color: '#c58bff', real: 'internet from one high satellite', text: 'One big satellite, 35,786 km up. It goes around exactly as fast as the Earth turns, so it seems to hang still.', cars: [['Why so high?', '#38b6ff', 'From there, one satellite sees about a third of the Earth. Your dish points at one spot and never has to move.'], ['The catch', '#ff5c6c', 'Even light needs about half a second to go up, down and back again. You notice it in every video call.'], ['Good for', '#2ee59d', 'Television, planes, ships and villages where no cable goes.']] }
   ];
   const FACTS = {
-    isp: ['Internet providers', '#2ee59d', 'They own the last road to your door. You pay one of them, and it carries everything you do to the rest of the internet. Each airship hangs down a different kind of line.', [['Who is above them?', '#c9d5f5', 'Your provider often pays a bigger one to reach the whole world. The very biggest, called tier 1, trade traffic with each other for free. Many meet in one building, an internet exchange.'], ['What can they see?', '#c9d5f5', 'Which sites you visit and when, but not what is on the page if it uses HTTPS. A VPN hides the sites from them, and then the VPN company can see them instead.']]],
+    isp: ['Internet providers', '#2ee59d', 'They run the last mile to your door and hand your traffic to the rest of the internet. Each airship hangs down a different kind of access line.', [['Who is above them?', '#c9d5f5', 'Your provider often pays a bigger one to reach the whole world. The very biggest, called tier 1, trade traffic with each other for free. Many meet in one building, an internet exchange.'], ['What can they see?', '#c9d5f5', 'Every address you connect to, and often the site name, from DNS or the start of the TLS handshake. Not the page itself, if it uses HTTPS. A VPN moves that view to the VPN company.']]],
     sat: ['Satellites', '#6df0ff', 'Three kinds of paths go around the Earth. Low ones rush by, middle ones take half a day, and high ones hang still. The speeds you see here are true to each other.', [['Low, middle, high', '#c9d5f5', `Low: ${ORBITS.low.km} km up, one lap in ${ORBITS.low.lap} minutes. Middle: 20,200 km, one lap in 12 hours. High: 35,786 km, one lap a day, so it stays above the same spot.`]]]
   };
   const PATHS = [['low', 'LOW'], ['middle', 'MIDDLE'], ['high', 'HIGH']]; let race = null, ufo = null;
@@ -1783,6 +1786,80 @@
     if (race) return null; const reach = Math.max(24 * fit, 20 / view.s); for (const d of AIR) if (airOn(d)) for (let n = 0; n < airCount(d); n++) { const [a, b] = airSpot(d, clock, n); if (d.air === 'isp' ? Math.abs(a - x) < 58 * fit && Math.abs(b - y) < 26 * fit : Math.hypot(a - x, b - y) < reach) return { ...d, sky: d, n }; } return null;
   }
   function toSky() { endRide(); if (inside) leaveInside(); race = null; ufo = null; quiet = clock + 2500; if (zone !== 'city' || viewAt((goal || view).s) !== 1 || view.s > 1.05) goal = keepIn({ s: 1, x: 0, y: H }); }
+  /* ---------- Connections ----------
+     Every line in the sky is one real kind of connection, from a sender (a) to a receiver (b). 'roof' is an office below.
+     way 1: it flows from a to b. way 0: a question goes there and an answer comes back. Small screens show the first four. */
+  const LINKS = [
+    { key: 'edr', title: 'Endpoint Telemetry', color: '#ff5c6c', a: ['roof'], b: ['CrowdStork', 'palosalto'], way: 1, real: 'a security agent reporting home', text: 'An agent on an office computer sends what it sees to the security vendor: new processes, file changes, connections. It uses TLS on port 443, and the computer always starts the conversation.',
+      cars: [['Normal', '#2ee59d', 'A small, steady stream from every host, day and night.'], ['Suspicious', '#ff5c6c', 'One host goes silent while it is still on the network. Somebody may have switched the agent off (ATT&CK T1685).'], ['What to check', '#38b6ff', 'When was it last seen? Does it still get an address from DHCP? Who logged in just before it stopped?']] },
+    { key: 'login', title: 'Single Sign-On', color: '#38b6ff', a: ['roof'], b: ['Azurr', 'Goggloo Cloud', 'aww Cloud', 'Oracool'], way: 0, real: 'a login with SAML or OpenID Connect', text: 'The app does not check the password itself. It sends the user to an identity provider, which checks password and MFA and hands back a signed token. The token opens the app.',
+      cars: [['Normal', '#2ee59d', 'A known device, a usual place, and MFA from time to time.'], ['Suspicious', '#ff5c6c', 'Many MFA prompts in a row (T1621), or one session in two countries within minutes. A stolen token skips the MFA step.'], ['What to check', '#38b6ff', 'Read the sign-in log. If it is bad, revoke the sessions as well. A new password alone can leave a stolen token working.']] },
+    { key: 'media', title: 'Media Stream', color: '#ff5fb4', a: ['Flickflix', 'Spotifry'], b: ['roof'], way: 1, real: 'adaptive streaming over HTTPS', text: 'The player asks for the next few seconds, again and again, and picks the quality that fits the connection. One evening of video is a long row of small HTTPS downloads.',
+      cars: [['Normal', '#2ee59d', 'Heavy traffic in, a trickle of requests out.'], ['Suspicious', '#ff5c6c', 'The shape turns around: gigabytes going out from one computer. That can be exfiltration to a web service (T1567).'], ['What to check', '#38b6ff', 'Compare the bytes out with the same host in past weeks. Then look at the destination, and at the program that sent them.']] },
+    { key: 'sat', title: 'Satellite Hop', color: '#6df0ff', a: ['roof'], b: ['Starblink'], way: 0, real: 'a connection through low orbit', text: 'A dish talks to the satellite overhead, which passes the traffic to a ground station with a fiber line. Satellites move fast, so the connection keeps jumping to the next one.',
+      cars: [['Normal', '#2ee59d', 'Answers in tens of milliseconds, with small jumps.'], ['Suspicious', '#ff5c6c', 'An "impossible travel" alert. Here it is often a false alarm, because the address can point to a far away exit.'], ['What to check', '#38b6ff', 'Look at the network owner (ASN), the device and the MFA result before you trust the map.']] },
+    { key: 'deploy', title: 'Cloud Deployment', color: '#2ee59d', a: ['GitHug'], b: ['aww Cloud', 'Goggloo Cloud', 'Azurr', 'DigitalPuddle'], way: 1, real: 'a CI/CD pipeline calling a cloud API', text: 'The tests passed, so the pipeline updates the running app. It logs in as itself, not as a person. The safe way is an OpenID Connect token that lives for a short time only.',
+      cars: [['Normal', '#2ee59d', 'The same pipeline identity, from the same repository and branch, after an approved change.'], ['Suspicious', '#ff5c6c', 'A deployment without a matching change, or a long-lived key used from an address that is not the pipeline\'s.'], ['What to check', '#38b6ff', 'Match three things: the cloud audit log, the pipeline run and the commit. If one is missing, find out why.']] },
+    { key: 'origin', title: 'Origin Fetch', color: '#c58bff', a: ['Cloudfluff'], b: ['DigitalPuddle', 'Oracool', 'Goggloo Cloud', 'Azurr', 'aww Cloud'], way: 0, real: 'a CDN asking the real server', text: 'The CDN answers visitors from its cache. When a page is missing or too old, it fetches a fresh copy from the origin, the server where the site really lives.',
+      cars: [['Normal', '#2ee59d', 'Requests to the origin come from the CDN\'s published addresses, and from nowhere else.'], ['Suspicious', '#ff5c6c', 'Visitors who reach the origin directly. They found its address and walk around the web firewall and the DDoS shield.'], ['What to check', '#38b6ff', 'The origin logs the CDN as the client. The visitor is in a header like CF-Connecting-IP. Trust it only if the request really came from the CDN.']] },
+    { key: 'model', title: 'AI Request', color: '#ff8a4a', a: ['roof'], b: ['Clawed'], way: 0, real: 'a prompt sent to a model over an API', text: 'Somebody asks a model to summarize a document. The document leaves with the prompt, inside an ordinary HTTPS request, and the answer streams back.',
+      cars: [['Normal', '#2ee59d', 'An approved tool and a company account.'], ['Suspicious', '#ff5c6c', 'A personal account, or a big paste out of a system with customer data. Rarely bad intent, but the data is outside.'], ['What to check', '#38b6ff', 'Proxy or DLP logs show the domain and the size. Then follow the data policy, because customer data may have to be reported.']] }
+  ];
+  const linksUp = () => W < 700 ? LINKS.slice(0, 4) : LINKS;
+  /* where one end is right now, or null when that company is not in the sky */
+  function linkEnd(names, l, time, other) {
+    if (other && other.name !== 'roof' && names.length > 1) names = names.map(n => [n, clouds.find(c => c.title === n)]).filter(q => q[1]).sort((p, q) => Math.hypot(p[1].x - other.x, p[1].y - other.y) - Math.hypot(q[1].x - other.x, q[1].y - other.y)).map(q => q[0]);   // between two clouds: the closest one, so lines stay short
+    for (const name of names) {
+      const s = signs.find(q => q.on && q.def.title === name); if (s) return { name, x: s.x, y: s.y + 15 * fit };
+      const c = clouds.find(q => q.title === name); if (c) { const [x, y] = drift(c, time); return { name, x, y: y + c.h * .4 }; }
+      const d = AIR.find(q => q.title === name); if (d) { let best = null; for (let n = 0; n < airCount(d); n++) { const [x, y] = airSpot(d, time, n), off = Math.abs(x - (l.spot ? l.spot.x : W * .6)); if (x > 0 && x < W && (!best || off < best.off)) best = { name, x, y: y + 12 * fit, off }; } return best; }
+    }
+    if (!names.length || names[0] !== 'roof') return null; const near = other ? other.x : W * .62;
+    if (!l.spot || (l.key !== 'sat' && Math.abs(l.near - near) > W * .1) || l.roofs !== roofs) {       // an office not far below, and not under the box or the buttons
+      const taken = LINKS.filter(q => q !== l && q.spot).map(q => q.spot), all = roofs.map(b => at(b.u, b.v, b.r)).filter(([x, y]) => x > (W < 700 ? W * .06 : 430) && x < W * .94 && y > H * .6 && y < H * (W < 700 ? .85 : .8)), list = all.filter(([x, y]) => Math.abs(x - near) > W * .05 && Math.abs(x - near) < W * .26 && taken.every(t => Math.hypot(t.x - x, t.y - y) > 60 * fit)), p = list.length ? pick(list) : all.sort((p, q) => Math.abs(p[0] - near) - Math.abs(q[0] - near))[0] || [clamp(near, W * .1, W * .9), H * .8];
+      l.spot = { x: p[0], y: p[1] }; l.near = near; l.roofs = roofs;
+    }
+    return { name: 'roof', x: l.spot.x, y: l.spot.y };
+  }
+  function linkPath(l, time) {
+    const up = l.a[0] === 'roof'; let a, b; if (up) { b = linkEnd(l.b, l, time); a = b && linkEnd(l.a, l, time, b); } else { a = linkEnd(l.a, l, time); b = a && linkEnd(l.b, l, time, a); } if (!a || !b) return null;
+    const roof = Math.abs(a.y - b.y) > H * .16 || a.name === 'roof' || b.name === 'roof' ? (a.y > b.y ? a : b) : null, sky = roof === a ? b : a, far = Math.hypot(a.x - b.x, a.y - b.y), mid = roof ? [lerp(roof.x, sky.x, .12), lerp(roof.y, sky.y, .62)] : [(a.x + b.x) / 2, Math.max(a.y, b.y) + far * .2];   // up from the lower end like a fountain, or hanging between two of the same height
+    return { a, b, far, on: t => { const u = 1 - t; return [u * u * a.x + 2 * u * t * mid[0] + t * t * b.x, u * u * a.y + 2 * u * t * mid[1] + t * t * b.y]; }, mid };
+  }
+  /* how bright a line is, depending on what the visitor is looking at */
+  function linkGlow(l, p) {
+    if (race) return 0; if (!group || group === 'links') return 1; if (group.conn) return group.conn === l ? 1 : .1; if (group === 'sat' || group.air === 'sat') return l.key === 'sat' ? 1 : .08; if (group === 'isp' || group.air) return .06;
+    return [p.a.name, p.b.name].some(n => { const d = SIGNS.find(q => q.title === n); return d ? d === group || d.type === group : clouds.some(c => c.title === n) && group === 'cloud'; }) ? 1 : .1;
+  }
+  const linked1 = name => { if (!group || !group.conn) return false; const p = linkPath(group.conn, clock); return !!p && (p.a.name === name || p.b.name === name); };
+  function drawLinks(time, show, thin) {
+    ctx.lineCap = 'round';
+    for (const l of linksUp()) {
+      const p = linkPath(l, time); if (!p) continue; const k = show * linkGlow(l, p); if (k < .02) continue; const mine = group && group.conn === l, { a, b } = p;
+      const ink = ctx.createLinearGradient(a.x, a.y, b.x, b.y); ink.addColorStop(0, l.color + 'e0'); ink.addColorStop(.5, l.color + '66'); ink.addColorStop(1, l.color + 'e0');
+      ctx.globalCompositeOperation = 'lighter'; ctx.strokeStyle = ink; ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.quadraticCurveTo(...p.mid, b.x, b.y);
+      ctx.globalAlpha = .16 * k; ctx.lineWidth = 6 * thin * fit; ctx.stroke(); ctx.globalAlpha = (mine ? .95 : .7) * k; ctx.lineWidth = (mine ? 2 : 1.3) * thin * fit; ctx.stroke();
+      const trip = Math.max(1700, p.far * 7.5 / fit), rest1 = 900, lap = l.way ? trip + rest1 : (trip + rest1) * 2, now = still ? trip * .55 : (time + LINKS.indexOf(l) * 1370) % lap, back = now >= trip + rest1, f = (back ? now - trip - rest1 : now) / trip, end = back ? a : b;
+      if (f <= 1) {                                             // one message with a soft tail
+        const long = back || l.key === 'media' ? .3 : .17, spot = q => p.on(back ? 1 - q : q); ctx.strokeStyle = l.color; let last = spot(Math.max(0, f - long));
+        for (let i = 1; i <= 12; i++) { const q = spot(Math.max(0, f - long * (1 - i / 12))); ctx.globalAlpha = k * i * i / 144; ctx.lineWidth = lerp(.8, 3.4, i / 12) * thin * fit; ctx.beginPath(); ctx.moveTo(...last); ctx.lineTo(...q); ctx.stroke(); last = q; }
+        ctx.globalAlpha = k; glow(l.color, last[0], last[1], 22 * thin * fit); ctx.globalCompositeOperation = 'source-over'; dot(ctx, '#ffffff', last[0], last[1], 2.3 * thin * fit);
+      } else { const q = (f - 1) * trip / rest1; ctx.globalAlpha = (1 - q) * .8 * k; ctx.strokeStyle = l.color; ctx.lineWidth = 1.5 * thin * fit; ctx.beginPath(); ctx.arc(end.x, end.y, lerp(3, 17, q) * thin * fit, 0, TAU); ctx.stroke(); }   // it arrived
+      ctx.globalCompositeOperation = 'source-over'; for (const e of [a, b]) { ctx.globalAlpha = k; dot(ctx, l.color, e.x, e.y, 3.4 * thin * fit); dot(ctx, '#ffffff', e.x, e.y, 1.5 * thin * fit); }
+      if (mine || (group === 'links' && W >= 700)) { const [x, y] = p.on(.5); ctx.globalAlpha = k; chip(ctx, l.title, clamp(x, 60 * fit, W - 60 * fit), y, l.color, (W < 700 ? 8 : 9.5) * fit); }
+    }
+    ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';
+  }
+  function linkHit(x, y) {
+    let best = null, near = 11 * fit; for (const l of linksUp()) { const p = linkPath(l, clock); if (!p || linkGlow(l, p) < .2) continue; for (let i = 0; i <= 24; i++) { const [a, b] = p.on(i / 24), d = Math.hypot(a - x, b - y); if (d < near) { near = d; best = l; } } } return best && { conn: best };
+  }
+  function showLinks() {
+    toSky(); unpin(); road = null; tell('Connections', 'Each line is a kind of traffic you will meet in the logs. The bright dot is a message on its way from sender to receiver. Learn the normal shape first, and the strange one will stand out.', { load: { cars: linksUp().filter(l => linkPath(l, clock)).map(l => [l.title, l.color, '', () => visitLink(l)]) }, plain: true }); group = 'links';
+  }
+  function visitLink(l) {
+    toSky(); unpin(); road = null; found.add(l.title);
+    tell(l.title, l.text, { real: l.real, load: { cars: [...l.cars, ['More: Connections', '#dfe6ff', '', showLinks]] }, plain: true }); group = { conn: l };
+  }
   function showAir(kind) {
     toSky(); const [title, color, text, extra] = FACTS[kind]; unpin(); road = null;
     tell(title, text, { load: { cars: [...AIR.filter(d => d.air === kind).map(d => [d.title, d.color, '', () => visitAir(d)]), ...extra, ['Race them', '#ffffff', '', startRace]] }, plain: true }); group = kind;
@@ -2416,13 +2493,7 @@ if (c.use === 'park' || c.use === 'star') { c.color = C.grass; c.look = c.use; c
     });
     roofs = blocks.filter(b => b.h && b.v > 0 && b.y < H * 1.05).map(b => ({ u: b.u, v: b.v, r: 1 + b.h }));
 
-    /* long dashed lines that cross the whole map from side to side */
-    dashes = Array.from({ length: wide ? 13 : 8 }, (_, i, n = wide ? 13 : 8) => {
-      const y0 = H * (.48 + .6 * ((i * 5 % n) + .5) / n), y1 = H * (.48 + .6 * ((i * 8 + 3) % n + .5) / n), path = new Path2D(), low = (y0 + y1) / 2 - rand(.08, .22) * H;   // bowed like the globe below
-      path.moveTo(-30, y0); path.quadraticCurveTo(W * rand(.35, .65), low, W + 30, y1); return { path, color: COLORS[i % COLORS.length], way: i % 2 ? 1 : -1, v: rand(.07, .13), gap: rand(110, 210) * fit, o: rand(0, 500) };
-    });
-
-    /* provider clouds: they hang in the clearest parts of the sky, each linked to a roof below */
+    /* provider clouds: they hang in the clearest parts of the sky, away from the names */
     const cw = (wide ? 150 : 128) * fit, ch = cw * .56, busy = (wide ? [NOTE] : []).concat(signs.map(s => { const w = s.def.art.inner / 2 + 8; return [s.x - w, s.y - 20 * fit, s.x + w, s.y + 20 * fit]; })); clouds = [];
     for (const [title, color, text] of shuffle(CLOUDS).slice(0, wide ? 6 : 3)) {
       let best, top = 1e9;
@@ -2432,8 +2503,7 @@ if (c.use === 'park' || c.use === 'star') { c.color = C.grass; c.look = c.use; c
         const cost = over * 3 - alone * 4; if (cost < top) { top = cost; best = [x, y, a]; }
       }
       const [x, y, area] = best; busy.push(area);
-      const below = roofs.map(b => at(b.u, b.v, b.r)).filter(q => q[1] > y + ch * .7 && Math.abs(q[0] - x) < cw * .5), roof = below.length ? pick(below) : [x, y + ch * 1.6];
-      clouds.push({ title, color, text, x, y, w: cw, h: ch, roof, o: rand(0, TAU), art: cloudArt(title, color, cw) });
+      clouds.push({ title, color, text, x, y, w: cw, h: ch, o: rand(0, TAU), art: cloudArt(title, color, cw) });
     }
 
     shots = []; shotCount = 0; nextShot = clock + 700;
@@ -2454,15 +2524,22 @@ if (c.use === 'park' || c.use === 'star') { c.color = C.grass; c.look = c.use; c
     rest = { s: ZOOM, x: target.sx - target.x * ZOOM, y: target.sy - target.y * ZOOM };
   }
 
+  /* A soft cloud: puffs behind, a lit top, a dark flat belly for the text, and a rim in the provider's colour. */
   function cloudArt(title, color, w) {
-    const k = w / 138, [c, g] = layer(178, 122, k * dpr * 1.6); g.translate(89, 62);
-    const puff = o => { g.beginPath(); for (const [x, y, q] of [[-44, 10, 21], [-22, -10, 25], [10, -15, 27], [38, -1, 21], [50, 12, 18]]) { g.moveTo(x + q + o, y); g.arc(x, y, q + o, 0, TAU); } g.roundRect(-64 - o, 8 - o, 131 + o * 2, 23 + o * 2, 11 + o); g.fill(); };
-    g.save(); g.shadowColor = color; g.shadowBlur = 15 * k * dpr * 1.6; g.fillStyle = color; puff(1.5); g.restore(); g.fillStyle = '#0a1130'; puff(0);
-    const shade = g.createLinearGradient(0, -40, 0, 32); shade.addColorStop(0, color + '4d'); shade.addColorStop(1, color + '0d'); g.save(); g.beginPath(); g.rect(-89, -62, 178, 122); g.clip(); g.fillStyle = shade; g.globalCompositeOperation = 'source-atop'; g.fillRect(-66, -42, 136, 74); g.restore();
-    let px = 17; do g.font = `800 ${px--}px ${SANS}`; while (g.measureText(title).width > 108);
-    g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = WHITE; g.fillText(title, 2, -5);
-    const tags = PIECES[title].slice(0, 3); g.font = `800 8px ${SANS}`; const wide = tags.map(([t]) => g.measureText(t).width + 8); let x = 2 - (wide.reduce((a, b) => a + b) + 6) / 2; tags.forEach(([t, c], i) => { chip(g, t, x + wide[i] / 2, 17, c, 8); x += wide[i] + 3; });   // a few of its parts
-    return { c, w: 178 * k, h: 122 * k };
+    const k = w / 138, z = k * dpr * 1.6, [c, g] = layer(190, 134, z); g.translate(95, 72);
+    const BODY = [[-47, 9, 19], [-27, -9, 24], [2, -22, 29], [31, -11, 24], [50, 9, 18]], BACK = [[-38, -10, 17], [-13, -27, 19], [21, -31, 19], [44, -11, 17]];
+    const puff = (list, o = 0) => { g.beginPath(); for (const [x, y, q] of list) { g.moveTo(x + q + o, y); g.arc(x, y, q + o, 0, TAU); } if (list === BODY) g.roundRect(-66 - o, 4 - o, 134 + o * 2, 27 + o * 2, 13.5 + o); };
+    const mix = (hex, to, t) => '#' + [1, 3, 5].map((i, n) => Math.round(lerp(parseInt(hex.slice(i, i + 2), 16), to[n], t)).toString(16).padStart(2, '0')).join('');
+    const fall = (y0, y1, ...stops) => { const f = g.createLinearGradient(0, y0, 0, y1); stops.forEach(([t, q]) => f.addColorStop(t, q)); return f; };
+    g.save(); g.shadowColor = color; g.shadowBlur = 13 * z; g.globalAlpha = .55; g.fillStyle = mix(color, [10, 17, 48], .5); puff(BACK); g.fill(); g.restore();      // the glow and the puffs behind
+    g.fillStyle = fall(-50, 8, [0, mix(color, [255, 255, 255], .35)], [1, mix(color, [10, 17, 48], .75)]); g.globalAlpha = .8; puff(BACK); g.fill(); g.globalAlpha = 1;
+    g.fillStyle = mix(color, [255, 255, 255], .3); puff(BODY, 1.1); g.fill();                                                                                     // the rim
+    g.fillStyle = fall(-50, 31, [0, mix(color, [255, 255, 255], .2)], [.34, mix(color, [14, 24, 66], .52)], [.62, mix(color, [12, 20, 56], .8)], [1, '#0a1130']); puff(BODY); g.fill();
+    g.save(); puff(BODY); g.clip(); for (const [x, y, q] of BODY) { const f = g.createRadialGradient(x - q * .3, y - q * .6, 0, x - q * .3, y - q * .6, q * .95); f.addColorStop(0, '#ffffff40'); f.addColorStop(1, '#ffffff00'); g.fillStyle = f; g.fillRect(-95, -72, 190, 134); } g.restore();   // light on every puff
+    let px = 17; do g.font = `800 ${px--}px ${SANS}`; while (g.measureText(title).width > 112);
+    g.textAlign = 'center'; g.textBaseline = 'middle'; g.save(); g.shadowColor = '#04081c'; g.shadowBlur = 5 * z; g.fillStyle = WHITE; g.fillText(title, 1, -3); g.fillText(title, 1, -3); g.restore();
+    const tags = PIECES[title].slice(0, 3); let size = 8, wide; do { g.font = `800 ${size}px ${SANS}`; wide = tags.map(([t]) => g.measureText(t).width + 8); size -= .4; } while (wide.reduce((a, b) => a + b) > 122); let x = 1 - (wide.reduce((a, b) => a + b) + 6) / 2; tags.forEach(([t, c], i) => { chip(g, t, x + wide[i] / 2, 17, c, size + .4); x += wide[i] + 3; });   // a few of its parts
+    return { c, w: 190 * k, h: 134 * k };
   }
   const drift = (c, time) => [c.x + Math.sin(time / 7000 + c.o) * 9 * fit, c.y + Math.sin(time / 3100 + c.o * 2) * 3 * fit];
 
@@ -4732,16 +4809,8 @@ if (c.use === 'park' || c.use === 'star') { c.color = C.grass; c.look = c.use; c
 
     drawLife(time, show, false, seen); drawStreets(time, show, false); drawRoads(time, show, false); drawPlugs(time, show * shown.big * (flow === 'ai' || (!flow && W >= 700) ? 1 : 0)); if (!exploring) scan();
 
-    /* the sky layer: dashed lines running across the map, and nothing else */
-    const fast = dim * shown.sky * clamp((time - 600) / 1600);
-    if (fast > .01) {
-      ctx.globalCompositeOperation = 'lighter'; ctx.lineCap = 'round';
-      for (const l of dashes) {
-        ctx.strokeStyle = l.color; ctx.globalAlpha = .3 * fast; ctx.lineWidth = 1.1 * thin * fit; ctx.setLineDash([4 * fit, 9 * fit]); ctx.lineDashOffset = still ? 0 : l.way * time * .012; ctx.stroke(l.path);
-        const run = still ? l.o : l.o + l.way * time * l.v; for (const [w, a] of [[7, .2], [2.6, 1]]) { ctx.globalAlpha = a * fast; ctx.lineWidth = w * thin * fit; ctx.setLineDash([13 * fit, 7 * fit, 13 * fit, 7 * fit, 13 * fit, l.gap]); ctx.lineDashOffset = run; ctx.stroke(l.path); }
-      }
-      ctx.setLineDash([]); ctx.globalCompositeOperation = 'source-over';
-    }
+    /* the sky layer: a few connections, each from one real end to the other */
+    const fast = dim * shown.sky * clamp((time - 600) / 1600); if (fast > .01) drawLinks(time, fast, thin);
 
     /* company names switch on one after another */
     for (const s of signs) if (!s.sent && !s.on && time >= s.first - 1500) { s.sent = true; launch(time, s); }
@@ -4755,17 +4824,15 @@ if (c.use === 'park' || c.use === 'star') { c.color = C.grass; c.look = c.use; c
     }
 
     if (shown.sky > .01) drawAir(time, clamp((time - 900) / 1500) * (1 - e * .4 * (1 - calm)) * shown.sky, thin);
-    const high = (race ? .12 : group === 'isp' || (group && group.air === 'isp') ? .4 : 1) * ease(clamp((time - 900) / 1500)) * (1 - e * .25 * (1 - calm)) * shown.sky * (group && group !== 'cloud' && group.type !== 'cloud' ? .3 : 1);
-    if (high > .01) for (const c of clouds) {                      // provider clouds, each on a dashed line to the city
-      const [x, y] = drift(c, time), [a, b] = [x, y + c.h * .42], [q, w] = c.roof;
-      ctx.globalCompositeOperation = 'lighter'; ctx.strokeStyle = c.color; ctx.lineWidth = thin; ctx.globalAlpha = .4 * high; ctx.setLineDash([4 * fit, 6 * fit]); ctx.lineDashOffset = still ? 0 : -time * .02; ctx.beginPath(); ctx.moveTo(a, b); ctx.lineTo(q, w); ctx.stroke(); ctx.setLineDash([]);
-      ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = high; ctx.drawImage(c.art.c, x - c.art.w / 2, y - c.art.h / 2, c.art.w, c.art.h);
+    const high = (race ? .12 : group === 'isp' || (group && group.air === 'isp') ? .4 : 1) * ease(clamp((time - 900) / 1500)) * (1 - e * .25 * (1 - calm)) * shown.sky * (group && group !== 'cloud' && group !== 'links' && group.type !== 'cloud' ? .3 : 1);
+    if (high > .01) for (const c of clouds) {                      // provider clouds
+      const [x, y] = drift(c, time); ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = group && group.conn && linked1(c.title) ? 1 : high; ctx.drawImage(c.art.c, x - c.art.w / 2, y - c.art.h / 2, c.art.w, c.art.h);
     }
 
     /* company names: flash when hit, then stay on and pulse softly */
     const names = shown.sky;                              // only seen from far away
     if (names > 0) for (const s of signs) {
-      if (!s.on) continue; const back = group && s.def !== group && s.def.type !== group ? .14 : 1;
+      if (!s.on) continue; const back = group && group !== 'links' && s.def !== group && s.def.type !== group && !linked1(s.def.title) ? .14 : 1;
       const t = time - s.lit, first = !s.seen, art = s.def.art;
       if (t > 750) s.seen = true;
       const flash = clamp(1 - t / 750);
@@ -4825,7 +4892,10 @@ if (c.use === 'park' || c.use === 'star') { c.color = C.grass; c.look = c.use; c
     { org: 'Torsocks', year: 'manual', color: '#c58bff', what: 'The torsocks manual: sending a program through Tor, and the check used in the Tor lesson.', url: 'https://manpages.debian.org/trixie/torsocks/torsocks.1.en.html' },
     { org: 'Satellite counts', year: '2026', color: '#38b6ff', what: 'Satellite internet statistics, with the December 2026 count of Starlink satellites.', url: 'https://axis-intelligence.com/satellite-internet-statistics/' },
     { org: 'Amazon Leo', year: '2026', color: '#ff8a4a', what: 'Where Amazon\'s satellite internet stood at the end of 2026.', url: 'https://thenextweb.com/news/amazon-leo-launches-2026-half-planned-behind-starlink' },
-    { org: 'Cloudflare Radar', year: '2026', color: '#ff8a4a', what: 'The year in review: how many internet outages there were in 2026, and why.', url: 'https://blog.cloudflare.com/radar-2026-year-in-review/' }
+    { org: 'Cloudflare Radar', year: '2026', color: '#ff8a4a', what: 'The year in review: how many internet outages there were in 2026, and why.', url: 'https://blog.cloudflare.com/radar-2026-year-in-review/' },
+    { org: 'MITRE ATT&CK', year: 'reference', color: '#ff5c6c', what: 'The list of attacker techniques. Numbers like T1621 on the cards are pages in it.', url: 'https://attack.mitre.org/' },
+    { org: 'Cloudflare docs', year: 'guide', color: '#c58bff', what: 'Why a server behind a proxy logs the wrong address, and which header holds the visitor.', url: 'https://developers.cloudflare.com/support/troubleshooting/restoring-visitor-ips/restoring-original-visitor-ips/' },
+    { org: 'SANS ISC', year: '2025', color: '#6df0ff', what: 'Satellite internet and location: why the map can be wrong about a user.', url: 'https://isc.sans.edu/diary/31612' }
   ];
   function showSources() { if (!exploring) setExplore(true); tell('Sources', 'Want to check something? These are the pages behind the newest parts of this world. In the terminal, type sources for links you can click.', { load: { cars: SOURCES.map(s => [s.org, s.color, s.what + '  (' + s.org + ', ' + s.year + ')']) }, plain: true }); }
 
@@ -4833,7 +4903,7 @@ if (c.use === 'park' || c.use === 'star') { c.color = C.grass; c.look = c.use; c
   const GUIDE = [
     ['Start here', '#2ee59d', [['nmap', 'find my computer'], ['ssh', 'connect and open my projects'], ['ls', 'list my projects'], ['open 1', 'open one by its number'], ['ports', 'what open and closed mean']]],
     ['The world', '#38b6ff', [['explore', 'look around the city'], ['places', 'everything you can walk into'], ['search password', 'search this world'], ['traffic dns', 'see one kind of traffic'], ['ride', 'ride along with a packet'], ['visit', 'knock on any door']]],
-    ['The sky', '#6df0ff', [['providers', 'who brings the internet home'], ['satellites', 'internet from space'], ['race', 'sea cable against satellites'], ['cloud', 'look inside the cloud'], ['datacenter', 'where the cloud lives'], ['blackout', 'cut its power'], ['outages', 'why the internet goes out']]],
+    ['The sky', '#6df0ff', [['providers', 'who brings the internet home'], ['satellites', 'internet from space'], ['race', 'sea cable against satellites'], ['connections', 'what each line in the sky is'], ['cloud', 'look inside the cloud'], ['datacenter', 'where the cloud lives'], ['blackout', 'cut its power'], ['outages', 'why the internet goes out']]],
     ['Security', '#ff5c6c', [['cases', 'nine mysteries to solve'], ['stack', 'build a security stack'], ['house', 'lock up an unlocked house'], ['circus', 'the malware circus'], ['museum', 'traps, bugs and old walls'], ['cafe', 'try the free Wi-Fi']]],
     ['How things work', '#ff8a4a', [['2026', 'what is new this year'], ['osi', 'ride the seven layers'], ['office', 'walk through a company'], ['vpn', 'connect from home'], ['mcp', 'how AI uses its tools'], ['wand', 'build with a magic prompt'], ['cookies', 'every kind of cookie'], ['airport', 'follow a packet to its gate'], ['docker', 'the container harbor'], ['ship', 'push code through CI/CD'], ['zoo', 'the operating systems']]],
     ['Dark web', '#c58bff', [['tor', 'learn how people get in'], ['tor real', 'do it on your own computer'], ['dive', 'go down and look around'], ['lanterns', 'how people find addresses']]],
@@ -4915,7 +4985,7 @@ if (c.use === 'park' || c.use === 'star') { c.color = C.grass; c.look = c.use; c
     ls: () => { head('My projects'); const list = el('div', 'guide one'); PAGES.forEach((p, i) => { const b = press('', 'open ' + (i + 1)); b.append(el('b', '', String(i + 1)), el('span', '', p)); list.append(b); }); put(list); },
     open: which => { const p = PAGES[which - 1] || PAGES.find(q => q === which); if (p) leave('projects/' + p + '.html'); else print('Try a number from 1 to ' + PAGES.length + ', like: open 1'); },
     tor: startTor, apt: (_, text) => installTor((text || '').split(/\s+/)), brew: (_, text) => installTor((text || '').split(/\s+/)), curl: (_, text) => fetchUrl(text || '', false), torsocks: (_, text) => fetchUrl((text || '').replace(/^curl\s*/, ''), true),
-    providers: () => { setExplore(true); showAir('isp'); }, satellites: () => { setExplore(true); showAir('sat'); }, race: () => { setExplore(true); startRace(); },
+    connections: () => { setExplore(true); showLinks(); }, providers: () => { setExplore(true); showAir('isp'); }, satellites: () => { setExplore(true); showAir('sat'); }, race: () => { setExplore(true); startRace(); },
     explore: () => setExplore(true),
     ride: () => { setExplore(true); const c = pick(creatures.filter(c => c.kind === 'van' && c.type === 'mail' && !c.hidden)) || creatures.find(c => c.kind === 'van' && !c.hidden); if (c) ride(c); },
     circus: () => { setExplore(true); enter('The Malware Circus'); },
@@ -5010,7 +5080,7 @@ if (c.use === 'park' || c.use === 'star') { c.color = C.grass; c.look = c.use; c
     });
     const door = $('enter'), act = it && it.act; door.hidden = !act; if (act) { door.textContent = act[0]; door.onclick = act[1]; }
     if (load && car === undefined && !it.plain) b.textContent = text + (it.kind === 'train' ? ' Tap a car to see what it carries.' : ' Tap a part to learn more.');
-    c.textContent = found.size + ' of ' + (eggs.length + dens.length + Object.keys(LIFE).length + clouds.length + AIR.length + SIGNS.length + plugs.length + INDOORS.length + Object.keys(ROADS).length + COOKIES.length + new Set(creatures.filter(q => q.load && q.kind !== 'cookie').map(q => q.load.title)).size) + ' found'; note.hidden = false; keep();
+    c.textContent = found.size + ' of ' + (eggs.length + dens.length + Object.keys(LIFE).length + clouds.length + AIR.length + LINKS.length + SIGNS.length + plugs.length + INDOORS.length + Object.keys(ROADS).length + COOKIES.length + new Set(creatures.filter(q => q.load && q.kind !== 'cookie').map(q => q.load.title)).size) + ' found'; note.hidden = false; keep();
   }
   const kinds = () => decor.filter(d => d.y < world - 12).map(d => ({ it: d, kind: d.prop })).concat(creatures.filter(c => !c.hidden).map(c => ({ it: c, kind: c.kind })), flow === 'ai' || (!flow && W >= 700) ? plugs.map(p => ({ it: p, kind: 'mcp' })) : [], Object.values(marks).filter(m => m.x && !m.load.van).map(m => ({ it: m, kind: 'mark' })), dwellers.map(c => ({ it: c, kind: c.kind })), homes.map(b => ({ it: b, kind: b.state })));
   /* Say where you are when you travel between the city, the deep web and the dark web. */
@@ -5036,7 +5106,7 @@ if (c.use === 'park' || c.use === 'star') { c.color = C.grass; c.look = c.use; c
     const who = it.van || it; if (!it.top && !it.prop) pinTo(() => who.hidden ? null : [who.x, who.y - (who.load && BIG[who.kind] ? 6 : STREET[who.kind] ? 15 : 0) * fit], who);
   }
   function visit(m) {
-    if (m.sky) return visitAir(m.sky, m.n); if (m.stage) return tapStage(m); tour = null; asked1.from = asked1.to = null; endRide(); if (m.kind) return meet(m); quiet = clock + 2500;
+    if (m.conn) return visitLink(m.conn); if (m.sky) return visitAir(m.sky, m.n); if (m.stage) return tapStage(m); tour = null; asked1.from = asked1.to = null; endRide(); if (m.kind) return meet(m); quiet = clock + 2500;
     if (m.does) return visitFirm(m); if (m.art) { found.add(m.title); const s = 1.42; goal = keepIn({ s, x: W / 2 - m.x * s, y: H * .5 - m.y * s }); return void tell(m.title, m.text, { load: { cars: PIECES[m.title] }, act: ['Go inside', () => enter('The Cloud')] }), pinTo(() => drift(m, clock)), pin.cam = false; }
     found.add(m.egg.name);
     const name = m.egg.name, done0 = mended.has(name), load = m.egg.parts && { cars: m.egg.parts }, act = PLACES[name] ? ['Go inside', () => enter(name)] : m.egg.act ? [m.egg.act[0], () => m.egg.act[1](m)] : m.egg.fix && !done0 ? [m.egg.fix, () => mend(m)] : null;
@@ -5054,7 +5124,7 @@ if (c.use === 'park' || c.use === 'star') { c.color = C.grass; c.look = c.use; c
       canvas.tabIndex = 0; canvas.focus({ preventScroll: true });
       goal = keepIn({ s: 1, x: 0, y: H });
       const before = saved.found.length; saved.found = [];
-      tell('Explore the world', before ? `Welcome back! You already found ${before} ${before === 1 ? 'thing' : 'things'}. Only this browser remembers that. To start over, type forget in the terminal. Tap anything, or pick a group.` : 'There are four views. From up here you see who runs the internet. Zoom in for the traffic, then the delivery trucks, then the street. Tap anything, or pick a group.', { load: { cars: [...groups(), ['Sources', '#8fe9ff', '', showSources], ['Go inside', '#ffffff', '', () => placeMenu()], ['Search', '#ff8a4a', '', () => askBox()]] }, plain: true }); atTop();
+      tell('Explore the world', before ? `Welcome back! You already found ${before} ${before === 1 ? 'thing' : 'things'}. Only this browser remembers that. To start over, type forget in the terminal. Tap anything, or pick a group.` : 'There are four views. The sky shows who runs the internet and how they connect. Zoom in for the protocols, then the delivery, then the street. Tap anything, or pick a group.', { load: { cars: [...groups(), ['Sources', '#8fe9ff', '', showSources], ['Go inside', '#ffffff', '', () => placeMenu()], ['Search', '#ff8a4a', '', () => askBox()]] }, plain: true }); atTop();
     }
   }
   function stepOut() { endRide(); if (inside) leaveInside(); exploring = false; race = null; group = null; zone = 'city'; canvas.classList.remove('explore'); canvas.removeAttribute('tabindex'); tools.hidden = note.hidden = true; }
@@ -5065,7 +5135,7 @@ if (c.use === 'park' || c.use === 'star') { c.color = C.grass; c.look = c.use; c
   $('in').addEventListener('click', () => stepZoom(1));
   $('out').addEventListener('click', () => stepZoom(-1));
   $('next').addEventListener('click', () => {
-    const below = ($('dive').dataset.at || 'city') !== 'city', spots = inside ? props : below ? dens : eggs, left = spots.filter(m => !found.has(m.egg.name)).concat(inside || below ? [] : AIR.filter(d => !found.has(d.title)).map(d => ({ ...d, sky: d, n: 0 })), inside || below ? [] : SIGNS.filter(d => !found.has(d.title)), inside ? [] : below ? [] : clouds.filter(c => !found.has(c.title)), inside || below ? [] : kinds().filter(q => q.it.load && !found.has(q.it.load.title) && q.it.x > 30 && q.it.x < W - 30 && q.it.y < world - 30), inside || below ? [] : couriers.filter(c => c.hidden && !found.has(c.load.title)).map(c => ({ it: c, kind: c.kind })), (inside ? [] : Object.keys(LIFE)).filter(k => !found.has(LIFE[k][0])).map(k => pick(kinds().filter(q => q.kind === k && !below === !q.it.cave && q.it.x > 20 && q.it.x < W - 20 && (q.it.cave || q.it.y < world - 20)))).filter(Boolean));
+    const below = ($('dive').dataset.at || 'city') !== 'city', spots = inside ? props : below ? dens : eggs, left = spots.filter(m => !found.has(m.egg.name)).concat(inside || below ? [] : AIR.filter(d => !found.has(d.title)).map(d => ({ ...d, sky: d, n: 0 })), inside || below ? [] : SIGNS.filter(d => !found.has(d.title)), inside || below ? [] : linksUp().filter(l => !found.has(l.title) && linkPath(l, clock)).map(conn => ({ conn })), inside ? [] : below ? [] : clouds.filter(c => !found.has(c.title)), inside || below ? [] : kinds().filter(q => q.it.load && !found.has(q.it.load.title) && q.it.x > 30 && q.it.x < W - 30 && q.it.y < world - 30), inside || below ? [] : couriers.filter(c => c.hidden && !found.has(c.load.title)).map(c => ({ it: c, kind: c.kind })), (inside ? [] : Object.keys(LIFE)).filter(k => !found.has(LIFE[k][0])).map(k => pick(kinds().filter(q => q.kind === k && !below === !q.it.cave && q.it.x > 20 && q.it.x < W - 20 && (q.it.cave || q.it.y < world - 20)))).filter(Boolean));
     const m = pick(left) || pick(spots); if (m.kind === 'mark') return showRoad(m.it.key); visit(m);
   });
 
@@ -5205,7 +5275,7 @@ if (c.use === 'park' || c.use === 'star') { c.color = C.grass; c.look = c.use; c
     if (level === 4) for (const c of creatures) if (c.kind === 'train') for (const [a, b, n] of c.cars || []) if (Math.hypot(a - x, b - y) < 12 * fit * plan.size) return { it: c, kind: 'train', car: n };
     if (close) return close[1];
     const sky = level === 1 && clouds.find(c => { const [a, b] = drift(c, clock); return Math.abs(x - a) < c.w / 2 && Math.abs(y - b) < c.h / 2; }); if (sky) return sky;
-    const sight = eggs.concat(dens).find(m => Math.abs(x - m.x) < 50 * m.k && y > m.y - 62 * m.k && y < m.y + 24 * m.k); if (level < 3 || (sight && Math.abs(x - sight.x) < 38 * sight.k && y < sight.y + 9 * sight.k)) return sight;
+    const sight = eggs.concat(dens).find(m => Math.abs(x - m.x) < 50 * m.k && y > m.y - 62 * m.k && y < m.y + 24 * m.k); if (level === 1 && !sight) return linkHit(x, y) || undefined; if (level < 3 || (sight && Math.abs(x - sight.x) < 38 * sight.k && y < sight.y + 9 * sight.k)) return sight;
     const small = decor.filter(d => Math.abs(d.x - x) < 9 * d.k + 2 * fit && y < d.y + 3 * fit && y > d.y - 15 * d.k).sort((a, b) => b.y - a.y)[0]; return small ? { it: small, kind: small.prop } : sight;
   };
   const fingers = new Map(); let moved = 0;
