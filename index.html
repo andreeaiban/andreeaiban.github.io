@@ -844,7 +844,35 @@
     SUBURBS: ['The Upgrade Garage', 'Copycat Corner', 'The Night Office', 'Home', 'Free Wi-Fi Cafe', 'The Internet Museum', 'The Code School', 'The Pizza Kitchen']
   };
   const CENTERS = { 'SECURITY DISTRICT': [.2, .93], 'OFFICE PARK': [.8, .9], 'AI QUARTER': [.5, .95], 'CENTRAL PARK': [.3, 1.24], SUBURBS: [.6, 1.46] };   // where each district sits: [left-right, down]
-  const STATIONS = ['Gare du Node', 'Rue du Router', 'Place du Ping', 'Pont du Proxy', 'Port Royal 443', 'Quai du Cache', 'Login Ave', 'Byte Blvd', 'Socket St', 'Packet Pk', 'Shell St', 'Kernel Sq', 'Patch Pl', 'Root Rd'];
+  /* Every train station is a web server. A train stops, the server reads the request, and answers with a number of three digits.
+     The first digit tells who has to act: 1 wait, 2 done, 3 go somewhere else, 4 you, the sender, 5 the server itself. */
+  const DNS_SAYS = { 400: 'FORMERR', 403: 'REFUSED', 404: 'NXDOMAIN', 500: 'SERVFAIL', 502: 'SERVFAIL', 503: 'SERVFAIL' };
+  const STATIONS = [
+    [200, 'OK', '#2ee59d', 'The train gets what it came for. This is the most common answer, and it only means that the server was happy, not that the visit was a good one.', [['200 OK', 'Here is what you asked for.'], ['201 Created', 'Done, and something new exists now, such as an account or a file.'], ['204 No Content', 'Done, and there is nothing to send back.'], ['206 Partial Content', 'Only a piece, because you asked for a piece. Videos and paused downloads work like this.']],
+      'A 200 after a long row of 401 or 403 is the line to stop at: somebody may have got in. Look at the size too. A 200 with 300 MB on a page that is normally 20 KB can be data leaving.', 'A 200 on a file like /shell.php, or on /.env, which should never be public.'],
+    [301, 'Moved', '#6df0ff', 'Wrong platform. The answer has a Location sign with the right address, and the browser takes the next train there by itself.', [['301 Moved Permanently', 'It lives there now, for good. Remember the new address.'], ['302 Found', 'It is over there for the moment. Keep using the old address.'], ['307 Temporary Redirect', 'Like 302, but the method must stay the same. A POST stays a POST.'], ['308 Permanent Redirect', 'Like 301, but the method must stay the same.']],
+      'Read the Location header, not only the code. Follow the whole chain of redirects in the proxy log.', 'An open redirect: a link starts with a website you trust, and that website forwards you to a stranger. Phishing likes this trick.'],
+    [404, 'Not Found', '#ff5fb4', 'The train asks for a platform that does not exist. The server cannot find it, or does not want to tell you that it is there.', [['404 Not Found', 'Nothing here. It does not say whether that is for now or forever.'], ['410 Gone', 'It was here, it was removed on purpose, and it will not come back.']],
+      'A few come from old links and are normal. Hundreds per minute from one address, all with different names, mean that somebody is guessing folders.', 'Look at what was asked for: /wp-admin, /.git, /backup.zip. Then check whether one of the guesses got a 200.'],
+    [403, 'Forbidden', '#ff5c6c', 'The guard understood you and still says no. Showing the same ticket again does not help.', [['403 Forbidden', 'Understood, and refused.'], ['404 instead', 'A server may answer 404 to hide that the forbidden thing exists.'], ['451 Legal Reasons', 'Blocked because of a legal demand. The number is a nod to the novel Fahrenheit 451.']],
+      'One user with many 403 is trying doors that are not theirs. It can also be a new colleague whose access was forgotten.', 'The same user, one ID higher every time: /invoice/1001, /invoice/1002. If those answer 200, the check is missing (broken access control).'],
+    [503, 'Unavailable', '#ff8a4a', 'The station is closed for now: too many trains, or repairs. It may hang out a sign that says when to come back (Retry-After).', [['503 Service Unavailable', 'Overloaded or in maintenance. Try again later.'], ['502 Bad Gateway', 'The front server asked a server behind it, and got a broken answer.'], ['504 Gateway Timeout', 'The front server asked a server behind it, and waited too long.']],
+      'With 502 and 504 the machine you see is often fine. The trouble sits one server further back.', 'A sudden wall of 503 together with a jump in requests can be a DDoS attack. It can also be a very good sale. Compare the addresses and the User-Agents.'],
+    [401, 'Unauthorized', '#c58bff', 'The name says unauthorized, but it means: I do not know who you are. Show a valid ticket first.', [['401 Unauthorized', 'No login, or the login was wrong. The answer must say how to log in (WWW-Authenticate).'], ['Not the same as 403', '401: who are you? 403: I know enough, and the answer is no.']],
+      'One 401 before a login is normal. Many from one address on one account: guessing. Many accounts with one password each: password spraying (T1110.003).', 'Find the first 200 after the row of 401. Many login pages answer 200 even when the password is wrong, so read the login log as well.'],
+    [500, 'Server Error', '#ff5c6c', 'The server stumbled over its own feet. Your train did nothing wrong, or at least the server did not expect it.', [['500 Internal Server Error', 'Something unexpected went wrong inside.'], ['501 Not Implemented', 'The server does not know this method at all.']],
+      'The access log only shows the number. The reason stands in the error log of the application, at the same second.', 'A few 500 right after strange input, such as a quote mark or ../, can be somebody testing for SQL injection or path traversal.'],
+    [429, 'Too Many', '#ffb48a', 'You were here a moment ago, and the moment before that. Slow down. The sign may say how long to wait (Retry-After).', [['429 Too Many Requests', 'Rate limiting: too many requests in a given time.'], ['Retry-After', 'A header with the waiting time.']],
+      'Good news: the brake works. See who caused it: a broken script, a scraper, or somebody guessing passwords.', 'Attackers spread the work over many addresses to stay under the limit. Count per account, not only per address.'],
+    [304, 'Not Modified', '#38b6ff', 'Your browser already has this page and only asks if it changed. It did not, so the train goes home nearly empty.', [['304 Not Modified', 'Use the copy you have.'], ['ETag', 'A fingerprint of the page. The browser shows it, and the server compares.']],
+      'Small and normal. It means that the visitor was here before, or that a cache is asking.', 'A 304 has no page in it. To know what the visitor really saw, look for the earlier 200.'],
+    [400, 'Bad Request', '#ff8a4a', 'The server cannot read this. The form is filled in wrong, so nobody even starts to work on it.', [['400 Bad Request', 'Broken syntax, wrong framing, or a strange route.'], ['405 Method Not Allowed', 'The page exists, but not for this method. The answer lists the ones that work (Allow).']],
+      'Often a buggy app. In bulk, from one address, it is a scanner sending odd shapes to see what happens.', 'Requests whose length headers contradict each other can be request smuggling: two servers in a row disagree about where one request ends.'],
+    [101, 'Switching', '#8fe9ff', 'Not an answer yet, more like a nod. Codes that start with 1 mean: keep going, the real thing is coming.', [['100 Continue', 'The start looks fine. Send the rest.'], ['101 Switching Protocols', 'Agreed, from now on we speak another protocol. WebSocket starts like this.'], ['103 Early Hints', 'The page is not ready, but you can already fetch these files.']],
+      'After a 101 the web log goes quiet, although the line stays open for hours. Everything after it is not a normal request anymore.', 'A long WebSocket to a place nobody knows can be remote control. Check the length of the connection and the program behind it.'],
+    [418, 'Teapot', '#2ee59d', 'This station only makes tea. It started as an April joke in 1998, about a pot that refuses to brew coffee, and too many people used it. So the number is reserved and has no real meaning.', [["418 I'm a teapot", 'A joke. The official list calls it unused.'], ['Made-up numbers', 'Some programs invent codes. 499 in nginx logs means that the visitor hung up before the answer came.']],
+      'Some websites answer 418 to robots they do not like. It tells you nothing about a real error.', 'An unknown number? Its first digit still counts: 4xx points at the sender, 5xx at the server.']
+  ].map(([code, short, color, text, codes, logs, check]) => ({ code, short, color, text, title: code + ' ' + short, dns: DNS_SAYS[code] || 'NOERROR', real: `HTTP status codes that start with ${String(code)[0]}: ${['wait', 'done', 'go somewhere else', 'the sender has to fix it', 'the server has to fix it'][String(code)[0] - 1]}`, cars: [...codes.map(([a, b]) => [a, color, b]), ['In the logs', '#ffffff', logs], ['What to check', '#ff8fcb', check]] }));
   /* The ways programs talk to each other. Helicopters fly the request over, banner behind them, and bring the answer back;
      "line" kinds keep a connection open instead. say: [on the way there, on the way back] */
   const APIS = [
@@ -1023,10 +1051,11 @@
   };
 
   const PAINT = [   // [bottom glow, body, shaded side, roof]
-    ['#1f7fd6', '#0c2250', '#071433', '#2c5fae'], ['#1aa6b8', '#0b2b4a', '#071b33', '#2a7f9c'],
-    ['#4a48c9', '#1a1a55', '#0e0e36', '#4b4aa8'], ['#7a3fc4', '#261650', '#160c33', '#6a45a6'],
-    ['#2468e0', '#0d1d4d', '#070f30', '#3558a8']
+    ['#2bb3ee', '#163d6c', '#0c2145', '#4f86b8'], ['#27d3c9', '#154f63', '#0b293d', '#4fa3b0'],
+    ['#6a6cf0', '#2b2e79', '#171948', '#7479cf'], ['#b25cf0', '#402d77', '#221948', '#9a74d0'],
+    ['#3f8bff', '#1d3a80', '#0f1d4a', '#5f8ad6'], ['#7fc4e8', '#3a4f76', '#1d2947', '#93aacb']
   ];
+  const TILES = ['#ff5fb4', '#6df0ff', '#c58bff', '#2ee59d', '#ff5c6c', '#ff8a4a'];
   const GLASS = ['#7fd0ff', '#4f9bff', '#7fd0ff', '#c79bff', '#ff8fd0', '#6df0c4'];
 
   function box(g, u, v, w, d, r0, r1, paint, turn, taper = 1, windows = .4) {
@@ -1040,6 +1069,7 @@
       g.fillStyle = fill; g.beginPath(); pts.forEach((p, i) => i ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1]));
       g.closePath(); g.fill(); g.strokeStyle = 'rgba(120,190,255,.22)'; g.lineWidth = .5; g.stroke();
     };
+    const haze = clamp(1 - v / (20 * DEG)) * .4;                                    // far towers fade into the light above the city
     const facing = p => (p[1][0] - p[0][0]) * (p[3][1] - p[0][1]) - (p[1][1] - p[0][1]) * (p[3][0] - p[0][0]);
     for (const [i, j, side] of [[1, 2, 1], [3, 0, 1], [0, 1, 0]]) {       // right, left, front
       const f = [lo[i], lo[j], hi[j], hi[i]];
@@ -1058,8 +1088,15 @@
                    lerp(lerp(f[0][1], f[1][1], s), lerp(f[3][1], f[2][1], s), t) - .8, 1.4, 1.7);
         g.globalAlpha = 1;
       }
+      const on = (s, t) => [lerp(lerp(f[0][0], f[1][0], s), lerp(f[3][0], f[2][0], s), t), lerp(lerp(f[0][1], f[1][1], s), lerp(f[3][1], f[2][1], s), t)];
+      if (high > 24) for (const t of [.34, .67]) { g.strokeStyle = '#04081c'; g.globalAlpha = .55; g.lineWidth = Math.max(.8, wide * .05); g.beginPath(); g.moveTo(...on(0, t)); g.lineTo(...on(1, t)); g.stroke(); g.globalAlpha = 1; }   // seams between the metal parts
+      if (!side && high > 22 && wide > 6 && roll() < .34) {                 // a lit screen on the front, with a simple shape
+        const c = TILES[Math.floor(roll() * TILES.length)], t0 = lerp(.45, .7, roll()), tall = Math.min(.24, wide * .72 / high), s0 = roll() < .5 ? .14 : .3, s1 = s0 + .56, shape = Math.floor(roll() * 3), ink = '#ffffff'; poly(g, c, [on(s0, t0), on(s1, t0), on(s1, t0 + tall), on(s0, t0 + tall)]);
+        const q = (a, b) => on(lerp(s0, s1, a), lerp(t0, t0 + tall, b)); if (shape === 0) poly(g, ink, [q(.35, .25), q(.35, .75), q(.72, .5)]); else if (shape === 1) for (const b of [.28, .5, .72]) poly(g, ink, [q(.2, b - .06), q(b > .6 ? .8 : .62, b - .06), q(b > .6 ? .8 : .62, b + .06), q(.2, b + .06)]); else poly(g, ink, [q(.5, .2), q(.76, .5), q(.5, .8), q(.24, .5)]);
+      }
+      if (haze > .02) { g.globalAlpha = haze; poly(g, '#2f8fd0', f); g.globalAlpha = 1; }
     }
-    quad(hi, paint[3]);
+    quad(hi, paint[3]); g.strokeStyle = paint[0]; g.globalAlpha = .8; g.lineWidth = .8; g.beginPath(); [...hi, hi[0]].forEach((p, i) => i ? g.lineTo(...p) : g.moveTo(...p)); g.stroke(); g.globalAlpha = 1;
   }
 
   /* People's homes: brick walls, a pitched roof, a door and warm windows, so nobody mistakes them for an office. */
@@ -1097,7 +1134,18 @@
       for (const [k, a, z] of [[1, 0, .4], [.74, .4, .74], [.46, .74, 1]]) box(g, u, v, w * k, d * k, a ? 1 + h * a : .995, 1 + h * z, paint, turn);
     } else if (kind === 5) {               // a wide lobby with a slim tower on top
       box(g, u, v, w, d, .995, 1 + h * .24, paint, turn); box(g, u, v, w * .5, d * .7, 1 + h * .24, 1 + h, paint, turn, .92);
-    } else box(g, u, v, w, d, .995, 1 + h, paint, turn);
+    } else if (kind === 6) {               // two slim machines side by side, with a bridge between them
+      const ct = Math.cos(turn), st = Math.sin(turn); for (const e of [-1, 1]) box(g, u + e * ct * w * .27 / Math.max(.4, Math.cos(v)), v + e * st * w * .27, w * .42, d * .8, .995, 1 + h * (e > 0 ? 1 : .84), paint, turn, .94);
+    } else if (kind === 7) bowlHall(g, b);
+    else box(g, u, v, w, d, .995, 1 + h, paint, turn);
+  }
+  /* A round hall, wider at the top, with light inside. */
+  function bowlHall(g, { u, v, w, d, h, paint }) {
+    const q = v + RIM, n = dir(u, v), r = Math.min(w, d) * .5, up = 1 + Math.min(h * .4, r * .62), east = [Math.cos(u), -Math.sin(u), 0], south = [-Math.sin(q) * Math.sin(u), -Math.sin(q) * Math.cos(u), Math.cos(q)], N = 22;
+    const ring = (k, at1) => Array.from({ length: N }, (_, i) => { const a = i / N * TAU; return project(n.map((c, j) => c * at1 + (east[j] * Math.cos(a) + south[j] * Math.sin(a)) * r * k)); }), lo = ring(.84, .995), hi = ring(1.08, up), deep = ring(.76, up);
+    for (let i = 0; i < N; i++) { const j = (i + 1) % N, f = [lo[i], lo[j], hi[j], hi[i]]; if ((f[1][0] - f[0][0]) * (f[3][1] - f[0][1]) - (f[1][1] - f[0][1]) * (f[3][0] - f[0][0]) <= 0) continue; poly(g, i % 2 ? paint[1] : paint[2], f); }
+    poly(g, '#b9a6e0', hi); poly(g, '#12427a', deep); const [x, y] = deep.reduce((a, p) => [a[0] + p[0] / N, a[1] + p[1] / N], [0, 0]), s = Math.abs(deep[0][0] - deep[N / 2][0]) / 2, light = g.createRadialGradient(x, y, 0, x, y, s); light.addColorStop(0, '#6df0ffcc'); light.addColorStop(1, '#6df0ff00'); poly(g, light, deep);
+    if (s > 3) for (const [a, b, c] of [[-.55, 1.15, '#dff8ff'], [.35, 1.75, '#ffd3ea']]) { g.globalAlpha = .82; rect(g, c, x + a * s - s * .42, y - b * s - s * .22, s * .84, s * .42, s * .12); poly(g, c, [[x + a * s - s * .2, y - b * s + s * .16], [x + a * s, y - b * s + s * .16], [x + a * s - s * .2, y - b * s + s * .4]]); g.globalAlpha = 1; }   // two speech bubbles made of light
   }
 
   const roofX = s => at(s.u, s.v)[0];
@@ -1388,7 +1436,7 @@
       if (c.path) {
         if (!resting && c.kind === 'worm' && time > (c.next || 0)) { const b = homes.find(q => q.state === 'open' && !q.sick && Math.hypot(q.top[0] - c.x, q.top[1] - c.y) < 30 * fit); if (b) { b.sick = time; c.next = time + 14000; ripples.push({ at: time, x: b.top[0], y: b.top[1], c: '#ff5c6c' }); } }   // a worm copies itself into a house without updates
         if (!resting && c.kind === 'hacker' && time > (c.next || 0)) { const b = homes.find(q => q.state === 'open' && Math.hypot(q.top[0] - c.x, q.top[1] - c.y) < 30 * fit); if (b) { b.report = time; c.next = time + 12000; c.hold = time + 1500; } }
-        if (!resting && c.kind === 'train') { const next = c.t + c.v * dt; if (c.path.stops.some(q => q > c.t && q <= next)) { c.dwell = time + 2600; c.hops++; } if (c.base && c.load !== c.base && time > c.opened + 30000 && !(pin && pin.it === c)) c.load = c.base; }   // stop at the station
+        if (!resting && c.kind === 'train') { const next = c.t + c.v * dt; const halt = c.path.stops.find(q => q > c.t && q <= next); if (halt) { c.dwell = time + 2600; c.hops++; const at1 = plan.stops.find(q => q.line0 === c.path && q.t === halt); c.reply = null; if (at1) { at1.rang = time; at1.by = c; c.reply = { st: at1.stop, until: time + 11000 }; } } if (c.base && c.load !== c.base && time > c.opened + 30000 && !(pin && pin.it === c)) c.load = c.base; }   // stop at the station
         if ((!resting || (!FLOATS[c.kind] && c.kind !== 'train' && hurry(c) > 1 && !waits(c))) && (FLOATS[c.kind] || c.kind === 'train' || !waits(c))) { c.t += c.v * c.way * dt * (FLOATS[c.kind] || c.kind === 'train' ? 1 : hurry(c)); if (c.kind === 'cookie') c.roll += c.v * c.way * dt * c.path.total / (5 * fit); }
         if (c.t > 1 || c.t < 0) { if (FLOATS[c.kind] || c.kind === 'train') c.t = (c.t + 1) % 1; else { c.t = clamp(c.t); c.way *= -1; } }
         [c.x, c.y] = linePoint(c.path, c.t);
@@ -1428,7 +1476,7 @@
     const point = t => { if (path.loop) t -= Math.floor(t); return t < 0 || t > 1 ? null : linePoint(path, t); };
     ctx.lineCap = 'butt'; ctx.lineJoin = 'round'; c.cars = []; const labels = [];
     for (let n = cars - 1; n >= 0; n--) {                                            // the first part of the message leads; the two MAC cars get a new color at every router
-      const label = parts[n][0], color = c.load === c.base && n < 2 ? [['#38b6ff', '#6df0ff'], ['#8fa5ff', '#c9d5f5'], ['#2ec4e5', '#b9f2ff']][c.hops % 3][n] : parts[n][1], mid = c.t + ((cars - 1) / 2 - n) * (long + gap) * unit, pts = [-.5, -.25, 0, .25, .5].map(q => point(mid + q * long * unit)); if (pts.some(q => !q)) continue;
+      const said = c.load === c.base && n === cars - 2 && c.reply && c.reply.until > time && c.base !== FRAMES[1] ? c.reply.st : null, label = said ? (c.base === FRAMES[2] ? said.dns : String(said.code)) : parts[n][0], color = said ? said.color : c.load === c.base && n < 2 ? [['#38b6ff', '#6df0ff'], ['#8fa5ff', '#c9d5f5'], ['#2ec4e5', '#b9f2ff']][c.hops % 3][n] : parts[n][1], mid = c.t + ((cars - 1) / 2 - n) * (long + gap) * unit, pts = [-.5, -.25, 0, .25, .5].map(q => point(mid + q * long * unit)); if (pts.some(q => !q)) continue;
       const line = (color, width, up, a = 1) => { ctx.globalAlpha = show * a; ctx.strokeStyle = color; ctx.lineWidth = width * k; ctx.beginPath(); pts.forEach(([x, y], i) => ctx[i ? 'lineTo' : 'moveTo'](x, y - up * k + y0)); ctx.stroke(); };
       line('#000', 11, -1.2, .5); for (const up of [1, 3]) { line(color, 8, up); line('#04081c', 8, up, .55); } line(color, 7.6, 5.4);
       if (!n) { ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = show * .9; glow('#cfe9ff', pts[4][0], pts[4][1] - 1.5 * k, 15 * k); ctx.globalCompositeOperation = 'source-over'; }
@@ -1439,6 +1487,14 @@
       ctx.save(); ctx.globalAlpha = show; ctx.translate(pts[2][0], pts[2][1] - 5.4 * k + y0); ctx.rotate(a); ctx.font = `800 ${5.2 * k}px ${SANS}`; say(ctx, label, 0, .3 * k, Math.min(5.2 * k, 5.2 * k * room / ctx.measureText(label).width), '#04081c', SANS); ctx.restore();
     }
     ctx.lineCap = 'round';
+  }
+
+  /* What a station answers: a web train gets the number, a secure train gets it in a sealed car, and DNS has codes of its own. */
+  const replyOf = c => c.base === FRAMES[1] ? 'Sealed answer (TLS)' : c.base === FRAMES[2] ? 'DNS says ' + c.reply.st.dns : c.reply.st.title;
+  const signAt = (b, h) => { const lean = clamp(b.u, -.6, .6) * .8; return [b.sx + Math.sin(lean) * h * b.k, b.sy - Math.cos(lean) * h * b.k]; };
+  function ringStations(time, show) {                                              // the hologram lights up while a train waits for its answer
+    if (show < .02) return; for (const b of plan.stops) { const age = time - b.rang; if (!(age < 2600)) continue; const [x, y] = signAt(b, 36), a = Math.sin(Math.min(1, age / 2600) * Math.PI);
+      ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = show * a * .75; glow(b.stop.color, x, y, 40 * b.k); ctx.strokeStyle = b.stop.color; ctx.lineWidth = 1.2 * b.k; if (!still) for (const q of [0, .5]) { const p = (age / 1300 + q) % 1; ctx.globalAlpha = show * a * (1 - p) * .8; ctx.beginPath(); ctx.ellipse(x, y, (14 + p * 20) * b.k, (9 + p * 12) * b.k, 0, 0, TAU); ctx.stroke(); } ctx.restore(); }
   }
 
   let captions = () => {};   // drawn after the signs, so no address covers them
@@ -1483,7 +1539,7 @@
       if (c.kind === 'cookie' && c.path) { ctx.globalAlpha = show * .8; for (let i = 1; i < 5; i++) { const [x, y] = linePoint(c.path, clamp(c.t - c.way * (5 + i * 5) * fit / c.path.total)); dot(ctx, '#d08a5a', x, y, (1.1 - i * .17) * fit); } }
     }
     const tags = []; if (!ground) captions = () => { if (show >= .02) for (const c of creatures) if (c.kind === 'train' && c.x && !out(c.x, c.y)) {   // a name tag rides above every train
-      const z = fit * Math.max(.5, 1.45 / Math.sqrt(view.s)), tag = c.dwell > time && c.load === c.base ? 'End of this link. Router: new MACs, TTL ' + (63 - c.hops % 9) : c.load.title, color = c.load.cars[0][1], [x0, y] = (c.cars || []).reduce((a, b) => b[1] < a[1] - 9 * fit ? b : a, [c.x, c.y]); ctx.font = `700 7px ${MONO}`; const w = ctx.measureText(tag).width + 25, x = onScreen(x0, w * z / 2);
+      const z = fit * Math.max(.5, 1.45 / Math.sqrt(view.s)), tag = c.dwell > time && c.load === c.base ? (c.reply ? replyOf(c) + ' \u00b7 new MACs, TTL ' : 'End of this link. Router: new MACs, TTL ') + (63 - c.hops % 9) : c.load.title, color = c.load.cars[0][1], [x0, y] = (c.cars || []).reduce((a, b) => b[1] < a[1] - 9 * fit ? b : a, [c.x, c.y]); ctx.font = `700 7px ${MONO}`; const w = ctx.measureText(tag).width + 25, x = onScreen(x0, w * z / 2);
       if (tags.some(q => Math.abs(q[0] - x) < 100 * z && Math.abs(q[1] - y) < 16 * z)) continue; tags.push([x, y]); if (shown.sky > .3 && signs.some(q => Math.abs(q.x - x) < q.def.art.inner / 2 + 48 * z && Math.abs(q.y - y + 17 * fit) < 20 * fit)) continue; ctx.save(); ctx.globalAlpha = show; ctx.translate(x, y - 7 * fit - 10 * z); ctx.scale(z, z);
       ctx.font = `700 7px ${MONO}`; rect(ctx, '#050a20ee', -w / 2, -7, w, 14, 4); ctx.strokeStyle = color; ctx.lineWidth = 1; ctx.stroke();
       [0, 1, 2].forEach(i => rect(ctx, c.load.cars[2 - i][1], -w / 2 + 4 + i * 4.6, -2.6, 3.8, 5.2, 1)); say(ctx, tag, 8, .4, 7, C.white); ctx.restore();
@@ -1611,7 +1667,7 @@
   function drawStreets(time, show, ground) {
     show *= Math.max(shown.mid, shown.small); const tiny = show, near = !ground && level > 2; if (show < .02) return; 
     if (!ground) for (const s of shouts) { const f = (time - s.at) / 1700; if (f < 1) { ctx.globalAlpha = tiny * (1 - f) * .8; ctx.strokeStyle = s.color; ctx.lineWidth = 2 * fit; ctx.beginPath(); ctx.ellipse(s.x, s.y, s.r * f, s.r * f * .62, 0, 0, TAU); ctx.stroke(); } if (time - s.at > 1100 && near && s.asker.type !== 'mover') { ctx.globalAlpha = tiny; tag('Me! ' + macOf(s.door.ip), s.door.top[0], s.door.top[1] - 15 * fit, 4.4 * fit, '#2ee59d'); } }
-    if (!ground) taken = near ? hoods.map(h => [h.x, h.y + 17 * fit * plan.size, 50 * fit, 11 * fit]) : [];
+    if (!ground) taken = [...plan.stops.filter(q => q.sx !== undefined).map(q => [...signAt(q, 36), 41 * q.k, 23 * q.k]), ...(near ? hoods.map(h => [h.x, h.y + 17 * fit * plan.size, 50 * fit, 11 * fit]) : [])];
     for (const h of hoods) {                                 // the router roundabouts
       const k = fit * plan.size; if (near) { ctx.globalAlpha = show; tag(`10.0.${h.n}.1`, h.x, h.y + 17 * k, 5.4 * fit, h.color); } if (!ground) continue; ctx.save(); ctx.globalAlpha = show; ctx.translate(h.x, h.y); const f = ((time + h.hello) % 10000) / 1500; if (f < 1) { ctx.globalAlpha = show * (1 - f) * .7; ctx.strokeStyle = h.color; ctx.lineWidth = 1.4 * fit; ctx.beginPath(); ctx.ellipse(0, 0, 14 * k + 34 * fit * f, 9 * k + 21 * fit * f, 0, 0, TAU); ctx.stroke(); ctx.globalAlpha = show; }
       { const e = h.isle.rx / 14.6 / k; ctx.scale(e, h.isle.ry / 9.4 / k); }   // exactly as wide as the island
@@ -1867,6 +1923,7 @@
     for (const [name, p] of Object.entries(PLACES)) { add(name, p.about, () => enter(name)); for (const e of p.rooms.flatMap(r => [...r.eggs, ...(r.panes || [])])) add(e.name, e.note + ' ' + flat(e.parts), () => { enter(name); const m = props.find(q => q.egg === e); if (m) visit(m); }); }
     for (const e of eggs) if (!PLACES[e.egg.name]) add(e.egg.name, e.egg.note, () => { if (inside) leaveInside(); const m = eggs.find(q => q.egg.name === e.egg.name); if (m) visit(m); });
     for (const c of COOKIES) add(c.title, c.text + ' ' + flat(c.cars), () => showCookie(c.title)); for (const p of FRAMES) add(p.title, p.text + ' ' + flat(p.cars), () => { if (inside) leaveInside(); const c = creatures.find(q => q.kind === 'train' && q.base === p) || creatures.find(q => q.kind === 'train'); if (c) { c.load = p; c.base = p; meet({ it: c, kind: 'train' }); } }); for (const p of PACKETS) add(p.title, p.text + ' ' + flat([...p.cars, p.more[0]]), () => showTrain(p.title)); for (const [key, r] of Object.entries(ROADS)) if (key !== 'eth') add(r.title, r.text + ' ' + flat(r.cars), () => showRoad(key));
+    for (const st of STATIONS) add(st.title, st.text + ' http status code response station ' + flat(st.cars), () => showStop(st)); add(MASTER_TITLE, 'http status codes quiz game station master', masterStart);
     for (const l of LINKS) add(l.title, l.real + ' ' + l.text + ' ' + flat(l.cars), () => visitLink(l));
     for (const d of AIR) add(d.title, d.real + ' ' + d.text + ' ' + flat(d.cars), () => visitAir(d));
     for (const [title, , text] of CLOUDS) add(title, text + ' ' + flat(PIECES[title]), () => { if (inside) leaveInside(); const c = clouds.find(q => q.title === title); if (c) { toSky(); visit(c); } else { found.add(title); tell(title, text, { load: { cars: PIECES[title] }, act: ['Go inside', () => enter('The Cloud')] }); } });
@@ -1893,6 +1950,44 @@
   }
   seekbox.addEventListener('submit', e => { e.preventDefault(); const text = query.value; query.value = ''; if (text.trim()) { askBox(text); if (!matchMedia('(hover: hover)').matches) query.blur(); } });
   /* Every kind of train, and a way to see each one: if it is far away, a train close by takes its place */
+  /* ---------- The stations ---------- */
+  const CLASSES = [['1xx', '#8fe9ff', 'Wait, the real answer is still coming.'], ['2xx', '#2ee59d', 'Done.'], ['3xx', '#6df0ff', 'Go somewhere else, or use your own copy.'], ['4xx', '#ff5fb4', 'Something is wrong with the request. The sender has to act.'], ['5xx', '#ff8a4a', 'Something is wrong inside the server. The owner has to act.']];
+  function callTrain(b) {                                                          // the next train on this line comes right away, with a web request on board
+    const l = b.line0, gap = c => { const d = b.t - c.t; return l.loop ? (d + 2) % 1 : d; }, list = creatures.filter(c => c.kind === 'train' && c.path === l), ahead = list.filter(c => gap(c) >= 0).sort((p, q) => gap(p) - gap(q)), c = ahead[0] || list[0]; if (!c) return;
+    c.base = c.load = FRAMES[0]; c.reply = null; c.dwell = c.hold = 0; const back = Math.min(85 / l.units, ...l.stops.filter(q => q >= 0 && q !== b.t).map(q => l.loop ? (b.t - q + 1) % 1 : b.t - q).filter(d => d > 0).map(d => d * .98)); c.t = l.loop ? (b.t - back + 1) % 1 : Math.max(.001, b.t - back);   // not past an earlier station
+    tell(b.stop.title, `Watch the pink HTTP car. The server reads it, and it turns into ${b.stop.code}. The router here also puts on two new MAC cars.`, { load: { cars: [['About ' + b.stop.code, b.stop.color, '', () => showStop(b.stop, b)], ['All stations', '#dfe6ff', '', stopMenu]] }, real: 'one HTTP request and its answer', plain: true, act: ['Send another', () => callTrain(b)] });
+  }
+  const stopCars = st => [...st.cars, ['All stations', '#dfe6ff', '', stopMenu]];
+  function showStop(st, b = closest(plan.stops.filter(q => q.stop === st))) {
+    if (inside) leaveInside(); endRide(); quiet = clock + 2500; found.add(st.title);
+    if (b) { const s = W < 700 ? 4 : 4.8; goal = keepIn({ s, x: W / 2 - b.x * s, y: H * (W < 700 ? .8 : .6) - b.y * s }); }
+    tell(st.title, st.text + (b ? '' : ' This one has no station in the city today.'), { load: { cars: stopCars(st) }, real: st.real, act: b ? ['Send a request', () => callTrain(b)] : null }); unpin();
+  }
+  function stopMenu() { endRide(); group = null; tell('Stations and their answers', 'Every station is a web server, and it answers each train with a number. The first digit says who has to act: 1 wait, 2 done, 3 go somewhere else, 4 the sender, 5 the server. A secure train gets the same answer inside its locked car, so a firewall on the way cannot read it. DNS trains get DNS codes instead.', { load: { cars: [...STATIONS.map(st => [st.title, st.color, '', () => showStop(st)]), ['You answer the trains', '#ffffff', '', () => masterStart()]] }, plain: true }); unpin(); atTop(); }
+  /* You are the station master: read the request, give the right number. */
+  const MASTER = [
+    ['GET /photos/cat.jpg\nThe picture is there, and everybody may see it.', 200, [404, 301, 401], 'All is well, so 200 and the picture.'],
+    ['GET /home\nThe page moved to /start for good.', 301, [302, 404, 200], '301 with a Location header. 302 would mean that it comes back one day.'],
+    ['GET /salaries\nNobody is logged in.', 401, [403, 404, 500], '401 asks: who are you? The visitor can log in and try again.'],
+    ['GET /salaries\nMia is logged in, but she does not work in HR.', 403, [401, 503, 200], 'You know who she is, and the answer is still no. Some servers say 404 here, to hide that the page exists.'],
+    ['GET /old-menu.pdf\nThere is no such file, and nobody remembers one.', 404, [410, 403, 500], '404. You would use 410 only when you know that it was removed for good.'],
+    ['POST /login\nThe same address tried 300 passwords in one minute.', 429, [200, 503, 404], '429 slows it down. Then look for one login that worked.'],
+    ['GET /cart\nYour own program crashed on an empty shopping cart.', 500, [400, 404, 503], 'The request was fine and your code was not, so it is a 5xx.'],
+    ['GET /news\nYou are the front server. The server behind you does not answer in time.', 504, [502, 404, 408], '504: waited too long. 502 would mean that a broken answer came back.'],
+    ['GET /logo.png\nThe browser has a copy and asks if it is still fresh. It is.', 304, [200, 204, 301], '304 without the picture. It saves a whole trip full of data.'],
+    ['POST /accounts\nYou made the new account.', 201, [200, 202, 304], '200 would work too, but 201 says it exactly: something new exists now.'],
+    ['GET /tickets\nToo many visitors at once. In ten minutes it will be calm.', 503, [500, 429, 404], '503 with Retry-After. 429 is for one visitor who asks too much.'],
+    ['DELETE /menu\nThe page exists, but it can only be read.', 405, [403, 404, 400], '405, and the Allow header lists what works, such as GET.']
+  ];
+  const master = { list: [], i: 0, right: 0 }, MASTER_TITLE = 'You answer the trains';
+  function masterStart() { if (inside) leaveInside(); endRide(); Object.assign(master, { list: shuffle([...MASTER]).slice(0, 6), i: 0, right: 0 }); found.add(MASTER_TITLE); masterAsk(); }
+  function masterAsk() {
+    const q = master.list[master.i]; quiet = clock + 1e9;
+    if (!q) { tell(MASTER_TITLE, `${master.right} of 6 right. ${master.right === 6 ? 'Not one train was sent the wrong way.' : 'The trick: first pick the digit in front, then the exact number.'}`, { plain: true, real: 'choosing the right HTTP status code', load: { cars: CLASSES }, act: ['Play again', masterStart] }); quiet = clock + 2500; return; }
+    const color = n => CLASSES[Math.floor(n / 100) - 1][1]; tell(MASTER_TITLE, q[0] + '\nWhat do you answer?', { plain: true, real: 'choosing the right HTTP status code', load: { cars: shuffle([q[1], ...q[2]]).map(n => [String(n), color(n), '', () => masterSays(n)]) } }); note.children[3].textContent = `Train ${master.i + 1} of 6 \u00b7 ${master.right} right`;
+  }
+  function masterSays(n) { const q = master.list[master.i], ok = n === q[1]; if (ok) master.right++; master.i++; tell(MASTER_TITLE, (ok ? 'Right, ' : `Not ${n}. `) + (ok ? q[1] + '. ' : 'Better: ' + q[1] + '. ') + q[3], { plain: true, real: 'choosing the right HTTP status code', act: [master.i < 6 ? 'Next train' : 'How did I do?', masterAsk] }); note.children[3].textContent = `${master.right} right so far`; }
+
   const trainChips = () => PACKETS.map(p => [p.title, p.cars[0][1], '', () => showTrain(p.title)]);
   function showTrain(title) {
     if (inside) leaveInside(); road = 'eth'; const all = creatures.filter(c => c.kind === 'train'), here = (x, y) => x > 60 * fit && x < W - 60 * fit && y > H * .68 && y < world - 40 * fit; let near = all.filter(c => c.x && here(c.x, c.y));
@@ -1900,9 +1995,9 @@
     const c = closest(near.filter(q => q.load.title === title)) || closest(near) || all[0]; if (!c) return; const load = PACKETS.find(p => p.title === title) || c.base;
     c.load = load; c.opened = clock; found.add(ROADS.eth.title); meet({ it: c, kind: 'train' });
   }
-  function trainMenu() { endRide(); group = null; road = 'eth'; tell('All the trains', 'Every train on the map is one whole frame, with all layers packed inside. At a station the cable ends: a router takes off the two MAC cars and puts on new ones. Here you can open one layer at a time. An HTTP Request asks for a page and an HTTP Response answers. A DNS Query looks up a name. A TCP Segment keeps the pieces in order, an IP Packet crosses the world and an Ethernet Frame crosses one cable. HTTP rides in TCP, TCP in IP, and IP in the frame.', { load: { cars: trainChips() }, plain: true }); unpin(); atTop(); }
+  function trainMenu() { endRide(); group = null; road = 'eth'; tell('All the trains', 'Every train on the map is one whole frame, with all layers packed inside. At a station the cable ends: a router puts on two new MAC cars, and the web server there answers with a code, like 200 or 404. Here you can open one layer at a time. An HTTP Request asks for a page and an HTTP Response answers. A DNS Query looks up a name. A TCP Segment keeps the pieces in order, an IP Packet crosses the world and an Ethernet Frame crosses one cable. HTTP rides in TCP, TCP in IP, and IP in the frame.', { load: { cars: trainChips() }, plain: true }); unpin(); atTop(); }
   /* The buttons in views 3 and 4: go to the nearest one of its kind */
-  const roadChips = v => ({ load: { cars: [...(v === 4 ? trainChips() : []), ...Object.entries(ROADS).filter(([key, r]) => r.view === v && key !== 'eth').map(([key, r]) => [r.title, r.color, '', () => showRoad(key)]), ...(v === 3 ? [['Trains', '#dfe6ff', '', trainMenu], ['Search engine', '#ff8a4a', '', () => showHunt(0)]] : [['Cookies', '#ffb48a', '', cookieMenu]]), ['Rush Hour', '#ff8fcb', '', () => startRush()], ['Go inside', '#ffffff', '', () => placeMenu()], ['Search', '#ff8a4a', '', () => askBox()]] }, plain: true });
+  const roadChips = v => ({ load: { cars: [...(v === 4 ? trainChips() : []), ...Object.entries(ROADS).filter(([key, r]) => r.view === v && key !== 'eth').map(([key, r]) => [r.title, r.color, '', () => showRoad(key)]), ...(v === 3 ? [['Trains', '#dfe6ff', '', trainMenu], ['Stations', '#2ee59d', '', stopMenu], ['Search engine', '#ff8a4a', '', () => showHunt(0)]] : [['Stations', '#2ee59d', '', stopMenu], ['Cookies', '#ffb48a', '', cookieMenu]]), ['Rush Hour', '#ff8fcb', '', () => startRush()], ['Go inside', '#ffffff', '', () => placeMenu()], ['Search', '#ff8a4a', '', () => askBox()]] }, plain: true });
   function showRoad(key) {
     const m = marks[key], r = ROADS[key], go = (x, y) => { m.x = x; m.y = y; }; if (inside) leaveInside(); if (!m) return; m.act = null; m.van = null; road = key;
     if (key === 'eth') return showTrain('Ethernet Frame');
@@ -2420,7 +2515,7 @@
       n.bridge = true;
       for (const { d, e, side } of n.over) { const l = Math.min(d[2], (WET * 1.2 + 4 * size) / Math.abs(side)), w = (e.half - 2.2 * size) / 2 + 4.8 * size, line = [[n.x, n.y], [n.x + d[0] * l, n.y + d[1] * l]]; ribbon(bridges, line, w); for (const o of [-w, w]) draw(edges, way(line, o)); draw(dashes, way(line)); }
     }
-    const names = shuffle(STATIONS), stops = [], piers = new Path2D(), parapets = new Path2D(), pierSteel = new Path2D(), pierTies = new Path2D();
+    const stops = [], piers = new Path2D(), parapets = new Path2D(), pierSteel = new Path2D(), pierTies = new Path2D();
     const rails = tracks.map(l => {
       const o = { loop: l.loop, corner: 13 * size }, line = way(l.at, 0, o), bed = new Path2D(), steel = new Path2D(), ties = new Path2D(), n = l.at.length;
       ribbon(bed, l.at, 7.4 * size, o); for (const w of [-2.7, 2.7]) draw(steel, way(l.at, w * size, o));
@@ -2432,7 +2527,7 @@
         if (!seg || top > 1e5) return -1; const { X, Y, dx, dy } = seg, up = dx > 0 ? 1 : -1;
         const [x, y] = spot(X, Y); let near = 1e9, t = 0; for (let q = 0; q <= line.N; q++) { const e = Math.hypot(line.pts[q * 2] - x, line.pts[q * 2 + 1] - y); if (e < near) { near = e; t = q / line.N; } }
         const P = (f, o) => spot(X + dx * f * size + dy * up * o * size, Y + dy * f * size - dx * up * o * size);
-        if (top < 85 && x > 30 * fit && x < W - 30 * fit) stops.push({ ...stand(X + dy * up * 11.5 * size, Y - dx * up * 11.5 * size), stop: names.pop() || 'Main St', color: l.color, k: .72 * fit * (wide ? 1 : .85), floor: [P(-16, 8.6), P(16, 8.6), P(16, 14.6), P(-16, 14.6)], line: [P(-15.4, 9.5), P(15.4, 9.5)], roof: [P(-11, 9.6), P(11, 9.6), P(11, 15.2), P(-11, 15.2)], posts: [P(-9, 13.4), P(9, 13.4)], seat: [P(-5, 13), P(5, 13)], track: [P(-16, 0), P(16, 0)] });
+        if (top < 85 && x > 30 * fit && x < W - 30 * fit) stops.push({ ...stand(X + dy * up * 11.5 * size, Y - dx * up * 11.5 * size), stop: true, t, line0: line, color: l.color, k: .72 * fit * (wide ? 1 : .85), floor: [P(-16, 8.6), P(16, 8.6), P(16, 14.6), P(-16, 14.6)], line: [P(-15.4, 9.5), P(15.4, 9.5)], roof: [P(-11, 9.6), P(11, 9.6), P(11, 15.2), P(-11, 15.2)], posts: [P(-9, 13.4), P(9, 13.4)], seat: [P(-5, 13), P(5, 13)], track: [P(-16, 0), P(16, 0)] });
         return t;
       });
       /* the tracks get their own bridge wherever they meet the river */
@@ -2440,6 +2535,7 @@
       for (const pts of wetRun) if (pts.length > 1 && pts.every(p => front(vec(...p)))) { ribbon(piers, pts, 9.6 * size); for (const w of [-9.6, 9.6]) draw(parapets, way(pts, w * size)); for (const w of [-2.7, 2.7]) draw(pierSteel, way(pts, w * size)); for (let i = 1; i < pts.length; i++) { const [dx, dy, len] = turnTo(pts[i - 1], pts[i]); for (let e = 0; e < len; e += 5.6 * size) { const X = pts[i - 1][0] + dx * e, Y = pts[i - 1][1] + dy * e; pierTies.moveTo(...spot(X - dy * 4.6 * size, Y + dx * 4.6 * size)); pierTies.lineTo(...spot(X + dy * 4.6 * size, Y - dx * 4.6 * size)); } } }
       return Object.assign(line, { color: l.color, bed, steel, ties });
     });
+    { const deck = shuffle(STATIONS.slice(0, stops.length)); stops.forEach((q, n) => { q.stop = deck[n % deck.length]; }); }   // the most important answers always have a station
     /* level crossings: planks over the tracks, and a gate on every side */
     const planks = new Path2D(), plankEdge = new Path2D(), level1 = crossings.filter(({ n, ways }) => front(vec(n.x, n.y)) && ways.every(w => !w.e.no)).map(({ n, ways }) => {
       const [x, y] = spot(n.x, n.y), gates = ways.map(({ d, e, side }) => {
@@ -2640,7 +2736,7 @@ if (c.use === 'park' || c.use === 'star') { c.color = C.grass; c.look = c.use; c
             if (inside(X, Y) < deep * .46 || built.some(b => Math.hypot(b[0] - X, b[1] - Y) < (b[2] + size) * .47)) continue; if (Math.random() > (village ? .94 : .97)) continue; const before = blocks.length;
             if (village) { const wide1 = Math.min(w * .8, rand(9, 13.5) * z), deep1 = Math.min(deep * .74, rand(8.5, 12) * z); put(X, Y, wide1, deep1, rand(8.5, 14) * z * (egg ? .85 : 1), main, 'home', Math.atan2(e.dy, e.dx)); if (blocks.length > before) built.push([X, Y, size, e]); continue; }
             const low = Math.random() < .6 ? rand(7, 13) : rand(12, 24), h = lerp(low * (e.ny < -.5 ? .7 : 1.1), rand(16, 58) + (Math.random() < .2 ? rand(10, 36) : 0), clamp(core * 1.25)) * near * rand(.6, 1.45), tall = egg ? Math.min(h, 12) : c.calm ? Math.min(h, 15) : h;
-            put(X, Y, Math.min(w, size) * rand(.84, .94), deep * rand(.76, .88), tall, Math.random() < .75 ? main : pick(PAINT), pick(core > .4 ? [0, 0, 1, 2, 3, 4, 5] : [0, 0, 0, 1, 3, 4, 5]), Math.atan2(e.dy, e.dx)); if (blocks.length > before) built.push([X, Y, size]);
+            put(X, Y, Math.min(w, size) * rand(.84, .94), deep * rand(.76, .88), tall, Math.random() < .75 ? main : pick(PAINT), pick(core > .4 ? [0, 0, 1, 2, 3, 4, 5, 6, 6] : [0, 0, 1, 3, 4, 5, 6, 7]), Math.atan2(e.dy, e.dx)); if (blocks.length > before) built.push([X, Y, size]);
           }
         }
       };
@@ -2712,11 +2808,12 @@ if (c.use === 'park' || c.use === 'star') { c.color = C.grass; c.look = c.use; c
         const [X, Y, a] = m.kerb, half = (text.length * 2.3 + 6) * k * plan.size, spot = plan.stand(X, Y, a), L = (text.length * 2.25 + 5) * k * fit; let ok = true;
         for (let q = -4; ok && q <= 4; q++) {
           const x = X + Math.cos(a) * half * q / 4, y = Y + Math.sin(a) * half * q / 4, sx = spot.x + Math.cos(spot.slope) * L * q / 4, sy = spot.y + Math.sin(spot.slope) * L * q / 4;
-          if (plan.clear(x, y) < 3 * plan.size || rails1.some(p => Math.abs(p[0] - sx) < 8 * fit && Math.abs(p[1] - sy) < 8 * fit) || plan.circles.some(c => Math.hypot(c.x - x, c.y - y) < 25 * plan.size) || plan.cells.some(c => Math.abs(c.X - x) < 160 * plan.size && Math.abs(c.Y - y) < 160 * plan.size && c.within(x, y) > 5 * plan.size) || eggs.some(e => Math.abs(e.x - sx) < 30 * e.k && sy > e.y - 56 * e.k && sy < e.y + 12 * e.k) || plan.stops.some(s => Math.abs(s.x - sx) < 34 * fit && sy > s.y - 34 * fit && sy < s.y + 10 * fit)) ok = false;
+          if (plan.clear(x, y) < 3 * plan.size || rails1.some(p => Math.abs(p[0] - sx) < 8 * fit && Math.abs(p[1] - sy) < 8 * fit) || plan.circles.some(c => Math.hypot(c.x - x, c.y - y) < 25 * plan.size) || plan.cells.some(c => Math.abs(c.X - x) < 160 * plan.size && Math.abs(c.Y - y) < 160 * plan.size && c.within(x, y) > 5 * plan.size) || eggs.some(e => Math.abs(e.x - sx) < 30 * e.k && sy > e.y - 56 * e.k && sy < e.y + 12 * e.k) || plan.stops.some(s => Math.abs(s.x - sx) < 34 * fit && sy > s.y - 56 * fit * .72 && sy < s.y + 24 * fit) || eggs.some(e => Math.abs(e.x - sx) < 34 * e.k && sy >= e.y + 12 * e.k && sy < e.y + 24 * fit * k)) ok = false;
         }
-        if (ok && !plan.signs.some(s => Math.abs(s.x - spot.x) < 110 * fit && Math.abs(s.y - spot.y) < 30 * fit)) { plan.signs.push({ text, k, ...spot }); return; }
+        if (ok && !plan.signs.some(s => Math.abs(s.x - spot.x) < 110 * fit && Math.abs(s.y - spot.y) < 30 * fit)) { plan.signs.push({ text, ...spot, k }); return; }
       }
     });
+    plan.signs.forEach(q => blocks.push({ ...q, board: true })); blocks.sort((a, b) => a.v - b.v);
     { const taken = b => b.circle !== undefined && hoods.some(h => h.at === b.circle); blocks = blocks.filter(b => !taken(b)); decor = decor.filter(b => !taken(b)); }   // a router takes the place of the fountain
 
     base = paint({ s: 1, x: 0, y: 0 }, W, world, Math.min(dpr * 1.25, 3800 / W, 3800 / world)); detail = null;
@@ -2783,12 +2880,25 @@ if (c.use === 'park' || c.use === 'star') { c.color = C.grass; c.look = c.use; c
   }
   const drift = (c, time) => [c.x + Math.sin(time / 7000 + c.o) * 9 * fit, c.y + Math.sin(time / 3100 + c.o * 2) * 3 * fit];
 
-  /* A station: shelter, bench and a sign with the stop's name. */
+  /* A neighborhood sign on two posts: the name on one half, its network on the other. */
+  const PAIRS = [['#2ec4e5', '#ff5fb4'], ['#8a5cff', '#2ee59d'], ['#ff5c6c', '#38b6ff'], ['#ff8fcb', '#8a5cff'], ['#2ee59d', '#38b6ff'], ['#ff8a4a', '#8a5cff']];
+  function billboard(g, b) {
+    const [, name1, net] = b.text.match(/^(.*) (10\.\S+)$/), pair = PAIRS[(+net.split('.')[2] / 10 - 1) % PAIRS.length], lean = clamp(b.u, -.6, .6) * .8; g.save(); g.translate(b.x, b.y); g.rotate(lean); g.scale(b.k * fit, b.k * fit);
+    g.font = `800 7px ${SANS}`; const a = g.measureText(name1).width + 9; g.font = `700 6px ${MONO}`; const c = g.measureText(net).width + 9, w = a + c, x = -w / 2; for (const q of [-.32, .32]) rect(g, '#5a6ba8', q * w - .8, -14, 1.6, 15);
+    rect(g, '#04081c', x - 1.2, -26.2, w + 2.4, 13.4, 2.4); rect(g, pair[0], x, -25, a, 11, 1.6); rect(g, pair[1], x + a, -25, c, 11, 1.6); say(g, name1, x + a / 2, -19.2, 7, '#04081c', SANS); say(g, net, x + a + c / 2, -19.2, 6, '#04081c'); g.restore();
+  }
+  /* A station: platform, shelter and bench, and above the roof a hologram with the answer it gives. */
+  const MARKS = {   // a small sign for each family of codes
+    1: g => { for (const x of [-4, 0, 4]) { g.moveTo(x, 0); g.lineTo(x + .01, 0); } }, 2: g => { g.moveTo(-4, 0); g.lineTo(-1, 3); g.lineTo(5, -4); }, 3: g => { g.moveTo(-5, 3); g.quadraticCurveTo(-4, -2, 4, -2); g.moveTo(1, -5); g.lineTo(4.4, -2); g.lineTo(1, 1); },
+    4: g => { g.moveTo(-3.6, -3.6); g.lineTo(3.6, 3.6); g.moveTo(3.6, -3.6); g.lineTo(-3.6, 3.6); }, 5: g => { g.moveTo(1, -5); g.lineTo(-2.4, 0); g.lineTo(2, .4); g.lineTo(-1.4, 5); } };
   function station(g, b) {
-    const k = b.k, lean = clamp(b.u, -.6, .6) * .8, up = ([x, y], h) => [x + Math.sin(lean) * h * k, y - Math.cos(lean) * h * k], slab = (q, lo, hi, side, top) => { const a = q.map(p => up(p, lo)), c = q.map(p => up(p, hi)); for (let i = 0; i < 4; i++) { const j = (i + 1) % 4; poly(g, side, [a[i], a[j], c[j], c[i]]); } poly(g, top, c); };
-    slab(b.floor, 0, 2.4, '#182250', '#3d4f98'); wire(g, C.white, 1 * k, b.line.map(p => up(p, 2.5))); for (const p of b.posts) wire(g, C.grey, 1.5 * k, [up(p, 2), up(p, 15)]); wire(g, '#7d90c9', 2.4 * k, b.seat.map(p => up(p, 5.4)));
-    slab(b.roof, 14, 16, '#04081c', b.color); const [x, y] = up([(b.roof[0][0] + b.roof[2][0]) / 2, (b.roof[0][1] + b.roof[2][1]) / 2], 24);
-    g.font = `700 ${6 * k}px ${MONO}`; const w = g.measureText(b.stop).width + 7 * k; rect(g, C.dark, x - w / 2, y - 4.6 * k, w, 9.2 * k, 2 * k); g.strokeStyle = b.color; g.lineWidth = .9 * k; g.stroke(); say(g, b.stop, x, y + .2 * k, 6 * k, C.white);
+    const k = b.k, st = b.stop, c = st.color, lean = clamp(b.u, -.6, .6) * .8, up = ([x, y], h) => [x + Math.sin(lean) * h * k, y - Math.cos(lean) * h * k], slab = (q, lo, hi, side, top) => { const a = q.map(p => up(p, lo)), c = q.map(p => up(p, hi)); for (let i = 0; i < 4; i++) { const j = (i + 1) % 4; poly(g, side, [a[i], a[j], c[j], c[i]]); } poly(g, top, c); };
+    slab(b.floor, 0, 2.4, '#182250', '#3d4f98'); wire(g, c, 1.3 * k, b.line.map(p => up(p, 2.5))); for (const p of b.posts) wire(g, C.grey, 1.5 * k, [up(p, 2), up(p, 15)]); wire(g, '#7d90c9', 2.4 * k, b.seat.map(p => up(p, 5.4)));
+    const mid = [0, 1].map(i => b.roof.reduce((a, p) => a + p[i], 0) / 4), small = b.roof.map(p => p.map((v, i) => lerp(mid[i], v, .5)));
+    slab(b.roof, 14, 16.4, '#04081c', '#8fa5d8'); wire(g, c, .9 * k, [...b.roof, b.roof[0]].map(p => up(p, 16.4))); slab(small, 16.4, 19, '#26346e', c); [b.sx, b.sy] = mid;
+    const foot = up(mid, 19), head = up(mid, 28), wing = 15 * k, beam = g.createLinearGradient(0, foot[1], 0, up(mid, 48)[1]); beam.addColorStop(0, c + 'b0'); beam.addColorStop(1, c + '00'); poly(g, beam, [[foot[0] - 2.5 * k, foot[1]], [foot[0] + 2.5 * k, foot[1]], [up(mid, 50)[0] + wing, up(mid, 50)[1]], [up(mid, 50)[0] - wing, up(mid, 50)[1]]]);
+    g.save(); g.translate(...up(mid, 36)); g.rotate(lean * .5); g.scale(k, k); rect(g, '#050a20d8', -19, -9.5, 38, 20, 3); g.strokeStyle = c; g.lineWidth = .9; g.stroke();
+    g.shadowColor = c; g.shadowBlur = 7 * k; g.lineCap = 'round'; strokes(g, c, 2, () => { g.save(); g.translate(-12, -1.8); g.scale(.8, .8); MARKS[String(st.code)[0]](g); g.restore(); }); say(g, String(st.code), 4.6, -1.6, 12.5, '#ffffff', SANS); g.shadowBlur = 0; say(g, st.short, 0, 7, 4.6, c, SANS); g.restore();
   }
 
   /* ---------- The underworld ----------
@@ -5161,7 +5271,7 @@ if (c.use === 'park' || c.use === 'star') { c.color = C.grass; c.look = c.use; c
       for (const b of blocks) {
         const tall = b.k ? 75 * b.k : b.h * R * 1.4 + 20;
         if (b.x < seen.l - 60 * fit - tall * .6 || b.x > seen.r + 60 * fit + tall * .6 || b.y < seen.t - 40 * fit || b.y - tall > seen.b) continue;
-        if (b.stop) station(g, b); else if (b.k) { g.save(); place(g, b); if (b.egg) b.egg.draw(g); else TOWN[b.prop](g, b.n); g.restore(); } else building(g, b);
+        if (b.board) billboard(g, b); else if (b.stop) station(g, b); else if (b.k) { g.save(); place(g, b); if (b.egg) b.egg.draw(g); else TOWN[b.prop](g, b.n); g.restore(); } else building(g, b);
       }
     })) };
   }
@@ -5171,10 +5281,32 @@ if (c.use === 'park' || c.use === 'star') { c.color = C.grass; c.look = c.use; c
     g.transform(Math.cos(flat), Math.sin(flat), -Math.sin(lean), Math.cos(lean), 0, 0); g.scale(e.k, e.k);
   };
 
+  /* Behind the horizon the city goes on: three rows of towers in the haze, the farthest one the palest. */
+  function farCity(g) {
+    const r = seeded(4711), span = Math.asin(clamp(W * .56 / edgeR, 0, 1)); g.save(); g.lineCap = 'butt';
+    for (const [row, body, edge, tallest, gap] of [[0, '#1d5f96', '#3fa2d8', 118, 1.1], [1, '#174a80', '#3488c8', 86, 1.25], [2, '#10325f', '#2f78bd', 58, 1.4]]) for (let a = -span; a < span;) {
+      const w = lerp(9, 25, r()) * fit, h = lerp(.25, 1, Math.pow(r(), 1.7)) * tallest * fit, mid = a + w / 2 / edgeR, cut = Math.floor(r() * 4), lit = r(); a += w * gap * lerp(1, 1.7, r()) / edgeR;
+      g.save(); g.translate(cx + Math.sin(mid) * edgeR, cy - Math.cos(mid) * edgeR); g.rotate(mid); const f = g.createLinearGradient(0, 4, 0, -h); f.addColorStop(0, edge); f.addColorStop(.35, body); f.addColorStop(1, body + 'b0'); g.fillStyle = f; g.globalAlpha = .5 + row * .14;
+      g.fillRect(-w / 2, -h, w, h + 6 * fit); if (cut === 1) g.fillRect(-w * .28, -h * 1.16, w * .56, h * .17); else if (cut === 2) { g.fillRect(-w * .3, -h * 1.1, w * .2, h * .11); g.fillRect(w * .08, -h * 1.2, w * .24, h * .21); } else if (cut === 3) g.fillRect(-fit * .5, -h * 1.28, fit, h * .3);
+      g.fillStyle = '#9fe4ff'; g.globalAlpha *= .45; for (let y = 6 * fit; y < h - 4 * fit; y += 5 * fit) for (let x = -w / 2 + 2.5 * fit; x < w / 2 - 2 * fit; x += 4 * fit) if (r() < .2) g.fillRect(x, -y, 1.3 * fit, 1.5 * fit);
+      if (lit < .12) { g.globalAlpha = .75; g.fillStyle = TILES[Math.floor(lit * 50) % 6]; g.fillRect(-w * .3, -h * .8, w * .6, w * .5); } g.restore();
+    }
+    const fog = g.createRadialGradient(cx, cy, edgeR * .995, cx, cy, edgeR + 80 * fit); fog.addColorStop(0, 'rgba(70,210,235,.55)'); fog.addColorStop(.35, 'rgba(50,140,225,.2)'); fog.addColorStop(1, 'rgba(60,90,220,0)'); g.fillStyle = fog; g.fillRect(0, 0, W, world); g.restore();
+  }
+
+  /* Streams of light on the 10G highways: from far away, this is the traffic you see. */
+  function drawStreams(time, show) {
+    if (show < .02 || !hoods.length) return; if (streams.of !== links2) { streams = { of: links2, list: [...links2.filter(l => l.fast && l.mid).map(l => l.mid), ...gates.filter(q => q.mid).map(q => q.mid)].map(l => { const p = new Path2D(); for (let i = 0; i < l.pts.length; i += 2) p.lineTo(l.pts[i], l.pts[i + 1]); return p; }) }; }
+    const u = plan.size * fit, t = still ? 0 : time / 26; ctx.save(); ctx.lineCap = 'round'; ctx.globalCompositeOperation = 'lighter';
+    for (const [color, dash, way, w, a] of [['#38b6ff', [], 0, 9, .16], ['#9fefff', [.1, 5.5, .1, 9, 3, 7], -1, 2.1, .95], ['#ff8fd0', [.1, 13, .1, 6, 2, 16], .7, 1.7, .8]]) { ctx.globalAlpha = show * a; ctx.strokeStyle = color; ctx.lineWidth = w * u; ctx.setLineDash(dash.map(q => q * fit)); ctx.lineDashOffset = way * t * fit; for (const p of streams.list) ctx.stroke(p); }
+    ctx.restore();
+  }
+  let streams = {};
+
   function paintGround(g) {
     const air = g.createRadialGradient(cx, cy, R * .97, cx, cy, R * 1.2);
-    air.addColorStop(0, 'rgba(40,150,190,.4)'); air.addColorStop(.25, 'rgba(24,90,190,.18)'); air.addColorStop(1, 'rgba(10,40,120,0)');
-    g.fillStyle = air; g.fillRect(0, 0, W, world);
+    air.addColorStop(0, 'rgba(46,190,225,.62)'); air.addColorStop(.18, 'rgba(38,120,220,.3)'); air.addColorStop(.5, 'rgba(90,60,200,.12)'); air.addColorStop(1, 'rgba(10,40,120,0)');
+    g.fillStyle = air; g.fillRect(0, 0, W, world); farCity(g);
     g.beginPath(); g.arc(cx, cy, edgeR, 0, TAU);
     const ground = g.createLinearGradient(0, cy - edgeR, 0, world);
     ground.addColorStop(0, '#052015'); ground.addColorStop(.15, '#03140d'); ground.addColorStop(.5, '#020e09'); ground.addColorStop(1, '#020a07');
@@ -5209,9 +5341,6 @@ if (c.use === 'park' || c.use === 'star') { c.color = C.grass; c.look = c.use; c
       g.globalAlpha = 1; g.strokeStyle = '#2a356b'; g.lineWidth = 1.5 * fit; g.stroke(l.ties); g.strokeStyle = '#7d8fd0'; g.lineWidth = .9 * fit; g.stroke(l.steel);
     }
     g.fillStyle = '#1c2756'; g.fill(board.planks); g.strokeStyle = '#7fa6e6'; g.lineWidth = .9 * fit; g.stroke(board.plankEdge); g.strokeStyle = '#9fb0ea'; for (const l of plan.rails) g.stroke(l.steel);
-    for (const q of plan.signs) {                                                    // district names, printed on the street like labels on a board
-      g.save(); g.translate(q.x, q.y); g.rotate(q.slope); g.scale(q.k, q.k); g.font = `700 ${7.5 * fit}px ${MONO}`; const w = g.measureText(q.text).width + 10 * fit; rect(g, '#020e09', -w / 2, -5 * fit, w, 10 * fit, 2); say(g, q.text, 0, .4 * fit, 7.5 * fit, '#5fd6a4'); g.restore();
-    }
     g.restore();
   }
 
@@ -5309,7 +5438,7 @@ if (c.use === 'park' || c.use === 'star') { c.color = C.grass; c.look = c.use; c
     ctx.lineWidth = 1.3 * fit; ctx.strokeStyle = '#3f86c8'; ctx.globalAlpha = .55 * show;      // ripples on the river
     [...river.waves, ...river.south.waves].forEach((w, i) => { i %= 5; ctx.setLineDash([[16, 9, 22, 12, 14][i] * fit, [90, 130, 160, 110, 140][i] * fit]); ctx.lineDashOffset = -time / [150, 120, 170, 130, 140][i] * fit; trace(w, 0, 1); ctx.stroke(); });
     ctx.setLineDash([]);
-    stepLife(time, dt); drawLife(time, show, true, seen, true); drawBridges(show); drawStreets(time, show, true); drawCrossings(time, show, seen, true); drawLife(time, show, true, seen); drawRoads(time, show, true); drawCrossings(time, show, seen, false);
+    drawStreams(time, show * Math.max(shown.sky, shown.big * .8)); stepLife(time, dt); drawLife(time, show, true, seen, true); drawBridges(show); drawStreets(time, show, true); drawCrossings(time, show, seen, true); drawLife(time, show, true, seen); drawRoads(time, show, true); drawCrossings(time, show, seen, false);
     part('city');
     for (const m of eggs) {
       if (m.x < l - 70 || m.x > l + W / view.s + 70 || m.y < t0 - 20 || m.y > t0 + H / view.s + 80) continue;
@@ -5318,7 +5447,7 @@ if (c.use === 'park' || c.use === 'star') { c.color = C.grass; c.look = c.use; c
       if (wink > .03 && !found.has(m.egg.name)) { ctx.globalAlpha = wink; star(ctx, '#ffffff', m.x, m.y - 52 * m.k, 7 * thin * fit); }   // a glint: something is hidden here
     }
 
-    drawLife(time, show, false, seen); drawStreets(time, show, false); drawRoads(time, show, false); captions(); drawRush(time, thin); drawPlugs(time, show * shown.big * (flow === 'ai' || (!flow && W >= 700) ? 1 : 0)); if (!exploring) scan();
+    drawLife(time, show, false, seen); drawStreets(time, show, false); drawRoads(time, show, false); ringStations(time, show); captions(); drawRush(time, thin); drawPlugs(time, show * shown.big * (flow === 'ai' || (!flow && W >= 700) ? 1 : 0)); if (!exploring) scan();
 
     /* the sky layer: a few connections, each from one real end to the other */
     const fast = dim * shown.sky * clamp((time - 600) / 1600); if (fast > .01) drawLinks(time, fast, thin);
@@ -5396,6 +5525,7 @@ if (c.use === 'park' || c.use === 'star') { c.color = C.grass; c.look = c.use; c
   function leave(page) { document.body.classList.add('leaving'); setTimeout(() => { location.href = page; }, still ? 0 : 480); }
 
   const SOURCES = [
+    { org: 'IETF RFC 9110', year: '2022', color: '#2ee59d', what: 'The official meaning of the HTTP codes at the train stations, chapter 15. RFC 6585 has 429, RFC 7725 has 451 and RFC 8297 has 103.', url: 'https://www.rfc-editor.org/rfc/rfc9110#section-15' },
     { org: 'Microsoft Entra', year: '2026', color: '#38b6ff', what: 'Device code flow: what it is for, and the advice to block it wherever possible. Used for the Borrowed Code.', url: 'https://learn.microsoft.com/en-us/entra/identity/conditional-access/concept-authentication-flows' },
     { org: 'Trend Micro', year: '2026', color: '#ff5c6c', what: 'Device code phishing in practice, and what to search for in the sign-in logs.', url: 'https://www.trendmicro.com/en_us/research/26/g/device-code-phishing.html' },
     { org: 'IETF RFC 8628', year: '2019', color: '#6df0ff', what: 'The device login with a short code. Chapter 5.4 already warned about this kind of phishing.', url: 'https://www.rfc-editor.org/rfc/rfc8628' },
@@ -5440,7 +5570,7 @@ if (c.use === 'park' || c.use === 'star') { c.color = C.grass; c.look = c.use; c
     ['The world', '#38b6ff', [['explore', 'look around the city'], ['places', 'everything you can walk into'], ['search password', 'search this world'], ['traffic dns', 'see one kind of traffic'], ['ride', 'ride along with a packet'], ['visit', 'knock on any door']]],
     ['The sky', '#6df0ff', [['providers', 'who brings the internet home'], ['satellites', 'internet from space'], ['race', 'sea cable against satellites'], ['connections', 'what each line in the sky is'], ['cloud', 'look inside the cloud'], ['datacenter', 'where the cloud lives'], ['blackout', 'cut its power'], ['outages', 'why the internet goes out']]],
     ['Security', '#ff5c6c', [['cases', 'nine mysteries to solve'], ['stack', 'build a security stack'], ['house', 'lock up an unlocked house'], ['circus', 'the malware circus'], ['sandbox', 'test four strange files'], ['escapees', 'catch what got out of the sandbox'], ['shift', 'sort five alerts'], ['family', 'find the odd program'], ['wristband', 'follow a stolen login'], ['rush', 'find the malware that calls home'], ['museum', 'traps, bugs and old walls'], ['cafe', 'try the free Wi-Fi']]],
-    ['How things work', '#ff8a4a', [['2026', 'what is new this year'], ['osi', 'ride the seven layers'], ['office', 'walk through a company'], ['vpn', 'connect from home'], ['mcp', 'how AI uses its tools'], ['wand', 'build with a magic prompt'], ['cookies', 'every kind of cookie'], ['airport', 'follow a packet to its gate'], ['docker', 'the container harbor'], ['ship', 'push code through CI/CD'], ['zoo', 'the operating systems']]],
+    ['How things work', '#ff8a4a', [['2026', 'what is new this year'], ['codes', 'what 200, 404 and 503 mean'], ['trains', 'answer six trains yourself'], ['osi', 'ride the seven layers'], ['office', 'walk through a company'], ['vpn', 'connect from home'], ['mcp', 'how AI uses its tools'], ['wand', 'build with a magic prompt'], ['cookies', 'every kind of cookie'], ['airport', 'follow a packet to its gate'], ['docker', 'the container harbor'], ['ship', 'push code through CI/CD'], ['zoo', 'the operating systems']]],
     ['Dark web', '#c58bff', [['tor', 'learn how people get in'], ['tor real', 'do it on your own computer'], ['dive', 'go down and look around'], ['lanterns', 'how people find addresses']]],
     ['This terminal', '#ff8fcb', [['help', 'show this list'], ['sources', 'where the facts come from'], ['forget', 'forget what I found, start over'], ['clear', 'clear the screen']]]
   ];
@@ -5522,6 +5652,9 @@ if (c.use === 'park' || c.use === 'star') { c.color = C.grass; c.look = c.use; c
     tor: startTor, apt: (_, text) => installTor((text || '').split(/\s+/)), brew: (_, text) => installTor((text || '').split(/\s+/)), curl: (_, text) => fetchUrl(text || '', false), torsocks: (_, text) => fetchUrl((text || '').replace(/^curl\s*/, ''), true),
     connections: () => { setExplore(true); showLinks(); }, providers: () => { setExplore(true); showAir('isp'); }, satellites: () => { setExplore(true); showAir('sat'); }, race: () => { setExplore(true); startRace(); },
     explore: () => setExplore(true),
+    codes: () => { head('What a web server can answer'); CLASSES.forEach(([a, , b]) => row([a, b], 'two')); const list = el('div', 'guide one'); STATIONS.forEach(st => { const b = press('', 'code ' + st.code); b.append(el('b', '', String(st.code)), el('span', '', st.short)); list.append(b); }); put(list); print('Each one is a train station in the city. Tap a number to go there.', 'dim'); },
+    code: n => { const st = STATIONS.find(q => q.code === +n) || STATIONS.find(q => q.cars.some(c => c[0].startsWith(n + ' '))); if (!st) return COMMANDS.codes(); setExplore(true); showStop(st); },
+    trains: () => { setExplore(true); masterStart(); },
     ride: () => { setExplore(true); const c = pick(creatures.filter(c => c.kind === 'van' && c.type === 'mail' && !c.hidden)) || creatures.find(c => c.kind === 'van' && !c.hidden); if (c) ride(c); },
     circus: () => { setExplore(true); enter('The Malware Circus'); }, sandbox: () => { setExplore(true); goTo('Run It And Watch'); }, escapees: () => { setExplore(true); findLoose(Object.keys(CABINET).find(k => !caught.has(k)) || 'sleeper'); }, shift: () => { setExplore(true); goTo('The Alert Desk'); }, family: () => { setExplore(true); goTo('The Family Tree'); }, wristband: () => { setExplore(true); goTo('The Copied Wristband'); }, rush: () => { setExplore(true); startRush(); }, gate: () => { setExplore(true); goTo('The Router Gate'); },
     zoo: () => { setExplore(true); enter('The OS Zoo'); }, airport: () => { setExplore(true); enter('The Airport'); }, places: () => { setExplore(true); placeMenu(); }, cookies: () => { setExplore(true); cookieMenu(); }, search: (_, text) => { setExplore(true); if (text) askBox(text); else showHunt(0); }, lanterns: () => { setExplore(true); laneMenu(); }, museum: () => { setExplore(true); enter(pick(['The Security Museum', 'The Internet Museum', 'The AI Gallery'])); }, cafe: () => { setExplore(true); enter('Free Wi-Fi Cafe'); },
@@ -5615,7 +5748,7 @@ if (c.use === 'park' || c.use === 'star') { c.color = C.grass; c.look = c.use; c
     });
     const door = $('enter'), act = it && it.act; door.hidden = !act; if (act) { door.textContent = act[0]; door.onclick = act[1]; }
     if (load && car === undefined && !it.plain) b.textContent = text + (it.kind === 'train' ? ' Tap a car to see what it carries.' : ' Tap a part to learn more.');
-    c.textContent = found.size + ' of ' + (eggs.length + dens.length + Object.keys(LIFE).length + clouds.length + AIR.length + LINKS.length + SIGNS.length + plugs.length + INDOORS.length + Object.keys(ROADS).length + COOKIES.length + new Set([...PACKETS, ...FRAMES, ...creatures.filter(q => q.load && q.kind !== 'cookie').map(q => q.load)].map(q => q.title)).size) + ' found'; note.hidden = false; keep();
+    c.textContent = found.size + ' of ' + (eggs.length + dens.length + Object.keys(LIFE).length + clouds.length + AIR.length + LINKS.length + STATIONS.length + 1 + SIGNS.length + plugs.length + INDOORS.length + Object.keys(ROADS).length + COOKIES.length + new Set([...PACKETS, ...FRAMES, ...creatures.filter(q => q.load && q.kind !== 'cookie').map(q => q.load)].map(q => q.title)).size) + ' found'; note.hidden = false; keep();
   }
   const kinds = () => decor.filter(d => d.y < world - 12).map(d => ({ it: d, kind: d.prop })).concat(creatures.filter(c => !c.hidden).map(c => ({ it: c, kind: c.kind })), flow === 'ai' || (!flow && W >= 700) ? plugs.map(p => ({ it: p, kind: 'mcp' })) : [], Object.values(marks).filter(m => m.x && !m.load.van).map(m => ({ it: m, kind: 'mark' })), dwellers.map(c => ({ it: c, kind: c.kind })), homes.map(b => ({ it: b, kind: b.state })));
   /* Say where you are when you travel between the city, the deep web and the dark web. */
@@ -5641,7 +5774,7 @@ if (c.use === 'park' || c.use === 'star') { c.color = C.grass; c.look = c.use; c
     const who = it.van || it; if (!it.top && !it.prop) pinTo(() => who.hidden ? null : [who.x, who.y - (who.load && BIG[who.kind] ? 6 : STREET[who.kind] ? 15 : 0) * fit], who);
   }
   function visit(m) {
-    if (m.conn) return visitLink(m.conn); if (m.sky) return visitAir(m.sky, m.n); if (m.stage) return tapStage(m); tour = null; asked1.from = asked1.to = null; endRide(); if (m.kind) return meet(m); quiet = clock + 2500;
+    if (m.kind === 'stop') return showStop(m.it.stop, m.it); if (m.conn) return visitLink(m.conn); if (m.sky) return visitAir(m.sky, m.n); if (m.stage) return tapStage(m); tour = null; asked1.from = asked1.to = null; endRide(); if (m.kind) return meet(m); quiet = clock + 2500;
     if (m.does) return visitFirm(m); if (m.art) { found.add(m.title); const s = 1.42; goal = keepIn({ s, x: W / 2 - m.x * s, y: H * .5 - m.y * s }); return void tell(m.title, m.text, { load: { cars: PIECES[m.title] }, act: ['Go inside', () => enter('The Cloud')] }), pinTo(() => drift(m, clock)), pin.cam = false; }
     found.add(m.egg.name);
     const name = m.egg.name, done0 = mended.has(name), load = m.egg.parts && { cars: m.egg.parts }, act = PLACES[name] ? ['Go inside', () => enter(name)] : m.egg.act ? [m.egg.act[0], () => m.egg.act[1](m)] : m.egg.fix && !done0 ? [m.egg.fix, () => mend(m)] : null;
@@ -5807,6 +5940,7 @@ if (c.use === 'park' || c.use === 'star') { c.color = C.grass; c.look = c.use; c
     if (inside) return onStage(x, y) || props.find(m => Math.abs(x - m.x) < 50 * m.k && y > m.y - 66 * m.k && y < m.y + 28 * m.k);
     if (level === 1) { const up1 = airHit(x, y); if (up1) return up1; const on = signs.find(s => s.on && Math.abs(x - s.x) < s.def.art.inner / 2 + 4 && Math.abs(y - s.y) < 17 * fit); if (on) return on.def; }
     const reach = Math.max(8 * fit, 13 / view.s), close = kinds().filter(q => !q.it.prop).filter(q => q.it.cave || seenAt(q.kind, q.it, level)).map(q => { const [a, b] = q.it.top || [q.it.x, q.it.y]; return [Math.hypot(a - x, b - (q.it.top ? 3 * fit : 0) - y), q]; }).filter(q => q[0] < reach).sort((a, b) => a[0] - b[0])[0];
+    const halt = level > 1 && plan.stops.find(b => { const [a, q] = signAt(b, 36); return Math.abs(x - a) < 20 * b.k && Math.abs(y - q) < 12 * b.k || Math.abs(x - b.x) < 15 * b.k && y < b.y + 4 * b.k && y > q; }); if (halt) return { it: halt, kind: 'stop' };
     if (level === 4) for (const c of creatures) if (c.kind === 'train') for (const [a, b, n] of c.cars || []) if (Math.hypot(a - x, b - y) < 12 * fit * plan.size) return { it: c, kind: 'train', car: n };
     if (close) return close[1];
     const sky = level === 1 && clouds.find(c => { const [a, b] = drift(c, clock); return Math.abs(x - a) < c.w / 2 && Math.abs(y - b) < c.h / 2; }); if (sky) return sky;
