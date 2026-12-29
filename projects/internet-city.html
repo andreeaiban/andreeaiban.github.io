@@ -6692,10 +6692,14 @@ if (c.use === 'park' || c.use === 'star') { c.color = C.grass; c.look = c.use; c
   function holdTour(on) { tour1.hold = on; const b = $('flyHold'); b.hidden = still || tour1.n === TOUR.length - 1; b.textContent = on ? 'Go on' : 'Pause'; }
   /* The part of the sky you see has to show what the text says: about 6 bots for 4 people. So every crew gets a route,
      and a new one as long as that makes the picture truer, looked at in four moments of this stop */
+  /* where the camera will be at five moments of this stop, also when somebody taps Next early */
+  function camAt(T) {
+    if (still) return [[0, tourCam(1)]]; const out = [], k = 1 - Math.exp(-T / 60 / 640); let v = view; for (let i = 1; i < 52; i++) { const c = tourCam(ease(i / 60)); v = { s: lerp(v.s, c.s, k), x: lerp(v.x, c.x, k), y: lerp(v.y, c.y, k) }; if ([6, 12, 24, 37, 51].includes(i)) out.push([i / 60 * T / 1000, v]); } return out;
+  }
   function evenMix() {
-    if (!signs.length) return; ready1(); gather(); hush1 = 0; const box = flyover.firstElementChild.getBoundingClientRect(), side = H < 560 && W > 600, x0 = side ? box.right + 16 : 16, y1 = side ? H - 16 : box.top - 16, want = W < 700 ? 6 : 13, T = STOP_MS[tour1.n], when = [.18, .4, .62, .86].map(f => [f * T / 1000, tourCam(ease(clamp(f - .08)))]);
-    const count = q => when.map(([t, v]) => q.all.reduce((m, c) => { const at1 = q.at + q.v * t - c.lag; if (at1 < 30 * fit || at1 > q.total - 30 * fit) return m; const p = place1(c, at1), x = p.x * v.s + v.x, y = p.y * v.s + v.y; return m + (p.s > .32 && x > x0 && x < W - 16 && y > 26 && y < y1); }, 0)), all = crews.map(q => ({ q, car: q.kind === 'car', n: count(q) }));
-    const off = () => when.reduce((m, _, k) => { let b = 0, p = 0; for (const e of all) e.car ? p += e.n[k] : b += e.n[k]; return m + Math.abs(p - b * 2 / 3) + Math.max(0, want - b) * 1.2; }, 0); let now = off();
+    if (!signs.length) return; ready1(); gather(); hush1 = 0; const box = flyover.firstElementChild.getBoundingClientRect(), side = H < 560 && W > 600, x0 = side ? box.right + 16 : 16, y1 = side ? H - 16 : box.top - 16, want = W < 700 ? 6 : 13, T = STOP_MS[tour1.n], when = camAt(T), more1 = t => mood !== 'grow' || still ? 1 : clamp((t * 1000 - 2600) / 1600);
+    const count = q => when.map(([t, v]) => q.all.reduce((m, c) => { const at1 = q.at + q.v * t - c.lag; if (at1 < 30 * fit || at1 > q.total - 30 * fit) return m; const p = place1(c, at1), x = p.x * v.s + v.x, y = p.y * v.s + v.y; return m + (p.s > .32 && x > x0 && x < W - 16 && y > 26 && y < y1) * (c.extra ? more1(t) : 1); }, 0)), all = crews.map(q => ({ q, car: q.kind === 'car', n: count(q) }));
+    const off = () => when.reduce((m, [t], k) => { let b = 0, p = 0; for (const e of all) e.car ? p += e.n[k] : b += e.n[k]; const j = more1(t), grown = mood === 'grow'; return m + Math.abs(p - b * (grown ? (100 + 27 * j) / (100 + 94 * j) : 2 / 3)) + Math.max(0, want * (grown ? .55 + .45 * j : 1) - b) * 1.2; }, 0); let now = off();
     for (let i = 0; i < 420 && now > 3; i++) { const e = pick(all), old = { ...e.q }, was = e.n; planCrew(e.q, rand(0, .92)); e.n = count(e.q); const next = off(); if (next <= now) now = next; else { Object.assign(e.q, old); e.n = was; } }
   }
   /* little pictures for the panel: the same vehicles that fly outside */
@@ -6719,7 +6723,7 @@ if (c.use === 'park' || c.use === 'star') { c.color = C.grass; c.look = c.use; c
   function enterWorld() { setExplore(true); if (!saved.toured) startTour(); }
   /* who is who: small name tags at the vehicles, only during these two stops */
   function drawTags(time) {
-    if (!tour1 || !TOUR[tour1.n].tags) return; const a = clamp((time - tour1.at - 700) / 700); ctx.font = `800 ${10.5 * ru}px ${SANS}`; for (const c of fleet) { if (c.a < .5 || c.s < .3) continue; const car = c.kind === 'car', k = Math.max(.62, Math.min(1, c.s)) * ru, px = Math.max(8.6 / view.s, 10.5 * k); ctx.globalAlpha = a * c.a * clamp((c.s - .3) * 8); chip(ctx, car ? 'human' : 'bot', c.x, c.y - 27 * fit * c.s - 7 * k, car ? HUMAN : ROBOT, px); } ctx.globalAlpha = 1;
+    if (!tour1 || !TOUR[tour1.n].tags) return; const a = clamp((time - tour1.at - 700) / 700); ctx.font = `800 ${10.5 * ru}px ${SANS}`; const taken = []; for (const c of fleet) { if (c.a < .5 || c.s < .3) continue; const car = c.kind === 'car', k = Math.max(.62, Math.min(1, c.s)) * ru, px = Math.max(8.6 / view.s, 10.5 * k); const y = c.y - 27 * fit * c.s - 7 * k, w = px * (car ? 4.1 : 2.6), h = px * 1.7, on = taken.reduce((m, b) => Math.max(m, Math.max(0, (w + b[2]) / 2 - Math.abs(c.x - b[0])) * Math.max(0, (h + b[3]) / 2 - Math.abs(y - b[1])) / (w * h)), 0), free = clamp(1.15 - on * 3.2); if (free < .04) continue; if (free > .3) taken.push([c.x, y, w, h]); ctx.globalAlpha = a * c.a * clamp((c.s - .3) * 8) * free; chip(ctx, car ? 'human' : 'bot', c.x, y, car ? HUMAN : ROBOT, px); } ctx.globalAlpha = 1;
   }
 
   /* ---------- The Flood: a DDoS attack, only when somebody asks for it ----------
