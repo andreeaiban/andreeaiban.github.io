@@ -1,9 +1,9 @@
-/* Every project on the front page, in this order: most complex first. The page itself shows the world at the top.
+/* Every project on the front page, from complex to simple. The first one is the city, which has a panel of its own at the top.
    To add one: copy a block, put it where it belongs by complexity, change the words, and put its page in this folder.
    title  the name          text   one short sentence
    made   the language      link   a page in this folder, or a full address
    color  its light: green, violet, pink, aqua or white
-   room   the picture in rooms.js. Leave it out and the project gets a small server room */
+   room   the picture in rooms.js. Leave it out and the project gets a small rack of servers */
 window.PROJECTS = [
   {
     title: "Internet City",
