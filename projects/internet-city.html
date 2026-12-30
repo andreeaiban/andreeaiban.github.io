@@ -171,9 +171,9 @@
   <button id="next" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.6 7.4h4.7a2.9 2.9 0 1 1 5.2 0h4.3v4.5a2.9 2.9 0 1 1 0 5.2v4.3H3.6v-4.6a2.7 2.7 0 1 0 0-4.8z"/></svg>Reveal a piece<span> of the internet</span></button>
   <button id="back" type="button">Terminal</button>
 </div>
-<section id="flyover" aria-label="A short flight over the city, in five stops" hidden>
+<section id="flyover" aria-label="A short flight over the city, in six stops" hidden>
   <div>
-    <div id="flyBar" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+    <div id="flyBar" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div>
     <p id="flyHour"></p>
     <div aria-live="polite"><h2 id="flyHead"></h2><p id="flyText"></p><div id="flyShow" hidden></div><small id="flySrc"></small></div>
     <div id="flyKeys"><button id="flySkip" type="button">Skip</button><button id="flyHold" type="button">Pause</button><button id="flyBack" type="button">Back</button><button id="flyNext" type="button">Next</button></div>
@@ -6992,9 +6992,10 @@ if (c.use === 'park' || c.use === 'star') { c.color = C.grass; c.look = c.use; c
   }
 
   /* ---------- The arrival ----------
-     Every visit begins with a flight over the sky: five stops, from sunrise to night, with one thought each.
+     Every visit begins with a flight over the sky: six stops, from sunrise to night, with one thought each.
      Next, Back, Pause and Skip always work. With reduced motion nothing moves and nothing goes on by itself. */
   const TOUR = [
+    { hour: 'rise', head: 'The internet is changing really fast right now.', text: '', cam: [[.2, 1.95], [.4, 1.8]], small: [[.05, 1.9], [.2, 1.75]], flat: [[.2, 1.85], [.4, 1.7]] },
     { hour: 'rise', head: 'See how the internet really works.', text: 'Nothing in this city is decoration:', show: 'marks', cam: [[.4, 1.8], [.5, 1.08]], small: [[.2, 1.75], [.5, 1]], flat: [[.4, 1.7], [.4, 1.08]] },
     { hour: 'day', head: 'Most of its traffic is not human.', text: 'Of 10 requests for a web page, about 6 now come from a bot. AI makes it grow fast: within one year, requests from bots went up by 94 percent, those from people by 27.', src: 'Cloudflare, 2026', show: 'ten', tags: true, cam: [[.5, 1.5], [.6, 1.34]] },
     { hour: 'set', head: 'Attacks cross it all day.', text: 'Each one ends at a building. This one is running right now:', show: 'live', raid: 'ddos', cam: [[.56, 1.5], [.54, 1.32]] },
@@ -7012,7 +7013,7 @@ if (c.use === 'park' || c.use === 'star') { c.color = C.grass; c.look = c.use; c
     const X = q.x * c.s + c.x, Y = q.y * c.s + c.y, half = q.w * .5 * c.s + 16, e = ease(clamp(g)); return keepIn({ s: c.s, x: c.x + (clamp(X, half, W - half) - X) * e, y: c.y + Math.max(0, 78 + q.h * .5 * c.s - Y) * e });
   }
   function tourCam(f) {
-    const [a, b] = H < 560 && aside() && TOUR[tour1.n].flat || (W < 700 || !aside() && !tour1.n) && TOUR[tour1.n].small || TOUR[tour1.n].cam, side = aside(), x = W * lerp(a[0], b[0], f), z = lerp(a[1], b[1], f), s = W < 700 ? 1 + (z - 1) * .7 : z, c = keepIn({ s, x: W * (side ? .68 : .5) - x * s, y: H * (H < 560 && side ? .78 : side ? .66 : W < 700 ? (tour1.low - 44 * fit * s) / H : .6) - rimAt(x) * s }); return tour1.n || still || side || f <= .6 ? c : skyward(c, (f - .6) / .3);
+    const [a, b] = H < 560 && aside() && TOUR[tour1.n].flat || (W < 700 || !aside()) && TOUR[tour1.n].small || TOUR[tour1.n].cam, side = aside(), x = W * lerp(a[0], b[0], f), z = lerp(a[1], b[1], f), s = W < 700 ? 1 + (z - 1) * .7 : z, c = keepIn({ s, x: W * (side ? .68 : .5) - x * s, y: H * (H < 560 && side ? .78 : side ? .66 : W < 700 ? (tour1.low - 44 * fit * s) / H : .6) - rimAt(x) * s }); return TOUR[tour1.n].show !== 'marks' || still || side || f <= .6 ? c : skyward(c, (f - .6) / .3);
   }
   /* landing: where the visitor asked to go with the address, such as #network or #data-center. They get there after the flight, or at once with Skip */
   let landing = null, touring = false;
@@ -7069,7 +7070,7 @@ if (c.use === 'park' || c.use === 'star') { c.color = C.grass; c.look = c.use; c
   };
   function goTour(step) { if (!tour1) return; const n = tour1.n + step; if (n < 0) return; if (n >= TOUR.length) return endTour(); showStop1(n); }
   /* in every frame: the camera flies on, the attack of this stop begins, and then comes the next stop */
-  const STOP_MS = [10200, 8600, 11800, 13200, 9000];
+  const STOP_MS = [4600, 10200, 8600, 11800, 13200, 9000];
   function stepTour(dt) {
     if (tour1.size !== W + H * 1e4) { tour1.size = W + H * 1e4; tour1.low = flyover.firstElementChild.getBoundingClientRect().top; } if (tour1.of !== signs) Object.assign(tour1, { of: signs, marks: [], tags: [], aim: null }); quiet = clock + 3000;      // a turned phone builds a new city
     const f = (clock - tour1.at) / STOP_MS[tour1.n], q = TOUR[tour1.n], k = still ? 1 : 1 - Math.exp(-dt / (tour1.aim ? 300 : 640)), show = $('flyShow');
@@ -7103,7 +7104,7 @@ if (c.use === 'park' || c.use === 'star') { c.color = C.grass; c.look = c.use; c
   /* is a place on the screen with this camera, and not behind the box? */
   function inFrame(v) { const o = canvas.getBoundingClientRect(), b = flyover.firstElementChild.getBoundingClientRect(), t = $('home').getBoundingClientRect(); return (x, y, m = 18) => { const X = x * v.s + v.x + o.left, Y = y * v.s + v.y + o.top, on = q => X > q.left - m && X < q.right + m && Y > q.top - m && Y < q.bottom + m; return X > m && X < W - m && Y > m && Y < H - m && !on(b) && !on(t); }; }
   function drawStands(time) {
-    const f = still ? 1 : (time - tour1.at) / STOP_MS[0]; MEANS1.forEach(([kind, , ink, name], i) => { const g = clamp((f - standAt(i)) * 14); if (g <= 0) return; if (tour1.marks[i] === undefined || !tour1.marks[i] && f < .98) tour1.marks[i] = standOf(kind, name); const m = tour1.marks[i]; if (m) ringTag({ ...m.at(), side: m.side, name }, ink, still ? 1 : ease(g)); }); ctx.globalAlpha = 1;
+    const f = still ? 1 : (time - tour1.at) / STOP_MS[tour1.n]; MEANS1.forEach(([kind, , ink, name], i) => { const g = clamp((f - standAt(i)) * 14); if (g <= 0) return; if (tour1.marks[i] === undefined || !tour1.marks[i] && f < .98) tour1.marks[i] = standOf(kind, name); const m = tour1.marks[i]; if (m) ringTag({ ...m.at(), side: m.side, name }, ink, still ? 1 : ease(g)); }); ctx.globalAlpha = 1;
   }
   /* the name stands on the side of its ring where it covers nothing else; chosen once, so it never jumps */
   const tagAt = (q, w, h, [sx, sy] = q.side) => [q.x + sx * ((q.box ? q.box.w * .5 : q.r) + w * .5 + h * .4), (q.box ? q.box.y : q.y) + sy * ((q.box ? q.box.h * .5 : q.r) + h * (q.box ? .9 : .75))];
