@@ -4,14 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Engineering Profile of Andreea I.</title>
-<meta name="description" content="Cybersecurity professional who loves thinking outside the box and breaking things responsibly. Explore a city that teaches how the internet works, and try every other project in your browser.">
+<meta name="description" content="Cybersecurity professional with a unique perspective for problem-solving. I love thinking outside the box, breaking things responsibly, and turning vulnerabilities into a positive impact.">
 <meta name="theme-color" content="#05060c">
 <meta name="color-scheme" content="dark">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Engineering Profile of Andreea I.">
-<meta property="og:description" content="Cybersecurity professional who loves thinking outside the box and breaking things responsibly. Every project can be tried in the browser.">
+<meta property="og:description" content="Cybersecurity professional with a unique perspective for problem-solving.">
 <meta property="og:url" content="https://andreeaiban.github.io/">
-<meta property="og:image" content="https://andreeaiban.github.io/preview.jpg">
+<meta property="og:image" content="https://andreeaiban.github.io/preview.jpg?v=f5a9fb20">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230b0d1a'/%3E%3Ccircle cx='32' cy='32' r='21' fill='none' stroke='%232b335c' stroke-width='4'/%3E%3Ccircle cx='32' cy='32' r='21' fill='none' stroke='%23a98bff' stroke-width='4' stroke-dasharray='44 999' transform='rotate(40 32 32)'/%3E%3Ccircle cx='32' cy='32' r='13' fill='none' stroke='%232b335c' stroke-width='4'/%3E%3Ccircle cx='32' cy='32' r='13' fill='none' stroke='%236fd0ff' stroke-width='4' stroke-dasharray='27 999' transform='rotate(95 32 32)'/%3E%3Ccircle cx='32' cy='32' r='5' fill='%23f1f7ff'/%3E%3C/svg%3E">
 <link rel="apple-touch-icon" href="icon.png">
@@ -30,7 +30,7 @@ const root = document.documentElement, one = s => document.querySelector(s); roo
 *{box-sizing:border-box}
 html{background:var(--bg);-webkit-text-size-adjust:100%;text-size-adjust:100%}
 body{margin:0;color:var(--ink);font:400 18px/1.6 Text,"Avenir Next","Segoe UI",sans-serif;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;overflow-x:clip}
-h1,h2,h3,p,ul{margin:0;padding:0}h1,h2,h3,.btn,.layers button{font-family:Head,"Avenir Next","Segoe UI",sans-serif;font-weight:600}
+h1,h2,h3,p,ul{margin:0;padding:0}h1,h2,h3,.btn{font-family:Head,"Avenir Next","Segoe UI",sans-serif;font-weight:600}
 h1,h2,h3{line-height:1.08;text-wrap:balance}a{color:inherit}ul{list-style:none}img,canvas{display:block}
 :focus-visible{outline:3px solid var(--aqua);outline-offset:4px}
 .nb{white-space:nowrap}
@@ -47,56 +47,72 @@ h1,h2,h3{line-height:1.08;text-wrap:balance}a{color:inherit}ul{list-style:none}i
 .pin canvas{position:absolute;left:0;top:0;image-rendering:pixelated;opacity:0;transition:opacity .5s}.lit .pin canvas{opacity:1}
 .still .pin,.lost .pin,:root:not(.js) .pin{background:var(--bg) url(night.webp) 100% 40%/cover;image-rendering:pixelated}.lost .pin canvas{opacity:0}
 .pin .say{position:absolute;left:var(--edge);top:0;width:min(620px,47vw);height:100vh;height:100svh;min-height:600px;display:flex;flex-direction:column;justify-content:center;pointer-events:none}
-h1{font-size:clamp(40px,4.6vw,70px);letter-spacing:-.012em}h1 span{display:block}
-.pin .say p{margin-top:22px;font-size:clamp(17px,1.32vw,20px);line-height:1.62;max-width:35em}
-.pin .say .go{display:flex;flex-wrap:wrap;gap:12px;margin-top:30px}.go a{pointer-events:auto}
+h1{font-size:clamp(36px,4.1vw,62px);letter-spacing:-.012em}h1 span{display:block}
+.pin .say p{margin-top:18px;font-size:clamp(15px,1.12vw,17px);line-height:1.62;max-width:33em}.heart{width:18px;height:16px;margin-left:4px;vertical-align:-2px;fill:#fff;shape-rendering:crispEdges}
+.pin .say .go{display:flex;flex-wrap:wrap;gap:12px;margin-top:26px}.go a{pointer-events:auto}
 @media(prefers-reduced-motion:no-preference){.js:not(.still) .hero{height:185vh;height:calc(100lvh + 85svh)}.js:not(.still) .pin{position:sticky;top:0}}
 
 /* ---------- the projects ---------- */
-main{position:relative;padding:8vh var(--edge) 0}
-.head{text-align:center;max-width:760px;margin:0 auto 56px}
-h2{font-size:clamp(34px,4vw,56px);letter-spacing:-.01em}.head p{text-wrap:balance;margin-top:16px;color:var(--soft);font-size:19px}
-h3{font-size:27px}.made{color:var(--dim);font-size:16px}
+main{position:relative;padding:9vh var(--edge) 0}
+.hid{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}.hid:focus{outline:none}
+.made{color:var(--dim);font-size:15px}
 
-.city{position:relative;display:grid;grid-template-columns:minmax(0,1.9fr) minmax(0,1fr);gap:0 44px;align-items:center}
-.window{position:relative;padding:3px;background:var(--steel);clip-path:var(--step);transition:background .2s}.window a{display:block;clip-path:var(--step)}.window img{width:100%;height:auto;aspect-ratio:1540/962;object-fit:cover}
-.city:hover .window{background:var(--aqua)}
-.city h3{font-size:clamp(32px,3.2vw,44px)}.city .text{margin:16px 0 14px;font-size:19px;text-wrap:pretty}.city .btn{margin-top:24px}
-.city .about{grid-column:2;grid-row:1}.layers{display:flex;flex-wrap:wrap;gap:4px 6px;margin-top:14px;grid-column:1;grid-row:2}
-.layers button{appearance:none;border:0;background:none;color:var(--dim);font-size:16px;padding:9px 13px;min-height:44px;cursor:pointer;border-radius:0;touch-action:manipulation;clip-path:polygon(0 3px,3px 3px,3px 0,calc(100% - 3px) 0,calc(100% - 3px) 3px,100% 3px,100% calc(100% - 3px),calc(100% - 3px) calc(100% - 3px),calc(100% - 3px) 100%,3px 100%,3px calc(100% - 3px),0 calc(100% - 3px))}
-.layers button:hover{color:var(--ink)}.layers button[aria-pressed=true]{color:#0a0d1c;background:var(--aqua)}
+/* the highlight: a neon frame, and its light on the dark around it */
+.city{position:relative;isolation:isolate;padding:3px}
+.city::before,.city::after{content:"";position:absolute;z-index:-2;inset:9px;pointer-events:none}
+.city::before{box-shadow:0 0 14px 2px #cdbcff,0 0 34px 4px rgba(150,112,255,.75)}
+.city::after{box-shadow:-34px -6px 80px 4px rgba(255,110,205,.55),34px 10px 80px 4px rgba(84,190,255,.5),0 0 130px 22px rgba(130,92,255,.6)}
+.neon{position:absolute;z-index:-1;inset:0;clip-path:var(--step);background:linear-gradient(112deg,#ff9adb,#b79cff 38%,#7fd6ff 72%,#b79cff)}
+.panel{position:relative;clip-path:var(--step);background:#070a19;padding:27px;display:grid;grid-template-columns:minmax(0,1.62fr) minmax(0,1fr);grid-template-rows:auto 1fr;gap:26px 34px}
+@media(prefers-reduced-motion:no-preference){.city::after{animation:glow 4.5s ease-in-out infinite alternate;will-change:opacity}}@keyframes glow{from{opacity:.55}to{opacity:1}}
+.window a{display:grid;clip-path:var(--step);background:#10142c}.window img{grid-area:1/1;width:100%;height:auto;aspect-ratio:1540/962;object-fit:cover}
+.about{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 34px;align-content:start}.about>*{grid-column:1}.about .btn{grid-column:2;grid-row:1/4;align-self:center}
+.city h3{font-size:clamp(28px,2.5vw,34px)}.city .text{margin:10px 0 8px;font-size:17px;text-wrap:pretty}.more{color:var(--soft);font-size:16px;text-wrap:pretty}.city .made{margin-top:8px}
+.layers{grid-column:2;grid-row:1/3;display:flex;flex-direction:column;isolation:isolate}
+.layers button{appearance:none;border:0;background:none;color:var(--ink);cursor:pointer;touch-action:manipulation;text-align:left;flex:1 1 auto;display:grid;grid-template-columns:32px minmax(0,1fr);align-items:baseline;align-content:center;padding:8px 14px 9px 12px;min-height:44px;border-radius:0;position:relative;font:400 15px/1.35 Text,"Avenir Next","Segoe UI",sans-serif}
+.layers b{font:600 17px/1.3 Head,"Avenir Next","Segoe UI",sans-serif}.layers i{font:600 17px/1.3 Head,"Avenir Next","Segoe UI",sans-serif;color:var(--dim)}.layers span{grid-column:2;color:var(--soft)}
+.layers button::before{content:"";position:absolute;inset:0;z-index:-1;background:#161d42;opacity:0;transition:opacity .2s;clip-path:polygon(0 3px,3px 3px,3px 0,calc(100% - 3px) 0,calc(100% - 3px) 3px,100% 3px,100% calc(100% - 3px),calc(100% - 3px) calc(100% - 3px),calc(100% - 3px) 100%,3px 100%,3px calc(100% - 3px),0 calc(100% - 3px))}
+@media(hover:hover){.layers button:hover::before{opacity:.6}}.layers button[aria-pressed=true]::before{opacity:1}.layers button[aria-pressed=true] i{color:var(--aqua)}.layers button[aria-pressed=true] b{color:var(--aqua)}.layers svg{display:block;fill:currentColor;shape-rendering:crispEdges}
 
-.hole{position:relative;margin-top:0;padding-top:110px}
-.shaft{position:absolute;left:50%;top:0;image-rendering:pixelated;pointer-events:none}
-.rooms{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:132px;position:relative}
-.room{position:relative;grid-row-end:span 2;padding-bottom:64px}.room:nth-child(even){grid-column:2}.room:nth-child(odd){grid-column:1}
-.pic{position:relative;padding:3px;background:#22365a;clip-path:var(--step);transition:background .2s}.pic i{display:block;overflow:hidden;position:relative;clip-path:var(--step);background:#10293f}
+/* the others: three in a row, all the same size */
+.rooms{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:60px 36px;margin-top:clamp(84px,12vh,120px)}
+.room{position:relative}.pic{padding:2px;background:#1d2850;clip-path:var(--step);transition:background .2s}.pic i{display:block;overflow:hidden;position:relative;clip-path:var(--step);background:#090d20}
 .pic canvas{image-rendering:pixelated;position:absolute;left:50%;top:0;transform:translateX(-50%)}
-.room h3{margin:22px 0 9px}.room h3 a{text-decoration:none}.room h3 a::after{content:"";position:absolute;inset:0 0 48px}
-.room .text{max-width:32em;text-wrap:balance}.room .made{margin-top:8px}
-@media(hover:hover){.room:hover .pic{background:var(--c)}.room:hover h3 a{text-decoration:underline;text-decoration-color:var(--c);text-decoration-thickness:3px;text-underline-offset:6px}}
-.room.on .pic,.room:focus-within .pic{background:var(--c)}h2:focus{outline:none}.room h3 a:focus-visible{outline:none}.room:has(a:focus-visible){outline:3px solid var(--aqua);outline-offset:6px}
+.room h3{margin:18px 0 6px;font-size:21px}.room h3 a{text-decoration:none}.room h3 a::after{content:"";position:absolute;inset:0}
+.room .text{color:var(--soft);font-size:16px;line-height:1.55;text-wrap:balance}.room .made{margin-top:6px}
+@media(hover:hover){.room:hover .pic{background:var(--c)}.room:hover h3 a{text-decoration:underline;text-decoration-color:var(--c);text-decoration-thickness:2px;text-underline-offset:5px}}
+.room:focus-within .pic{background:var(--c)}.room h3 a:focus-visible{outline:none}.room:has(a:focus-visible){outline:3px solid var(--aqua);outline-offset:8px}
 .plain{padding:20px 0}.plain li{padding:6px 0}
 
-/* ---------- the lab at the bottom ---------- */
-footer{position:relative;margin-top:0;overflow:hidden}
-.lab{image-rendering:pixelated;position:relative;left:50%;transform:translateX(-50%)}
-.end{text-align:center;padding:30px 24px 44px}
+footer{overflow:hidden;text-align:center;padding-top:96px}.row{image-rendering:pixelated;position:relative;left:50%;transform:translateX(-50%);margin-top:72px}
 
-@media(max-width:1000px){.city{grid-template-columns:minmax(0,1fr)}.city .about{grid-column:1;grid-row:3;margin-top:26px}.rooms{column-gap:96px}}
+@media(max-width:1100px){
+  .panel{display:flex;flex-direction:column;gap:0}.about{display:contents}.city h3{order:-1;margin-bottom:16px}.layers{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px 10px;margin:16px 0 18px}
+  .about .text,.about .more,.about .made,.about .btn{order:1}.about .btn{align-self:flex-start;margin-top:20px}.rooms{gap:52px 28px}
+}
+@media(max-width:899px){.rooms{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:759px),(max-aspect-ratio:1/1){
   .pin .say{top:clamp(28px,8.5vh,84px);top:clamp(28px,8.5svh,84px);width:auto;right:var(--edge);height:auto;min-height:0;justify-content:flex-start}
-  h1{font-size:clamp(31px,9.7vw,62px)}.pin .say p{margin-top:16px}.pin .say .go{margin-top:22px}
-  .still .pin,.lost .pin,:root:not(.js) .pin{background:linear-gradient(var(--bg) 46%,transparent 62%),var(--bg) url(night.webp) 84% 100%/auto 58% no-repeat}
+  h1{font-size:clamp(29px,9vw,56px)}.pin .say p{margin-top:15px}.pin .say .go{margin-top:20px}
+  .still .pin,.lost .pin,:root:not(.js) .pin{background:linear-gradient(var(--bg) 40%,transparent 56%),var(--bg) url(night.webp) 84% 100%/auto 64% no-repeat}
 }
 @media(max-width:759px){
   :root{--edge:20px}body{font-size:17px}
-  .pin .say p{font-size:clamp(15.5px,4.25vw,18px);line-height:1.56}.btn{font-size:16px;padding:12px 18px 13px}.pin{min-height:540px}
-  main{padding-top:9vh}.head{text-align:left;margin-bottom:34px}.head p{font-size:17px;margin-top:12px;text-wrap:pretty}
-  .city .text{font-size:17px}.layers{display:grid;grid-template-columns:repeat(3,1fr);margin-top:12px;gap:2px}.layers button{font-size:15px;padding:10px 4px}
-  .hole{padding-top:56px}.rooms{display:block;padding-left:32px}.room{padding-bottom:52px}.room h3{font-size:24px;margin:16px 0 7px}.room h3 a::after{inset:0 0 40px}.shaft{left:0}
+  .pin .say p{font-size:clamp(15px,3.95vw,17px);line-height:1.56}.btn{font-size:16px;padding:12px 18px 13px}.pin{min-height:540px}
+  .panel{padding:18px 14px 20px}.city{margin:0 -8px}.city h3{margin:0 6px 13px}.layers{grid-template-columns:minmax(0,1fr);gap:0;margin:10px 0 14px}.layers button{padding:6px 8px 7px;grid-template-columns:30px minmax(0,1fr)}
+  .city .text{font-size:16px}.about .text,.about .more,.about .made,.about .btn{margin-left:8px;margin-right:8px}.about .btn{margin-top:18px}
+  footer{padding-top:72px}.row{margin-top:56px}
 }
-@media(max-height:520px) and (min-aspect-ratio:1/1){.pin,.pin .say{min-height:340px}h1{font-size:clamp(28px,8.6vh,40px)}.pin .say{width:min(560px,58vw)}.pin .say p{font-size:15px;line-height:1.5;margin-top:12px}.pin .say .go{margin-top:16px}}
+@media(max-width:599px){.rooms{grid-template-columns:minmax(0,1fr);gap:46px}.room h3{font-size:22px}}
+/* on a phone the picture stays in view while you go through its layers */
+@media(max-width:759px) and (max-aspect-ratio:3/4){.window{position:sticky;top:12px;z-index:2}.window::before{content:"";position:absolute;inset:-40px -14px -10px;z-index:-1;background:#070a19}.city h3{position:relative;z-index:3}}
+@media(max-height:520px) and (min-aspect-ratio:1/1){.pin,.pin .say{min-height:340px}h1{font-size:clamp(28px,8.2vh,38px)}.pin .say{width:min(540px,56vw)}.pin .say p{font-size:15px;line-height:1.5;margin-top:12px}.pin .say .go{margin-top:16px}}
+/* a phone held sideways: the picture beside its layers, or it would not fit on the screen */
+@media(max-height:520px) and (min-aspect-ratio:1/1) and (max-width:1100px){
+  .panel{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 18px;padding:16px 18px 20px}.about>*{grid-column:1/-1!important}.city h3{grid-row:1;margin:0 0 12px}.about .text{grid-row:3}.about .more{grid-row:4}.about .made{grid-row:5}
+  .window{grid-column:1;grid-row:2;position:sticky;top:10px;align-self:start}.layers{grid-column:2;grid-row:2;display:flex;margin:0 0 14px}.layers button{padding:6px 8px 7px;grid-template-columns:30px minmax(0,1fr)}
+  .about .text,.about .more,.about .made,.about .btn{margin-left:0;margin-right:0}.about .btn{grid-row:6;justify-self:start}
+}
 </style>
 </head>
 <body>
@@ -104,7 +120,7 @@ footer{position:relative;margin-top:0;overflow:hidden}
 <canvas id="track" aria-hidden="true"></canvas><canvas id="actors" aria-hidden="true"></canvas>
 <div class="say">
 <h1><span>Engineering Profile </span><span>of Andreea I.</span></h1>
-<p>Hi, I'm a cybersecurity professional with a unique perspective for <span class="nb">problem-solving</span>. I love thinking outside the box, breaking things responsibly, and turning vulnerabilities into a positive impact. I stay curious, keep learning, and always look to contribute to building more secure systems and software.</p>
+<p>Hi, I'm a cybersecurity professional with a unique perspective for <span class="nb">problem-solving</span>. I love thinking outside the box, breaking things responsibly, and turning vulnerabilities into a positive <span class="nb">impact. <svg class="heart" role="img" aria-label="white heart" viewBox="0 0 9 8"><path d="M1 0h1v1h-1zM2 0h1v1h-1zM6 0h1v1h-1zM7 0h1v1h-1zM0 1h1v1h-1zM3 1h1v1h-1zM5 1h1v1h-1zM8 1h1v1h-1zM0 2h1v1h-1zM4 2h1v1h-1zM8 2h1v1h-1zM0 3h1v1h-1zM8 3h1v1h-1zM1 4h1v1h-1zM7 4h1v1h-1zM2 5h1v1h-1zM6 5h1v1h-1zM3 6h1v1h-1zM5 6h1v1h-1zM4 7h1v1h-1z"/></svg></span></p>
 <p class="go"><a class="btn" href="#projects">See my projects</a><a class="btn alt" href="https://github.com/andreeaiban?tab=repositories">GitHub</a></p>
 </div>
 </div></header>
@@ -114,7 +130,7 @@ footer{position:relative;margin-top:0;overflow:hidden}
 const RIM = 6.2, TAU = Math.PI * 2, STEEP = .6, calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const pin = one('.pin'), sky = one('#track'), over = one('#actors'), say = one('.pin .say'), hero = one('.hero');
 const mix = (a, b, k) => a + (b - a) * k, clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v)), soft = v => (v = clamp(v), v * v * (3 - 2 * v));
-let W, H, U, base, stacked, gl, uni, brush, cats, size, last = 0, time = calm ? 6.16 : 2, slow = 0, seen = true, look = [0, 0], aim = [0, 0], wide, tall;
+let W, H, U, base, stacked, gl, uni, brush, last = 0, time = calm ? 6.16 : 2, slow = 0, seen = true, look = [0, 0], aim = [0, 0], wide, tall;
 
 /* A running hare seen from the side, facing right, inside a box of 116 by 64. t = 0..1 is one stride. Returns its shapes. */
 const hare = t => {
@@ -148,13 +164,8 @@ const pixels = (paths, w, h, z, color, ox = 0, oy = 0, turn) => {
   x.setTransform(1, 0, 0, 1, 0, 0); const d = x.getImageData(0, 0, c.width, c.height); for (let i = 3; i < d.data.length; i += 4) d.data[i] = d.data[i] > 118 ? 255 : 0;
   x.putImageData(d, 0, 0); x.globalCompositeOperation = 'source-in'; x.fillStyle = color; x.fillRect(0, 0, c.width, c.height); return c;
 };
-hare.pixels = pixels; window.hare = hare;                                                    // the small green one in the lab uses them too
-const CAT = new Path2D('M31,20 L29,3 L40,13 C44,11.6 49,11.6 53,13 L64,3 L62,20 C66,27 65,36 59,41 C66,47 72,57 74,69 C77,86 76,101 72,110 L22,110 C16,101 15,86 18,69 C20,57 26,47 33,41 C28,36 27,27 31,20 Z');
-const tail = k => new Path2D(`M66,104 C80,108 88,118 ${88 + k * 2},130 C${88 + k * 4},142 ${82 + k * 7},150 ${76 + k * 10},154 C${74 + k * 10},156 ${77 + k * 10},161 ${81 + k * 10},159 C${92 + k * 7},154 ${98 + k * 4},142 97,128 C96,112 84,99 70,96 Z`);
-const makeCats = () => { const z = size / 110, w = Math.ceil(120 * z), h = Math.ceil(170 * z); cats = [...Array(9)].map((_, i) => { const parts = [tail(i / 8), CAT], c = document.createElement('canvas'); c.width = w; c.height = h; const x = c.getContext('2d');
-  for (const [dx, dy, color] of [[1, -1, '#f08fd6'], [-1, 0, '#6b7ee6'], [0, -1, '#c98be0'], [0, 0, '#06070f']]) x.drawImage(pixels(parts, w, h, z, color, 4 * z + 1, 2), dx, dy); return c; }); };
 
-/* the same camera as in the shader, so that the cat and the hare stand where the race is */
+/* the same camera as in the shader, so that the hare runs where the race is */
 const project = (c, X, Y, Z) => { const ca = Math.cos(c.a), sa = Math.sin(c.a), y0 = Y - 1.2 - sa * 8.6, z0 = Z + ca * 8.6, z = z0 * ca - y0 * sa, y = y0 * ca + z0 * sa; return [c.x * W + X / z * 8.6 * c.z, c.y * H + y / z * 8.6 * c.z, 8.6 / z]; };
 
 const setup = () => {
@@ -162,10 +173,10 @@ const setup = () => {
   U = (wide < 760 || tall < 500 ? 2 : wide > 2100 ? 4 : 3) + (slow > 1 ? 1 : 0); U = Math.round(U * (devicePixelRatio || 1)) / (devicePixelRatio || 1); W = Math.ceil(wide / U); H = Math.ceil(tall / U);
   for (const c of [sky, over]) { c.width = W; c.height = H; c.style.width = W * U + 'px'; c.style.height = H * U + 'px'; }
   if (stacked) {
-    base = { x: .56, y: 0, z: Math.min(W * .105, H * .075), a: .66, text: .62, shade: 0, fire: .62 }; size = Math.round(base.z * 2);
-    const under = (say.offsetTop + say.offsetHeight) / U, rim = Math.max(under + size * .86 + 8, H * .52); base.y = (H - rim - project(base, 0, STEEP * RIM, RIM)[1]) / H;      // the far edge sits under the words, with room for the cat
-  } else { base = { x: .70, y: .375, z: Math.min(W * .0505, H * .0886), a: .67, text: .66, shade: 1, fire: 1 }; size = Math.round(base.z * 1.65); }
-  makeCats(); if (gl) gl.viewport(0, 0, W, H);
+    base = { x: .56, y: 0, z: Math.min(W * .122, H * .078), a: .66, text: .62, shade: 0, fire: .62 };
+    const under = (say.offsetTop + say.offsetHeight) / U, rim = Math.max(under + base.z * 1.75 + 8, H * .5); base.y = (H - rim - project(base, 0, STEEP * RIM, RIM)[1]) / H;      // the far edge sits under the words, with room for the flames
+  } else base = { x: .70, y: .375, z: Math.min(W * .0505, H * .0886), a: .67, text: .66, shade: 1, fire: 1 };
+  if (gl) gl.viewport(0, 0, W, H);
 };
 
 const start = () => {
@@ -196,10 +207,6 @@ const draw = p => {
   const x = brush; x.clearRect(0, 0, W, H); if (p > .4) return;
   x.globalAlpha = 1 - soft(p * 4);
   (stacked ? SPARKS_TALL : SPARKS).forEach(([a, b, r], i) => { const s = Math.sin(time * (.8 + i * .13) + i * 2.1); if (s < -.35) return; const X = Math.round(a * W), Y = Math.round(b * (stacked ? say.offsetTop / U : H)); sparkle(X, Y, s > .25 ? r : Math.max(0, r - 1), TINTS[i % 4]); });
-  // the cat on the far edge: it watches the hare, or your pointer
-  const at = stacked ? .165 : .135, grow = Math.exp(.62 * deep), q = project(c, Math.cos(at * TAU) * RIM * grow, steep * RIM * grow, Math.sin(at * TAU) * RIM * grow), z = size / 110, cx = Math.round(q[0] - 51 * z), cy = Math.round(H - q[1] - 108 * z) - 2;
-  x.drawImage(cats[Math.round((Math.sin(time * 1.1) * .5 + .5) * 8)], cx, cy);
-  const eye = Math.max(2, Math.round(z * 6)), dx = Math.round(clamp(look[0] * 1.6, -1, 1)); if (time % 5.3 > .16) { x.fillStyle = '#9fd8ff'; for (const ex of [36.6, 50]) x.fillRect(cx + Math.round((ex + 4) * z) + 1 + dx, cy + Math.round(24.5 * z) + 2, eye, eye); x.fillStyle = '#06070f'; if (eye > 2) for (const ex of [36.6, 50]) x.fillRect(cx + Math.round((ex + 4) * z) + 2 + dx, cy + Math.round(24.5 * z) + 2, 1, eye); }
   // the hare
   if (there) {
     const spot = u => { const r = Math.exp(.62 * (u + deep)) * 1.035; return [...project(c, Math.cos(u * TAU) * r, r * (steep * 1.317 - .0756), Math.sin(u * TAU) * r), r]; }, a = spot(run), b = spot(run - .012), dx = b[0] - a[0], dy = a[1] - b[1], speed = Math.hypot(dx, dy) || 1;
@@ -234,13 +241,23 @@ window.scene = { set: (t, p) => { time = t; draw(p || 0); }, get slow() { return
 </script>
 
 <main id="projects">
-<div class="head"><h2>Down the rabbit hole</h2><p>These are my projects, most complex first. You can try every one of them in your browser.</p></div>
-<article class="city">
-<div class="window"><a href="projects/internet-city.html#world" aria-label="Open Internet City"><img id="view" sizes="(max-width:1000px) calc(100vw - 54px), min(771px, calc(62vw - 60px))" srcset="projects/world-sky.webp 980w, projects/world-sky-big.webp 1540w" src="projects/world-sky.webp" alt="" width="1540" height="962" decoding="async"></a></div>
-<div class="layers" id="layers" role="group" aria-label="Pictures of the city"></div>
-<div class="about"><h3>Internet City</h3><p class="text">A city you can explore. Every street, train, cloud and building stands for a real networking or security idea, down to the dark web below it.</p><p class="made">JavaScript</p><a class="btn" href="projects/internet-city.html#world">Explore the world</a></div>
-</article>
-<div class="hole"><canvas class="shaft" aria-hidden="true"></canvas><ul class="rooms" id="list"></ul></div>
+<h2 class="hid">Projects</h2>
+<article class="city"><i class="neon" aria-hidden="true"></i><div class="panel">
+<div class="window"><a href="projects/internet-city.html#world" aria-label="Open Internet City"><img sizes="(max-width:1100px) calc(100vw - 60px), min(710px, calc(58vw - 70px))" srcset="projects/world-sky.webp 980w, projects/world-sky-big.webp 1540w" src="projects/world-sky.webp" alt="" width="1540" height="962" decoding="async"></a></div>
+<div class="layers" id="layers" role="group" aria-label="All layers of the city">
+<button type="button" data-go="sky" aria-pressed="true"><i><svg width="16" height="10" aria-hidden="true" viewBox="0 0 8 5"><path d="M2 0h1v1h-1zM3 0h1v1h-1zM4 0h1v1h-1zM1 1h1v1h-1zM2 1h1v1h-1zM3 1h1v1h-1zM4 1h1v1h-1zM5 1h1v1h-1zM6 1h1v1h-1zM0 2h1v1h-1zM1 2h1v1h-1zM2 2h1v1h-1zM3 2h1v1h-1zM4 2h1v1h-1zM5 2h1v1h-1zM6 2h1v1h-1zM7 2h1v1h-1zM0 3h1v1h-1zM1 3h1v1h-1zM2 3h1v1h-1zM3 3h1v1h-1zM4 3h1v1h-1zM5 3h1v1h-1zM6 3h1v1h-1zM7 3h1v1h-1zM1 4h1v1h-1zM2 4h1v1h-1zM3 4h1v1h-1zM4 4h1v1h-1zM5 4h1v1h-1zM6 4h1v1h-1z"/></svg></i><b>Sky</b><span>People, bots and attacks, day and night</span></button>
+<button type="button" data-go="application" aria-pressed="false"><i>7</i><b>Application</b><span>API calls, web requests, phishing, CVEs</span></button>
+<button type="button" data-go="presentation" aria-pressed="false"><i>6</i><b>Presentation</b><span>Encoding, compression, TLS encryption</span></button>
+<button type="button" data-go="session" aria-pressed="false"><i>5</i><b>Session</b><span>Logins, tokens and stolen sessions</span></button>
+<button type="button" data-go="transport" aria-pressed="false"><i>4</i><b>Transport</b><span>TCP trucks, UDP drones, port numbers</span></button>
+<button type="button" data-go="network" aria-pressed="false"><i>3</i><b>Network</b><span>Routers, IP addresses, routing tables</span></button>
+<button type="button" data-go="data-link" aria-pressed="false"><i>2</i><b>Data Link</b><span>Switches, MAC addresses, ARP, VLANs</span></button>
+<button type="button" data-go="physical" aria-pressed="false"><i>1</i><b>Physical</b><span>Voltage, light and radio, bit by bit</span></button>
+<button type="button" data-go="dark-web" aria-pressed="false"><i><svg width="14" height="16" aria-hidden="true" viewBox="0 0 7 8"><path d="M3 0h1v1h-1zM3 1h1v1h-1zM2 2h1v1h-1zM4 2h1v1h-1zM1 3h1v1h-1zM3 3h1v1h-1zM5 3h1v1h-1zM0 4h1v1h-1zM2 4h1v1h-1zM4 4h1v1h-1zM6 4h1v1h-1zM0 5h1v1h-1zM2 5h1v1h-1zM4 5h1v1h-1zM6 5h1v1h-1zM1 6h1v1h-1zM3 6h1v1h-1zM5 6h1v1h-1zM2 7h1v1h-1zM3 7h1v1h-1zM4 7h1v1h-1z"/></svg></i><b>Dark web</b><span>Onion routing, markets, threat groups</span></button>
+</div>
+<div class="about"><h3>Internet City</h3><p class="text">A city you can explore. Every street, train, cloud and building stands for a real networking or security idea, down to the dark web below it.</p><p class="more">Also inside: a terminal with nmap, nine security cases to solve, and more than 50 places to visit.</p><p class="made">JavaScript</p><a class="btn" href="projects/internet-city.html#world">Explore the world</a></div>
+</div></article>
+<ul class="rooms" id="list"></ul>
 <noscript><ul class="plain">
 <li><a href="projects/internet-city.html#world">Internet City</a></li>
 <li><a href="projects/index-replication.html">Index Replication</a></li>
@@ -255,69 +272,51 @@ window.scene = { set: (t, p) => { time = t; draw(p || 0); }, get slow() { return
 </ul></noscript>
 </main>
 
-<footer><canvas class="lab" aria-hidden="true"></canvas>
-<div class="end"><a class="btn" href="https://github.com/andreeaiban?tab=repositories">See the code on GitHub</a></div></footer>
+<footer><a class="btn alt" href="https://github.com/andreeaiban?tab=repositories">See the code on GitHub</a><canvas class="row" aria-hidden="true"></canvas></footer>
 
-<script src="projects/list.js"></script>
-<script src="projects/rooms.js"></script>
+<script src="projects/list.js?v=a740b4f5"></script>
+<script src="projects/rooms.js?v=99157721"></script>
 <script>
 {
-const calm = matchMedia('(prefers-reduced-motion: reduce)').matches, touch = matchMedia('(hover: none)').matches;
-/* ---------- the city: six pictures, one for each of its layers ---------- */
-const LAYERS = [['Sky', 'sky'], ['Application', 'application'], ['Transport', 'transport'], ['Data Link', 'data-link'], ['Physical', 'physical'], ['Dark web', 'dark-web']], view = one('#view'), layers = one('#layers');
-const show = (img, file) => { img.sizes = view.sizes; img.srcset = `projects/world-${file}.webp 980w, projects/world-${file}-big.webp 1540w`; img.src = `projects/world-${file}.webp`; };
-LAYERS.forEach(([name, file], i) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = name; b.setAttribute('aria-pressed', !i); b.onpointerenter = () => show(new Image(), file); b.onclick = () => { show(view, file); for (const o of layers.children) o.setAttribute('aria-pressed', o === b); }; layers.append(b); });
+const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+/* ---------- Internet City: one picture for each layer, from the sky down to the dark web ---------- */
+const city = one('.city'), layers = one('#layers'), rows = [...layers.children], link = one('.window a'), CITY = 'projects/internet-city.html#', first = link.firstElementChild;
+let at = 0, turn = 0, tour = !calm && !navigator.connection?.saveData, near = false, since = 0;
+const picture = n => { const f = 'projects/world-' + rows[n].dataset.go, p = new Image(1540, 962); p.alt = ''; p.sizes = first.sizes; p.srcset = `${f}.webp 980w, ${f}-big.webp 1540w`; p.src = f + '.webp'; return p; };
+const show = async n => {
+  if (n === at) return; const mine = ++turn, p = picture(n); at = n; rows.forEach((b, i) => b.setAttribute('aria-pressed', i === n)); try { await p.decode(); } catch { } if (mine !== turn) return;      // the picture is ready before it is shown
+  const go = rows[n].dataset.go, name = rows[n].querySelector('b').textContent, old = [...link.children]; link.href = CITY + (go === 'sky' || go === 'dark-web' ? 'world' : go); link.setAttribute('aria-label', go === 'sky' || go === 'dark-web' ? 'Open Internet City' : `Open Internet City at the layer ${name}`);
+  link.append(p); if (calm) return old.forEach(o => o.remove()); p.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 450, easing: 'ease-out' }).finished.finally(() => old.forEach(o => o.remove()));
+};
+rows.forEach((b, n) => { b.onpointerenter = () => picture(n); b.onclick = () => { tour = false; show(n); }; });
+/* until somebody chooses a layer, the picture travels down through all of them by itself */
+if (tour) {
+  new IntersectionObserver(v => { near = v[0].intersectionRatio > .5; since = performance.now(); }, { threshold: [.4, .6] }).observe(one('.window'));
+  const next = setInterval(() => { if (!tour) return clearInterval(next); if (!near || document.hidden || layers.matches(':hover, :focus-within')) return void (since = performance.now()); if (performance.now() - since > 4800) { since = performance.now(); show((at + 1) % rows.length); } }, 300);
+}
 
-/* ---------- the other projects: one room for each, all of them along the same track ---------- */
-const COLORS = { green: '#7dff6a', violet: '#a98bff', pink: '#ff8fd6', aqua: '#6fd0ff', white: '#dfe6ff' }, list = one('#list'), hole = one('.hole'), shaft = one('.shaft'), lab = one('.lab'), rooms = [];
+/* ---------- the other projects ---------- */
+const COLORS = { green: '#7dff6a', violet: '#a98bff', pink: '#ff8fd6', aqua: '#6fd0ff', white: '#dfe6ff' }, list = one('#list'), end = one('.row'), rooms = [];
 (window.PROJECTS || []).slice(1).forEach((p, i) => {
-  const li = document.createElement('li'); li.className = 'room'; li.style.setProperty('--c', COLORS[p.color] || COLORS.aqua); li.style.gridRowStart = i + 1;
-  li.innerHTML = '<div class="pic"><i><canvas aria-hidden="true"></canvas></i></div><h3><a></a></h3><p class="text"></p><p class="made"></p>';
+  const li = document.createElement('li'); li.className = 'room'; li.style.setProperty('--c', COLORS[p.color] || COLORS.aqua); li.innerHTML = '<div class="pic"><i><canvas aria-hidden="true"></canvas></i></div><h3><a></a></h3><p class="text"></p><p class="made"></p>';
   const a = li.querySelector('a'); a.textContent = p.title; a.href = /^https?:/.test(p.link) ? p.link : 'projects/' + p.link; li.querySelector('.text').textContent = p.text; li.querySelector('.made').textContent = p.made; list.append(li);
-  const r = { li, name: p.room || 'rack', color: COLORS[p.color] || COLORS.aqua, frame: li.querySelector('i'), canvas: li.querySelector('canvas'), seen: false, warm: 0, hot: false, start: i * 1.7 }; rooms.push(r);
-  li.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') r.hot = true; }); li.addEventListener('pointerleave', () => r.hot = false);
+  rooms.push({ name: p.room || 'rack', frame: li.querySelector('i'), canvas: li.querySelector('canvas'), seen: false, start: i * 1.7 });
 });
-let unit = 3, wideShaft = 44, tallShaft = 0, labW = 0, still = [], seenShaft = false, seenLab = false;
+let rowW = 0, seenEnd = false;
 const paint = (r, t) => { const x = r.brush, off = Math.floor((240 - r.canvas.width) / 2); x.setTransform(1, 0, 0, 1, 0, 0); x.drawImage(ROOM.still(r.name), -off, 0); x.setTransform(1, 0, 0, 1, -off, 0); ROOM.live(r.name, x, t + r.start); };
-const clock = () => new Date().toTimeString().slice(0, 8).replace(/:/g, '');
-const paintLab = t => { const x = lab.getContext('2d'); x.setTransform(1, 0, 0, 1, 0, 0); x.drawImage(lab.still, 0, 0); ROOM.labLive(x, labW, t, clock()); };
+const paintEnd = t => { const x = end.getContext('2d'); x.clearRect(0, 0, rowW, 46); x.drawImage(end.still, 0, 0); ROOM.rowLive(x, rowW, t); };
 const layout = () => {
-  for (const r of rooms) { const w = r.frame.parentNode.clientWidth - 6, d = devicePixelRatio || 1; let k = Math.max(1, Math.floor(w * d / 184)); if (w * d / k > 240) k = Math.ceil(w * d / 240); const u = k / d; r.canvas.width = Math.min(240, Math.ceil(w / u)); /* whole screen pixels only, so the drawing stays sharp */ r.canvas.height = 104; r.canvas.style.width = r.canvas.width * u + 'px'; r.canvas.style.height = r.frame.style.height = 104 * u + 'px'; r.brush = r.canvas.getContext('2d'); }
-  unit = innerWidth < 760 ? 2 : 3; unit = Math.round(unit * (devicePixelRatio || 1)) / (devicePixelRatio || 1); wideShaft = innerWidth < 760 ? 10 : innerWidth > 1000 ? 44 : 32; tallShaft = Math.ceil(hole.offsetHeight / unit); shaft.width = wideShaft; shaft.height = tallShaft; shaft.style.width = wideShaft * unit + 'px'; shaft.style.height = tallShaft * unit + 'px'; shaft.style.marginLeft = innerWidth < 760 ? 0 : -wideShaft * unit / 2 + 'px';
-  const top = hole.getBoundingClientRect().top; for (const r of rooms) { const b = r.frame.getBoundingClientRect(), h = hole.getBoundingClientRect(); r.y = Math.round((b.top + b.height / 2 - top) / unit); r.side = innerWidth < 760 || b.left > h.left + h.width / 2 ? 1 : -1; }
-  labW = Math.ceil(document.documentElement.clientWidth / unit); lab.width = labW; lab.height = 120; lab.style.width = labW * unit + 'px'; lab.style.height = 120 * unit + 'px'; lab.still = document.createElement('canvas'); lab.still.width = labW; lab.still.height = 120; ROOM.lab(lab.still.getContext('2d'), labW);
-  const t = calm ? 3.4 : performance.now() / 1000; rooms.forEach(r => paint(r, t)); paintLab(t); drawShaft(t);
-};
-/* the track goes straight down here, with the same cars; a line branches off to every room */
-const CARS = Array.from({ length: 200 }, (_, i) => { const h = k => { const v = Math.sin(i * 127.1 + k * 311.7) * 43758.5; return v - Math.floor(v); }; return { lane: i % 3, off: h(1), color: Object.values(COLORS)[Math.floor(h(2) * 5)] }; });
-const drawShaft = t => {
-  const x = shaft.getContext('2d'), box = shaft.getBoundingClientRect(), y0 = Math.max(0, Math.floor(-box.top / unit) - 4), y1 = Math.min(tallShaft, Math.ceil((innerHeight - box.top) / unit) + 4); if (y1 <= y0) return;
-  const h = y1 - y0, thin = wideShaft < 20, road = thin ? 8 : 24, left = thin ? 1 : (wideShaft - road) / 2, R = (a, b, w, e, f) => { x.fillStyle = f; x.fillRect(a, b, w, e); }; x.clearRect(0, y0, wideShaft, h);
-  R(left, y0, road, h, '#0d101f'); R(left - 1, y0, 1, h, '#3b4478'); R(left + road, y0, 1, h, '#3b4478');
-  if (!thin) { R(left + 2, y0, 1, h, '#1b2140'); R(left + road - 3, y0, 1, h, '#1b2140'); for (let y = Math.floor(y0 / 22) * 22; y < y1; y += 22) for (const k of [8, 15]) R(left + k, y, 1, 9, '#333c6c'); const e = (wideShaft - road) / 2; R(3, y0, 1, h, '#1d2f4d'); R(wideShaft - 4, y0, 1, h, '#1d2f4d'); if (e > 8) { R(6, y0, 1, h, '#16243d'); R(wideShaft - 7, y0, 1, h, '#16243d'); } if (e > 6) for (let y = Math.floor(y0 / 74) * 74 + 30; y < y1; y += 74) { R(1, y, e - 3, 4, '#22365a'); R(1, y, e - 3, 1, '#315c87'); R(wideShaft - e + 2, y, e - 3, 4, '#22365a'); R(wideShaft - e + 2, y, e - 3, 1, '#315c87'); } }
-  for (const r of rooms) { if (r.y < y0 - 10 || r.y > y1 + 10) continue; const a = r.side > 0 ? left + road : 0, w = r.side > 0 ? wideShaft - a : left; R(a, r.y - 3, w, 7, '#22365a'); R(a, r.y - 3, w, 1, '#315c87'); R(a, r.y - 1, w, 3, '#0d1a2e'); x.globalAlpha = .25 + .75 * r.warm; R(a, r.y, w, 1, r.color); x.globalAlpha = 1; if (r.warm > .1) { const k = Math.floor(t * 26) % (w + 6); R(r.side > 0 ? a + Math.min(w - 2, k) : Math.max(0, left - 2 - k), r.y - 1, 2, 3, r.color); } }
-  if (y0 < 34) { x.globalCompositeOperation = 'destination-out'; for (let y = 0; y < 34; y++) { x.globalAlpha = (1 - y / 34) ** 1.5; x.fillRect(0, y, wideShaft, 1); } x.globalCompositeOperation = 'source-over'; x.globalAlpha = 1; }                 // it comes out of the dark
-  const n = Math.min(200, Math.ceil(tallShaft / (thin ? 95 : 42) / 3) * 3);
-  for (let i = 0; i < n; i++) {
-    const c = CARS[i], lane = thin ? 1 : c.lane, v = thin ? 62 : [58, 74, 66][lane], y = ((thin ? i + c.off * .7 : Math.floor(i / 3) * 3 + c.off * 2 + lane * .3) / n * (tallShaft + 60) + t * v) % (tallShaft + 60) - 20, X = thin ? left + 3 : left + [3, 10, 17][lane] + 1, w = thin ? 2 : 4; if (y < y0 - 40 || y > y1 + 30) continue; const Y = Math.round(y);
-    for (let k = 1; k < 26; k += 1) { x.globalAlpha = .42 * (1 - k / 26) ** 1.6; R(X + (w > 2 ? 1 : 0), Y - k, w > 2 ? 2 : w, 1, c.color); } for (let k = 0; k < 14; k++) { x.globalAlpha = .30 * (1 - k / 14); const s = k >> 2; R(X - (thin ? 0 : s >> 1), Y + 8 + k, w + (thin ? 0 : s >> 1) * 2, 1, '#dfe8ff'); }
-    x.globalAlpha = .20; R(X - 2, Y - 1, w + 4, 10, c.color); x.globalAlpha = .16; R(X - 1, Y - 3, w + 2, 14, c.color); x.globalAlpha = 1;
-    R(X, Y, w, 8, thin ? c.color : '#0a0d18'); if (!thin) { R(X, Y + 1, 1, 6, c.color); R(X + 3, Y + 1, 1, 6, c.color); R(X + 1, Y + 3, 2, 3, '#c5d2f2'); R(X, Y + 7, 1, 1, '#fff'); R(X + 3, Y + 7, 1, 1, '#fff'); R(X, Y, 1, 1, '#ff2a4d'); R(X + 3, Y, 1, 1, '#ff2a4d'); } else { R(X, Y, w, 1, '#ff2a4d'); R(X, Y + 7, w, 1, '#fff'); }
-  }
-};
-let lastRoom = 0, lastTrack = 0;
-const tick = now => {
-  requestAnimationFrame(tick); const t = now / 1000;
-  if (seenShaft && now - lastTrack > 30) { lastTrack = now; const mid = innerHeight * .46; let best, d0 = 1e9; for (const r of rooms) if (r.seen) { const b = r.frame.getBoundingClientRect(), d = Math.abs(b.top + b.height / 2 - mid); if (d < d0) { d0 = d; best = r; } } for (const r of rooms) { const on = r.hot || touch && r === best && d0 < innerHeight * .45; r.warm += ((on ? 1 : 0) - r.warm) * .15; if (on !== r.on) { r.on = on; r.li.classList.toggle('on', on); } } drawShaft(t); }
-  if (now - lastRoom > 110) { lastRoom = now; for (const r of rooms) if (r.seen) paint(r, t); if (seenLab) paintLab(t); }
+  const d = devicePixelRatio || 1, t = calm ? 5.9 : performance.now() / 1000;                       // whole screen pixels only, so the drawings stay sharp
+  for (const r of rooms) { const w = r.frame.parentNode.clientWidth - 4; let k = Math.max(1, Math.floor(w * d / 184)); if (w * d / k > 240) k = Math.ceil(w * d / 240); const u = k / d; r.canvas.width = Math.min(240, Math.ceil(w / u)); r.canvas.height = 104; r.canvas.style.width = r.canvas.width * u + 'px'; r.canvas.style.height = r.frame.style.height = 104 * u + 'px'; r.brush = r.canvas.getContext('2d'); paint(r, calm ? t - r.start : t); }
+  const u = Math.round((innerWidth < 760 ? 2 : 3) * d) / d; rowW = Math.ceil(document.documentElement.clientWidth / u); end.width = rowW; end.height = 46; end.style.width = rowW * u + 'px'; end.style.height = 46 * u + 'px'; end.still = document.createElement('canvas'); end.still.width = rowW; end.still.height = 46; ROOM.row(end.still.getContext('2d'), rowW); paintEnd(t);
 };
 if (window.ROOM) {
-  layout(); let w = innerWidth, wait; addEventListener('resize', () => { clearTimeout(wait); wait = setTimeout(() => { if (innerWidth !== w || Math.abs(Math.ceil(hole.offsetHeight / unit) - tallShaft) > 1) { w = innerWidth; layout(); } }, 120); });
-  document.fonts?.ready.then(layout);
-  if (!calm) { const see = new IntersectionObserver(v => { for (const e of v) { if (e.target === shaft) seenShaft = e.isIntersecting; else if (e.target === lab) seenLab = e.isIntersecting; else rooms.find(r => r.frame === e.target).seen = e.isIntersecting; } }, { rootMargin: '80px' }); rooms.forEach(r => see.observe(r.frame)); see.observe(shaft); see.observe(lab); requestAnimationFrame(tick); }
+  layout(); let w = innerWidth, wait, last = 0; addEventListener('resize', () => { clearTimeout(wait); wait = setTimeout(() => { if (innerWidth !== w) { w = innerWidth; layout(); } }, 120); });
+  const tick = now => { requestAnimationFrame(tick); if (now - last < 110) return; last = now; for (const r of rooms) if (r.seen) paint(r, now / 1000); if (seenEnd) paintEnd(now / 1000); };
+  if (!calm) { const see = new IntersectionObserver(v => { for (const e of v) { if (e.target === end) seenEnd = e.isIntersecting; else rooms.find(r => r.frame === e.target).seen = e.isIntersecting; } }, { rootMargin: '80px' }); rooms.forEach(r => see.observe(r.frame)); see.observe(end); requestAnimationFrame(tick); }
 }
-/* the first button falls into the hole instead of jumping down */
-if (!calm) document.querySelector('.go .btn').addEventListener('click', e => {
+/* the first button falls through the scene instead of jumping down */
+if (!calm) one('.go .btn').addEventListener('click', e => {
   if (e.ctrlKey || e.metaKey || e.shiftKey || e.button) return; e.preventDefault(); const from = scrollY, to = one('#projects').getBoundingClientRect().top + scrollY, t0 = performance.now(), time = 1500; let stop = false; const halt = () => stop = true; for (const n of ['wheel', 'touchstart', 'keydown']) addEventListener(n, halt, { once: true, passive: true });
   history.pushState(null, '', '#projects'); const go = now => { if (stop) return; const k = Math.min(1, (now - t0) / time), s = k < .5 ? 4 * k * k * k : 1 - (-2 * k + 2) ** 3 / 2; scrollTo({ top: from + (to - from) * s, behavior: 'instant' }); if (k < 1) requestAnimationFrame(go); else { const h = one('#projects h2'); h.tabIndex = -1; h.focus({ preventScroll: true }); } }; requestAnimationFrame(go);
 });
