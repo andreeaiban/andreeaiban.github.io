@@ -52,6 +52,13 @@ h1{font-size:clamp(36px,4.1vw,62px);letter-spacing:-.012em}h1 span{display:block
 .pin .say .go{display:flex;flex-wrap:wrap;gap:12px;margin-top:26px}.go a{pointer-events:auto}
 @media(prefers-reduced-motion:no-preference){.js:not(.still) .hero{height:185vh;height:calc(100lvh + 85svh)}.js:not(.still) .pin{position:sticky;top:0}}
 
+/* ---------- the quote, where the hole ends: what is lost goes dim, what comes back lights up ---------- */
+.motto{margin:0;padding:14vh var(--edge) 11vh;text-align:center}.motto blockquote{margin:0;font:600 clamp(27px,3.75vw,50px)/1.26 Head,"Avenir Next","Segoe UI",sans-serif;letter-spacing:-.01em}
+.motto span{display:block;text-wrap:balance}.motto span+span{margin-top:.3em}.motto em{font-style:normal}.lose{color:var(--dim)}.back{text-shadow:0 0 14px rgba(205,188,255,.7),0 0 44px rgba(150,112,255,.9)}
+@supports(animation-timeline:view()){@media(prefers-reduced-motion:no-preference){.motto blockquote{view-timeline:--quote}.motto :is(span,em){animation:linear both;animation-timeline:--quote}
+  .motto span{animation-name:rise;animation-range:cover 6% cover 26%}.motto span+span{animation-range:cover 14% cover 34%}.motto .lose{animation-name:lose;animation-range:cover 30% cover 42%}.motto .back{animation-name:back;animation-range:cover 36% cover 48%}}}
+@keyframes rise{from{opacity:0;transform:translateY(26px)}}@keyframes lose{from{color:var(--ink)}}@keyframes back{from{color:var(--dim);text-shadow:0 0 14px transparent,0 0 44px transparent}}
+
 /* ---------- the projects ---------- */
 main{position:relative;padding:9vh var(--edge) 0}
 .hid{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}.hid:focus{outline:none}
@@ -240,6 +247,7 @@ window.scene = { set: (t, p) => { time = t; draw(p || 0); }, get slow() { return
 }
 </script>
 
+<figure class="motto"><blockquote><span>“Humble enough to know I can <em class="lose">lose it all.</em></span> <span>Confident enough to know I can <em class="back">get it all back.”</em></span></blockquote></figure>
 <main id="projects">
 <h2 class="hid">Projects</h2>
 <article class="city"><i class="neon" aria-hidden="true"></i><div class="panel">
@@ -255,7 +263,7 @@ window.scene = { set: (t, p) => { time = t; draw(p || 0); }, get slow() { return
 <button type="button" data-go="physical" aria-pressed="false"><i>1</i><b>Physical</b><span>Voltage, light and radio, bit by bit</span></button>
 <button type="button" data-go="dark-web" aria-pressed="false"><i><svg width="14" height="16" aria-hidden="true" viewBox="0 0 7 8"><path d="M3 0h1v1h-1zM3 1h1v1h-1zM2 2h1v1h-1zM4 2h1v1h-1zM1 3h1v1h-1zM3 3h1v1h-1zM5 3h1v1h-1zM0 4h1v1h-1zM2 4h1v1h-1zM4 4h1v1h-1zM6 4h1v1h-1zM0 5h1v1h-1zM2 5h1v1h-1zM4 5h1v1h-1zM6 5h1v1h-1zM1 6h1v1h-1zM3 6h1v1h-1zM5 6h1v1h-1zM2 7h1v1h-1zM3 7h1v1h-1zM4 7h1v1h-1z"/></svg></i><b>Dark web</b><span>Onion routing, markets, threat groups</span></button>
 </div>
-<div class="about"><h3>Internet City</h3><p class="text">A city you can explore. Every street, train, cloud and building stands for a real networking or security idea, down to the dark web below it.</p><p class="more">Also inside: a terminal with nmap, nine security cases to solve, and more than 50 places to visit.</p><p class="made">JavaScript</p><a class="btn" href="projects/internet-city.html#world">Explore the world</a></div>
+<div class="about"><h3>Internet City</h3><p class="text">A city you can explore. Every street, train, cloud and building stands for a real networking or security idea, down to the dark web below it.</p><p class="more">Also inside: 14 attacks to launch and stop, nine security cases to solve, and a terminal with nmap.</p><p class="made">JavaScript</p><a class="btn" href="projects/internet-city.html#world">Explore the world</a></div>
 </div></article>
 <ul class="rooms" id="list"></ul>
 <noscript><ul class="plain">
