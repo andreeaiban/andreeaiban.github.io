@@ -50,7 +50,9 @@ h1,h2,h3{line-height:1.08;text-wrap:balance}a{color:inherit}ul{list-style:none}i
 h1{font-size:clamp(36px,4.1vw,62px);letter-spacing:-.012em}h1 span{display:block}
 .pin .say p{margin-top:18px;font-size:clamp(15px,1.12vw,17px);line-height:1.62;max-width:33em}.heart{width:18px;height:16px;margin-left:4px;vertical-align:-2px;fill:#fff;shape-rendering:crispEdges}
 .pin .say .go{display:flex;flex-wrap:wrap;gap:12px;margin-top:26px}.go a{pointer-events:auto}
-@media(prefers-reduced-motion:no-preference){.js:not(.still) .hero{height:185vh;height:calc(100lvh + 85svh)}.js:not(.still) .pin{position:sticky;top:0}}
+/* the camera falls into the hole only on touch screens. With a mouse (Windows, Mac) the race keeps spinning and the page simply scrolls on */
+@media(prefers-reduced-motion:no-preference) and (hover:none),(prefers-reduced-motion:no-preference) and (pointer:coarse){.js:not(.still) .hero{height:185vh;height:calc(100lvh + 85svh)}.js:not(.still) .pin{position:sticky;top:0}}
+@media(hover:hover) and (pointer:fine){.pin::after{content:"";position:absolute;inset:auto 0 0;height:20vh;background:linear-gradient(transparent,var(--bg));pointer-events:none}}
 
 /* ---------- the quote, where the hole ends: what is lost goes dim, what comes back lights up ---------- */
 .motto{margin:0;padding:14vh var(--edge) 11vh;text-align:center}.motto blockquote{margin:0;font:600 clamp(27px,3.75vw,50px)/1.26 Head,"Avenir Next","Segoe UI",sans-serif;letter-spacing:-.01em}
@@ -406,10 +408,12 @@ const hire = () => {
   } catch { team = null; } return !!team;
 };
 
+/* how far the camera has fallen. The style sheet decides if it can: with a mouse the scene is no taller than the window, so it never does */
+const place = () => { const way = hero.offsetHeight - tall; return calm || way < 40 ? 0 : clamp(scrollY / way); };
 let before = -1, due = 0;
 const frame = now => {
   if (!calm) requestAnimationFrame(frame); if (!seen || busy || !gl && !team) return;
-  const p = calm ? 0 : clamp(scrollY / Math.max(1, hero.offsetHeight - tall)), moved = Math.abs(p - before) > .0004; if (!moved && now < due) return; due = Math.max(due + 33, now);
+  const p = place(), moved = Math.abs(p - before) > .0004; if (!moved && now < due) return; due = Math.max(due + 33, now);
   const d = Math.min(100, now - last); last = now; if (!calm) time += d / 1000; if (moved && before >= 0) movedAt = now; before = p;
   if (!calm && time > 4 && (gl || now - movedAt > 600)) { slow = slow * .97 + (d > 55 ? .09 : 0); if (slow > 1.6 && coarse < (gl ? 1 : 3)) { coarse++; slow = 0; setup(); } }                      // a slow computer gets larger pixels
   look[0] += (aim[0] - look[0]) * .08; look[1] += (aim[1] - look[1]) * .08;
@@ -417,7 +421,7 @@ const frame = now => {
 };
 
 brush = over.getContext('2d');
-const place = () => calm ? 0 : clamp(scrollY / Math.max(1, hero.offsetHeight - tall)), live = () => { slow = coarse = 0; setup(); draw(place()); root.classList.remove('lost', 'soft'); root.classList.add('lit'); };
+const live = () => { slow = coarse = 0; setup(); draw(place()); root.classList.remove('lost', 'soft'); root.classList.add('lit'); };
 if (start(live) || hire()) {
   if (!gl) { setup(); draw(0); } if (!calm) requestAnimationFrame(frame);
   addEventListener('resize', () => { if (pin.clientWidth !== wide || Math.abs(pin.clientHeight - tall) > 4) { setup(); draw(place()); } });
@@ -455,8 +459,10 @@ window.scene = { set: (t, p, q) => { time = t; draw(p || 0, q); }, get slow() { 
 <li><a href="projects/index-replication.html">Index Replication</a></li>
 <li><a href="projects/algorithm-race.html">Algorithm Race</a></li>
 <li><a href="projects/pascal-analyzer.html">Pascal Analyzer</a></li>
+<li><a href="projects/database-systems.html">Database Systems</a></li>
+<li><a href="projects/race-condition.html">Operating Systems</a></li>
 <li><a href="projects/rewards-store.html">B.A.N.K.A Rewards Store</a></li>
-<li><a href="projects/race-condition.html">Bank Race Condition</a></li>
+<li><a href="projects/data-structures.html">Data Structures</a></li>
 <li><a href="projects/stranger-things-retro-game.html">Stranger Things Retro Game</a></li>
 <li><a href="projects/mips-decoder.html">MIPS Decoder</a></li>
 <li><a href="projects/grocery-go.html">GroceryGO</a></li>
@@ -466,8 +472,8 @@ window.scene = { set: (t, p, q) => { time = t; draw(p || 0, q); }, get slow() { 
 
 <footer><a class="btn alt" href="https://github.com/andreeaiban?tab=repositories">See the code on GitHub</a><canvas class="row" aria-hidden="true"></canvas></footer>
 
-<script src="projects/list.js?v=a740b4f5"></script>
-<script src="projects/rooms.js?v=99157721"></script>
+<script src="projects/list.js?v=82d7d589"></script>
+<script src="projects/rooms.js?v=5c25c9ab"></script>
 <script>
 {
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -507,9 +513,9 @@ if (window.ROOM) {
   const tick = now => { requestAnimationFrame(tick); if (now - last < 110) return; last = now; for (const r of rooms) if (r.seen) paint(r, now / 1000); if (seenEnd) paintEnd(now / 1000); };
   if (!calm) { const see = new IntersectionObserver(v => { for (const e of v) { if (e.target === end) seenEnd = e.isIntersecting; else rooms.find(r => r.frame === e.target).seen = e.isIntersecting; } }, { rootMargin: '80px' }); rooms.forEach(r => see.observe(r.frame)); see.observe(end); requestAnimationFrame(tick); }
 }
-/* the first button falls through the scene instead of jumping down */
+/* the first button glides down to the projects. On touch screens that is the fall through the scene, so it takes longer */
 if (!calm) one('.go .btn').addEventListener('click', e => {
-  if (e.ctrlKey || e.metaKey || e.shiftKey || e.button) return; e.preventDefault(); const from = scrollY, to = one('#projects').getBoundingClientRect().top + scrollY, t0 = performance.now(), time = 1500; let stop = false; const halt = () => stop = true; for (const n of ['wheel', 'touchstart', 'keydown']) addEventListener(n, halt, { once: true, passive: true });
+  if (e.ctrlKey || e.metaKey || e.shiftKey || e.button) return; e.preventDefault(); const from = scrollY, to = one('#projects').getBoundingClientRect().top + scrollY, t0 = performance.now(), time = one('.hero').offsetHeight > innerHeight * 1.4 ? 1500 : 900; let stop = false; const halt = () => stop = true; for (const n of ['wheel', 'touchstart', 'keydown']) addEventListener(n, halt, { once: true, passive: true });
   history.pushState(null, '', '#projects'); const go = now => { if (stop) return; const k = Math.min(1, (now - t0) / time), s = k < .5 ? 4 * k * k * k : 1 - (-2 * k + 2) ** 3 / 2; scrollTo({ top: from + (to - from) * s, behavior: 'instant' }); if (k < 1) requestAnimationFrame(go); else { const h = one('#projects h2'); h.tabIndex = -1; h.focus({ preventScroll: true }); } }; requestAnimationFrame(go);
 });
 }
