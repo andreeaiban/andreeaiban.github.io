@@ -36,6 +36,22 @@ window.PROJECTS = [
     room: "pascal"
   },
   {
+    title: "Database Systems",
+    text: "An email system in SQL: roles that decide who may read or change mail, transactions, and a backup before anything is deleted.",
+    made: "SQL",
+    link: "database-systems.html",
+    color: "aqua",
+    room: "database"
+  },
+  {
+    title: "Operating Systems",
+    text: "One bank account, 200 threads. Without a lock, money goes missing; with one, it stays. Plus a queue shared by many threads.",
+    made: "Java",
+    link: "race-condition.html",
+    color: "green",
+    room: "bank"
+  },
+  {
     title: "B.A.N.K.A Rewards Store",
     text: "A clothing store rewards program, built around five classic design patterns.",
     made: "Java",
@@ -44,12 +60,12 @@ window.PROJECTS = [
     room: "store"
   },
   {
-    title: "Bank Race Condition",
-    text: "200 threads share one bank account. Without a lock, money goes missing.",
+    title: "Data Structures",
+    text: "Stacks, queues and a search tree built from raw nodes, then used in a bank that finds customers by name or account number.",
     made: "Java",
-    link: "race-condition.html",
-    color: "green",
-    room: "bank"
+    link: "data-structures.html",
+    color: "violet",
+    room: "tree"
   },
   {
     title: "Stranger Things Retro Game",

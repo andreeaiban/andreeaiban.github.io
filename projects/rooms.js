@@ -161,6 +161,31 @@ guess: {
     lamps(String(Math.floor(Math.min(T, 5.4) * 1318271)).padStart(8, '0').slice(-8), 93, 68, hit ? C.green : C.pink, '#221c46');
   }
 },
+/* ---------- Database Systems: two roles ask, the grants decide ---------- */
+database: {
+  still() {
+    stage(C.a, 56); for (let i = 0; i < 3; i++) { const y = 34 + i * 18; R(98, y, 44, 16, C.k); R(99, y, 42, 15, C.w); R(99, y, 5, 15, C.l); R(134, y, 7, 15, C.m); }
+    for (let i = 2; i >= 0; i--) { const y = 34 + i * 18; for (let k = -4; k <= 4; k++) { const w = Math.round(22 * Math.sqrt(1 - k * k / 25)); R(120 - w, y + 15 + k, 2 * w, 1, C.k); if (k < 4) R(120 - w + 1, y + 14 + k, 2 * w - 2, 1, C.w); } }
+    for (let i = 0; i < 3; i++) for (let k = -4; k <= 4; k++) { const w = Math.round(22 * Math.sqrt(1 - k * k / 25)), y = 34 + i * 18; if (!i) { R(120 - w, y + k, 2 * w, 1, C.k); if (Math.abs(k) < 4) R(120 - w + 1, y + k, 2 * w - 2, 1, C.L); } else if (k > 0) R(120 - w, y + k, 2 * w, 1, C.k); }
+    text('USER', 52, 34, C.ice); text('ADMIN', 170, 34, C.ice); for (const [x, w] of [[52, 15], [170, 19]]) R(x, 41, w, 1, C.w);
+  },
+  live(t) {
+    const LIST = [[0, 'SELECT', 1], [1, 'SELECT', 1], [0, 'DELETE', 1], [1, 'DELETE', 0]], T = t % 10.4, [who, what, may] = LIST[Math.floor(T / 2.6)], u = T % 2.6, go = Math.min(1, u / .9), back = may ? 0 : Math.max(0, Math.min(1, (u - .95) / .5)), f = u < .9 ? C.a : may ? C.green : C.red;
+    const near = who ? 145 : 70, far = who ? 166 : 48, x = far + (near - far) * (go - back * .6), y = 57; if (!(may && u > 1.5)) { R(x - 2, y - 3, 27, 11, C.k); text(what, x, y, f); }
+    for (let i = 0; i < 3; i++) { const on = u > .9 && u < 2.3 && (may || i === 0); R(130, 45 + i * 18, 3, 3, on ? f : C.k); }
+    if (u > .9 && u < 2.4) middle(may ? 'GRANTED' : 'DENIED', 120, 11, f, 2);
+  }
+},
+/* ---------- Data Structures: down the search tree by name, straight to the place by number ---------- */
+tree: {
+  still() { stage(C.lilac, 46); },
+  live(t) {
+    const N = [['M', 120, 8], ['G', 88, 32], ['T', 152, 32], ['C', 71, 56], ['K', 105, 56], ['P', 135, 56], ['W', 169, 56]], GO = [[4, [0, 1, 4]], [5, [0, 2, 5]], [3, [0, 1, 3]], [6, [0, 2, 6]]], [goal, way] = GO[Math.floor(t / 3.4) % 4], n = Math.min(3, Math.floor(t % 3.4 / .6)), seen = way.slice(0, n), hit = n === 3;
+    for (let i = 1; i < 7; i++) { const [, x, y] = N[i], [, X, Y] = N[(i - 1) >> 1], on = seen.includes(i); line(X, Y + 14, x, y - 1, on ? C.lilac : C.n, 2); }
+    N.forEach(([s, x, y], i) => { const on = seen.includes(i), f = hit && i === goal ? C.green : on ? C.lilac : C.w; box(x - 8, y, 17, 15, on ? C.d : '#0c1a2e', f); middle(s, x + .5, y + 3, on ? (f === C.green ? f : C.ice) : C.l, 2); });
+    for (let i = 0; i < 10; i++) { const on = hit && i === [0, 0, 0, 1, 4, 6, 8][goal]; box(60 + i * 12, 81, 13, 10, on ? C.d : '#0c1a2e', C.w); R(64 + i * 12, 85, 5, 2, on ? C.green : C.n); } if (hit) { const i = [0, 0, 0, 1, 4, 6, 8][goal]; R(60 + i * 12, 81, 13, 1, C.green); R(60 + i * 12, 90, 13, 1, C.green); R(60 + i * 12, 81, 1, 10, C.green); R(72 + i * 12, 81, 1, 10, C.green); }
+  }
+},
 /* ---------- for projects without a picture of their own ---------- */
 rack: {
   still() { stage(C.W); box(88, 6, 64, 88, C.n); for (let i = 0; i < 8; i++) { box(91, 9 + i * 10, 58, 10, C.m); R(92, 10 + i * 10, 56, 1, C.l); for (let k = 0; k < 3; k++) R(95, 12 + i * 10 + k * 2, 26, 1, C.k); } },

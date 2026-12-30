@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Bank Race Condition | Andreea Iban</title>
-<meta name="description" content="200 threads share one bank account. Without a lock, money goes missing.">
+<title>Operating Systems | Andreea Iban</title>
+<meta name="description" content="One bank account, 200 threads: broken without a lock, fixed with one. Plus a queue shared by many threads.">
 <meta name="theme-color" content="#061a10">
 <link rel="stylesheet" href="style.css">
 </head>
@@ -12,15 +12,16 @@
 <div class="wrap">
 <nav class="top" aria-label="Site"><a href="../#projects">&larr; All projects</a><a href="internet-city.html#world">Explore Internet City</a></nav>
 <main>
-<h1>Bank Race Condition</h1>
-<p class="lead">The same bank account, built twice: once with nothing protecting it, and once with a lock. Then 200 threads use it at the same time.</p>
+<h1>Operating Systems</h1>
+<p class="lead">The same bank account, built twice: once with nothing protecting it, and once with a lock. Then 200 threads use it at the same time. The final project is a queue that many threads share.</p>
 <dl class="facts"><div><dt>Made with</dt><dd>Java</dd></div><div><dt>For</dt><dd>Operating systems course</dd></div><div><dt>Year</dt><dd>2023</dd></div></dl>
 <div class="links"><a class="btn" href="https://github.com/andreeaiban/Operating_Systems">See the code on GitHub</a></div>
-<section class="panel" data-demo="race"><h2>Try it</h2><p>100 threads each deposit $100 a hundred times, while 100 more withdraw the same. The balance should end at exactly $0. This is a simulation of the Java test.</p>
+<section class="panel" data-demo="race"><h2>Try it: a race for the same account</h2><p>100 threads each deposit $100 a hundred times, while 100 more withdraw the same. The balance should end at exactly $0. This is a simulation of the Java test.</p>
 <div class="row"><button type="button">Run 200 threads</button><span class="mono quiet" id="count" role="status"></span></div>
 <div class="duo"><div><h3>No lock</h3><div class="big" id="open">$0.00</div><p id="lost">Waiting to start.</p></div><div><h3>With a lock</h3><div class="big" id="safe">$0.00</div><p id="kept">Waiting to start.</p></div></div>
 </section>
 <section class="cols words"><div><h2>How it works</h2><ol class="steps"><li>Each deposit reads the balance, adds to it, and writes it back. That is three steps, not one.</li><li>Without a lock, two threads can read the same balance, and one of the updates disappears.</li><li>The second version uses a ReentrantLock so only one thread can be inside at a time.</li><li>Withdrawals also wait until there is enough money in the account.</li></ol></div><div><h2>Why it matters for security</h2><p>Security teams know this bug as a race condition (CWE-362). Attackers use it to spend the same money twice or slip past a permission check.</p></div></section>
+<section class="cols words"><div><h2>The shared queue</h2><p>Producer threads add items to a queue with ten places, and consumer threads take them out. One lock protects the queue, so only one thread at a time can touch it.</p></div><div><h2>Waiting without wasting time</h2><p>Producers wait on a condition called <span class="mono">notFull</span>, consumers on <span class="mono">notEmpty</span>. A waiting thread sleeps until another one signals it. Pipes and message queues in an operating system follow the same pattern.</p></div></section>
 
 <section><h2>A piece of the code</h2><pre tabindex="0"><code>public void deposit(double amount)
 {
@@ -39,8 +40,8 @@
    }
 }</code></pre><p class="from">section_5/BankAccount.java: deposit(), with the lock</p></section>
 </main>
-<nav class="more" aria-label="More projects"><a href="rewards-store.html">&larr; B.A.N.K.A Rewards Store</a><a href="stranger-things-retro-game.html">Stranger Things Retro Game &rarr;</a></nav>
+<nav class="more" aria-label="More projects"><a href="database-systems.html">&larr; Database Systems</a><a href="rewards-store.html">B.A.N.K.A Rewards Store &rarr;</a></nav>
 </div>
-<script src="demos.js"></script>
+<script src="demos.js?v=27"></script>
 </body>
 </html>

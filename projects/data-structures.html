@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Data Structures | Andreea Iban</title>
+<meta name="description" content="Stacks, queues and a binary search tree built from raw nodes, used in a bank that finds customers by name or account number.">
+<meta name="theme-color" content="#061a10">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="wrap">
+<nav class="top" aria-label="Site"><a href="../#projects">&larr; All projects</a><a href="internet-city.html#world">Explore Internet City</a></nav>
+<main>
+<h1>Data Structures</h1>
+<p class="lead">Stacks, queues, linked lists and a binary search tree, built from raw nodes in Java. Then a small bank puts them to work.</p>
+<dl class="facts"><div><dt>Made with</dt><dd>Java</dd></div><div><dt>For</dt><dd>Data structures course</dd></div><div><dt>Year</dt><dd>2021</dd></div></dl>
+<div class="links"><a class="btn" href="https://github.com/andreeaiban/Data-Structures">See the code on GitHub</a></div>
+<section class="panel" data-demo="tree"><h2>Try it: find a customer</h2><p>The tree is built from the made-up customers in the project, in the same order. Choose one and follow the search by last name.</p>
+<div class="row"><div class="field"><label for="who">Customer</label><select id="who"></select></div></div>
+<div class="scroll" tabindex="0" role="group" aria-label="The search tree"><svg id="tree" viewBox="0 0 900 372" style="display:block;width:100%;min-width:660px" aria-hidden="true"></svg></div>
+<div class="duo" style="margin-top:18px"><div><h3>By name, in the tree</h3><p class="mono" id="path" role="status"></p></div><div><h3>By account number, in the array</h3><p class="mono" id="slot"></p></div></div>
+</section>
+<section class="cols words"><div><h2>How it works</h2><ol class="steps"><li>Every customer is a node with a left and a right side. Smaller names go left, larger ones go right.</li><li>A search compares one name per level, so it skips whole branches.</li><li>The same customers are also in an array, each at the index of their account number.</li><li>The bank can open and close accounts, take deposits and withdrawals, and look customers up both ways.</li></ol></div><div><h2>Why it matters for security</h2><p>Speed can be an attack surface. If names arrive already sorted, this kind of tree turns into one long line and every search gets slow. Attackers use worst cases like that to overload a server (CWE-407).</p></div></section>
+
+<section><h2>A piece of the code</h2><pre tabindex="0"><code>private boolean search2(Customer c, treeNode t){
+    if(t!=null){
+        //if c is less than t
+        if(t.data.compareTo(c)&gt;0)
+            return search2(c,t.getleft());
+        //if c is greater than t
+        else if(t.data.compareTo(c)&lt;0)
+            return search2(c,t.getRight());
+        else
+            return true;
+    }
+    return false;
+}</code></pre><p class="from">myBST.java: search2()</p></section>
+</main>
+<nav class="more" aria-label="More projects"><a href="rewards-store.html">&larr; B.A.N.K.A Rewards Store</a><a href="stranger-things-retro-game.html">Stranger Things Retro Game &rarr;</a></nav>
+</div>
+<script src="demos.js?v=27"></script>
+</body>
+</html>

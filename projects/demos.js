@@ -67,6 +67,40 @@
       });
     },
 
+    roles() {
+      const MAY = { user1_mailbox: ['SELECT', 'INSERT', 'UPDATE', 'DELETE'], admin_mailbox: ['SELECT'] }; let role = 'user1_mailbox', last = '';
+      const show = () => {
+        const v = $('#verdict'), ok = MAY[role].includes(last); box.querySelectorAll('[data-role]').forEach(b => b.setAttribute('aria-pressed', b.dataset.role === role));
+        v.className = 'big' + (last ? ok ? ' good' : ' bad' : ''); v.textContent = !last ? 'Pick a statement' : ok ? last + ' allowed' : last + ' denied';
+        $('#reason').textContent = last && !ok ? `ERROR 1142: ${last} command denied for table 'Mailbox'` : 'Rights: ' + MAY[role].join(', ');
+      };
+      box.querySelectorAll('[data-role]').forEach(b => b.addEventListener('click', () => { role = b.dataset.role; show(); })); box.querySelectorAll('[data-do]').forEach(b => b.addEventListener('click', () => { last = b.dataset.do; show(); }));
+      let saved = 'Brown', mine = null; const other = () => saved === 'Brown' ? 'NewLastName' : 'Brown', see = text => { $('#seesA').textContent = mine || saved; $('#seesB').textContent = saved; $('#seesA').className = 'big' + (mine ? ' bad' : ''); $('#tx').textContent = text; };
+      const DO = {
+        update() { mine = mine || other(); see('Only session A sees the change. For everybody else it does not exist yet.'); },
+        commit() { if (!mine) return see('There is nothing to commit. Run the UPDATE first.'); saved = mine; mine = null; see('Committed. Now every session sees the new name.'); },
+        quit() { if (!mine) return see('Session A had no open changes, so nothing was lost.'); mine = null; see('Session A is gone, and its change with it. The table still has the last committed name.'); }
+      };
+      box.querySelectorAll('[data-tx]').forEach(b => b.addEventListener('click', () => DO[b.dataset.tx]()));
+    },
+
+    tree() {
+      const LIST = 'Bronte Emery 10002,Zeshan Tanner 10003,Bayley Barry 10004,Giuseppe Gay 10005,May Valencia 10006,Madina Holman 10007,Deniz Melkor 10008,Najma Dalton 10009,Jerry Emerson 10010,Robbie Reeves 10011,Elicia Martinez 10012'.split(',').map(s => { const [first, last, no] = s.split(' '); return { first, last, no }; });
+      const NS = 'http://www.w3.org/2000/svg', svg = $('#tree'), pick = $('#who'); let root = null;
+      for (const c of LIST) { let at = root, node = { c, depth: 0 }; if (!at) { root = node; continue; } for (;;) { const side = c.last < at.c.last ? 'left' : 'right'; node.depth++; if (!at[side]) { at[side] = node; node.up = at; break; } at = at[side]; } }
+      const all = [], walk = q => { if (!q) return; walk(q.left); q.x = 50 + all.length * 80; q.y = 26 + q.depth * 64; all.push(q); walk(q.right); }; walk(root);
+      const add = (name, at) => { const e = document.createElementNS(NS, name); for (const k in at) e.setAttribute(k, at[k]); svg.append(e); return e; };
+      for (const q of all) if (q.up) q.line = add('path', { d: `M${q.up.x} ${q.up.y}L${q.x} ${q.y}`, 'stroke-width': 2.5 });
+      for (const q of all) { q.box = add('rect', { x: q.x - 46, y: q.y - 17, width: 92, height: 34, rx: 5, 'stroke-width': 2 }); q.word = add('text', { x: q.x, y: q.y + 5.5, 'text-anchor': 'middle', 'font-size': 16, 'font-family': 'ui-monospace, Menlo, Consolas, monospace' }); q.word.textContent = q.c.last; const o = el('option', q.c.first + ' ' + q.c.last); o.value = q.c.no; pick.append(o); }
+      const show = () => {
+        const way = []; let q = all.find(o => o.c.no === pick.value); const goal = q; for (; q; q = q.up) way.unshift(q);
+        for (const o of all) { const on = way.includes(o), f = o === goal ? '#6ff0a4' : on ? '#ff9dd2' : '#2c6b47'; o.box.setAttribute('fill', '#04120b'); o.box.setAttribute('stroke', f); o.word.setAttribute('fill', on ? '#fff' : '#9db8aa'); o.line?.setAttribute('stroke', on ? '#ff9dd2' : '#1d5c38'); }
+        $('#path').textContent = way.map(o => o.c.last).join(' > ') + `. ${way.length} ${way.length === 1 ? 'comparison' : 'comparisons'}.`; $('#slot').textContent = `AccDB[${goal.c.no}] is ${goal.c.first} ${goal.c.last}.`;
+        const view = svg.parentNode; view.scrollLeft = goal.x / 900 * svg.getBoundingClientRect().width - view.clientWidth / 2;      // on a phone the tree is wider than the screen
+      };
+      pick.value = '10012'; pick.addEventListener('change', show); show();
+    },
+
     password() {
       let going = 0;
       const CHARS = '0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ!"#$%&\'()*+,-./:;<=>?@[\\]^_`{|}~ '.split(''), pick = k => Array.from({ length: k }, () => CHARS[Math.floor(Math.random() * CHARS.length)]).join('');

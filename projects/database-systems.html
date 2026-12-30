@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Database Systems | Andreea Iban</title>
+<meta name="description" content="An email system in SQL, with roles that decide who may read or change mail, transactions, and backups.">
+<meta name="theme-color" content="#061a10">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="wrap">
+<nav class="top" aria-label="Site"><a href="../#projects">&larr; All projects</a><a href="internet-city.html#world">Explore Internet City</a></nav>
+<main>
+<h1>Database Systems</h1>
+<p class="lead">The database behind an email system: accounts, mailboxes and folders, with rules for who may read or change them.</p>
+<dl class="facts"><div><dt>Made with</dt><dd>SQL (MySQL)</dd></div><div><dt>For</dt><dd>Database systems course</dd></div><div><dt>Year</dt><dd>2022</dd></div></dl>
+<div class="links"><a class="btn" href="https://github.com/andreeaiban/database">See the project on GitHub</a></div>
+<div data-demo="roles">
+<section class="panel"><h2>Try it: who may do what</h2><p>Choose a role, then run a statement on the <span class="mono">Mailbox</span> table. The rights are the ones from the project. This is a simulation, not a live database.</p>
+<div class="row" role="group" aria-label="Role"><button type="button" data-role="user1_mailbox" aria-pressed="true">user1_mailbox</button><button type="button" data-role="admin_mailbox" aria-pressed="false">admin_mailbox</button></div>
+<div class="row" role="group" aria-label="Statement"><button type="button" data-do="SELECT">SELECT</button><button type="button" data-do="INSERT">INSERT</button><button type="button" data-do="UPDATE">UPDATE</button><button type="button" data-do="DELETE">DELETE</button></div>
+<div role="status"><div class="big" id="verdict">Pick a statement</div><p class="mono quiet" id="reason">Rights: SELECT, INSERT, UPDATE, DELETE</p></div>
+</section>
+<section class="panel"><h2>Try it: two sessions</h2><p>Two windows are open on the same database, with autocommit off. Session A changes a last name. Session B starts a new transaction every time it looks.</p>
+<div class="row"><button type="button" data-tx="update">UPDATE in A</button><button type="button" data-tx="commit">COMMIT in A</button><button type="button" data-tx="quit">Quit A without COMMIT</button></div>
+<div class="duo"><div><h3>Session A sees</h3><div class="big" id="seesA">Brown</div></div><div><h3>Session B sees</h3><div class="big" id="seesB">Brown</div></div></div><p class="quiet" id="tx" role="status" style="margin-top:16px">Nothing has changed yet.</p>
+</section>
+</div>
+<section class="cols words"><div><h2>How it works</h2><ol class="steps"><li>Accounts, emails, recipients and folders each have their own table, connected by keys.</li><li>The user role can read and change the mailbox. The admin role can only read it.</li><li>Changes stay invisible to other sessions until they are committed.</li><li>Before messages are deleted, they are copied to a backup table called <span class="mono">recovery_emails</span>.</li></ol></div><div><h2>Why it matters for security</h2><p>Giving each role only the rights it needs is called least privilege. If an attacker takes over the read-only account, they can look, but not delete or change anything.</p></div></section>
+<section class="cols words"><div><h2>Two projects before it</h2><p>An online store, drawn as a diagram, turned into six tables and questioned with relational algebra. Then a dog license database filled with 1,000 real records from NYC Open Data.</p></div></section>
+
+<section><h2>A piece of the code</h2><pre tabindex="0"><code>CREATE ROLE user1_mailbox;
+GRANT SELECT, INSERT, UPDATE, DELETE ON Mailbox TO user1_mailbox;
+
+CREATE ROLE admin_mailbox;
+GRANT SELECT ON Mailbox TO admin_mailbox;</code></pre><p class="from">Project 3: the two roles</p></section>
+</main>
+<nav class="more" aria-label="More projects"><a href="pascal-analyzer.html">&larr; Pascal Analyzer</a><a href="race-condition.html">Operating Systems &rarr;</a></nav>
+</div>
+<script src="demos.js?v=27"></script>
+</body>
+</html>
