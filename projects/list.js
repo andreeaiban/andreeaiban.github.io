@@ -2,6 +2,7 @@
    To add one: copy a block, put it where it belongs by complexity, change the words, and put its page in this folder.
    title  the name          text   one short sentence
    made   the language      link   a page in this folder, or a full address
+   year   when it was built learned, blue, red   the fundamentals, and what blue and red teams do with them
    color  its light: green, violet, pink, aqua or white
    room   the picture in rooms.js. Leave it out and the project gets a small rack of servers */
 window.PROJECTS = [
@@ -17,7 +18,11 @@ window.PROJECTS = [
     made: "Python",
     link: "index-replication.html",
     color: "green",
-    room: "index"
+    room: "index",
+    year: 2022,
+    learned: "K-Means clustering, correlation and turning plain text into data.",
+    blue: "Group logins or hosts by behavior, then look at the ones that fit nowhere.",
+    red: "Know how a model sorts its data, to test how a detection model can be fooled."
   },
   {
     title: "Algorithm Race",
@@ -25,7 +30,11 @@ window.PROJECTS = [
     made: "Python",
     link: "algorithm-race.html",
     color: "violet",
-    room: "race"
+    room: "race",
+    year: 2022,
+    learned: "Big O, sorting, text matching and shortest paths, all measured.",
+    blue: "Matching patterns at speed is how Snort and YARA rules search traffic and files.",
+    red: "BloodHound uses shortest paths to find the way to domain admin."
   },
   {
     title: "Pascal Analyzer",
@@ -33,7 +42,11 @@ window.PROJECTS = [
     made: "Java and C++",
     link: "pascal-analyzer.html",
     color: "aqua",
-    room: "pascal"
+    room: "pascal",
+    year: 2023,
+    learned: "Tokens, regular expressions, grammar rules and error checks.",
+    blue: "Parse raw logs, write regex detections and take obfuscated scripts apart.",
+    red: "Injection works where a parser mistakes input for code. Find that place."
   },
   {
     title: "Database Systems",
@@ -41,7 +54,11 @@ window.PROJECTS = [
     made: "SQL",
     link: "database-systems.html",
     color: "aqua",
-    room: "database"
+    room: "database",
+    year: 2023,
+    learned: "Schema design, SQL, roles and grants, transactions and isolation.",
+    blue: "Give each role only the access it needs, and hunt through logs with queries.",
+    red: "Know how a query is built, to find SQL injection and accounts with too many rights."
   },
   {
     title: "Operating Systems",
@@ -49,7 +66,11 @@ window.PROJECTS = [
     made: "Java",
     link: "race-condition.html",
     color: "green",
-    room: "bank"
+    room: "bank",
+    year: 2023,
+    learned: "Threads, shared memory, race conditions, locks and conditions.",
+    blue: "Catch race conditions (CWE-362) in code review, before they ship.",
+    red: "Test the gap between check and use: one coupon, sent many times at once."
   },
   {
     title: "B.A.N.K.A Rewards Store",
@@ -57,7 +78,11 @@ window.PROJECTS = [
     made: "Java",
     link: "rewards-store.html",
     color: "pink",
-    room: "store"
+    room: "store",
+    year: 2023,
+    learned: "Object-oriented design, five patterns, unit and component tests.",
+    blue: "Build detections and playbooks like software: small parts, each one tested.",
+    red: "Test the business logic: discounts that stack, points that count twice."
   },
   {
     title: "Data Structures",
@@ -65,7 +90,11 @@ window.PROJECTS = [
     made: "Java",
     link: "data-structures.html",
     color: "violet",
-    room: "tree"
+    room: "tree",
+    year: 2021,
+    learned: "Linked nodes, stacks, queues and binary search trees.",
+    blue: "An EDR process tree is a tree: walk from child to parent to find the root cause.",
+    red: "Exploits corrupt data structures in memory, such as the call stack and the heap."
   },
   {
     title: "Stranger Things Retro Game",
@@ -73,7 +102,11 @@ window.PROJECTS = [
     made: "Java",
     link: "stranger-things-retro-game.html",
     color: "pink",
-    room: "arcade"
+    room: "arcade",
+    year: 2021,
+    learned: "Objects, loops, keyboard events, collisions and game state.",
+    blue: "Detection rules track events and state too: first this, then that, within a minute.",
+    red: "Change what a program trusts on your side, like a score, and see if it notices."
   },
   {
     title: "MIPS Decoder",
@@ -81,7 +114,11 @@ window.PROJECTS = [
     made: "Java",
     link: "mips-decoder.html",
     color: "aqua",
-    room: "chip"
+    room: "chip",
+    year: 2022,
+    learned: "Binary, hex, registers and how a processor reads instructions.",
+    blue: "Read disassembled malware when there is no source code.",
+    red: "Reverse engineering and shellcode both start with what each byte does."
   },
   {
     title: "GroceryGO",
@@ -89,7 +126,11 @@ window.PROJECTS = [
     made: "HTML, CSS and JavaScript",
     link: "grocery-go.html",
     color: "white",
-    room: "grocery"
+    room: "grocery",
+    year: 2022,
+    learned: "HTML, the DOM, browser events and a small web server.",
+    blue: "Know what a normal web request looks like, and never trust a price from the browser.",
+    red: "Change the cart on its way to the server, or look for script injection (XSS)."
   },
   {
     title: "Password Guesser",
@@ -97,6 +138,10 @@ window.PROJECTS = [
     made: "Python",
     link: "password-cracker.html",
     color: "violet",
-    room: "guess"
+    room: "guess",
+    year: 2022,
+    learned: "Loops, character sets and how fast combinations grow.",
+    blue: "Set long passwords, lockouts and MFA, and alert on many failed logins.",
+    red: "Know when brute force is hopeless and password spraying is the better test."
   },
 ];
