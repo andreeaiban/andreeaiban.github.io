@@ -85,7 +85,7 @@ main{position:relative;padding:9vh var(--edge) 0}
 .room .text{font-size:16px;line-height:1.5;text-wrap:pretty}.room .made{margin-bottom:10px}
 /* what each project taught, and what blue and red teams do with it */
 .core{margin:0}.core dt{display:flex;align-items:center;gap:8px;font:600 15px/1.3 Head,"Avenir Next","Segoe UI",sans-serif;color:var(--t,#cdbcff)}.core dd{margin:3px 0 0;color:var(--soft);font-size:15px;line-height:1.5;text-wrap:pretty}
-.core .blue{--t:#74bcff}.core .red{--t:#ff8296}.core svg{flex:none;fill:currentColor;shape-rendering:crispEdges}
+.room .core dt a{position:relative;z-index:1;display:flex;align-items:center;gap:8px;color:inherit;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:5px}.room .core dt a::after{content:"try it";padding:1px 8px;border:1px solid;font-size:13px;line-height:1.5}@media(hover:hover){.room .core dt a:hover{color:#fff}}@media(pointer:coarse){.room .core dt a{min-height:36px}}.core .blue{--t:#74bcff}.core .red{--t:#ff8296}.core svg{flex:none;fill:currentColor;shape-rendering:crispEdges}
 .room .core>div{padding-top:15px}.about .core{grid-column:1/-1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px 26px;margin-top:20px}
 /* neighbours line up: every part of a project sits on the same line as the same part beside it */
 @supports(grid-template-rows:subgrid){.room{display:grid;grid-template-rows:subgrid;grid-row:span 7;align-content:start}.room .core{display:contents}}
@@ -472,7 +472,7 @@ window.scene = { set: (t, p, q) => { time = t; draw(p || 0, q); }, get slow() { 
 
 <footer><a class="btn alt" href="https://github.com/andreeaiban?tab=repositories">See the code on GitHub</a><canvas class="row" aria-hidden="true"></canvas></footer>
 
-<script src="projects/list.js?v=271b74b3"></script>
+<script src="projects/list.js?v=00e86be4"></script>
 <script src="projects/rooms.js?v=5c25c9ab"></script>
 <script>
 {
@@ -498,7 +498,8 @@ const COLORS = { green: '#7dff6a', violet: '#a98bff', pink: '#ff8fd6', aqua: '#6
 (window.PROJECTS || []).slice(1).forEach((p, i) => {
   const li = document.createElement('li'); li.className = 'room'; li.style.setProperty('--c', COLORS[p.color] || COLORS.aqua); li.innerHTML = '<div class="pic"><i><canvas aria-hidden="true"></canvas></i></div><h3><a></a></h3><p class="made"></p><p class="text"></p>';
   const a = li.querySelector('a'); a.textContent = p.title; a.href = /^https?:/.test(p.link) ? p.link : 'projects/' + p.link; li.querySelector('.text').textContent = p.text; li.querySelector('.made').textContent = [p.made, p.year].filter(Boolean).join(', ');
-  if (p.learned) { const core = one('.core').cloneNode(true); [p.learned, p.blue, p.red].forEach((t, n) => core.querySelectorAll('dd')[n].textContent = t); li.append(core); } list.append(li);
+  if (p.learned) { const core = one('.core').cloneNode(true); [p.learned, p.blue, p.red].forEach((t, n) => core.querySelectorAll('dd')[n].textContent = t);
+    core.querySelectorAll('dt').forEach((dt, n) => { if (!n) return; const go = document.createElement('a'); go.href = `projects/${p.link}#${n === 1 ? 'blue' : 'red'}`; go.append(...dt.childNodes); go.setAttribute('aria-label', `${n === 1 ? 'Blue' : 'Red'} team demo: ${p.title}`); dt.append(go); }); li.append(core); } list.append(li);
   rooms.push({ name: p.room || 'rack', frame: li.querySelector('i'), canvas: li.querySelector('canvas'), seen: false, start: i * 1.7 });
 });
 let rowW = 0, seenEnd = false;
