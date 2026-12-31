@@ -11,7 +11,7 @@
 <meta property="og:title" content="Engineering Profile of Andreea I.">
 <meta property="og:description" content="Cybersecurity professional with a unique perspective for problem-solving.">
 <meta property="og:url" content="https://andreeaiban.github.io/">
-<meta property="og:image" content="https://andreeaiban.github.io/preview.jpg?v=f5a9fb20">
+<meta property="og:image" content="https://andreeaiban.github.io/preview.jpg?v=2ed8078e">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230b0d1a'/%3E%3Ccircle cx='32' cy='32' r='21' fill='none' stroke='%232b335c' stroke-width='4'/%3E%3Ccircle cx='32' cy='32' r='21' fill='none' stroke='%23a98bff' stroke-width='4' stroke-dasharray='44 999' transform='rotate(40 32 32)'/%3E%3Ccircle cx='32' cy='32' r='13' fill='none' stroke='%232b335c' stroke-width='4'/%3E%3Ccircle cx='32' cy='32' r='13' fill='none' stroke='%236fd0ff' stroke-width='4' stroke-dasharray='27 999' transform='rotate(95 32 32)'/%3E%3Ccircle cx='32' cy='32' r='5' fill='%23f1f7ff'/%3E%3C/svg%3E">
 <link rel="apple-touch-icon" href="icon.png">
@@ -85,8 +85,9 @@ main{position:relative;padding:9vh var(--edge) 0}
 .room .text{font-size:16px;line-height:1.5;text-wrap:pretty}.room .made{margin-bottom:10px}
 /* what each project taught, and what blue and red teams do with it */
 .core{margin:0}.core dt{display:flex;align-items:center;gap:8px;font:600 15px/1.3 Head,"Avenir Next","Segoe UI",sans-serif;color:var(--t,#cdbcff)}.core dd{margin:3px 0 0;color:var(--soft);font-size:15px;line-height:1.5;text-wrap:pretty}
+.core dd b{display:block;margin-bottom:3px;color:#f1f3ff;font:600 17px/1.35 Head,"Avenir Next","Segoe UI",sans-serif}
 .room .core dt a{position:relative;z-index:1;display:flex;align-items:center;gap:8px;color:inherit;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:5px}.room .core dt a::after{content:"try it";padding:1px 8px;border:1px solid;font-size:13px;line-height:1.5}@media(hover:hover){.room .core dt a:hover{color:#fff}}@media(pointer:coarse){.room .core dt a{min-height:36px}}.core .blue{--t:#74bcff}.core .red{--t:#ff8296}.core svg{flex:none;fill:currentColor;shape-rendering:crispEdges}
-.room .core>div{padding-top:15px}.about .core{grid-column:1/-1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px 26px;margin-top:20px}
+.room .core>div{padding-top:15px}.about .core{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr) minmax(0,1fr);gap:14px 26px;margin-top:20px}
 /* neighbours line up: every part of a project sits on the same line as the same part beside it */
 @supports(grid-template-rows:subgrid){.room{display:grid;grid-template-rows:subgrid;grid-row:span 7;align-content:start}.room .core{display:contents}}
 @media(hover:hover){.room:hover .pic{background:var(--c)}.room:hover h3 a{text-decoration:underline;text-decoration-color:var(--c);text-decoration-thickness:2px;text-underline-offset:5px}}
@@ -120,7 +121,7 @@ footer{overflow:hidden;text-align:center;padding-top:96px}.row{image-rendering:p
 @media(max-height:520px) and (min-aspect-ratio:1/1) and (max-width:1100px){
   .panel{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 18px;padding:16px 18px 20px}.about>*{grid-column:1/-1!important}.city h3{grid-row:1;margin:0 0 12px}.about .text{grid-row:3}.about .more{grid-row:4}.about .made{grid-row:5}
   .window{grid-column:1;grid-row:2;position:sticky;top:10px;align-self:start}.layers{grid-column:2;grid-row:2;display:flex;margin:0 0 14px}.layers button{padding:6px 8px 7px;grid-template-columns:30px minmax(0,1fr)}
-  .about .text,.about .more,.about .made,.about .core,.about .btn{margin-left:0;margin-right:0}.about .core{grid-row:6;grid-template-columns:repeat(3,minmax(0,1fr))}.about .btn{grid-row:7;justify-self:start}
+  .about .text,.about .more,.about .made,.about .core,.about .btn{margin-left:0;margin-right:0}.about .core{grid-row:6;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr) minmax(0,1fr)}.about .btn{grid-row:7;justify-self:start}
 }
 </style>
 </head>
@@ -182,10 +183,11 @@ const setup = () => {
   U = (wide < 760 || tall < 500 ? 2 : wide > 2100 ? 4 : 3) + coarse; U = Math.round(U * (devicePixelRatio || 1)) / (devicePixelRatio || 1); W = Math.ceil(wide / U); H = Math.ceil(tall / U);
   if (gl) for (const c of [sky, over]) { c.width = W; c.height = H; c.style.width = W * U + 'px'; c.style.height = H * U + 'px'; }
   if (stacked) {
-    base = { x: .56, y: 0, z: Math.min(W * .122, H * .078), a: .66, text: .62, shade: 0, fire: .62 };
-    const under = (say.offsetTop + say.offsetHeight) / U, rim = Math.max(under + base.z * 1.75 + 8, H * .5); base.y = (H - rim - project(base, 0, STEEP * RIM, RIM)[1]) / H;      // the far edge sits under the words, with room for the flames
-  } else base = { x: .70, y: .375, z: Math.min(W * .0505, H * .0886), a: .67, text: .66, shade: 1, fire: 1 };
+    base = { x: .56, y: 0, z: Math.min(W * .122, H * .078), a: .66, text: .62, shade: 0, night: 1 };
+    const under = (say.offsetTop + say.offsetHeight) / U, rim = Math.max(under + base.z * 1.75 + 8, H * .5); base.y = (H - rim - project(base, 0, STEEP * RIM, RIM)[1]) / H;      // the far edge sits under the words, with room for the stars
+  } else base = { x: .70, y: .375, z: Math.min(W * .0505, H * .0886), a: .67, text: .66, shade: 1, night: 1 };
   if (gl) gl.viewport(0, 0, W, H);
+  scatter();
 };
 
 /* the graphics chip needs a moment to learn the scene, on Windows sometimes a few seconds. The page does not wait for it: after half a second the helpers drive until it is ready */
@@ -198,7 +200,7 @@ const start = ready => {
 #define TAU 6.2831853
 uniform vec4 V;const float G=.62,B=.17,RIM=6.2;
 #define M V.x
-float hash(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}float noise(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(hash(i),hash(i+vec2(1,0)),f.x),mix(hash(i+vec2(0,1)),hash(i+1.),f.x),f.y);}float fbm(vec2 p){float a=.5,s=0.;for(int i=0;i<4;i++){s+=a*noise(p);p=p*2.03+vec2(17.1,9.2);a*=.5;}return s;}vec3 coil(vec2 q){float th=atan(q.y,q.x)/TAU,c=log(length(q)+1e-5)/G-th-D,n=floor(c);return vec3(n+.5+th,c-n,exp(G*(n+.5+th+D)));}float ground(vec2 q){vec3 k=coil(q);return M*k.z+B*length(q)*(k.y-.5);}vec3 paint(float i){return i<.5?vec3(.42,1.,.36):i<1.5?vec3(.62,.38,1.):i<2.5?vec3(.86,.93,1.):i<3.5?vec3(1.,.46,.82):vec3(.35,.78,1.);}vec3 traffic(vec3 k,out float body){vec3 s=vec3(0.),top=vec3(0.);float red=0.;body=0.;for(int j=0;j<4;j++){float J=float(j),lane=.24+J*.15,P=.34+J*.05,x=k.x+T*(.105+.018*hash(vec2(J,3.)))+J*.37,id=floor(x/P);for(int e=-1;e<2;e++){float I=id+float(e),h=hash(vec2(I,J+7.));if(h<.36)continue;float d=x-(I+.5+.5*(hash(vec2(I,J+11.))-.5))*P,v=(k.y-lane-.05*(hash(vec2(I,J+5.))-.5)),a=d*TAU,w=abs(v);vec3 c=paint(floor(hash(vec2(I,J+19.))*5.));s+=c*(.62*exp(-a*a*60.-v*v*170.)+.13*exp(-a*a*9.-v*v*30.));if(a<0.)s+=vec3(.74,.82,1.)*.85*exp(a*5.5)*exp(-v*v/(.0010+a*a*.030))*smoothstep(0.,-.04,a);else{s+=c*.42*exp(-a*2.6)*exp(-v*v*2400.);red=max(red,exp(-max(a-.050,0.)*(a>.05?22.:400.))*step(.040,a)*exp(-pow(w-.021,2.)*9000.));}if(abs(a)<.058&&w<.036-.014*smoothstep(.030,.058,abs(a))){body=1.;top=c*(w>.022?1.1:.16)+vec3(.02,.02,.04);if(w<.015&&a>-.022&&a<.026)top=vec3(.80,.88,1.)*.75;if(a<-.046)top=vec3(1.);}}}float n=(k.x-K.x)*TAU;s+=vec3(.62,.80,1.)*K.y*(.55*exp(-n*n*34.-pow(k.y-.06,2.)*46.)+.10*exp(-n*n*5.-pow(k.y-.06,2.)*9.));s=mix(s,vec3(1.,.09,.24),min(red,1.));return body>.5?mix(top,vec3(1.,.09,.24),step(.5,red)):s;}float melt(float a,float b,float k){float h=max(k-abs(a-b),0.)/k;return min(a,b)-h*h*k*.25;}float licks(float s,float h,float seed,float tall,float speed){float d=h+.02;for(int i=0;i<10;i++){float I=float(i)+seed,b=float(i)*1.12+(hash(vec2(I,1.3))-.5)*.8,P=hash(vec2(I,4.1))*6.3,t=T*speed;float H=tall*(.42+.75*hash(vec2(I,2.7)))*(.22+.78*smoothstep(10.6,4.6,b))*(1.+.10*sin(t*1.7+P)),w=.46+.46*hash(vec2(I,3.9)),q=clamp(h/H,0.,1.);float c=b+q*(.42*sin(h*1.15-t*2.1+P)+.20*sin(h*2.6-t*3.3+P*3.))-.55*q*q*H*.30,e=abs(s-c)-w*pow(1.-q,.70)*(1.+.24*sin(h*2.1-t*2.7+P*2.));e=h>H?length(vec2(s-c,h-H)):e*.86;d=melt(d,e,.50);}return d;}vec4 fire(float th,float h){float s=(th-.022)*TAU*RIM;if(h<0.||V.w<.05||s<-1.5||s>12.5)return vec4(0.);float g=(noise(vec2(s*2.2,h*1.9-T*1.6))-.5)*.16,a=licks(s,h,20.,6.2*V.w,.55)+g,b=licks(s+.35,h,61.,3.7*V.w,.80)+g;if(b<-.62)return vec4(.93,.96,1.,1.);if(b<-.40)return vec4(.97,.70,.90,1.);if(b<-.13)return vec4(.90,.53,.81,1.);if(b<.02)return vec4(.74,.45,.79,1.);if(b<.11)return vec4(.37,.24,.72,1.);if(b<.24)return vec4(.13,.06,.55,1.);if(a<-.66)return vec4(.62,.86,.94,1.);if(a<-.40)return vec4(.44,.71,.88,1.);if(a<-.16)return vec4(.47,.53,.84,1.);if(a<.02)return vec4(.33,.38,.78,1.);if(a<.13)return vec4(.16,.12,.60,1.);if(a<.30)return vec4(.06,.03,.27,1.);return vec4(0.);}float bayer(vec2 p){p=floor(mod(p,4.));float x=p.x,y=p.y;vec2 a=mod(p,2.),b=floor(p/2.);float m=(a.x==a.y?(a.x<.5?0.:1.):(a.x>.5?2.:3.)),n=(b.x==b.y?(b.x<.5?0.:1.):(b.x>.5?2.:3.));return(m*4.+n+.5)/16.;}void main(){vec2 px=floor(gl_FragCoord.xy);vec2 p=(px+.5-A.xy*R)/A.z;float ca=cos(A.w),sa=sin(A.w);vec3 f=vec3(0.,-sa,ca),up=vec3(0.,ca,sa),ro=vec3(0.,LIFT,0.)-f*FAR,rd=normalize(vec3(p.x,0.,0.)+up*p.y+f*FAR),col=vec3(0.);float RM=RIM*exp(G*D),YT=M*RM,t=(YT-ro.y)/rd.y;bool flat_=true;vec3 q=ro+rd*t;float Rf=RM*1.06,qa=dot(rd.xz,rd.xz),qb=dot(ro.xz,rd.xz),qc=dot(ro.xz,ro.xz)-Rf*Rf,disc=qb*qb-qa*qc;vec4 fl=vec4(0.);if(disc>0.){float tf=(-qb+sqrt(disc))/qa;vec3 w=ro+rd*tf;if(tf>0.)fl=fire(atan(w.z,w.x)/TAU,w.y-YT);}if(D<2.&&(rd.y>=-.001||length(q.xz)>RM)){if(rd.y<-.001){float far=length(q.xz)/RM;float s=hash(px*.731+3.);vec2 g=floor(px/vec2(2.,1.));float n=hash(g+.5),band=smoothstep(1.05,1.5,far)*smoothstep(13.,3.,far);if(n>.996-.022*smoothstep(1.3,5.,far))col+=band*mix(vec3(.62,.68,.92),paint(floor(hash(g+9.)*5.)),step(.72,hash(g+4.)))*(.15+.6*hash(g+2.)*hash(g+6.))*(.75+.25*sin(T*2.+n*900.));}for(int i=0;i<6;i++){vec2 d=px-L[i].xy;float z=L[i].z;if(z<=0.)continue;if(abs(d.x)<.6&&d.y<0.&&d.y>-34.*z)col+=vec3(.16,.19,.28)*(1.+d.y/(60.*z));float r=length(d*vec2(1.,1.35));col+=vec3(.86,.92,1.)*(1.5*exp(-r*r/(1.6*z))+.34*exp(-r/(3.2*z))+.5*exp(-abs(d.y)*2.2)*exp(-abs(d.x)/(2.6*z))+.3*exp(-abs(d.x)*2.2)*exp(-abs(d.y)/(2.*z)));}if(fl.a>0.)col=fl.rgb;}else{t=max(t,.05);float t0=t;for(int i=0;i<56;i++){q=ro+rd*t;float d=q.y-ground(q.xz);if(d<.0015*t)break;t0=t;t+=max(d*.5,.0035*t);}float a=t0,b=t;for(int i=0;i<6;i++){float m=(a+b)*.5;vec3 w=ro+rd*m;if(w.y>ground(w.xz))a=m;else b=m;}q=ro+rd*b;float r=length(q.xz),gap=ground(q.xz)-q.y;vec3 k=coil(q.xz);float body;vec3 s=traffic(k,body);float th=atan(q.z,q.x)/TAU;float grain=noise(vec2(k.x*220.,k.y*60.)),rub=noise(vec2(k.x*9.,k.y*34.));float lamp=.30+.55*smoothstep(-.12,.16,th)*smoothstep(.62,.22,th)+.35*noise(vec2(k.x*5.,k.y*2.+3.));vec3 road=mix(vec3(.012,.015,.030),vec3(.110,.135,.225),lamp*(.55+.35*rub+.18*grain));float fine=t/(FAR*A.z)/(r*.63)*.80;float line=max(step(abs(k.y-.125),max(.006,fine*.5)),step(abs(k.y-.80),max(.005,fine*.5))*step(.45,fract(k.x*30.))),two=fine<.016?max(step(abs(k.y-.158),max(.007,fine*.5)),step(abs(k.y-.186),max(.007,fine*.5))):step(abs(k.y-.17),fine*.62);road+=vec3(.36,.40,.56)*line*lamp;road+=vec3(.30,.22,.62)*two*lamp;if(k.y<.10||k.y>.88)road=mix(vec3(.010,.012,.022),vec3(.05,.06,.10),lamp*.5);if(gap>.012*r){float hgt=gap/r;road=mix(vec3(.035,.042,.075),vec3(.155,.18,.30),lamp)*(.55+.45*step(.42,fract(k.x*110.)));s*=.75;}if(k.y>.968)road=mix(vec3(.07,.085,.15),vec3(.46,.52,.76),lamp);float fog=smoothstep(.02,.75,r),warm=smoothstep(.05,.2,th)*smoothstep(.5,.25,th)*smoothstep(1.5,5.8,r);col=body>.5?s*(.2+.8*fog):road*(.10+.90*fog)+s*(.12+.88*fog);col+=(1.-body)*vec3(.30,.12,.32)*warm*.38*(.6+.4*grain);col+=vec3(.05,.02,.20)*exp(-r*2.6)*1.5;}float x=px.x/R.x,y=px.y/R.y,shade=mix(1.,smoothstep(.0,C.z,x+.06*(y-.5)),V.y);shade*=shade;col*=(.07+.93*shade)*V.z*mix(1.,smoothstep(.02,.62,y),C.x);col=pow(max(col,0.),vec3(.82));float l=max(col.r,max(col.g,col.b))+1e-4,N=15.;float e=floor(l*N+.5+(bayer(px)-.5)*.96*smoothstep(.004,.05,l))/N;gl_FragColor=vec4(max(col*e/l,vec3(.020,.024,.047)),1.);}`)); g.linkProgram(p);
+float hash(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}float noise(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(hash(i),hash(i+vec2(1,0)),f.x),mix(hash(i+vec2(0,1)),hash(i+1.),f.x),f.y);}float fbm(vec2 p){float a=.5,s=0.;for(int i=0;i<4;i++){s+=a*noise(p);p=p*2.03+vec2(17.1,9.2);a*=.5;}return s;}vec3 coil(vec2 q){float th=atan(q.y,q.x)/TAU,c=log(length(q)+1e-5)/G-th-D,n=floor(c);return vec3(n+.5+th,c-n,exp(G*(n+.5+th+D)));}float ground(vec2 q){vec3 k=coil(q);return M*k.z+B*length(q)*(k.y-.5);}vec3 paint(float i){return i<.5?vec3(.42,1.,.36):i<1.5?vec3(.62,.38,1.):i<2.5?vec3(.86,.93,1.):i<3.5?vec3(1.,.46,.82):vec3(.35,.78,1.);}vec3 traffic(vec3 k,out float body){vec3 s=vec3(0.),top=vec3(0.);float red=0.;body=0.;for(int j=0;j<4;j++){float J=float(j),lane=.24+J*.15,P=.34+J*.05,x=k.x+T*(.105+.018*hash(vec2(J,3.)))+J*.37,id=floor(x/P);for(int e=-1;e<2;e++){float I=id+float(e),h=hash(vec2(I,J+7.));if(h<.36)continue;float d=x-(I+.5+.5*(hash(vec2(I,J+11.))-.5))*P,v=(k.y-lane-.05*(hash(vec2(I,J+5.))-.5)),a=d*TAU,w=abs(v);vec3 c=paint(floor(hash(vec2(I,J+19.))*5.));s+=c*(.62*exp(-a*a*60.-v*v*170.)+.13*exp(-a*a*9.-v*v*30.));if(a<0.)s+=vec3(.74,.82,1.)*.85*exp(a*5.5)*exp(-v*v/(.0010+a*a*.030))*smoothstep(0.,-.04,a);else{s+=c*.42*exp(-a*2.6)*exp(-v*v*2400.);red=max(red,exp(-max(a-.050,0.)*(a>.05?22.:400.))*step(.040,a)*exp(-pow(w-.021,2.)*9000.));}if(abs(a)<.058&&w<.036-.014*smoothstep(.030,.058,abs(a))){body=1.;top=c*(w>.022?1.1:.16)+vec3(.02,.02,.04);if(w<.015&&a>-.022&&a<.026)top=vec3(.80,.88,1.)*.75;if(a<-.046)top=vec3(1.);}}}float n=(k.x-K.x)*TAU;s+=vec3(.62,.80,1.)*K.y*(.55*exp(-n*n*34.-pow(k.y-.06,2.)*46.)+.10*exp(-n*n*5.-pow(k.y-.06,2.)*9.));s=mix(s,vec3(1.,.09,.24),min(red,1.));return body>.5?mix(top,vec3(1.,.09,.24),step(.5,red)):s;}vec3 heaven(vec2 p){float u=p.x*.97+p.y*.22+20.,v=p.y*.97-p.x*.22,w=fbm(vec2(u*.32,v*.55)),d=v-5.7-2.2*(w-.47),n=fbm(vec2(u*.95+w*2.,v*1.5+7.)),band=exp(-d*d*.42),core=exp(-d*d*2.2),dust=smoothstep(.36,.66,fbm(vec2(u*.8,v*2.4+w*3.)));vec3 c=mix(vec3(.15,.13,.46),vec3(.56,.24,.52),smoothstep(.36,.62,n));c=mix(c,vec3(.20,.42,.70),smoothstep(.50,.30,w)*.7);return max(c*band*(.12+1.15*n*n)*(1.-.62*dust)+vec3(.62,.66,.95)*core*.30*n*(1.-.8*dust)-.012,0.);}float bayer(vec2 p){p=floor(mod(p,4.));float x=p.x,y=p.y;vec2 a=mod(p,2.),b=floor(p/2.);float m=(a.x==a.y?(a.x<.5?0.:1.):(a.x>.5?2.:3.)),n=(b.x==b.y?(b.x<.5?0.:1.):(b.x>.5?2.:3.));return(m*4.+n+.5)/16.;}void main(){vec2 px=floor(gl_FragCoord.xy);vec2 p=(px+.5-A.xy*R)/A.z;float ca=cos(A.w),sa=sin(A.w);vec3 f=vec3(0.,-sa,ca),up=vec3(0.,ca,sa),ro=vec3(0.,LIFT,0.)-f*FAR,rd=normalize(vec3(p.x,0.,0.)+up*p.y+f*FAR),col=vec3(0.);float RM=RIM*exp(G*D),YT=M*RM,t=(YT-ro.y)/rd.y;bool flat_=true;vec3 q=ro+rd*t;if(D<2.&&(rd.y>=-.001||length(q.xz)>RM)){if(V.w>.01)col+=heaven(p)*V.w;for(int i=0;i<6;i++){vec2 d=px-L[i].xy;float z=L[i].z;if(z<=0.)continue;if(abs(d.x)<.6&&d.y<0.&&d.y>-34.*z)col+=vec3(.16,.19,.28)*(1.+d.y/(60.*z));float r=length(d*vec2(1.,1.35));col+=vec3(.86,.92,1.)*(1.5*exp(-r*r/(1.6*z))+.34*exp(-r/(3.2*z))+.5*exp(-abs(d.y)*2.2)*exp(-abs(d.x)/(2.6*z))+.3*exp(-abs(d.x)*2.2)*exp(-abs(d.y)/(2.*z)));}}else{t=max(t,.05);float t0=t;for(int i=0;i<56;i++){q=ro+rd*t;float d=q.y-ground(q.xz);if(d<.0015*t)break;t0=t;t+=max(d*.5,.0035*t);}float a=t0,b=t;for(int i=0;i<6;i++){float m=(a+b)*.5;vec3 w=ro+rd*m;if(w.y>ground(w.xz))a=m;else b=m;}q=ro+rd*b;float r=length(q.xz),gap=ground(q.xz)-q.y;vec3 k=coil(q.xz);float body;vec3 s=traffic(k,body);float th=atan(q.z,q.x)/TAU;float grain=noise(vec2(k.x*220.,k.y*60.)),rub=noise(vec2(k.x*9.,k.y*34.));float lamp=.30+.55*smoothstep(-.12,.16,th)*smoothstep(.62,.22,th)+.35*noise(vec2(k.x*5.,k.y*2.+3.));vec3 road=mix(vec3(.012,.015,.030),vec3(.110,.135,.225),lamp*(.55+.35*rub+.18*grain));float fine=t/(FAR*A.z)/(r*.63)*.80;float line=max(step(abs(k.y-.125),max(.006,fine*.5)),step(abs(k.y-.80),max(.005,fine*.5))*step(.45,fract(k.x*30.))),two=fine<.016?max(step(abs(k.y-.158),max(.007,fine*.5)),step(abs(k.y-.186),max(.007,fine*.5))):step(abs(k.y-.17),fine*.62);road+=vec3(.36,.40,.56)*line*lamp;road+=vec3(.30,.22,.62)*two*lamp;if(k.y<.10||k.y>.88)road=mix(vec3(.010,.012,.022),vec3(.05,.06,.10),lamp*.5);if(gap>.012*r){float hgt=gap/r;road=mix(vec3(.035,.042,.075),vec3(.155,.18,.30),lamp)*(.55+.45*step(.42,fract(k.x*110.)));s*=.75;}if(k.y>.968)road=mix(vec3(.07,.085,.15),vec3(.46,.52,.76),lamp);float fog=smoothstep(.02,.75,r),warm=smoothstep(.05,.2,th)*smoothstep(.5,.25,th)*smoothstep(1.5,5.8,r);col=body>.5?s*(.2+.8*fog):road*(.10+.90*fog)+s*(.12+.88*fog);col+=(1.-body)*vec3(.30,.12,.32)*warm*.38*(.6+.4*grain);col+=vec3(.05,.02,.20)*exp(-r*2.6)*1.5;}float x=px.x/R.x,y=px.y/R.y,shade=mix(1.,smoothstep(.0,C.z,x+.06*(y-.5)),V.y);shade*=shade;col*=(.07+.93*shade)*V.z*mix(1.,smoothstep(.02,.62,y),C.x);col=pow(max(col,0.),vec3(.82));float l=max(col.r,max(col.g,col.b))+1e-4,N=15.;float e=floor(l*N+.5+(bayer(px)-.5)*.96*smoothstep(.004,.05,l))/N;gl_FragColor=vec4(max(col*e/l,vec3(.020,.024,.047)),1.);}`)); g.linkProgram(p);
   const look = () => {
     if (g.isContextLost()) return; if (ext && !g.getProgramParameter(p, ext.COMPLETION_STATUS_KHR)) { if (!team && performance.now() - since > 500) hire(); setTimeout(look, 25); return; }
     if (!g.getProgramParameter(p, g.LINK_STATUS)) { console.warn(g.getProgramInfoLog(p)); if (!hire()) root.classList.add('still'); return; }
@@ -208,9 +210,23 @@ float hash(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract
   look(); return true;
 };
 
-const SPARKS = [[.055, .11, 3], [.21, .20, 1], [.335, .075, 2], [.475, .15, 1], [.045, .83, 2], [.16, .93, 1], [.57, .22, 1], [.62, .05, 1]], SPARKS_TALL = [[.30, .5, 1], [.86, .34, 2], [.62, .22, 1], [.94, .8, 1]], TINTS = ['#e4e6ff', '#8d98e8', '#7fd3f2', '#c9a6ee'];
-const sparkle = (x, y, r, color) => { brush.fillStyle = color; brush.fillRect(x - r, y, 2 * r + 1, 1); brush.fillRect(x, y - r - (r > 1), 1, 2 * r + 1 + 2 * (r > 1)); if (r > 1) brush.fillRect(x - 1, y - 1, 3, 3); };
-let trail = [];
+/* the stars: always the same ones, thrown over the picture by a small random row of numbers. None of them stands behind a word */
+const TINTS = ['#f4f6ff', '#c9d4ff', '#a9b6ff', '#9fdcff', '#d9b8ff', '#ffc4ea']; let stars = [];
+const scatter = () => {
+  let n = 7; const dice = () => (n = n * 16807 % 2147483647) / 2147483647, cell = 13, words = [...say.children].map(e => [say.offsetLeft + e.offsetLeft, say.offsetTop + e.offsetTop, e.offsetWidth, e.offsetHeight].map(v => v / U)); behind = (X, Y, gap) => words.some(([a, b, w, h]) => X > a - gap && X < a + w + gap && Y > b - gap && Y < b + h + gap); stars = [];
+  for (let y = 0; y < H; y += cell) for (let x = 0; x < W; x += cell) {
+    const X = Math.round(x + dice() * cell), Y = Math.round(y + dice() * cell), k = dice(), tint = TINTS[Math.floor(dice() * 6)], beat = .5 + dice() * 1.4, wait = dice() * 6.3, size = k > .985 ? 3 : k > .945 ? 2 : k > .83 ? 1 : 0, gap = 3 + size * 2;
+    if (k < .30 || size > 1 && (Y < 12 || X < 12 || X > W - 12) || behind(X, Y, gap)) { dice(); continue; } stars.push([X, Y, size, tint, beat, wait, .35 + .65 * dice()]);
+  }
+  for (let i = 0; i < 260; i++) { const u = (dice() - .5) * (W / base.z), v = 5.7 + (dice() + dice() - 1) * 1.7, X = Math.round(base.x * W + (u * .97 - v * .22) * base.z), Y = Math.round(H - base.y * H - (v * .97 + u * .22) * base.z), tint = TINTS[Math.floor(dice() * 6)], a = .2 + .5 * dice(); if (X > 0 && X < W && Y > 0 && Y < H && !behind(X, Y, 3)) stars.push([X, Y, 0, tint, .6 + a, i, a]); }          // fine star dust along the band
+};
+const glint = (x, X, Y, size, color, k, a) => {      // a dot, a small cross, and two sizes with long rays and a soft light around them
+  x.fillStyle = color; if (size > 1) for (const r of [size * 3 - 1, size * 2, size + 1, size]) { x.globalAlpha = a * (.015 + .035 * k); for (let y = -r; y <= r; y++) { const w = Math.round(Math.sqrt(r * r + r - y * y)); x.fillRect(X - w, Y + y, 2 * w + 1, 1); } }
+  const long = size < 2 ? size : Math.round((size === 2 ? 2 : 4) + k * (size - 1)); if (long) { x.globalAlpha = a * (.32 + .3 * k); x.fillRect(X - long, Y, 2 * long + 1, 1); x.fillRect(X, Y - long, 1, 2 * long + 1); }
+  if (size > 1) { x.globalAlpha = a * (.55 + .45 * k); x.fillRect(X - 1, Y, 3, 1); x.fillRect(X, Y - 1, 1, 3); } x.globalAlpha = a * (size ? 1 : .35 + .65 * k); x.fillStyle = size > 1 ? '#ffffff' : color; x.fillRect(X, Y, 1, 1);
+};
+/* is there sky at this spot, or the track? The same question as in the shader */
+const open = (c, deep, steep) => { const ca = Math.cos(c.a), sa = Math.sin(c.a), rim = RIM * Math.exp(.62 * deep), oy = 1.2 + sa * 8.6, oz = -ca * 8.6; return (X, Y) => { const u = (X + .5 - c.x * W) / c.z, v = (H - Y - .5 - c.y * H) / c.z, dy = ca * v - sa * 8.6; if (dy >= -.01) return true; const t = (steep * rim - oy) / dy, x = u * t, z = oz + (sa * v + ca * 8.6) * t; return x * x + z * z > rim * rim * 1.03; }; };
 
 /* where the camera, the hare and the floodlights are at one moment */
 const view = p => {
@@ -221,11 +237,14 @@ const view = p => {
   const lamps = [.33, .42, .52, .24, .145, .07].flatMap((a, i) => { const r = RIM * 1.35 * Math.exp(.62 * deep), q = project(c, Math.cos(a * TAU) * r, steep * RIM * Math.exp(.62 * deep) + 1.5 + .25 * (i % 3), Math.sin(a * TAU) * r); return [q[0], q[1], p > .5 ? 0 : q[2] * (stacked ? 1 : 1.35)]; });
   return { p, c, deep, steep, light, run, there, lamps, now: time };
 };
-/* on top of the race: sparkles and the hare */
+/* on top of the race: the stars and the hare */
 const extras = ({ p, c, deep, steep, run, there, now }) => {
   const x = brush; if (p > .4) return;
+  const sky = open(c, deep, steep), bright = 1 - soft(p * 1.8), far = 1 + soft(p * 2) * .5;
+  for (const [X, Y, size, color, beat, wait, a] of stars) { const x1 = Math.round(W / 2 + (X - W / 2) * far), y1 = Math.round(H / 2 + (Y - H / 2) * far); if (sky(x1, y1 + size)) glint(x, x1, y1, size, color, .5 + .5 * Math.sin(now * beat + wait), a * bright); }
+  /* a falling star every eleven seconds, never twice at the same spot */
+  const n = Math.floor(now / 11), k = (now % 11 - 5) / .9; if (!calm && k > 0 && k < 1) { const r = v => (v = Math.sin(n * v) * 4375.5, v - Math.floor(v)), X = W * (stacked ? .25 + .6 * r(12.9) : .30 + .55 * r(12.9)), Y = H * (stacked ? .40 : .05) + H * .10 * r(78.2), run = W * (stacked ? .30 : .16); for (let i = 0; i < 26; i++) { const e = k - i * .012, x1 = Math.round(X - run * e), y1 = Math.round(Y + run * .42 * e); if (e < 0 || !sky(x1, y1)) continue; x.globalAlpha = bright * Math.sin(Math.PI * k) * (1 - i / 26); x.fillStyle = i < 3 ? '#ffffff' : '#b9c6ff'; x.fillRect(x1, y1, i < 3 ? 2 : 1, 1); } }
   x.globalAlpha = 1 - soft(p * 4);
-  (stacked ? SPARKS_TALL : SPARKS).forEach(([a, b, r], i) => { const s = Math.sin(now * (.8 + i * .13) + i * 2.1); if (s < -.35) return; const X = Math.round(a * W), Y = Math.round(b * (stacked ? say.offsetTop / U : H)); sparkle(X, Y, s > .25 ? r : Math.max(0, r - 1), TINTS[i % 4]); });
   // the hare
   if (there) {
     const spot = u => { const r = Math.exp(.62 * (u + deep)) * 1.035; return [...project(c, Math.cos(u * TAU) * r, r * (steep * 1.317 - .0756), Math.sin(u * TAU) * r), r]; }, a = spot(run), b = spot(run - .012), dx = b[0] - a[0], dy = a[1] - b[1], speed = Math.hypot(dx, dy) || 1;
@@ -238,12 +257,12 @@ const extras = ({ p, c, deep, steep, run, there, now }) => {
 
 const draw = (p, q = 1, fall) => {
   const v = view(p), { c, deep, steep, light, run, there, lamps } = v; if (!gl) return ask(v, q, fall);
-  gl.uniform2f(uni.R, W, H); gl.uniform1f(uni.T, v.now); gl.uniform1f(uni.D, deep); gl.uniform4f(uni.A, c.x, c.y, c.z, c.a); gl.uniform3f(uni.C, soft(p * 1.15 - .15), 0, c.text); gl.uniform4f(uni.V, steep, c.shade * (1 - soft(p * 2.4)), light, c.fire * (1 - soft(p * 1.8))); gl.uniform2f(uni.K, run + .5, there * (1 - soft(p * 3))); gl.uniform3fv(uni.L, lamps); gl.drawArrays(gl.TRIANGLES, 0, 3);
+  gl.uniform2f(uni.R, W, H); gl.uniform1f(uni.T, v.now); gl.uniform1f(uni.D, deep); gl.uniform4f(uni.A, c.x, c.y, c.z, c.a); gl.uniform3f(uni.C, soft(p * 1.15 - .15), 0, c.text); gl.uniform4f(uni.V, steep, c.shade * (1 - soft(p * 2.4)), light, c.night * (1 - soft(p * 1.8))); gl.uniform2f(uni.K, run + .5, there * (1 - soft(p * 3))); gl.uniform3fv(uni.L, lamps); gl.drawArrays(gl.TRIANGLES, 0, 3);
   brush.clearRect(0, 0, W, H); extras(v);
 };
 
 /* The same race for browsers without a graphics chip, worked out on the processor. Several helpers in the background share the rows of the picture.
-   The shape of the track is worked out once per camera; after that only cars, flames and small lights are new in every picture.
+   The shape of the track is worked out once per camera; after that only the cars are new in every picture.
    Everything in here follows r21_scene.frag line by line: a change there belongs here as well. */
 const helper = () => {
   const { sin, exp, log, atan2, sqrt, abs, floor, min, max, pow, cos } = Math, TAU = 6.2831853, G = .62, B = .17, RIM = 6.2, FAR = 8.6;
@@ -281,54 +300,35 @@ const helper = () => {
     }
   };
 
-  /* the flames: two rows of ten. Their shape at every height is worked out once per picture */
-  const LEVELS = 160, TOP = 8.6, MID = new Float32Array(20 * LEVELS), WIDE = new Float32Array(20 * LEVELS), TALL = new Float32Array(20), TIP = new Float32Array(150), CELL = new Float32Array(32 * 64); for (let i = 0; i < 2048; i++) CELL[i] = hash((i & 31) - 4, i >> 5);
-  const flicker = (x, y) => { x += 4; const i = floor(x), j = floor(y), a = (j & 63) * 32 + i, b = (j + 1 & 63) * 32 + i; x -= i; y -= j; x *= x * (3 - 2 * x); y *= y * (3 - 2 * y); return mix(mix(CELL[a], CELL[a + 1], x), mix(CELL[b], CELL[b + 1], x), y); };
-  const flames = (T, fire) => {
-    TIP.fill(.35);
-    for (let n = 0; n < 20; n++) {
-      const i = n % 10, back = n < 10, I = i + (back ? 20 : 61), t = T * (back ? .55 : .8), b = i * 1.12 + (hash(I, 1.3) - .5) * .8, P = hash(I, 4.1) * 6.3, w = .46 + .46 * hash(I, 3.9), H = TALL[n] = (back ? 6.2 : 3.7) * fire * (.42 + .75 * hash(I, 2.7)) * (.22 + .78 * soft(10.6, 4.6, b)) * (1 + .1 * sin(t * 1.7 + P));
-      for (let k = 0; k < LEVELS; k++) { const h = k * TOP / LEVELS, q = min(1, h / H); MID[n * LEVELS + k] = b + q * (.42 * sin(h * 1.15 - t * 2.1 + P) + .2 * sin(h * 2.6 - t * 3.3 + P * 3)) - .165 * q * q * H; WIDE[n * LEVELS + k] = w * pow(1 - q, .7) * (1 + .24 * sin(h * 2.1 - t * 2.7 + P * 2)); }
-      let a = 99, z = -99; for (let k = 0; k < LEVELS && k * TOP / LEVELS <= H; k++) { const m = MID[n * LEVELS + k], w = WIDE[n * LEVELS + k]; if (m - w < a) a = m - w; if (m + w > z) z = m + w; } if (!back) { a -= .35; z -= .35; }
-      for (let k = max(0, floor((a + 1) * 10)); k < 150 && k <= (z + 2) * 10; k++) if (H + .45 > TIP[k]) TIP[k] = H + .45;
-    }
+  /* the night sky behind the track, the same in every picture until the camera moves */
+  const fbm = (x, y) => { let a = .5, s = 0; for (let i = 0; i < 4; i++) { s += a * noise(x, y); x = x * 2.03 + 17.1; y = y * 2.03 + 9.2; a *= .5; } return s; }, SKY = [0, 0, 0];
+  const heaven = (x, y) => {
+    const u = x * .97 + y * .22 + 20, v = y * .97 - x * .22, w = fbm(u * .32, v * .55), d = v - 5.7 - 2.2 * (w - .47), n = fbm(u * .95 + w * 2, v * 1.5 + 7), dust = soft(.36, .66, fbm(u * .8, v * 2.4 + w * 3)), pink = soft(.36, .62, n), blue = soft(.5, .3, w) * .7, k = exp(-d * d * .42) * (.12 + 1.15 * n * n) * (1 - .62 * dust), core = exp(-d * d * 2.2) * .3 * n * (1 - .8 * dust);
+    SKY[0] = max(0, mix(mix(.15, .56, pink), .2, blue) * k + .62 * core - .012); SKY[1] = max(0, mix(mix(.13, .24, pink), .42, blue) * k + .66 * core - .012); SKY[2] = max(0, mix(mix(.46, .52, pink), .7, blue) * k + .95 * core - .012);
   };
-  const licks = (s, h, row) => {
-    let d = h + .02; const k = h * LEVELS / TOP | 0;
-    for (let n = row; n < row + 10; n++) { const x = abs(s - MID[n * LEVELS + k]), y = h - TALL[n], e = y > 0 ? sqrt(x * x + y * y) : (x - WIDE[n * LEVELS + k]) * .86, m = .5 - abs(d - e); if (e < d) d = e; if (m > 0) d -= m * m * .5; }
-    return d;
-  };
-  const FRONT = [[-.62, .93, .96, 1], [-.4, .97, .7, .9], [-.13, .9, .53, .81], [.02, .74, .45, .79], [.11, .37, .24, .72], [.24, .13, .06, .55]], BACK = [[-.66, .62, .86, .94], [-.4, .44, .71, .88], [-.16, .47, .53, .84], [.02, .33, .38, .78], [.13, .16, .12, .6], [.3, .06, .03, .27]];
 
-  /* the shape: which piece of road, wall, sky or fire does every pixel show? */
-  let key, w, rows, base, road, roads, KX, KY, R0, G0, B0, LF, BF, SH, BA, fires, flame, FS, FH, stars, STARS;
+  /* the shape: which piece of road, wall or sky does every pixel show? */
+  let key, w, rows, base, road, roads, KX, KY, R0, G0, B0, LF, BF, SH, BA;
   const shape = m => {
-    const { W, H, q, part, parts, A, D, M, dark, light, fire, melt, text, L } = m, high = Math.ceil(H / q); w = Math.ceil(W / q); rows = Math.ceil((high - part) / parts); const n = w * rows;
-    base = new Uint8ClampedArray(n * 4); roads = fires = 0; STARS = [];
-    if (!road || road.length !== n) { road = new Uint32Array(n); flame = new Uint32Array(n); [KX, KY, R0, G0, B0, LF, BF, SH, BA, FS, FH] = Array.from({ length: 11 }, () => new Float32Array(n)); }
+    const { W, H, q, part, parts, A, D, M, dark, light, night, melt, text, L } = m, high = Math.ceil(H / q); w = Math.ceil(W / q); rows = Math.ceil((high - part) / parts); const n = w * rows;
+    base = new Uint8ClampedArray(n * 4); roads = 0;
+    if (!road || road.length !== n) { road = new Uint32Array(n); [KX, KY, R0, G0, B0, LF, BF, SH, BA] = Array.from({ length: 9 }, () => new Float32Array(n)); }
     for (let i = 0; i < 1025; i++) LIFT[i] = M * exp(-G * (i / 1024 - .5)) + B * (i / 1024 - .5);
-    const ca = cos(A[3]), sa = sin(A[3]), oy = 1.2 + sa * FAR, oz = -ca * FAR, RM = RIM * exp(G * D), YT = M * RM, Rf = RM * 1.06, up = LIFT[0] * LIFT[0];
+    const ca = cos(A[3]), sa = sin(A[3]), oy = 1.2 + sa * FAR, oz = -ca * FAR, RM = RIM * exp(G * D), YT = M * RM, up = LIFT[0] * LIFT[0];
     for (let row = 0; row < rows; row++) {
       const py = H - 1 - ((part + row * parts) * q + (q - 1) / 2), v = (py + .5 - A[1] * H) / A[2], yy = py / H, line = (part + row * parts & 3) * 4;
       for (let i = 0; i < w; i++) {
         const px = i * q + (q - 1) / 2, u = (px + .5 - A[0] * W) / A[2], at = row * w + i, bay = BAYER[line + (i & 3)];
         let dx = u, dy = ca * v - sa * FAR, dz = sa * v + ca * FAR; const size = 1 / sqrt(dx * dx + dy * dy + dz * dz); dx *= size; dy *= size; dz *= size;
         let t = (YT - oy) / dy, x = dx * t, z = oz + dz * t, sh = mix(1, soft(0, text, px / W + .06 * (yy - .5)), dark); sh = (.07 + .93 * sh * sh) * light * mix(1, soft(.02, .62, yy), melt);
-        if (D < 2 && (dy >= -.001 || x * x + z * z > RM * RM)) {                             // behind the track: small lights, floodlights, fire
-          let r = 0, g = 0, b = 0, star = 0;
-          if (dy < -.001) {
-            const far = sqrt(x * x + z * z) / RM, gx = floor(px / 2), gy = floor(py), n = hash(gx + .5, gy + .5);
-            if (n > .996 - .022 * soft(1.3, 5, far)) { const c = hash(gx + 4, gy + 4) >= .72 ? PAINT[floor(hash(gx + 9, gy + 9) * 5)] : [.62, .68, .92], k = soft(1.05, 1.5, far) * soft(13, 3, far) * (.15 + .6 * hash(gx + 2, gy + 2) * hash(gx + 6, gy + 6)); r = c[0] * k; g = c[1] * k; b = c[2] * k; star = k > .01 ? n : 0; }
-          }
-          let lr = 0, lg = 0, lb = 0;
+        if (D < 2 && (dy >= -.001 || x * x + z * z > RM * RM)) {                             // behind the track: the night sky and the floodlights
+          let lr = 0, lg = 0, lb = 0; if (night > .01) { heaven(u, v); lr = SKY[0] * night; lg = SKY[1] * night; lb = SKY[2] * night; }
           for (let j = 0; j < 18; j += 3) {
             const X = px - L[j], Y = py - L[j + 1], s = L[j + 2]; if (s <= 0) continue; const r = X * X + Y * Y * 1.8225; if (abs(X) > 90 * s || abs(Y) > 90 * s) continue;
             if (abs(X) < .6 * q && Y < 0 && Y > -34 * s) { const k = 1 + Y / (60 * s); lr += .16 * k; lg += .19 * k; lb += .28 * k; }
             const k = 1.5 * exp(-r / (1.6 * s)) + .34 * exp(-sqrt(r) / (3.2 * s)) + .5 * exp(-abs(Y) * 2.2 - abs(X) / (2.6 * s)) + .3 * exp(-abs(X) * 2.2 - abs(Y) / (2 * s)); lr += .86 * k; lg += .92 * k; lb += k;
           }
-          const qa = dx * dx + dz * dz, qb = oz * dz, disc = qb * qb - qa * (oz * oz - Rf * Rf); let hot = false;
-          if (disc > 0 && fire >= .05) { const tf = (sqrt(disc) - qb) / qa, h = oy + dy * tf - YT, s = (atan2(oz + dz * tf, dx * tf) / TAU - .022) * TAU * RIM; if (tf > 0 && h >= 0 && h < TOP * .99 && s > -1.5 && s < 12.5) { hot = true; flame[fires] = at; FS[fires] = s; FH[fires] = h; SH[n - 1 - fires] = sh; BA[n - 1 - fires++] = bay; } }
-          put(base, at, (r + lr) * sh, (g + lg) * sh, (b + lb) * sh, bay); if (star && !hot) STARS.push(at, r * sh, g * sh, b * sh, lr * sh, lg * sh, lb * sh, bay, star * 900); continue;
+          put(base, at, lr * sh, lg * sh, lb * sh, bay); continue;
         }
         /* on the track: jump to the cone around all the steps, then walk until the ray meets the ground */
         t = max(t, .05); const a2 = dy * dy - up * (dx * dx + dz * dz), b2 = oy * dy - up * oz * dz, c2 = oy * oy - up * oz * oz, d2 = b2 * b2 - a2 * c2; if (d2 > 0 && c2 > 0) { const e = c2 / (sqrt(d2) - b2); if (e > t) t = e; }
@@ -372,22 +372,13 @@ const helper = () => {
         const s = SH[i] * BF[i]; put(o, road[i], r * s, g * s, b * s, BA[i]);
       }
     }
-    if (fires) {
-      flames(T, m.fire);
-      for (let i = 0; i < fires; i++) {
-        const s = FS[i], h = FH[i]; if (h > TIP[(s + 1.5) * 10 | 0]) continue; const e = (flicker(s * 2.2, h * 1.9 - T * 1.6) - .5) * .16, d = licks(s + .35, h, 10) + e; let c = null; for (let k = 0; k < 6; k++) if (d < FRONT[k][0]) { c = FRONT[k]; break; }
-        if (!c) { const d = licks(s, h, 0) + e; for (let k = 0; k < 6; k++) if (d < BACK[k][0]) { c = BACK[k]; break; } if (!c) continue; }
-        const l = SH[last - i]; put(o, flame[i], c[1] * l, c[2] * l, c[3] * l, BA[last - i]);
-      }
-    }
-    for (let i = 0; i < STARS.length; i += 9) { const k = .75 + .25 * sin(T * 2 + STARS[i + 8]); put(o, STARS[i], STARS[i + 1] * k + STARS[i + 4], STARS[i + 2] * k + STARS[i + 5], STARS[i + 3] * k + STARS[i + 6], STARS[i + 7]); }
     postMessage({ buf: o.buffer, part: m.part, id: m.id }, [o.buffer]);
   };
 };
 /* the page asks the helpers for one picture at a time and shows it when all rows have arrived. While the camera falls, the pixels are larger */
 let team, busy = false, asked, stacks = [], left, sheet, small, step = 2, movedAt = -1e9, took = 0, shown = 0;
 const ask = (v, q, fall) => {
-  if (!team || busy) return; const { p, c } = v, m = { W, H, q, parts: team.length, A: [c.x, c.y, c.z, c.a], D: v.deep, M: v.steep, dark: c.shade * (1 - soft(p * 2.4)), light: v.light, fire: c.fire * (1 - soft(p * 1.8)), melt: soft(p * 1.15 - .15), text: c.text, L: v.lamps };
+  if (!team || busy) return; const { p, c } = v, m = { W, H, q, parts: team.length, A: [c.x, c.y, c.z, c.a], D: v.deep, M: v.steep, dark: c.shade * (1 - soft(p * 2.4)), light: v.light, night: c.night * (1 - soft(p * 1.8)), melt: soft(p * 1.15 - .15), text: c.text, L: v.lamps };
   const key = JSON.stringify(m); busy = true; left = team.length; asked = { ...v, W, H, U, q, fall, at: performance.now() };
   team.forEach((t, part) => t.postMessage({ ...m, key, part, T: v.now, K: [v.run + .5, v.there * (1 - soft(p * 3))], buf: stacks[part] }, stacks[part] ? [stacks[part]] : []));
 };
@@ -450,7 +441,7 @@ window.scene = { set: (t, p, q) => { time = t; draw(p || 0, q); }, get slow() { 
 <button type="button" data-go="physical" aria-pressed="false"><i>1</i><b>Physical</b><span>Voltage, light and radio, bit by bit</span></button>
 <button type="button" data-go="dark-web" aria-pressed="false"><i><svg width="14" height="16" aria-hidden="true" viewBox="0 0 7 8"><path d="M3 0h1v1h-1zM3 1h1v1h-1zM2 2h1v1h-1zM4 2h1v1h-1zM1 3h1v1h-1zM3 3h1v1h-1zM5 3h1v1h-1zM0 4h1v1h-1zM2 4h1v1h-1zM4 4h1v1h-1zM6 4h1v1h-1zM0 5h1v1h-1zM2 5h1v1h-1zM4 5h1v1h-1zM6 5h1v1h-1zM1 6h1v1h-1zM3 6h1v1h-1zM5 6h1v1h-1zM2 7h1v1h-1zM3 7h1v1h-1zM4 7h1v1h-1z"/></svg></i><b>Dark web</b><span>Onion routing, markets, threat groups</span></button>
 </div>
-<div class="about"><h3>Internet City</h3><p class="text">A city you can explore. Every street, train, cloud and building stands for a real networking or security idea, down to the dark web below it.</p><p class="more">Also inside: 14 attacks to launch and stop, nine security cases to solve, and a terminal with nmap.</p><p class="made">JavaScript</p><dl class="core"><div><dt><svg width="13" height="13" aria-hidden="true" viewBox="0 0 11 11"><path d="M0 0h1v1h-1zM1 0h1v1h-1zM2 0h1v1h-1zM3 0h1v1h-1zM4 0h1v1h-1zM6 0h1v1h-1zM7 0h1v1h-1zM8 0h1v1h-1zM9 0h1v1h-1zM10 0h1v1h-1zM0 1h1v1h-1zM1 1h1v1h-1zM2 1h1v1h-1zM3 1h1v1h-1zM4 1h1v1h-1zM6 1h1v1h-1zM7 1h1v1h-1zM8 1h1v1h-1zM9 1h1v1h-1zM10 1h1v1h-1zM0 2h1v1h-1zM1 2h1v1h-1zM2 2h1v1h-1zM3 2h1v1h-1zM4 2h1v1h-1zM6 2h1v1h-1zM7 2h1v1h-1zM8 2h1v1h-1zM9 2h1v1h-1zM10 2h1v1h-1zM0 4h1v1h-1zM1 4h1v1h-1zM3 4h1v1h-1zM4 4h1v1h-1zM5 4h1v1h-1zM6 4h1v1h-1zM7 4h1v1h-1zM9 4h1v1h-1zM10 4h1v1h-1zM0 5h1v1h-1zM1 5h1v1h-1zM3 5h1v1h-1zM4 5h1v1h-1zM5 5h1v1h-1zM6 5h1v1h-1zM7 5h1v1h-1zM9 5h1v1h-1zM10 5h1v1h-1zM0 6h1v1h-1zM1 6h1v1h-1zM3 6h1v1h-1zM4 6h1v1h-1zM5 6h1v1h-1zM6 6h1v1h-1zM7 6h1v1h-1zM9 6h1v1h-1zM10 6h1v1h-1zM0 8h1v1h-1zM1 8h1v1h-1zM2 8h1v1h-1zM3 8h1v1h-1zM4 8h1v1h-1zM6 8h1v1h-1zM7 8h1v1h-1zM8 8h1v1h-1zM9 8h1v1h-1zM10 8h1v1h-1zM0 9h1v1h-1zM1 9h1v1h-1zM2 9h1v1h-1zM3 9h1v1h-1zM4 9h1v1h-1zM6 9h1v1h-1zM7 9h1v1h-1zM8 9h1v1h-1zM9 9h1v1h-1zM10 9h1v1h-1zM0 10h1v1h-1zM1 10h1v1h-1zM2 10h1v1h-1zM3 10h1v1h-1zM4 10h1v1h-1zM6 10h1v1h-1zM7 10h1v1h-1zM8 10h1v1h-1zM9 10h1v1h-1zM10 10h1v1h-1z"/></svg>Fundamentals</dt><dd>The OSI model from cable to browser: switching, routing, ports, DNS, TLS and sessions.</dd></div><div class="blue"><dt><svg width="13" height="13" aria-hidden="true" viewBox="0 0 11 11"><path d="M0 0h1v1h-1zM1 0h1v1h-1zM2 0h1v1h-1zM3 0h1v1h-1zM4 0h1v1h-1zM6 0h1v1h-1zM7 0h1v1h-1zM8 0h1v1h-1zM9 0h1v1h-1zM10 0h1v1h-1zM0 1h1v1h-1zM1 1h1v1h-1zM2 1h1v1h-1zM3 1h1v1h-1zM4 1h1v1h-1zM5 1h1v1h-1zM6 1h1v1h-1zM7 1h1v1h-1zM8 1h1v1h-1zM9 1h1v1h-1zM10 1h1v1h-1zM0 2h1v1h-1zM1 2h1v1h-1zM9 2h1v1h-1zM10 2h1v1h-1zM0 3h1v1h-1zM1 3h1v1h-1zM9 3h1v1h-1zM10 3h1v1h-1zM0 4h1v1h-1zM1 4h1v1h-1zM9 4h1v1h-1zM10 4h1v1h-1zM0 5h1v1h-1zM1 5h1v1h-1zM9 5h1v1h-1zM10 5h1v1h-1zM0 6h1v1h-1zM1 6h1v1h-1zM2 6h1v1h-1zM8 6h1v1h-1zM9 6h1v1h-1zM10 6h1v1h-1zM1 7h1v1h-1zM2 7h1v1h-1zM3 7h1v1h-1zM7 7h1v1h-1zM8 7h1v1h-1zM9 7h1v1h-1zM2 8h1v1h-1zM3 8h1v1h-1zM4 8h1v1h-1zM5 8h1v1h-1zM6 8h1v1h-1zM7 8h1v1h-1zM8 8h1v1h-1zM3 9h1v1h-1zM4 9h1v1h-1zM5 9h1v1h-1zM6 9h1v1h-1zM7 9h1v1h-1zM5 10h1v1h-1z"/></svg>Blue team</dt><dd>Know what normal looks like on every layer, and the abnormal stands out.</dd></div><div class="red"><dt><svg width="13" height="13" aria-hidden="true" viewBox="0 0 11 11"><path d="M8 0h1v1h-1zM9 0h1v1h-1zM10 0h1v1h-1zM7 1h1v1h-1zM8 1h1v1h-1zM9 1h1v1h-1zM10 1h1v1h-1zM6 2h1v1h-1zM7 2h1v1h-1zM8 2h1v1h-1zM9 2h1v1h-1zM10 2h1v1h-1zM5 3h1v1h-1zM6 3h1v1h-1zM7 3h1v1h-1zM8 3h1v1h-1zM9 3h1v1h-1zM0 4h1v1h-1zM4 4h1v1h-1zM5 4h1v1h-1zM6 4h1v1h-1zM7 4h1v1h-1zM8 4h1v1h-1zM0 5h1v1h-1zM1 5h1v1h-1zM3 5h1v1h-1zM4 5h1v1h-1zM5 5h1v1h-1zM6 5h1v1h-1zM7 5h1v1h-1zM1 6h1v1h-1zM2 6h1v1h-1zM3 6h1v1h-1zM4 6h1v1h-1zM5 6h1v1h-1zM6 6h1v1h-1zM2 7h1v1h-1zM3 7h1v1h-1zM4 7h1v1h-1zM5 7h1v1h-1zM1 8h1v1h-1zM2 8h1v1h-1zM3 8h1v1h-1zM4 8h1v1h-1zM5 8h1v1h-1zM0 9h1v1h-1zM1 9h1v1h-1zM2 9h1v1h-1zM4 9h1v1h-1zM5 9h1v1h-1zM6 9h1v1h-1zM0 10h1v1h-1zM1 10h1v1h-1zM6 10h1v1h-1z"/></svg>Red team</dt><dd>Know which layer an attack lives on, from ARP spoofing to stolen tokens.</dd></div></dl><a class="btn" href="projects/internet-city.html#world">Explore the world</a></div>
+<div class="about"><h3>Internet City</h3><p class="text">A city you can explore. Every street, train, cloud and building stands for a real networking or security idea, down to the dark web below it.</p><p class="more">Also inside: 14 attacks to launch and stop, nine security cases to solve, and a terminal with nmap.</p><p class="made">JavaScript</p><dl class="core"><div><dt><svg width="13" height="13" aria-hidden="true" viewBox="0 0 11 11"><path d="M0 0h1v1h-1zM1 0h1v1h-1zM2 0h1v1h-1zM3 0h1v1h-1zM4 0h1v1h-1zM6 0h1v1h-1zM7 0h1v1h-1zM8 0h1v1h-1zM9 0h1v1h-1zM10 0h1v1h-1zM0 1h1v1h-1zM1 1h1v1h-1zM2 1h1v1h-1zM3 1h1v1h-1zM4 1h1v1h-1zM6 1h1v1h-1zM7 1h1v1h-1zM8 1h1v1h-1zM9 1h1v1h-1zM10 1h1v1h-1zM0 2h1v1h-1zM1 2h1v1h-1zM2 2h1v1h-1zM3 2h1v1h-1zM4 2h1v1h-1zM6 2h1v1h-1zM7 2h1v1h-1zM8 2h1v1h-1zM9 2h1v1h-1zM10 2h1v1h-1zM0 4h1v1h-1zM1 4h1v1h-1zM3 4h1v1h-1zM4 4h1v1h-1zM5 4h1v1h-1zM6 4h1v1h-1zM7 4h1v1h-1zM9 4h1v1h-1zM10 4h1v1h-1zM0 5h1v1h-1zM1 5h1v1h-1zM3 5h1v1h-1zM4 5h1v1h-1zM5 5h1v1h-1zM6 5h1v1h-1zM7 5h1v1h-1zM9 5h1v1h-1zM10 5h1v1h-1zM0 6h1v1h-1zM1 6h1v1h-1zM3 6h1v1h-1zM4 6h1v1h-1zM5 6h1v1h-1zM6 6h1v1h-1zM7 6h1v1h-1zM9 6h1v1h-1zM10 6h1v1h-1zM0 8h1v1h-1zM1 8h1v1h-1zM2 8h1v1h-1zM3 8h1v1h-1zM4 8h1v1h-1zM6 8h1v1h-1zM7 8h1v1h-1zM8 8h1v1h-1zM9 8h1v1h-1zM10 8h1v1h-1zM0 9h1v1h-1zM1 9h1v1h-1zM2 9h1v1h-1zM3 9h1v1h-1zM4 9h1v1h-1zM6 9h1v1h-1zM7 9h1v1h-1zM8 9h1v1h-1zM9 9h1v1h-1zM10 9h1v1h-1zM0 10h1v1h-1zM1 10h1v1h-1zM2 10h1v1h-1zM3 10h1v1h-1zM4 10h1v1h-1zM6 10h1v1h-1zM7 10h1v1h-1zM8 10h1v1h-1zM9 10h1v1h-1zM10 10h1v1h-1z"/></svg>Fundamental concept</dt><dd><b>The OSI model</b>This project visualizes the OSI model. You can see every layer, explore other concepts through metaphors and analogies, and watch how they all fit together like puzzle pieces.</dd></div><div class="blue"><dt><svg width="13" height="13" aria-hidden="true" viewBox="0 0 11 11"><path d="M0 0h1v1h-1zM1 0h1v1h-1zM2 0h1v1h-1zM3 0h1v1h-1zM4 0h1v1h-1zM6 0h1v1h-1zM7 0h1v1h-1zM8 0h1v1h-1zM9 0h1v1h-1zM10 0h1v1h-1zM0 1h1v1h-1zM1 1h1v1h-1zM2 1h1v1h-1zM3 1h1v1h-1zM4 1h1v1h-1zM5 1h1v1h-1zM6 1h1v1h-1zM7 1h1v1h-1zM8 1h1v1h-1zM9 1h1v1h-1zM10 1h1v1h-1zM0 2h1v1h-1zM1 2h1v1h-1zM9 2h1v1h-1zM10 2h1v1h-1zM0 3h1v1h-1zM1 3h1v1h-1zM9 3h1v1h-1zM10 3h1v1h-1zM0 4h1v1h-1zM1 4h1v1h-1zM9 4h1v1h-1zM10 4h1v1h-1zM0 5h1v1h-1zM1 5h1v1h-1zM9 5h1v1h-1zM10 5h1v1h-1zM0 6h1v1h-1zM1 6h1v1h-1zM2 6h1v1h-1zM8 6h1v1h-1zM9 6h1v1h-1zM10 6h1v1h-1zM1 7h1v1h-1zM2 7h1v1h-1zM3 7h1v1h-1zM7 7h1v1h-1zM8 7h1v1h-1zM9 7h1v1h-1zM2 8h1v1h-1zM3 8h1v1h-1zM4 8h1v1h-1zM5 8h1v1h-1zM6 8h1v1h-1zM7 8h1v1h-1zM8 8h1v1h-1zM3 9h1v1h-1zM4 9h1v1h-1zM5 9h1v1h-1zM6 9h1v1h-1zM7 9h1v1h-1zM5 10h1v1h-1z"/></svg>Blue team</dt><dd>Know what normal looks like on every layer, and the abnormal stands out.</dd></div><div class="red"><dt><svg width="13" height="13" aria-hidden="true" viewBox="0 0 11 11"><path d="M8 0h1v1h-1zM9 0h1v1h-1zM10 0h1v1h-1zM7 1h1v1h-1zM8 1h1v1h-1zM9 1h1v1h-1zM10 1h1v1h-1zM6 2h1v1h-1zM7 2h1v1h-1zM8 2h1v1h-1zM9 2h1v1h-1zM10 2h1v1h-1zM5 3h1v1h-1zM6 3h1v1h-1zM7 3h1v1h-1zM8 3h1v1h-1zM9 3h1v1h-1zM0 4h1v1h-1zM4 4h1v1h-1zM5 4h1v1h-1zM6 4h1v1h-1zM7 4h1v1h-1zM8 4h1v1h-1zM0 5h1v1h-1zM1 5h1v1h-1zM3 5h1v1h-1zM4 5h1v1h-1zM5 5h1v1h-1zM6 5h1v1h-1zM7 5h1v1h-1zM1 6h1v1h-1zM2 6h1v1h-1zM3 6h1v1h-1zM4 6h1v1h-1zM5 6h1v1h-1zM6 6h1v1h-1zM2 7h1v1h-1zM3 7h1v1h-1zM4 7h1v1h-1zM5 7h1v1h-1zM1 8h1v1h-1zM2 8h1v1h-1zM3 8h1v1h-1zM4 8h1v1h-1zM5 8h1v1h-1zM0 9h1v1h-1zM1 9h1v1h-1zM2 9h1v1h-1zM4 9h1v1h-1zM5 9h1v1h-1zM6 9h1v1h-1zM0 10h1v1h-1zM1 10h1v1h-1zM6 10h1v1h-1z"/></svg>Red team</dt><dd>Know which layer an attack lives on, from ARP spoofing to stolen tokens.</dd></div></dl><a class="btn" href="projects/internet-city.html#world">Explore the world</a></div>
 </div></article>
 <section class="first"><h2>Projects that showcase fundamentals to create more advanced projects + understand + analyze security concepts</h2><p>The code for all the projects below was written before AI.</p></section>
 <ul class="rooms" id="list"></ul>
@@ -472,7 +463,7 @@ window.scene = { set: (t, p, q) => { time = t; draw(p || 0, q); }, get slow() { 
 
 <footer><a class="btn alt" href="https://github.com/andreeaiban?tab=repositories">See the code on GitHub</a><canvas class="row" aria-hidden="true"></canvas></footer>
 
-<script src="projects/list.js?v=00e86be4"></script>
+<script src="projects/list.js?v=b6da8657"></script>
 <script src="projects/rooms.js?v=5c25c9ab"></script>
 <script>
 {
@@ -498,7 +489,7 @@ const COLORS = { green: '#7dff6a', violet: '#a98bff', pink: '#ff8fd6', aqua: '#6
 (window.PROJECTS || []).slice(1).forEach((p, i) => {
   const li = document.createElement('li'); li.className = 'room'; li.style.setProperty('--c', COLORS[p.color] || COLORS.aqua); li.innerHTML = '<div class="pic"><i><canvas aria-hidden="true"></canvas></i></div><h3><a></a></h3><p class="made"></p><p class="text"></p>';
   const a = li.querySelector('a'); a.textContent = p.title; a.href = /^https?:/.test(p.link) ? p.link : 'projects/' + p.link; li.querySelector('.text').textContent = p.text; li.querySelector('.made').textContent = [p.made, p.year].filter(Boolean).join(', ');
-  if (p.learned) { const core = one('.core').cloneNode(true); [p.learned, p.blue, p.red].forEach((t, n) => core.querySelectorAll('dd')[n].textContent = t);
+  if (p.learned) { const core = one('.core').cloneNode(true); [p.learned, p.blue, p.red].forEach((t, n) => core.querySelectorAll('dd')[n].textContent = t); if (p.concept) { const b = document.createElement('b'); b.textContent = p.concept; core.querySelector('dd').prepend(b); }
     core.querySelectorAll('dt').forEach((dt, n) => { if (!n) return; const go = document.createElement('a'); go.href = `projects/${p.link}#${n === 1 ? 'blue' : 'red'}`; go.append(...dt.childNodes); go.setAttribute('aria-label', `${n === 1 ? 'Blue' : 'Red'} team demo: ${p.title}`); dt.append(go); }); li.append(core); } list.append(li);
   rooms.push({ name: p.room || 'rack', frame: li.querySelector('i'), canvas: li.querySelector('canvas'), seen: false, start: i * 1.7 });
 });
