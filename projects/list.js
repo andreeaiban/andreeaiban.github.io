@@ -2,7 +2,8 @@
    To add one: copy a block, put it where it belongs by complexity, change the words, and put its page in this folder.
    title  the name          text   one short sentence
    made   the language      link   a page in this folder, or a full address
-   year   when it was built learned, blue, red   the fundamentals, and what blue and red teams do with them
+   year   when it was built concept   the name of the fundamental concept
+   learned  what the project shows of it   blue, red   what blue and red teams do with it
    color  its light: green, violet, pink, aqua or white
    room   the picture in rooms.js. Leave it out and the project gets a small rack of servers */
 window.PROJECTS = [
@@ -20,7 +21,8 @@ window.PROJECTS = [
     color: "green",
     room: "index",
     year: 2022,
-    learned: "Grouping by behavior: K-Means turns stocks into points and finds the ones that move alike.",
+    concept: "Clustering",
+    learned: "This project shows clustering, an idea from machine learning. Every stock becomes a point, and K-Means groups the ones that move alike.",
     blue: "Group accounts the same way. The one far from every group is the first to check.",
     red: "Change your behavior a little each day, until the model learns the attack as normal."
   },
@@ -32,7 +34,8 @@ window.PROJECTS = [
     color: "violet",
     room: "race",
     year: 2022,
-    learned: "The cost of an answer: sorting, text matching and shortest paths, timed against each other.",
+    concept: "Time complexity (Big O)",
+    learned: "This project shows time complexity. Different algorithms solve the same problem, and the timings show how the work grows with the input.",
     blue: "Search traffic for a signature. The better algorithm keeps up with a busy network.",
     red: "Use Dijkstra on a company network to find the shortest way to domain admin."
   },
@@ -44,7 +47,8 @@ window.PROJECTS = [
     color: "aqua",
     room: "pascal",
     year: 2023,
-    learned: "Parsing: cut text into tokens, give each one a type, check the order.",
+    concept: "Parsing",
+    learned: "This project shows how a computer reads code. It cuts text into tokens, gives each one a type, and checks their order against the grammar.",
     blue: "Take a disguised PowerShell command apart, so one simple rule catches every version.",
     red: "Write an attack that the filter reads one way and the database another."
   },
@@ -56,7 +60,8 @@ window.PROJECTS = [
     color: "aqua",
     room: "database",
     year: 2023,
-    learned: "Queries and rights: tables, joins, roles, transactions and backups.",
+    concept: "The relational model",
+    learned: "This project shows the relational model. Data lives in linked tables, roles decide who may read or change it, and transactions keep changes complete.",
     blue: "Ask the login table the right question to find brute force, spraying and the way in.",
     red: "Turn a login box into a query of your own with one quote (SQL injection)."
   },
@@ -68,7 +73,8 @@ window.PROJECTS = [
     color: "green",
     room: "bank",
     year: 2023,
-    learned: "Sharing: threads, locks, and a queue where fast ones wait for slow ones.",
+    concept: "Concurrency",
+    learned: "This project shows concurrency. Many threads use the same data at once, and a lock lets only one in at a time, so nothing gets lost.",
     blue: "Size the queue in front of your alerts, so a flood cannot push out the real one.",
     red: "Use the gap between check and pay: one gift card, spent many times at once."
   },
@@ -80,7 +86,8 @@ window.PROJECTS = [
     color: "pink",
     room: "store",
     year: 2023,
-    learned: "Small parts with one job each: five design patterns, unit and component tests.",
+    concept: "Design patterns",
+    learned: "This project shows object-oriented design. Each part has one job, so a new reward or payment method fits in without rebuilding the store.",
     blue: "Plug detection rules in as observers, without touching the shop itself.",
     red: "Look between the parts. One method pays all your points and takes only 1,000."
   },
@@ -92,7 +99,8 @@ window.PROJECTS = [
     color: "violet",
     room: "tree",
     year: 2021,
-    learned: "Shape: nodes that point to nodes, as stacks, queues and a search tree.",
+    concept: "Linked nodes and trees",
+    learned: "This project shows how the shape of data decides speed. Nodes point to other nodes, and each step down a search tree skips a whole branch.",
     blue: "Walk up a process tree, from the alert to the document that started it all.",
     red: "Send names in sorted order, and a fast tree becomes one long, slow line."
   },
@@ -104,7 +112,8 @@ window.PROJECTS = [
     color: "pink",
     room: "arcade",
     year: 2021,
-    learned: "State: a loop that remembers health, hearts and position, and reacts to events.",
+    concept: "State and events",
+    learned: "This project shows state, what a program remembers. A loop keeps track of health, hearts and position, and reacts to every key and collision.",
     blue: "Write a rule that remembers: three failed logins, then a success, is an alert.",
     red: "Change the score on your own computer and see if the server believes it."
   },
@@ -116,7 +125,8 @@ window.PROJECTS = [
     color: "aqua",
     room: "chip",
     year: 2022,
-    learned: "Everything is bits: the first six decide how to read the other 26.",
+    concept: "Instruction sets",
+    learned: "This project shows how a processor reads machine code. The first six bits of an instruction decide what the other 26 mean.",
     blue: "Decode the firmware of three devices and find the one changed instruction.",
     red: "Flip a single bit in a login check, and the wrong password opens the door."
   },
@@ -128,7 +138,8 @@ window.PROJECTS = [
     color: "white",
     room: "grocery",
     year: 2022,
-    learned: "The browser belongs to the visitor: HTML, the DOM, events and a small server.",
+    concept: "The client-server model",
+    learned: "This project shows the client-server model. A small server sends the pages, and the shop and its cart run in the visitor's browser.",
     blue: "Check every order again on the server: price, amount and item.",
     red: "Change the price in your own browser, then order minus ten oranges."
   },
@@ -140,7 +151,8 @@ window.PROJECTS = [
     color: "violet",
     room: "guess",
     year: 2022,
-    learned: "How fast possibilities grow: every extra character means 100 times more work.",
+    concept: "Exponential growth",
+    learned: "This project shows exponential growth. Every extra character makes the number of possible passwords 100 times larger.",
     blue: "Count failed logins per address too, or password spraying stays invisible.",
     red: "Guess like people think: a word, a capital letter, a year, an exclamation mark."
   },
