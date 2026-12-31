@@ -20,9 +20,9 @@ window.PROJECTS = [
     color: "green",
     room: "index",
     year: 2022,
-    learned: "K-Means clustering, correlation and turning plain text into data.",
-    blue: "Group logins or hosts by behavior, then look at the ones that fit nowhere.",
-    red: "Know how a model sorts its data, to test how a detection model can be fooled."
+    learned: "Grouping by behavior: K-Means turns stocks into points and finds the ones that move alike.",
+    blue: "Group accounts the same way. The one far from every group is the first to check.",
+    red: "Change your behavior a little each day, until the model learns the attack as normal."
   },
   {
     title: "Algorithm Race",
@@ -32,9 +32,9 @@ window.PROJECTS = [
     color: "violet",
     room: "race",
     year: 2022,
-    learned: "Big O, sorting, text matching and shortest paths, all measured.",
-    blue: "Matching patterns at speed is how Snort and YARA rules search traffic and files.",
-    red: "BloodHound uses shortest paths to find the way to domain admin."
+    learned: "The cost of an answer: sorting, text matching and shortest paths, timed against each other.",
+    blue: "Search traffic for a signature. The better algorithm keeps up with a busy network.",
+    red: "Use Dijkstra on a company network to find the shortest way to domain admin."
   },
   {
     title: "Pascal Analyzer",
@@ -44,9 +44,9 @@ window.PROJECTS = [
     color: "aqua",
     room: "pascal",
     year: 2023,
-    learned: "Tokens, regular expressions, grammar rules and error checks.",
-    blue: "Parse raw logs, write regex detections and take obfuscated scripts apart.",
-    red: "Injection works where a parser mistakes input for code. Find that place."
+    learned: "Parsing: cut text into tokens, give each one a type, check the order.",
+    blue: "Take a disguised PowerShell command apart, so one simple rule catches every version.",
+    red: "Write an attack that the filter reads one way and the database another."
   },
   {
     title: "Database Systems",
@@ -56,9 +56,9 @@ window.PROJECTS = [
     color: "aqua",
     room: "database",
     year: 2023,
-    learned: "Schema design, SQL, roles and grants, transactions and isolation.",
-    blue: "Give each role only the access it needs, and hunt through logs with queries.",
-    red: "Know how a query is built, to find SQL injection and accounts with too many rights."
+    learned: "Queries and rights: tables, joins, roles, transactions and backups.",
+    blue: "Ask the login table the right question to find brute force, spraying and the way in.",
+    red: "Turn a login box into a query of your own with one quote (SQL injection)."
   },
   {
     title: "Operating Systems",
@@ -68,9 +68,9 @@ window.PROJECTS = [
     color: "green",
     room: "bank",
     year: 2023,
-    learned: "Threads, shared memory, race conditions, locks and conditions.",
-    blue: "Catch race conditions (CWE-362) in code review, before they ship.",
-    red: "Test the gap between check and use: one coupon, sent many times at once."
+    learned: "Sharing: threads, locks, and a queue where fast ones wait for slow ones.",
+    blue: "Size the queue in front of your alerts, so a flood cannot push out the real one.",
+    red: "Use the gap between check and pay: one gift card, spent many times at once."
   },
   {
     title: "B.A.N.K.A Rewards Store",
@@ -80,9 +80,9 @@ window.PROJECTS = [
     color: "pink",
     room: "store",
     year: 2023,
-    learned: "Object-oriented design, five patterns, unit and component tests.",
-    blue: "Build detections and playbooks like software: small parts, each one tested.",
-    red: "Test the business logic: discounts that stack, points that count twice."
+    learned: "Small parts with one job each: five design patterns, unit and component tests.",
+    blue: "Plug detection rules in as observers, without touching the shop itself.",
+    red: "Look between the parts. One method pays all your points and takes only 1,000."
   },
   {
     title: "Data Structures",
@@ -92,9 +92,9 @@ window.PROJECTS = [
     color: "violet",
     room: "tree",
     year: 2021,
-    learned: "Linked nodes, stacks, queues and binary search trees.",
-    blue: "An EDR process tree is a tree: walk from child to parent to find the root cause.",
-    red: "Exploits corrupt data structures in memory, such as the call stack and the heap."
+    learned: "Shape: nodes that point to nodes, as stacks, queues and a search tree.",
+    blue: "Walk up a process tree, from the alert to the document that started it all.",
+    red: "Send names in sorted order, and a fast tree becomes one long, slow line."
   },
   {
     title: "Stranger Things Retro Game",
@@ -104,9 +104,9 @@ window.PROJECTS = [
     color: "pink",
     room: "arcade",
     year: 2021,
-    learned: "Objects, loops, keyboard events, collisions and game state.",
-    blue: "Detection rules track events and state too: first this, then that, within a minute.",
-    red: "Change what a program trusts on your side, like a score, and see if it notices."
+    learned: "State: a loop that remembers health, hearts and position, and reacts to events.",
+    blue: "Write a rule that remembers: three failed logins, then a success, is an alert.",
+    red: "Change the score on your own computer and see if the server believes it."
   },
   {
     title: "MIPS Decoder",
@@ -116,9 +116,9 @@ window.PROJECTS = [
     color: "aqua",
     room: "chip",
     year: 2022,
-    learned: "Binary, hex, registers and how a processor reads instructions.",
-    blue: "Read disassembled malware when there is no source code.",
-    red: "Reverse engineering and shellcode both start with what each byte does."
+    learned: "Everything is bits: the first six decide how to read the other 26.",
+    blue: "Decode the firmware of three devices and find the one changed instruction.",
+    red: "Flip a single bit in a login check, and the wrong password opens the door."
   },
   {
     title: "GroceryGO",
@@ -128,9 +128,9 @@ window.PROJECTS = [
     color: "white",
     room: "grocery",
     year: 2022,
-    learned: "HTML, the DOM, browser events and a small web server.",
-    blue: "Know what a normal web request looks like, and never trust a price from the browser.",
-    red: "Change the cart on its way to the server, or look for script injection (XSS)."
+    learned: "The browser belongs to the visitor: HTML, the DOM, events and a small server.",
+    blue: "Check every order again on the server: price, amount and item.",
+    red: "Change the price in your own browser, then order minus ten oranges."
   },
   {
     title: "Password Guesser",
@@ -140,8 +140,8 @@ window.PROJECTS = [
     color: "violet",
     room: "guess",
     year: 2022,
-    learned: "Loops, character sets and how fast combinations grow.",
-    blue: "Set long passwords, lockouts and MFA, and alert on many failed logins.",
-    red: "Know when brute force is hopeless and password spraying is the better test."
+    learned: "How fast possibilities grow: every extra character means 100 times more work.",
+    blue: "Count failed logins per address too, or password spraying stays invisible.",
+    red: "Guess like people think: a word, a capital letter, a year, an exclamation mark."
   },
 ];

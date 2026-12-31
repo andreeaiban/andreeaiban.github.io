@@ -7,6 +7,7 @@
 <meta name="description" content="One bank account, 200 threads: broken without a lock, fixed with one. Plus a queue shared by many threads.">
 <meta name="theme-color" content="#061a10">
 <link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="teams.css?v=752591b2">
 </head>
 <body>
 <div class="wrap">
@@ -20,8 +21,15 @@
 <div class="row"><button type="button">Run 200 threads</button><span class="mono quiet" id="count" role="status"></span></div>
 <div class="duo"><div><h3>No lock</h3><div class="big" id="open">$0.00</div><p id="lost">Waiting to start.</p></div><div><h3>With a lock</h3><div class="big" id="safe">$0.00</div><p id="kept">Waiting to start.</p></div></div>
 </section>
-<section class="cols words"><div><h2>How it works</h2><ol class="steps"><li>Each deposit reads the balance, adds to it, and writes it back. That is three steps, not one.</li><li>Without a lock, two threads can read the same balance, and one of the updates disappears.</li><li>The second version uses a ReentrantLock so only one thread can be inside at a time.</li><li>Withdrawals also wait until there is enough money in the account.</li></ol></div><div><h2>Why it matters for security</h2><p>Security teams know this bug as a race condition (CWE-362). Attackers use it to spend the same money twice or slip past a permission check.</p></div></section>
+<section class="cols words"><div><h2>How it works</h2><ol class="steps"><li>Each deposit reads the balance, adds to it, and writes it back. That is three steps, not one.</li><li>Without a lock, two threads can read the same balance, and one of the updates disappears.</li><li>The second version uses a ReentrantLock so only one thread can be inside at a time.</li><li>Withdrawals also wait until there is enough money in the account.</li></ol></div><div><h2>The fundamental</h2><p><strong>Sharing: who goes first?</strong></p><p>Two threads that touch the same data need an order. The project shows it twice: a lock around a bank balance, and a queue of ten places that makes fast threads wait for slow ones.</p></div></section>
 <section class="cols words"><div><h2>The shared queue</h2><p>Producer threads add items to a queue with ten places, and consumer threads take them out. One lock protects the queue, so only one thread at a time can touch it.</p></div><div><h2>Waiting without wasting time</h2><p>Producers wait on a condition called <span class="mono">notFull</span>, consumers on <span class="mono">notEmpty</span>. A waiting thread sleeps until another one signals it. Pipes and message queues in an operating system follow the same pattern.</p></div></section>
+<section class="panel team blue" id="blue" data-team="buffer"><h2><span>Blue team</span> Keep every alert when a flood comes</h2><p>Between your devices and your alerts stands a queue, just like the one in the project. 200 events come in, and only one of them is a real attack. Choose what happens when all ten places are full.</p>
+<div class="row"><div class="field grow"><label>Events coming in: <output data-k="nin"></output><input type="range" aria-label="Events coming in" data-k="in" min="1" max="20" step="1" value="14"></label></div><div class="field grow"><label>Events read: <output data-k="nout"></output><input type="range" aria-label="Events read" data-k="work" min="1" max="20" step="1" value="5"></label></div></div><div class="row" role="group" aria-label="When the queue is full"><button type="button" data-full="drop">Full: drop new events</button><button type="button" data-full="wait">Full: make senders wait</button></div><div class="row"><button type="button" data-k="run">Send 200 events</button></div><div class="slots" data-k="slots" aria-hidden="true"></div><p class="mono quiet">read <b data-k="done">0</b> &nbsp; lost <b data-k="lost">0</b> &nbsp; waiting outside <b data-k="held">0</b></p><p data-k="out" class="out" role="status">The attack is event 138.</p>
+<p class="ref">In the code: Queue.java, with notFull and notEmpty. In a company: log forwarders with a disk buffer, and an alert when events get dropped.</p></section>
+<section class="panel team red" id="red" data-team="gift"><h2><span>Red team</span> Spend one gift card many times</h2><p>A shop checks the card, then takes the money. If all requests check before the first one pays, every check says yes.</p>
+<div class="row"><div class="field grow"><label>Send <output data-k="count"></output><input type="range" aria-label="Send" data-k="many" min="1" max="20" step="1" value="8"></label></div><button type="button" data-k="go">Pay $100</button><button type="button" data-k="fix" aria-pressed="false">Defense: one lock around check and pay</button></div><div class="duo"><div><h3>Goods received</h3><div class="big" data-k="got">$0.00</div></div><div><h3>Left on the card</h3><div class="big" data-k="card">$100.00</div></div></div><div class="log" data-k="log" role="log" tabindex="0" aria-label="Events"></div><p data-k="out" class="out" role="status"></p>
+<p class="ref">In the code: section_3 (no lock) and section_5 (ReentrantLock). The names for this bug are race condition (CWE-362) and time of check to time of use (CWE-367).</p></section>
+
 
 <section><h2>A piece of the code</h2><pre tabindex="0"><code>public void deposit(double amount)
 {
@@ -43,5 +51,6 @@
 <nav class="more" aria-label="More projects"><a href="database-systems.html">&larr; Database Systems</a><a href="rewards-store.html">B.A.N.K.A Rewards Store &rarr;</a></nav>
 </div>
 <script src="demos.js?v=27"></script>
+<script src="teams.js?v=8f3c1525"></script>
 </body>
 </html>

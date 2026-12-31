@@ -7,6 +7,7 @@
 <meta name="description" content="Reads code written in Pascal, breaks it into pieces and checks the grammar.">
 <meta name="theme-color" content="#061a10">
 <link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="teams.css?v=752591b2">
 </head>
 <body>
 <div class="wrap">
@@ -20,7 +21,14 @@
 <div class="field"><label for="code">Pascal code</label><input id="code" value="IF total &gt; 100 THEN discount := 5; (* sale *)" maxlength="160" autocomplete="off" spellcheck="false"></div>
 <div class="row" style="margin-top:14px"><button type="button" data-code="PROGRAM hello; BEGIN Write('Hi'); END.">Hello program</button><button type="button" data-code="VAR score : INTEGER; score := score + 10 ? 2;">One with a mistake</button></div><div class="tokens"></div><p id="count" role="status" style="margin-top:14px"></p>
 </section>
-<section class="cols words"><div><h2>How it works</h2><ol class="steps"><li>The analyzer uses regular expressions to split each line into tokens.</li><li>Every token gets a type, such as reserved word, comment or symbol.</li><li>The parser checks declarations, assignments, loops and matching brackets.</li><li>A separate C++ program converts tables between row order and column order using pointers.</li></ol></div><div><h2>Why it matters for security</h2><p>Many attacks are just input that a parser reads the wrong way. Writing one shows how easily strange input can slip through.</p></div></section>
+<section class="cols words"><div><h2>How it works</h2><ol class="steps"><li>The analyzer uses regular expressions to split each line into tokens.</li><li>Every token gets a type, such as reserved word, comment or symbol.</li><li>The parser checks declarations, assignments, loops and matching brackets.</li><li>A separate C++ program converts tables between row order and column order using pointers.</li></ol></div><div><h2>The fundamental</h2><p><strong>Parsing: what does this text really say?</strong></p><p>A computer never understands text at once. It cuts it into tokens, gives every token a type, then checks the order. Security problems start when two programs read the same text in two different ways.</p></div></section>
+<section class="panel team blue" id="blue" data-team="unhide"><h2><span>Blue team</span> Take a hidden command apart</h2><p>Attackers write one command in many ways to slip past a rule. Clean the text and cut it into tokens first, and the same rule works again.</p>
+<div class="field"><label>Command from the log <select data-k="cmd"><option>powershell.exe -nop -w hidden -enc VwByAGkAdABlAC0ASABvAHMAdAAgAGgAZQBsAGwAbwA=<option selected>p^ow^ersh^ell.exe -nop -w hid^den -e^nc VwByAGkAdABlAC0ASABvAHMAdAAgAGgAZQBsAGwAbwA=<option>PoWeRsHeLl.exe -NoP -W Hidden -EnC VwByAGkAdABlAC0ASABvAHMAdAAgAGgAZQBsAGwAbwA=<option>po"wers"hell.exe -nop -w hidden -"e"nc VwByAGkAdABlAC0ASABvAHMAdAAgAGgAZQBsAGwAbwA=<option>powershell.exe -file backup.ps1</select></label></div><p class="mono quiet">Rule: /powershell.*\s-enc/</p><div class="duo"><div><h3>Rule on the raw text</h3><div class="big" data-k="raw"></div></div><div><h3>Rule on the clean text</h3><div class="big" data-k="clean"></div></div></div><div class="tokens" data-k="tokens"></div><p data-k="plain" class="out" role="status"></p>
+<p class="ref">In the code: the token types in Main1.java. In a company: log parsing, Sigma rules and script analysis (MITRE ATT&amp;CK T1027).</p></section>
+<section class="panel team red" id="red" data-team="waf"><h2><span>Red team</span> Slip past a filter that reads differently</h2><p>The filter blocks the words UNION SELECT with spaces between them. The database sees a comment as a space. Edit the text until the filter misses what the database understands.</p>
+<div class="field"><label>Sent to the website <input data-k="in" value="7 UNION SELECT card FROM orders" maxlength="120" autocomplete="off" spellcheck="false"></label></div><div class="row gap"><button type="button" data-put="7 UNION SELECT card FROM orders">Plain attack</button><button type="button" data-put="7 UNION/**/SELECT card FROM orders">With a comment</button><button type="button" data-put="name = &#x27;union select committee&#x27;">Harmless text</button><button type="button" data-k="fix" aria-pressed="false">Defense: read tokens, like the database</button></div><div class="duo"><div><h3>The filter</h3><div class="big" data-k="filter"></div></div><div><h3>What the database reads</h3><div class="tokens" data-k="tokens"></div></div></div><p data-k="out" class="out" role="status"></p>
+<p class="ref">In the code: syntaxChecker() skips its bracket and semicolon checks on any line that contains a <span class="mono">*</span>, so one comment sign hides a mistake. The safest defense against SQL injection is still a query with parameters.</p></section>
+
 
 <section><h2>A piece of the code</h2><pre tabindex="0"><code>public static boolean isComment(String s){
     if (!s.startsWith(&quot;{&quot;) &amp;&amp; !s.startsWith(&quot;(*&quot;)) {
@@ -68,5 +76,6 @@ public static boolean isSpecialSymbol(String str) {
 <nav class="more" aria-label="More projects"><a href="algorithm-race.html">&larr; Algorithm Race</a><a href="database-systems.html">Database Systems &rarr;</a></nav>
 </div>
 <script src="demos.js"></script>
+<script src="teams.js?v=8f3c1525"></script>
 </body>
 </html>

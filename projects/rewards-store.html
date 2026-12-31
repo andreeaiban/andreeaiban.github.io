@@ -7,6 +7,7 @@
 <meta name="description" content="A clothing store rewards program, built around five classic design patterns.">
 <meta name="theme-color" content="#061a10">
 <link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="teams.css?v=752591b2">
 </head>
 <body>
 <div class="wrap">
@@ -20,7 +21,14 @@
 <form class="row"><div class="field grow" style="flex-basis:120px"><label for="cost">Price ($)</label><input id="cost" type="number" min="0" max="100000" step="0.01" value="120" inputmode="decimal"></div><div class="field grow" style="flex-basis:120px"><label for="off">Discount ($)</label><input id="off" type="number" min="0" max="100000" step="0.01" value="20" inputmode="decimal"></div><div class="field grow" style="flex-basis:150px"><label for="pay">Pay with</label><select id="pay"><option>Credit<option>Cash<option>Mobile</select></div><button>Buy</button><button type="button" id="redeem">Redeem</button></form>
 <div class="big"><span id="points">0</span> points</div><div class="quiet" id="level"></div><div class="log" role="log" tabindex="0" aria-label="Store events"></div>
 </section>
-<section class="cols words"><div><h2>How it works</h2><ol class="steps"><li>Decorator adds a discount or premium status without touching the original class.</li><li>Strategy swaps between cash, credit and mobile payments.</li><li>Observer tells the rest of the program when points change.</li><li>Factory creates rewards, and a Singleton-style class gives each purchase its own number.</li></ol></div><div><h2>Why it matters for security</h2><p>Keeping payment code apart from everything else is a real security habit: less code touches card details, so there is less to protect.</p></div></section>
+<section class="cols words"><div><h2>How it works</h2><ol class="steps"><li>Decorator adds a discount or premium status without touching the original class.</li><li>Strategy swaps between cash, credit and mobile payments.</li><li>Observer tells the rest of the program when points change.</li><li>Factory creates rewards, and a Singleton-style class gives each purchase its own number.</li></ol></div><div><h2>The fundamental</h2><p><strong>Small parts that trust each other</strong></p><p>Each design pattern keeps one job in one place: a discount, a payment, a reward. That makes every part easy to test. The risky spot is between the parts, where each one trusts what the other sends.</p></div></section>
+<section class="panel team blue" id="blue" data-team="observers"><h2><span>Blue team</span> Plug in detection without touching the shop</h2><p>Observers get told when something happens. That is how detection works too: the shop reports events, and every rule listens. Trigger an event, then switch on the rule that catches it.</p>
+<div class="row"><button type="button" data-ev="buy">Pay by card</button><button type="button" data-ev="minus">$20 item, $50 discount</button><button type="button" data-ev="fast">Redeem points</button></div><div class="ticks"><label class="tick"><input type="checkbox" data-k="mask"> Hide card numbers</label><label class="tick"><input type="checkbox" data-k="price"> Price rule</label><label class="tick"><input type="checkbox" data-k="speed"> Speed rule</label></div><div class="log" data-k="log" role="log" tabindex="0" aria-label="Events"></div>
+<p class="ref">In the code: Observer.java, DiscountDecorator.java (nothing stops a total below zero) and PayCreditStrategy.java, which prints the full card number (CWE-532).</p></section>
+<section class="panel team red" id="red" data-team="redeem"><h2><span>Red team</span> Get paid for the same points again</h2><p>A real bug from this project. The premium version of redeemPoints() pays for all your points, but takes away only 1,000 of them. Start with 12,000 points and keep clicking.</p>
+<div class="row"><button type="button" data-k="go">Redeem points</button><button type="button" data-k="again">Start again</button><button type="button" data-k="fix" aria-pressed="false">Defense: take what was paid</button></div><div class="duo"><div><h3>Points left</h3><div class="big" data-k="pts"></div></div><div><h3>Paid out</h3><div class="big" data-k="cash"></div></div></div><p data-k="out" class="out" role="status"></p><div class="log" data-k="log" role="log" tabindex="0" aria-label="Events"></div>
+<p class="ref">In the code: PremiumCustomerDecorator.java pays points / 100, then subtracts 1,000. Customer.java does it right and sets the points to 0. Scanners rarely find this kind of flaw (business logic, CWE-840). People do.</p></section>
+
 
 <section><h2>A piece of the code</h2><pre tabindex="0"><code>public DiscountDecorator(Purchase decoratedPurchase, double discountAmount) {
     super(decoratedPurchase);
@@ -33,5 +41,6 @@ public double getPurchaseAmount() {
 <nav class="more" aria-label="More projects"><a href="race-condition.html">&larr; Operating Systems</a><a href="data-structures.html">Data Structures &rarr;</a></nav>
 </div>
 <script src="demos.js"></script>
+<script src="teams.js?v=8f3c1525"></script>
 </body>
 </html>

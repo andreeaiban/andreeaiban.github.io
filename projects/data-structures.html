@@ -7,6 +7,7 @@
 <meta name="description" content="Stacks, queues and a binary search tree built from raw nodes, used in a bank that finds customers by name or account number.">
 <meta name="theme-color" content="#061a10">
 <link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="teams.css?v=752591b2">
 </head>
 <body>
 <div class="wrap">
@@ -21,7 +22,14 @@
 <div class="scroll" tabindex="0" role="group" aria-label="The search tree"><svg id="tree" viewBox="0 0 900 372" style="display:block;width:100%;min-width:660px" aria-hidden="true"></svg></div>
 <div class="duo" style="margin-top:18px"><div><h3>By name, in the tree</h3><p class="mono" id="path" role="status"></p></div><div><h3>By account number, in the array</h3><p class="mono" id="slot"></p></div></div>
 </section>
-<section class="cols words"><div><h2>How it works</h2><ol class="steps"><li>Every customer is a node with a left and a right side. Smaller names go left, larger ones go right.</li><li>A search compares one name per level, so it skips whole branches.</li><li>The same customers are also in an array, each at the index of their account number.</li><li>The bank can open and close accounts, take deposits and withdrawals, and look customers up both ways.</li></ol></div><div><h2>Why it matters for security</h2><p>Speed can be an attack surface. If names arrive already sorted, this kind of tree turns into one long line and every search gets slow. Attackers use worst cases like that to overload a server (CWE-407).</p></div></section>
+<section class="cols words"><div><h2>How it works</h2><ol class="steps"><li>Every customer is a node with a left and a right side. Smaller names go left, larger ones go right.</li><li>A search compares one name per level, so it skips whole branches.</li><li>The same customers are also in an array, each at the index of their account number.</li><li>The bank can open and close accounts, take deposits and withdrawals, and look customers up both ways.</li></ol></div><div><h2>The fundamental</h2><p><strong>Shape decides speed and meaning</strong></p><p>A tree is nodes that point to other nodes. Its shape says who belongs to whom, and how many steps a search needs. The project builds it by hand, one node at a time.</p></div></section>
+<section class="panel team blue" id="blue" data-team="process"><h2><span>Blue team</span> Walk up the tree to the cause</h2><p>An alert says rundll32.exe talks to an unknown address. Stopping only that process changes nothing. Go up from child to parent until you find what started it all.</p>
+<div class="row"><button type="button" data-k="up">Go to the parent</button></div><ul class="tree" data-k="tree"></ul><dl class="ways"><div><dt>Way up</dt><dd data-k="way"></dd></div><div><dt>Started by it</dt><dd data-k="below"></dd></div></dl><p data-k="out" class="out" role="status"></p>
+<p class="ref">In the code: treeNode.java and myBST.java. In a company: the process tree in every EDR tool, such as CrowdStrike or Microsoft Defender.</p></section>
+<section class="panel team red" id="red" data-team="sorted"><h2><span>Red team</span> Send the worst possible order</h2><p>The tree in the project never rebalances itself. The person who sends the names decides its shape, so sorted names turn it into one long line.</p>
+<div class="duo"><div><h3>Mixed order</h3><svg data-k="a" class="plot small" viewBox="0 0 300 200" aria-hidden="true"></svg><div class="big" data-k="na"></div><p>comparisons at most</p></div><div><h3>Sorted by the attacker</h3><svg data-k="b" class="plot small" viewBox="0 0 300 200" aria-hidden="true"></svg><div class="big bad" data-k="nb"></div><p>comparisons at most</p></div></div><div class="row gap"><div class="field grow"><label>Tree with <output data-k="count"></output><input type="range" aria-label="Tree with" data-k="many" min="100" max="5000" step="100" value="1000"></label></div></div><p data-k="out" class="out" role="status"></p>
+<p class="ref">In the code: insert() in myBST.java. The name is algorithmic complexity (CWE-407): a small request that costs the server a lot. The defense is a tree that balances itself, and a limit on input.</p></section>
+
 
 <section><h2>A piece of the code</h2><pre tabindex="0"><code>private boolean search2(Customer c, treeNode t){
     if(t!=null){
@@ -40,5 +48,6 @@
 <nav class="more" aria-label="More projects"><a href="rewards-store.html">&larr; B.A.N.K.A Rewards Store</a><a href="stranger-things-retro-game.html">Stranger Things Retro Game &rarr;</a></nav>
 </div>
 <script src="demos.js?v=27"></script>
+<script src="teams.js?v=8f3c1525"></script>
 </body>
 </html>

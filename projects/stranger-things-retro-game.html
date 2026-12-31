@@ -7,6 +7,7 @@
 <meta name="description" content="Andreea Iban's first programming project, playable on an arcade machine.">
 <meta name="theme-color" content="#000000">
 <link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="teams.css?v=752591b2">
 <style>
   html, body { background: #000; }
   .arcade { min-height: 100svh; display: flex; flex-direction: column; align-items: center; justify-content: center; overflow: hidden; position: relative; }
@@ -45,7 +46,7 @@
     <linearGradient id="panel" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#15172b"/><stop offset="1" stop-color="#2c3157"/></linearGradient>
     <linearGradient id="body" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#14162a"/><stop offset="1" stop-color="#000"/></linearGradient>
     <linearGradient id="fade" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000"/></linearGradient>
-    <radialGradient id="red" cx=".36" cy=".3" r=".8"><stop offset="0" stop-color="#ffb0a8"/><stop offset=".25" stop-color="#ff3b3b"/><stop offset="1" stop-color="#7c0710"/></radialGradient>
+    <radialGradient id="redball" cx=".36" cy=".3" r=".8"><stop offset="0" stop-color="#ffb0a8"/><stop offset=".25" stop-color="#ff3b3b"/><stop offset="1" stop-color="#7c0710"/></radialGradient>
     <radialGradient id="spill"><stop offset="0" stop-color="#ff2b2b" stop-opacity=".34"/><stop offset="1" stop-color="#ff2b2b" stop-opacity="0"/></radialGradient>
     <clipPath id="top"><path d="M112 20h676l-10 146H122z"/></clipPath>
     <filter id="neon" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="5"/></filter>
@@ -64,7 +65,7 @@
   <g stroke="#ff2b2b" stroke-width="3" fill="none" opacity=".75"><path d="M84 842h100M716 726h70"/><path d="M120 726h60"/></g>
   <ellipse cx="262" cy="824" rx="72" ry="33" fill="#05060c" stroke="#5c648f" stroke-width="3"/><ellipse cx="262" cy="821" rx="35" ry="16" fill="#23273f"/>
   <path id="shaft" d="M262 822L262 760" stroke="#b4bad2" stroke-width="16" stroke-linecap="round"/>
-  <g id="ball" transform="translate(262 742)"><circle r="40" fill="url(#red)"/><ellipse cx="-13" cy="-16" rx="11" ry="7" fill="#fff" opacity=".65" transform="rotate(-32 -13 -16)"/></g>
+  <g id="ball" transform="translate(262 742)"><circle r="40" fill="url(#redball)"/><ellipse cx="-13" cy="-16" rx="11" ry="7" fill="#fff" opacity=".65" transform="rotate(-32 -13 -16)"/></g>
   <g font-size="25" font-weight="700" fill="#fff" text-anchor="middle"><text x="508" y="858">START</text><text x="625" y="858">PAUSE</text><text x="742" y="858">SOUND</text></g>
   <g stroke="#05060c" stroke-width="3">
     <g><ellipse cx="508" cy="800" rx="51" ry="29" fill="#05060c"/><g class="cap" id="cap-start"><path d="M465 778v16a43 23 0 0 0 86 0v-16z" fill="#8c0f18"/><ellipse cx="508" cy="778" rx="43" ry="23" fill="#ff3b3b"/><ellipse cx="497" cy="771" rx="17" ry="6" fill="#fff" opacity=".4" stroke="none"/></g></g>
@@ -89,6 +90,13 @@
 <div class="links"><a class="btn" href="https://github.com/andreeaiban/FirstJavaGame">See the code on GitHub</a></div>
 <section class="cols words"><div><h2>How to win</h2><ol class="steps"><li>Each heart adds 5 health.</li><li>After 10 hearts, small monsters appear. Each one takes 15 health.</li><li>After 30 hearts, tall monsters join in. Each one takes 60 health.</li><li>After 40 hearts, Will can appear. Reach him and you win.</li></ol></div>
 <div><h2>How it works</h2><p>The forest is a grid with 5 rows and 10 columns. The game checks for a key press every tenth of a second, and moves everything one square left about three times a second.</p><p>The original runs as a Java program. On this page, its rules are translated line by line into JavaScript so they run in your browser, with the original art and sounds.</p></div></section>
+<section class="words"><h2>The fundamental</h2><p><strong>State: what the program remembers</strong></p><p>Ten times a second the game asks what changed and what it means now. Health, hearts and position are its state. A detection rule also remembers what came before. And whoever can change the state, wins.</p></section>
+<section class="panel team blue" id="blue" data-team="state"><h2><span>Blue team</span> A rule that remembers</h2><p>One failed login is nothing. Three failures and then a success within a minute is an alert. Play the user or the attacker and watch the rule move from step to step.</p>
+<div class="row"><button type="button" data-do="fail">Login fails</button><button type="button" data-do="ok">Login works</button><button type="button" data-do="wait">Wait a minute</button></div><ol class="states"><li data-step>Quiet</li><li data-step>1 failure</li><li data-step>2 failures</li><li data-step>3 or more</li><li data-step>Alert</li></ol><div class="log" data-k="log" role="log" tabindex="0" aria-label="Events"></div>
+<p class="ref">In the code: play() in Game.java checks its state every 100 milliseconds. In a company: a correlation rule in a SIEM.</p></section>
+<section class="panel team red" id="red" data-team="score"><h2><span>Red team</span> Send a score you never had</h2><p>Imagine the game had an online high score list. You played 8 hearts and hit 1 small monster, which gives 25 health. But the game runs on your computer, so you can send any number.</p>
+<div class="row"><div class="field"><label>Health to send <input type="number" data-k="val" value="9999" inputmode="numeric"></label></div><button type="button" data-k="go">Send</button><button type="button" data-k="fix" aria-pressed="false">Defense: the server counts again</button></div><div class="scroll"><table data-k="table"><thead><tr><th>Place</th><th>Player</th><th class="num">Health</th></tr></thead><tbody></tbody></table></div><p data-k="out" class="out" role="status"></p>
+<p class="ref">In the code: getScore() works out the health on the player's own computer. The rule is never to trust the client (CWE-602). It is also why cheats work in online games.</p></section>
 <section><h2>A piece of the original code</h2><pre tabindex="0"><code>if (grid.getImage(loc) == &quot;get.gif&quot;)
 {
    grid.setImage(loc, null);
@@ -113,5 +121,6 @@ else if (grid.getImage(loc) == &quot;avoid.gif&quot;)
 <nav class="more" aria-label="More projects"><a href="data-structures.html">&larr; Data Structures</a><a href="mips-decoder.html">MIPS Decoder &rarr;</a></nav>
 </div>
 <script src="arcade/game.js"></script>
+<script src="teams.js?v=8f3c1525"></script>
 </body>
 </html>

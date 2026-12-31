@@ -7,6 +7,7 @@
 <meta name="description" content="An email system in SQL, with roles that decide who may read or change mail, transactions, and backups.">
 <meta name="theme-color" content="#061a10">
 <link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="teams.css?v=752591b2">
 </head>
 <body>
 <div class="wrap">
@@ -27,8 +28,15 @@
 <div class="duo"><div><h3>Session A sees</h3><div class="big" id="seesA">Brown</div></div><div><h3>Session B sees</h3><div class="big" id="seesB">Brown</div></div></div><p class="quiet" id="tx" role="status" style="margin-top:16px">Nothing has changed yet.</p>
 </section>
 </div>
-<section class="cols words"><div><h2>How it works</h2><ol class="steps"><li>Accounts, emails, recipients and folders each have their own table, connected by keys.</li><li>The user role can read and change the mailbox. The admin role can only read it.</li><li>Changes stay invisible to other sessions until they are committed.</li><li>Before messages are deleted, they are copied to a backup table called <span class="mono">recovery_emails</span>.</li></ol></div><div><h2>Why it matters for security</h2><p>Giving each role only the rights it needs is called least privilege. If an attacker takes over the read-only account, they can look, but not delete or change anything.</p></div></section>
+<section class="cols words"><div><h2>How it works</h2><ol class="steps"><li>Accounts, emails, recipients and folders each have their own table, connected by keys.</li><li>The user role can read and change the mailbox. The admin role can only read it.</li><li>Changes stay invisible to other sessions until they are committed.</li><li>Before messages are deleted, they are copied to a backup table called <span class="mono">recovery_emails</span>.</li></ol></div><div><h2>The fundamental</h2><p><strong>Queries and rights</strong></p><p>A database answers exactly the question it is asked, for anyone who has the right to ask. So two things decide what is safe: who holds which rights, and who gets to write the question.</p></div></section>
 <section class="cols words"><div><h2>Two projects before it</h2><p>An online store, drawn as a diagram, turned into six tables and questioned with relational algebra. Then a dog license database filled with 1,000 real records from NYC Open Data.</p></div></section>
+<section class="panel team blue" id="blue" data-team="hunt"><h2><span>Blue team</span> Ask the login table the right question</h2><p>The answer to most investigations is a query. Three questions to the same log show three different things.</p>
+<div class="row" role="group" aria-label="Question"><button type="button" data-q="account">Who fails often?</button><button type="button" data-q="source">Who tries many accounts?</button><button type="button" data-q="won">Who got in?</button></div><pre data-k="sql" class="wraps" tabindex="0"></pre><div class="scroll"><table data-k="table"><thead><tr><th>x</th></tr></thead><tbody></tbody></table></div><p data-k="out" class="out" role="status"></p><details><summary>The log: <span data-k="many"></span> logins</summary><div class="log" data-k="log" role="log" tabindex="0" aria-label="Events"></div></details>
+<p class="ref">In the code: joins, groups and roles in Project 3. In a company: the same questions in Splunk SPL or Microsoft KQL.</p></section>
+<section class="panel team red" id="red" data-team="inject"><h2><span>Red team</span> Write your own question</h2><p>This login glues what you type into the query. The accounts are made up, in a table built like the one in the project. A single quote ends the text, and everything after it is code.</p>
+<div class="row"><div class="field grow"><label>Email <input data-k="mail" value="firefly@example.com" maxlength="60" autocomplete="off" spellcheck="false"></label></div><div class="field grow"><label>Password <input data-k="pass" value="guess" maxlength="60" autocomplete="off" spellcheck="false"></label></div></div><div class="row"><button type="button" data-mail="firefly@example.com" data-pass="sunshine">Real login</button><button type="button" data-mail="firefly@example.com" data-pass="it's me">One quote</button><button type="button" data-mail="firefly@example.com' -- " data-pass="">Skip the password</button><button type="button" data-mail="' OR 1=1 -- " data-pass="">Match everyone</button><button type="button" data-k="fix" aria-pressed="false">Defense: parameters</button></div><pre data-k="sql" class="wraps" tabindex="0"></pre><p data-k="out" class="out" role="status"></p>
+<p class="ref">SQL injection is CWE-89. In the project, the Account table also stores passwords as plain text (CWE-256), so one stolen table would give away every login. The fix is a slow, salted hash.</p></section>
+
 
 <section><h2>A piece of the code</h2><pre tabindex="0"><code>CREATE ROLE user1_mailbox;
 GRANT SELECT, INSERT, UPDATE, DELETE ON Mailbox TO user1_mailbox;
@@ -39,5 +47,6 @@ GRANT SELECT ON Mailbox TO admin_mailbox;</code></pre><p class="from">Project 3:
 <nav class="more" aria-label="More projects"><a href="pascal-analyzer.html">&larr; Pascal Analyzer</a><a href="race-condition.html">Operating Systems &rarr;</a></nav>
 </div>
 <script src="demos.js?v=27"></script>
+<script src="teams.js?v=8f3c1525"></script>
 </body>
 </html>
