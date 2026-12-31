@@ -84,11 +84,18 @@ main{position:relative;padding:9vh var(--edge) 0}
 @media(hover:hover){.layers button:hover::before{opacity:.6}}.layers button[aria-pressed=true]::before{opacity:1}.layers button[aria-pressed=true] i{color:var(--aqua)}.layers button[aria-pressed=true] b{color:var(--aqua)}.layers svg{display:block;fill:currentColor;shape-rendering:crispEdges}
 
 /* the others: three in a row, all the same size */
-.rooms{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:60px 36px;margin-top:clamp(84px,12vh,120px)}
-.room{position:relative}.pic{padding:2px;background:#1d2850;clip-path:var(--step);transition:background .2s}.pic i{display:block;overflow:hidden;position:relative;clip-path:var(--step);background:#090d20}
+.first{margin-top:clamp(84px,12vh,120px);max-width:46em}.first h2{font-size:clamp(28px,2.9vw,40px)}.first p{margin-top:14px;color:var(--soft);text-wrap:pretty}
+.rooms{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 36px;margin-top:52px}
+.room{position:relative;margin-bottom:68px}.pic{padding:2px;background:#1d2850;clip-path:var(--step);transition:background .2s}.pic i{display:block;overflow:hidden;position:relative;clip-path:var(--step);background:#090d20}
 .pic canvas{image-rendering:pixelated;position:absolute;left:50%;top:0;transform:translateX(-50%)}
 .room h3{margin:18px 0 6px;font-size:21px}.room h3 a{text-decoration:none}.room h3 a::after{content:"";position:absolute;inset:0}
-.room .text{color:var(--soft);font-size:16px;line-height:1.55;text-wrap:balance}.room .made{margin-top:6px}
+.room .text{font-size:16px;line-height:1.5;text-wrap:pretty}.room .made{margin-bottom:10px}
+/* what each project taught, and what blue and red teams do with it */
+.core{margin:0}.core dt{display:flex;align-items:center;gap:8px;font:600 15px/1.3 Head,"Avenir Next","Segoe UI",sans-serif;color:var(--t,#cdbcff)}.core dd{margin:3px 0 0;color:var(--soft);font-size:15px;line-height:1.5;text-wrap:pretty}
+.core .blue{--t:#74bcff}.core .red{--t:#ff8296}.core svg{flex:none;fill:currentColor;shape-rendering:crispEdges}
+.room .core>div{padding-top:15px}.about .core{grid-column:1/-1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px 26px;margin-top:20px}
+/* neighbours line up: every part of a project sits on the same line as the same part beside it */
+@supports(grid-template-rows:subgrid){.room{display:grid;grid-template-rows:subgrid;grid-row:span 7;align-content:start}.room .core{display:contents}}
 @media(hover:hover){.room:hover .pic{background:var(--c)}.room:hover h3 a{text-decoration:underline;text-decoration-color:var(--c);text-decoration-thickness:2px;text-underline-offset:5px}}
 .room:focus-within .pic{background:var(--c)}.room h3 a:focus-visible{outline:none}.room:has(a:focus-visible){outline:3px solid var(--aqua);outline-offset:8px}
 .plain{padding:20px 0}.plain li{padding:6px 0}
@@ -97,7 +104,7 @@ footer{overflow:hidden;text-align:center;padding-top:96px}.row{image-rendering:p
 
 @media(max-width:1100px){
   .panel{display:flex;flex-direction:column;gap:0}.about{display:contents}.city h3{order:-1;margin-bottom:16px}.layers{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px 10px;margin:16px 0 18px}
-  .about .text,.about .more,.about .made,.about .btn{order:1}.about .btn{align-self:flex-start;margin-top:20px}.rooms{gap:52px 28px}
+  .about .text,.about .more,.about .made,.about .core,.about .btn{order:1}.about .btn{align-self:flex-start;margin-top:20px}.rooms{column-gap:28px}
 }
 @media(max-width:899px){.rooms{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:759px),(max-aspect-ratio:1/1){
@@ -109,10 +116,10 @@ footer{overflow:hidden;text-align:center;padding-top:96px}.row{image-rendering:p
   :root{--edge:20px}body{font-size:17px}
   .pin .say p{font-size:clamp(15px,3.95vw,17px);line-height:1.56}.btn{font-size:16px;padding:12px 18px 13px}.pin{min-height:540px}
   .panel{padding:18px 14px 20px}.city{margin:0 -8px}.city h3{margin:0 6px 13px}.layers{grid-template-columns:minmax(0,1fr);gap:0;margin:10px 0 14px}.layers button{padding:6px 8px 7px;grid-template-columns:30px minmax(0,1fr)}
-  .city .text{font-size:16px}.about .text,.about .more,.about .made,.about .btn{margin-left:8px;margin-right:8px}.about .btn{margin-top:18px}
+  .city .text{font-size:16px}.about .text,.about .more,.about .made,.about .core,.about .btn{margin-left:8px;margin-right:8px}.about .core{grid-template-columns:minmax(0,1fr)}.about .btn{margin-top:18px}
   footer{padding-top:72px}.row{margin-top:56px}
 }
-@media(max-width:599px){.rooms{grid-template-columns:minmax(0,1fr);gap:46px}.room h3{font-size:22px}}
+@media(max-width:599px){.rooms{grid-template-columns:minmax(0,1fr)}.room{margin-bottom:54px}.room h3{font-size:22px}}
 /* on a phone the picture stays in view while you go through its layers */
 @media(max-width:759px) and (max-aspect-ratio:3/4){.window{position:sticky;top:12px;z-index:2}.window::before{content:"";position:absolute;inset:-40px -14px -10px;z-index:-1;background:#070a19}.city h3{position:relative;z-index:3}}
 @media(max-height:520px) and (min-aspect-ratio:1/1){.pin,.pin .say{min-height:340px}h1{font-size:clamp(28px,8.2vh,38px)}.pin .say{width:min(540px,56vw)}.pin .say p{font-size:15px;line-height:1.5;margin-top:12px}.pin .say .go{margin-top:16px}}
@@ -120,7 +127,7 @@ footer{overflow:hidden;text-align:center;padding-top:96px}.row{image-rendering:p
 @media(max-height:520px) and (min-aspect-ratio:1/1) and (max-width:1100px){
   .panel{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 18px;padding:16px 18px 20px}.about>*{grid-column:1/-1!important}.city h3{grid-row:1;margin:0 0 12px}.about .text{grid-row:3}.about .more{grid-row:4}.about .made{grid-row:5}
   .window{grid-column:1;grid-row:2;position:sticky;top:10px;align-self:start}.layers{grid-column:2;grid-row:2;display:flex;margin:0 0 14px}.layers button{padding:6px 8px 7px;grid-template-columns:30px minmax(0,1fr)}
-  .about .text,.about .more,.about .made,.about .btn{margin-left:0;margin-right:0}.about .btn{grid-row:6;justify-self:start}
+  .about .text,.about .more,.about .made,.about .core,.about .btn{margin-left:0;margin-right:0}.about .core{grid-row:6;grid-template-columns:repeat(3,minmax(0,1fr))}.about .btn{grid-row:7;justify-self:start}
 }
 </style>
 </head>
@@ -451,8 +458,9 @@ window.scene = { set: (t, p, q) => { time = t; draw(p || 0, q); }, get slow() { 
 <button type="button" data-go="physical" aria-pressed="false"><i>1</i><b>Physical</b><span>Voltage, light and radio, bit by bit</span></button>
 <button type="button" data-go="dark-web" aria-pressed="false"><i><svg width="14" height="16" aria-hidden="true" viewBox="0 0 7 8"><path d="M3 0h1v1h-1zM3 1h1v1h-1zM2 2h1v1h-1zM4 2h1v1h-1zM1 3h1v1h-1zM3 3h1v1h-1zM5 3h1v1h-1zM0 4h1v1h-1zM2 4h1v1h-1zM4 4h1v1h-1zM6 4h1v1h-1zM0 5h1v1h-1zM2 5h1v1h-1zM4 5h1v1h-1zM6 5h1v1h-1zM1 6h1v1h-1zM3 6h1v1h-1zM5 6h1v1h-1zM2 7h1v1h-1zM3 7h1v1h-1zM4 7h1v1h-1z"/></svg></i><b>Dark web</b><span>Onion routing, markets, threat groups</span></button>
 </div>
-<div class="about"><h3>Internet City</h3><p class="text">A city you can explore. Every street, train, cloud and building stands for a real networking or security idea, down to the dark web below it.</p><p class="more">Also inside: 14 attacks to launch and stop, nine security cases to solve, and a terminal with nmap.</p><p class="made">JavaScript</p><a class="btn" href="projects/internet-city.html#world">Explore the world</a></div>
+<div class="about"><h3>Internet City</h3><p class="text">A city you can explore. Every street, train, cloud and building stands for a real networking or security idea, down to the dark web below it.</p><p class="more">Also inside: 14 attacks to launch and stop, nine security cases to solve, and a terminal with nmap.</p><p class="made">JavaScript</p><dl class="core"><div><dt><svg width="13" height="13" aria-hidden="true" viewBox="0 0 11 11"><path d="M0 0h1v1h-1zM1 0h1v1h-1zM2 0h1v1h-1zM3 0h1v1h-1zM4 0h1v1h-1zM6 0h1v1h-1zM7 0h1v1h-1zM8 0h1v1h-1zM9 0h1v1h-1zM10 0h1v1h-1zM0 1h1v1h-1zM1 1h1v1h-1zM2 1h1v1h-1zM3 1h1v1h-1zM4 1h1v1h-1zM6 1h1v1h-1zM7 1h1v1h-1zM8 1h1v1h-1zM9 1h1v1h-1zM10 1h1v1h-1zM0 2h1v1h-1zM1 2h1v1h-1zM2 2h1v1h-1zM3 2h1v1h-1zM4 2h1v1h-1zM6 2h1v1h-1zM7 2h1v1h-1zM8 2h1v1h-1zM9 2h1v1h-1zM10 2h1v1h-1zM0 4h1v1h-1zM1 4h1v1h-1zM3 4h1v1h-1zM4 4h1v1h-1zM5 4h1v1h-1zM6 4h1v1h-1zM7 4h1v1h-1zM9 4h1v1h-1zM10 4h1v1h-1zM0 5h1v1h-1zM1 5h1v1h-1zM3 5h1v1h-1zM4 5h1v1h-1zM5 5h1v1h-1zM6 5h1v1h-1zM7 5h1v1h-1zM9 5h1v1h-1zM10 5h1v1h-1zM0 6h1v1h-1zM1 6h1v1h-1zM3 6h1v1h-1zM4 6h1v1h-1zM5 6h1v1h-1zM6 6h1v1h-1zM7 6h1v1h-1zM9 6h1v1h-1zM10 6h1v1h-1zM0 8h1v1h-1zM1 8h1v1h-1zM2 8h1v1h-1zM3 8h1v1h-1zM4 8h1v1h-1zM6 8h1v1h-1zM7 8h1v1h-1zM8 8h1v1h-1zM9 8h1v1h-1zM10 8h1v1h-1zM0 9h1v1h-1zM1 9h1v1h-1zM2 9h1v1h-1zM3 9h1v1h-1zM4 9h1v1h-1zM6 9h1v1h-1zM7 9h1v1h-1zM8 9h1v1h-1zM9 9h1v1h-1zM10 9h1v1h-1zM0 10h1v1h-1zM1 10h1v1h-1zM2 10h1v1h-1zM3 10h1v1h-1zM4 10h1v1h-1zM6 10h1v1h-1zM7 10h1v1h-1zM8 10h1v1h-1zM9 10h1v1h-1zM10 10h1v1h-1z"/></svg>Fundamentals</dt><dd>The OSI model from cable to browser: switching, routing, ports, DNS, TLS and sessions.</dd></div><div class="blue"><dt><svg width="13" height="13" aria-hidden="true" viewBox="0 0 11 11"><path d="M0 0h1v1h-1zM1 0h1v1h-1zM2 0h1v1h-1zM3 0h1v1h-1zM4 0h1v1h-1zM6 0h1v1h-1zM7 0h1v1h-1zM8 0h1v1h-1zM9 0h1v1h-1zM10 0h1v1h-1zM0 1h1v1h-1zM1 1h1v1h-1zM2 1h1v1h-1zM3 1h1v1h-1zM4 1h1v1h-1zM5 1h1v1h-1zM6 1h1v1h-1zM7 1h1v1h-1zM8 1h1v1h-1zM9 1h1v1h-1zM10 1h1v1h-1zM0 2h1v1h-1zM1 2h1v1h-1zM9 2h1v1h-1zM10 2h1v1h-1zM0 3h1v1h-1zM1 3h1v1h-1zM9 3h1v1h-1zM10 3h1v1h-1zM0 4h1v1h-1zM1 4h1v1h-1zM9 4h1v1h-1zM10 4h1v1h-1zM0 5h1v1h-1zM1 5h1v1h-1zM9 5h1v1h-1zM10 5h1v1h-1zM0 6h1v1h-1zM1 6h1v1h-1zM2 6h1v1h-1zM8 6h1v1h-1zM9 6h1v1h-1zM10 6h1v1h-1zM1 7h1v1h-1zM2 7h1v1h-1zM3 7h1v1h-1zM7 7h1v1h-1zM8 7h1v1h-1zM9 7h1v1h-1zM2 8h1v1h-1zM3 8h1v1h-1zM4 8h1v1h-1zM5 8h1v1h-1zM6 8h1v1h-1zM7 8h1v1h-1zM8 8h1v1h-1zM3 9h1v1h-1zM4 9h1v1h-1zM5 9h1v1h-1zM6 9h1v1h-1zM7 9h1v1h-1zM5 10h1v1h-1z"/></svg>Blue team</dt><dd>Know what normal looks like on every layer, and the abnormal stands out.</dd></div><div class="red"><dt><svg width="13" height="13" aria-hidden="true" viewBox="0 0 11 11"><path d="M8 0h1v1h-1zM9 0h1v1h-1zM10 0h1v1h-1zM7 1h1v1h-1zM8 1h1v1h-1zM9 1h1v1h-1zM10 1h1v1h-1zM6 2h1v1h-1zM7 2h1v1h-1zM8 2h1v1h-1zM9 2h1v1h-1zM10 2h1v1h-1zM5 3h1v1h-1zM6 3h1v1h-1zM7 3h1v1h-1zM8 3h1v1h-1zM9 3h1v1h-1zM0 4h1v1h-1zM4 4h1v1h-1zM5 4h1v1h-1zM6 4h1v1h-1zM7 4h1v1h-1zM8 4h1v1h-1zM0 5h1v1h-1zM1 5h1v1h-1zM3 5h1v1h-1zM4 5h1v1h-1zM5 5h1v1h-1zM6 5h1v1h-1zM7 5h1v1h-1zM1 6h1v1h-1zM2 6h1v1h-1zM3 6h1v1h-1zM4 6h1v1h-1zM5 6h1v1h-1zM6 6h1v1h-1zM2 7h1v1h-1zM3 7h1v1h-1zM4 7h1v1h-1zM5 7h1v1h-1zM1 8h1v1h-1zM2 8h1v1h-1zM3 8h1v1h-1zM4 8h1v1h-1zM5 8h1v1h-1zM0 9h1v1h-1zM1 9h1v1h-1zM2 9h1v1h-1zM4 9h1v1h-1zM5 9h1v1h-1zM6 9h1v1h-1zM0 10h1v1h-1zM1 10h1v1h-1zM6 10h1v1h-1z"/></svg>Red team</dt><dd>Know which layer an attack lives on, from ARP spoofing to stolen tokens.</dd></div></dl><a class="btn" href="projects/internet-city.html#world">Explore the world</a></div>
 </div></article>
+<section class="first"><h2>Fundamentals first</h2><p>These projects are from 2021 to 2023, before the era of AI agents, so I had to learn how things work underneath. Blue teams and red teams both need that: to defend a system, or to break it responsibly, you have to know how it works.</p></section>
 <ul class="rooms" id="list"></ul>
 <noscript><ul class="plain">
 <li><a href="projects/internet-city.html#world">Internet City</a></li>
@@ -472,7 +480,7 @@ window.scene = { set: (t, p, q) => { time = t; draw(p || 0, q); }, get slow() { 
 
 <footer><a class="btn alt" href="https://github.com/andreeaiban?tab=repositories">See the code on GitHub</a><canvas class="row" aria-hidden="true"></canvas></footer>
 
-<script src="projects/list.js?v=82d7d589"></script>
+<script src="projects/list.js?v=271b74b3"></script>
 <script src="projects/rooms.js?v=5c25c9ab"></script>
 <script>
 {
@@ -496,8 +504,9 @@ if (tour) {
 /* ---------- the other projects ---------- */
 const COLORS = { green: '#7dff6a', violet: '#a98bff', pink: '#ff8fd6', aqua: '#6fd0ff', white: '#dfe6ff' }, list = one('#list'), end = one('.row'), rooms = [];
 (window.PROJECTS || []).slice(1).forEach((p, i) => {
-  const li = document.createElement('li'); li.className = 'room'; li.style.setProperty('--c', COLORS[p.color] || COLORS.aqua); li.innerHTML = '<div class="pic"><i><canvas aria-hidden="true"></canvas></i></div><h3><a></a></h3><p class="text"></p><p class="made"></p>';
-  const a = li.querySelector('a'); a.textContent = p.title; a.href = /^https?:/.test(p.link) ? p.link : 'projects/' + p.link; li.querySelector('.text').textContent = p.text; li.querySelector('.made').textContent = p.made; list.append(li);
+  const li = document.createElement('li'); li.className = 'room'; li.style.setProperty('--c', COLORS[p.color] || COLORS.aqua); li.innerHTML = '<div class="pic"><i><canvas aria-hidden="true"></canvas></i></div><h3><a></a></h3><p class="made"></p><p class="text"></p>';
+  const a = li.querySelector('a'); a.textContent = p.title; a.href = /^https?:/.test(p.link) ? p.link : 'projects/' + p.link; li.querySelector('.text').textContent = p.text; li.querySelector('.made').textContent = [p.made, p.year].filter(Boolean).join(', ');
+  if (p.learned) { const core = one('.core').cloneNode(true); [p.learned, p.blue, p.red].forEach((t, n) => core.querySelectorAll('dd')[n].textContent = t); li.append(core); } list.append(li);
   rooms.push({ name: p.room || 'rack', frame: li.querySelector('i'), canvas: li.querySelector('canvas'), seen: false, start: i * 1.7 });
 });
 let rowW = 0, seenEnd = false;
